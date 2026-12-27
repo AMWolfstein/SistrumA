@@ -8,6 +8,10 @@ import 'package:mornye/utils/logger.dart';
 
 final _log = AppLogger('FFmpeg');
 
+final _dolbyExtension = RegExp(r'\.(e?ac3|ec3|ac4)$', caseSensitive: false);
+
+bool hasDolbyExtension(String path) => _dolbyExtension.hasMatch(path);
+
 /// EBU R128 measurement and non-Ogg ReplayGain stream-copy tagging.
 abstract final class FFmpegReplayGain {
   static Future<ReplayGainResult?> scan(
@@ -148,6 +152,16 @@ abstract final class FFmpegReplayGain {
         : '.tmp';
     if (ext.toLowerCase() == '.opus' || ext.toLowerCase() == '.ogg') {
       _log.e('Ogg/Opus ReplayGain requires the native tag writer');
+      return false;
+    }
+    // Under these names FFmpeg writes a raw stream. It has no place for tags, and
+    // any other content would lose its container, tags and cover.
+    if (hasDolbyExtension(filePath)) {
+      _log.w(
+        '$scope ReplayGain not written, file unchanged: '
+        '${filePath.split(Platform.pathSeparator).last} has a Dolby extension, '
+        'and FFmpeg cannot store tags under it.',
+      );
       return false;
     }
     final tempOutput = await FFmpegOutput.tempPath(ext);

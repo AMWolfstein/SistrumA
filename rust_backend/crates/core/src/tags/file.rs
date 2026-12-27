@@ -61,7 +61,10 @@ fn read_metadata(
         "mpc" => ("mpc", "mpc"),
         "wav" => ("wav", "pcm"),
         "aiff" | "aif" | "aifc" => ("aiff", "pcm"),
-        _ => unreachable!("validated metadata extension"),
+        "raw_ac3" => ("ac3", "ac3"),
+        "raw_eac3" => ("eac3", "eac3"),
+        // A Dolby name over bytes that show no supported container.
+        _ => return Err(format!("unsupported file format: {path}")),
     };
     let size = file.seek(SeekFrom::End(0)).map_err(|e| e.to_string())? as i64;
     let mut parsed_quality = None;
@@ -172,7 +175,9 @@ pub fn file_metadata_extension(path: &str, hint: &str) -> Result<String, String>
     .to_lowercase();
     match suffix.as_str() {
         ".flac" | ".m4a" | ".mp4" | ".aac" | ".mp3" | ".ogg" | ".opus" | ".ape" | ".wv"
-        | ".mpc" | ".wav" | ".aiff" | ".aif" | ".aifc" => Ok(suffix),
+        | ".mpc" | ".wav" | ".aiff" | ".aif" | ".aifc" | ".ac3" | ".ec3" | ".eac3" | ".ac4" => {
+            Ok(suffix)
+        }
         _ => Err(format!("unsupported file format: {path}")),
     }
 }

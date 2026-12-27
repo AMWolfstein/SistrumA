@@ -59,7 +59,9 @@ impl Backend {
             return Ok(response.to_string());
         }
         let files = self.environment().native_files()?;
-        files.resolve_legacy(&request.file_path)?.native_display()?;
+        let target = files.resolve_legacy(&request.file_path)?;
+        target.native_display()?;
+        super::tags::refuse_read_only(&target, &request.file_path)?;
         let lower_path = request.file_path.to_ascii_lowercase();
         let format = lower_path.rsplit_once('.').map_or("", |(_, ext)| ext);
         let wants_cover = !request.cover_url.is_empty() && request.selected("cover", "cover");

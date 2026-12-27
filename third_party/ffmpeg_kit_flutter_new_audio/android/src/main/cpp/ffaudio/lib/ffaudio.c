@@ -2186,9 +2186,12 @@ static StatusSnapshot read_status(AudioPlayer *ap) {
 // heard `latency` later (SDL: one more period). Between renders the position moves on with the wall clock.
 static double audible_position(const StatusSnapshot *s) {
     if (!s->handle || s->position < 0) return -1;
-    if (!s->advancing) return s->position;
-    const double period = s->period;
     const double speed = s->speed > 0 ? s->speed : 1.0;
+    // Mornye: a paused mix still has the end of what it rendered to play: the position goes on to it, without a jump
+    if (!s->advancing)
+        return s->interpolate ? FFMAX(0.0, s->position - FFMAX(0.0, s->heard_by - ffa_now_seconds()) * speed)
+                              : s->position;
+    const double period = s->period;
     if (!s->interpolate) return FFMAX(0.0, s->position - s->latency * speed);
     const double now = ffa_now_seconds();
     const double elapsed = FFMIN(FFMAX(now - s->callback_time, 0.0), period);

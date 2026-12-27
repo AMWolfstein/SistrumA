@@ -2,6 +2,8 @@ package com.antonkarpenko.ffmpegkit.ffaudio;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -12,6 +14,10 @@ import android.util.Log;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+
+import com.antonkarpenko.ffmpegkit.FFprobeKit;
+import com.antonkarpenko.ffmpegkit.MediaInformationSession;
+import com.antonkarpenko.ffmpegkit.ReturnCode;
 
 import org.junit.After;
 import org.junit.Before;
@@ -36,6 +42,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.IntConsumer;
 
 /**
  * What the production deck relies on: lost and refused outputs, cut and stalled sources, network
@@ -725,11 +733,10 @@ public class FFaudioPlaybackTest {
                     server.noAcceptRanges = true;
                     server.ignoreRange = deaf;
                     server.cut = cut[1];
-                    // A server that starts every answer at the beginning cannot be resumed.
-                    double heard = heard(server, cut[0],
-                            deaf ? FFaudioEngine.END_ERROR : FFaudioEngine.END_FINISHED, 80);
-                    assertTrue("repeated " + heard, heard < 12.3);
-                    if (!deaf) assertEquals(cut[1], 12, heard, 0.3);
+                    // From a server that starts every answer at the beginning, what was read
+                    // already is read over: nothing is missing, and nothing is heard twice.
+                    double heard = heard(server, cut[0], FFaudioEngine.END_FINISHED, 80);
+                    assertEquals(cut[1] + (deaf ? " no ranges" : ""), 12, heard, 0.3);
                     assertTrue("never cut", server.cut == null);
                 }
             }
@@ -842,7 +849,9 @@ public class FFaudioPlaybackTest {
                 assertTrue(what + " waits", since(began) < 9);
                 FFaudioEngine.Event ended = awaitEnded(handle, 60);
                 Log.i(TAG, what + " during a segment retry: ended after " + since(began));
-                assertEquals(what, FFaudioEngine.END_ERROR, ended.reason);
+                // Seeking past the broken segment leaves it behind; a pause does not.
+                assertEquals(what, what.equals("seek") ? FFaudioEngine.END_FINISHED
+                        : FFaudioEngine.END_ERROR, ended.reason);
             }
         }
     }
@@ -871,6 +880,584 @@ public class FFaudioPlaybackTest {
                 server.resizedTo = length;
                 heard(server, "enc.m3u8", FFaudioEngine.END_ERROR, 40);
             }
+        }
+    }
+
+    /** A master playlist of two variants, the first listed first. */
+    private File master(String name, String first, int firstRate, String second, int secondRate)
+            throws IOException {
+        return write(name, "#EXTM3U\n"
+                + "#EXT-X-STREAM-INF:BANDWIDTH=" + firstRate + "\n" + first + "\n"
+                + "#EXT-X-STREAM-INF:BANDWIDTH=" + secondRate + "\n" + second + "\n");
+    }
+
+    @Test
+    public void aBrokenSegmentOfAVariantThatIsNotPlayedIsNoError() throws IOException {
+        hls("first", 24);
+        hls("second", 24);
+        File master = master("broken.m3u8", "first.m3u8", 140000, "second.m3u8", 141000);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(master)) {
+            server.broken = "second0.ts";
+            long sound = FFaudioEngine.output().soundFrames;
+            int handle = FFaudioEngine.play(server.url("broken.m3u8"));
+            int next = FFaudioEngine.queue(server.url("broken.m3u8"));
+            assertEquals(FFaudioEngine.END_FINISHED, awaitEnded(handle, 60).reason);
+            assertEquals(FFaudioEngine.END_FINISHED, awaitEnded(next, 60).reason);
+            sleep(200);
+            FFaudioEngine.Output output = FFaudioEngine.output();
+            assertEquals(48, (double) (output.soundFrames - sound) / output.sampleRate, 0.5);
+        }
+    }
+
+    /** The key is missing from the second segment on: without the first, nothing opens. */
+    @Test
+    public void aMissingKeyOfAVariantThatIsNotPlayedIsNoError() throws IOException {
+        hls("first", 12);
+        String second = read(hls("second", 12));
+        int at = second.indexOf("#EXTINF", second.indexOf("#EXTINF") + 1);
+        write("keyed.m3u8", second.substring(0, at)
+                + "#EXT-X-KEY:METHOD=AES-128,URI=\"missing.key\"\n" + second.substring(at));
+        File master = master("keyless.m3u8", "first.m3u8", 140000, "keyed.m3u8", 141000);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(master)) {
+            assertEquals(12, heard(server, "keyless.m3u8", FFaudioEngine.END_FINISHED, 40), 0.3);
+        }
+    }
+
+    /**
+     * A key that fails while FFmpeg examines the streams, before the played ones are known: it is the
+     * unplayed variant's. Its first segment names its stream and has no sound, so that examining reads
+     * on; no segment of it opens after that, which could say whose the key was.
+     */
+    @Test
+    public void aKeyThatFailsWhileTheStreamsAreExaminedIsItsOwnVariants() throws IOException {
+        hls("first", 12);
+        File brief = new File(dir, "brief.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", "12", "-c:a", "libmp3lame", "-b:a", "192k", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", brief.getPath());
+        // Its tables (three transport packets), and padding that is enough to know the format by
+        File start = new File(dir, "brief0.ts");
+        byte[] silent = java.util.Arrays.copyOf(Files.readAllBytes(start.toPath()), 43 * 188);
+        for (int at = 3 * 188; at < silent.length; at += 188) {
+            java.util.Arrays.fill(silent, at, at + 188, (byte) 0xff);
+            silent[at] = 0x47;
+            silent[at + 1] = 0x1f;
+            silent[at + 3] = 0x10;
+        }
+        Files.write(start.toPath(), silent);
+        String second = read(brief);
+        int at = second.indexOf("#EXTINF", second.indexOf("#EXTINF") + 1);
+        write("brief.m3u8", second.substring(0, at)
+                + "#EXT-X-KEY:METHOD=AES-128,URI=\"missing.key\"\n" + second.substring(at));
+        File master = master("examined.m3u8", "first.m3u8", 140000, "brief.m3u8", 141000);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(master)) {
+            assertEquals(12, heard(server, "examined.m3u8", FFaudioEngine.END_FINISHED, 40), 0.3);
+            // Nothing of an unplayed variant is read once it plays: this was before
+            assertTrue("asked " + server.asked, server.asked.contains("missing.key"));
+        }
+    }
+
+    @Test
+    public void aSegmentThatBothVariantsNameIsMissedByThePlayedOne() throws IOException {
+        File one = hls("one", 12);
+        File two = new File(dir, "two.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", "12", "-c:a", "libmp3lame", "-b:a", "192k", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", two.getPath());
+        // Both begin with a segment of the same address, which is not there
+        write("one.m3u8", read(one).replace("one0.ts", "shared.ts"));
+        write("two.m3u8", read(two).replace("two0.ts", "shared.ts"));
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        for (boolean swapped : new boolean[] {false, true}) {
+            File master = swapped
+                    ? master("shared.m3u8", "one.m3u8", 140000, "two.m3u8", 200000)
+                    : master("shared.m3u8", "two.m3u8", 200000, "one.m3u8", 140000);
+            try (Server server = new Server(master)) {
+                heard(server, "shared.m3u8", FFaudioEngine.END_ERROR, 40);
+            }
+        }
+    }
+
+    @Test
+    public void aSeekPastABrokenSegmentEndsAsFinished() throws IOException {
+        File playlist = extensionless("past", 12);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        for (long wait : new long[] {500, 5000}) {
+            try (Server server = new Server(playlist)) {
+                server.broken = "past1";
+                int handle = FFaudioEngine.play(server.url("past.m3u8"));
+                await("the break", 10, () -> server.faultAt != 0);
+                sleep(wait);
+                assertEquals(0, FFaudioEngine.seek(6));
+                assertEquals("seek after " + wait, FFaudioEngine.END_FINISHED,
+                        awaitEnded(handle, 40).reason);
+            }
+        }
+    }
+
+    @Test
+    public void aBackupVariantOfRefusedSegmentsDoesNotUseUpTheOpening() throws IOException {
+        hls("first", 12);
+        hls("second", 40);
+        File master = master("refused.m3u8", "first.m3u8", 140000, "second.m3u8", 141000);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(master)) {
+            server.refused = "second[0-5]\\.ts";
+            long began = System.nanoTime();
+            assertEquals(12, heard(server, "refused.m3u8", FFaudioEngine.END_FINISHED, 40), 0.3);
+            assertTrue("took " + since(began), since(began) < 25);
+        }
+    }
+
+    @Test
+    public void aSeekWhileASegmentIsSilentOrAskedForAgainActsAtOnce() throws IOException {
+        File playlist = extensionless("held", 40);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        for (boolean silent : new boolean[] {true, false}) {
+            String what = silent ? "silent" : "refused";
+            try (Server server = new Server(playlist)) {
+                if (silent) server.hung = "held3";
+                else server.refused = "held3";
+                int handle = FFaudioEngine.play(server.url("held.m3u8"));
+                awaitStarted(handle);
+                await("the fault", 10, () -> server.faultAt != 0);
+                sleep(1500);
+                long began = System.nanoTime();
+                assertEquals(0, FFaudioEngine.seek(30));
+                // An HLS seek lands at the start of a segment, up to 2 s before the time asked for.
+                await(what + ": the seek", 2, () -> FFaudioEngine.status().position >= 27.5);
+                Log.i(TAG, what + " segment: seek acted after " + since(began));
+                assertEquals(what, FFaudioEngine.END_FINISHED, awaitEnded(handle, 30).reason);
+            }
+        }
+    }
+
+    @Test
+    public void aStopOrANextSongWhileASegmentIsSilentOrAskedForAgainActsAtOnce() throws IOException {
+        File playlist = extensionless("kept", 40);
+        File next = tone("after.wav", 3);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        for (boolean silent : new boolean[] {true, false}) {
+            String what = silent ? "silent" : "refused";
+            try (Server server = new Server(playlist)) {
+                if (silent) server.hung = "kept3";
+                else server.refused = "kept3";
+                int handle = FFaudioEngine.play(server.url("kept.m3u8"));
+                awaitStarted(handle);
+                await("the fault", 10, () -> server.faultAt != 0);
+                sleep(1500);
+                long began = System.nanoTime();
+                assertEquals(0, FFaudioEngine.stop());
+                assertTrue(what + ": stop waits " + since(began), since(began) < 0.5);
+                assertEquals(what, FFaudioEngine.END_SKIPPED, awaitEnded(handle, 3).reason);
+                int after = FFaudioEngine.play(next.getPath());
+                assertEquals(what, FFaudioEngine.END_FINISHED, awaitEnded(after, 10).reason);
+            }
+            // A song that is queued behind it plays when it is given up
+            try (Server server = new Server(playlist)) {
+                if (silent) server.hung = "kept3";
+                else server.refused = "kept3";
+                int handle = FFaudioEngine.play(server.url("kept.m3u8"));
+                long began = System.nanoTime();
+                int queued = FFaudioEngine.queue(next.getPath());
+                assertTrue("queued: " + queued, queued > 0);
+                await("the next segment", 60, () -> server.asked.contains("kept5"));
+                Log.i(TAG, what + " segment: left out after " + since(began));
+                FFaudioEngine.Event ended = awaitEnded(handle, 60);
+                Log.i(TAG, what + " segment: ended " + ended.reason + " after " + since(began));
+                assertEquals(what, FFaudioEngine.END_ERROR, ended.reason);
+                assertEquals(what, FFaudioEngine.END_FINISHED, awaitEnded(queued, 20).reason);
+            }
+            // And one that is asked for then starts at once
+            try (Server server = new Server(playlist)) {
+                if (silent) server.hung = "kept3";
+                else server.refused = "kept3";
+                int handle = FFaudioEngine.play(server.url("kept.m3u8"));
+                awaitStarted(handle);
+                await("the fault", 10, () -> server.faultAt != 0);
+                sleep(1500);
+                long began = System.nanoTime();
+                int after = FFaudioEngine.play(next.getPath());
+                awaitStarted(after);
+                Log.i(TAG, what + " segment: next audible after " + since(began));
+                assertTrue(what + ": next waits " + since(began), since(began) < 1);
+                assertEquals(what, FFaudioEngine.END_SKIPPED, awaitEnded(handle, 3).reason);
+                assertEquals(what, FFaudioEngine.END_FINISHED, awaitEnded(after, 10).reason);
+            }
+        }
+    }
+
+    /**
+     * The rest of a segment that breaks off is asked for then, never before: a server that answers no
+     * bounded part, honours ranges only sometimes or never, or says no length for a part costs nothing.
+     */
+    @Test
+    public void aSegmentThatBreaksOffGoesOnWhateverTheServerDoesWithRanges() throws IOException {
+        File plain = extensionless("odd", 12);
+        encrypted(12);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        List<String> lost = new ArrayList<>();
+        for (String kind : new String[] {"no bounded part", "ranges sometimes", "no ranges", "no length"}) {
+            for (String[] cut : new String[][] {{plain.getName(), "odd1"}, {"enc.m3u8", "enc1.ts"}}) {
+                String what = cut[0] + " " + kind;
+                try (Server server = new Server(plain)) {
+                    server.deafToBounded = kind.equals("no bounded part");
+                    server.mixed = kind.equals("ranges sometimes");
+                    server.noAcceptRanges = server.ignoreRange = kind.equals("no ranges");
+                    server.partsWithoutLength = kind.equals("no length");
+                    server.cut = cut[1];
+                    long began = System.nanoTime();
+                    double heard = heard(server, cut[0], FFaudioEngine.END_FINISHED, 40);
+                    if (Math.abs(heard - 12) > 0.5) lost.add(what + " heard " + heard);
+                    assertTrue(what + " waited " + (since(began) - heard), since(began) - heard < 8);
+                    assertTrue(what + " never cut", server.cut == null);
+                } catch (AssertionError failed) {
+                    lost.add(what + ": " + failed.getMessage());
+                }
+            }
+        }
+        assertEquals("[]", lost.toString());
+    }
+
+    /** A silent connection is closed before the rest is asked for: the server may have only that one. */
+    @Test
+    public void aSegmentThatGoesSilentIsHungUpBeforeItsRestIsAskedFor() throws IOException {
+        File plain = extensionless("lone", 12);
+        encrypted(12);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        List<String> lost = new ArrayList<>();
+        for (String[] cut : new String[][] {{plain.getName(), "lone1"}, {"enc.m3u8", "enc1.ts"}}) {
+            try (Server server = new Server(plain)) {
+                server.single = true;
+                server.hung = cut[1];
+                long began = System.nanoTime();
+                double heard = heard(server, cut[0], FFaudioEngine.END_FINISHED, 45);
+                if (Math.abs(heard - 12) > 0.5) lost.add(cut[0] + " heard " + heard);
+                assertTrue(cut[0] + " took " + since(began), since(began) < 30);
+                assertTrue(cut[0] + " never silent", server.hung == null);
+            } catch (AssertionError failed) {
+                lost.add(String.valueOf(failed.getMessage()));
+            }
+        }
+        assertEquals("[]", lost.toString());
+    }
+
+    /** A playlist of one segment, of about a megabyte for 40 seconds. */
+    private File longSegment(String name, int seconds) {
+        File playlist = new File(dir, name + ".m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", String.valueOf(seconds), "-c:a", "libmp3lame", "-b:a", "192k", "-f", "hls",
+                "-hls_time", "60", "-hls_playlist_type", "vod", playlist.getPath());
+        return playlist;
+    }
+
+    /** A server that sends a little of a large segment and then nothing, on every connection. */
+    @Test
+    public void aLargeSegmentThatOnlyEverDribblesIsGivenUpInTime() throws IOException {
+        File playlist = longSegment("large", 40);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(playlist)) {
+            server.dribbled = "large0.ts";
+            server.dribble = 64 * 1024;
+            long began = System.nanoTime();
+            double heard = heard(server, "large.m3u8", FFaudioEngine.END_ERROR, 200);
+            double waited = since(began) - heard;
+            Log.i(TAG, "dribbled segment: waited " + waited + " heard " + heard);
+            assertTrue("heard " + heard, heard < 20);
+            assertTrue("waited " + waited, waited < 50);
+        }
+    }
+
+    /** A segment that never falls silent for long, but brings too little to be heard. */
+    @Test
+    public void aSegmentThatTricklesIsGivenUpInTime() throws IOException {
+        File playlist = longSegment("drip", 40);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(playlist)) {
+            server.trickled = "drip0.ts";
+            long began = System.nanoTime();
+            double heard = heard(server, "drip.m3u8", FFaudioEngine.END_ERROR, 90);
+            double waited = since(began) - heard;
+            Log.i(TAG, "trickled segment: waited " + waited + " heard " + heard);
+            assertTrue("waited " + waited, waited < 45);
+        }
+    }
+
+    /** Slow is not lost: and nor are two stops that are longer than a connection is waited on. */
+    @Test
+    public void aLargeSegmentThatComesSlowlyAndStallsTwiceIsPlayedWhole() throws IOException {
+        File playlist = longSegment("slow", 40);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(playlist)) {
+            server.dribbled = "slow0.ts";
+            server.dribble = 200 * 1024;
+            server.dribbles = 2;
+            server.paceMillis = 200; // about 80 KB a second
+            long began = System.nanoTime();
+            assertEquals(40, heard(server, "slow.m3u8", FFaudioEngine.END_FINISHED, 120), 0.5);
+            Log.i(TAG, "slow segment: took " + since(began));
+            assertEquals(0, server.dribbles);
+        }
+    }
+
+    /**
+     * A decrypted segment that breaks off is read from its start again. At a crawl that reading over
+     * is given up in the segment's own time, and the queued song plays; merely slow, it loses nothing.
+     */
+    @Test
+    public void anEncryptedSegmentThatStartsAgainAtACrawlIsGivenUpInTime() throws IOException {
+        File playlist = encrypted(40, "-c:a", "libmp3lame", "-b:a", "192k", "-hls_time", "60");
+        File next = tone("after.wav", 3);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        for (boolean crawl : new boolean[] {false, true}) {
+            try (Server server = new Server(playlist)) {
+                server.cut = "enc0.ts";
+                server.cutAt = 512 * 1024;
+                server.paceAfterCut = crawl ? 2000 : 200; // about 8 or 80 KB a second
+                long sound = FFaudioEngine.output().soundFrames;
+                long began = System.nanoTime();
+                int handle = FFaudioEngine.play(server.url("enc.m3u8"));
+                awaitStarted(handle);
+                int queued = FFaudioEngine.queue(next.getPath());
+                assertTrue("queued: " + queued, queued > 0);
+                FFaudioEngine.Event ended = awaitEnded(handle, 120);
+                double heard = (double) (FFaudioEngine.output().soundFrames - sound)
+                        / FFaudioEngine.output().sampleRate;
+                double waited = since(began) - heard;
+                Log.i(TAG, "segment read again, crawl " + crawl + ": reason " + ended.reason
+                        + " waited " + waited + " heard " + heard);
+                assertEquals(crawl ? FFaudioEngine.END_ERROR : FFaudioEngine.END_FINISHED,
+                        ended.reason);
+                if (crawl) assertTrue("waited " + waited, waited < 50);
+                else assertEquals(40, heard, 0.5);
+                assertEquals(FFaudioEngine.END_FINISHED, awaitEnded(queued, 20).reason);
+                assertTrue("never cut", server.cut == null);
+            }
+        }
+    }
+
+    /**
+     * While the source opens, the first segment of the stream that plays is waited for: refused for a
+     * moment before it comes, or broken off and then busy. That stream may be a later variant's.
+     */
+    @Test
+    public void aFirstSegmentThatFailsForAMomentWhileTheSourceOpensIsPlayedFromItsStart()
+            throws IOException {
+        File plain = extensionless("start", 12);
+        encrypted(12);
+        File picture = new File(dir, "picture.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "testsrc=duration=12:size=64x64:rate=10",
+                "-c:v", "mpeg2video", "-g", "20", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", picture.getPath());
+        File both = master("both.m3u8", picture.getName(), 500000, plain.getName(), 141000);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        List<String> lost = new ArrayList<>();
+        for (String[] first : new String[][] {{plain.getName(), "start0"}, {"enc.m3u8", "enc0.ts"},
+                {both.getName(), "start0"}}) {
+            for (boolean midway : new boolean[] {false, true}) {
+                String what = first[0] + (midway ? " broken off" : " refused");
+                try (Server server = new Server(plain)) {
+                    if (midway) {
+                        server.cut = first[1];
+                        server.cutAt = 1000;
+                        server.busyAfterCutFor = 6000;
+                    } else {
+                        server.refused = first[1];
+                        server.refusedFor = 2500;
+                    }
+                    long began = System.nanoTime();
+                    double heard = heard(server, first[0], FFaudioEngine.END_FINISHED, 40);
+                    if (Math.abs(heard - 12) > 0.3) lost.add(what + " heard " + heard);
+                    assertTrue(what + " took " + since(began), since(began) < 30);
+                    assertTrue(what + " never failed", server.faultAt != 0);
+                } catch (AssertionError failed) {
+                    lost.add(what + ": " + failed.getMessage());
+                }
+            }
+        }
+        assertEquals("[]", lost.toString());
+    }
+
+    /**
+     * A segment whose rest the server will never give, because it breaks off at the same place every
+     * time without ranges, or can be asked for only once, is lost without a long silence.
+     */
+    @Test
+    public void aServerThatIgnoresRangesIsGivenUpOnQuickly() throws IOException {
+        File plain = extensionless("deaf", 12);
+        File single = new File(dir, "range.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", "12", "-c:a", "aac", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", "-hls_flags", "single_file", single.getPath());
+        File fragments = new File(dir, "frag.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", "12", "-c:a", "aac", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4",
+                "-hls_fmp4_init_filename", "frag.mp4", fragments.getPath());
+        encrypted(12);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        String[][] cuts = {{plain.getName(), "deaf1"}, {"enc.m3u8", "enc1.ts"},
+                {"frag.m3u8", "frag1.m4s"}, {"range.m3u8", "range.ts"}};
+        for (String[] cut : cuts) {
+            for (boolean once : new boolean[] {false, true}) {
+                String what = cut[0] + (once ? " once only" : " no ranges");
+                try (Server server = new Server(plain)) {
+                    server.noAcceptRanges = server.ignoreRange = !once;
+                    server.cutAlways = !once;
+                    server.oneUse = once;
+                    server.cut = cut[1];
+                    long began = System.nanoTime();
+                    double heard = heard(server, cut[0], FFaudioEngine.END_ERROR, 40);
+                    assertTrue(what + " repeated " + heard, heard < 12.3);
+                    assertTrue(what + " waited " + (since(began) - heard), since(began) - heard < 8);
+                    assertTrue(what + " never cut", server.faultAt != 0);
+                }
+            }
+        }
+    }
+
+    /** A server with byte ranges that is unreachable for a while in a segment costs nothing of it. */
+    @Test
+    public void aSegmentGoesOnWhenAServerWithRangesWasUnreachableInIt() throws IOException {
+        File plain = extensionless("away", 12);
+        File single = new File(dir, "range.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", "12", "-c:a", "aac", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", "-hls_flags", "single_file", single.getPath());
+        File fragments = new File(dir, "frag.m3u8");
+        Fixtures.ffmpeg("-y", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                "-t", "12", "-c:a", "aac", "-f", "hls", "-hls_time", "2",
+                "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4",
+                "-hls_fmp4_init_filename", "frag.mp4", fragments.getPath());
+        encrypted(12);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        String[][] cuts = {{plain.getName(), "away1"}, {"enc.m3u8", "enc1.ts"},
+                {"frag.m3u8", "frag1.m4s"}, {"range.m3u8", "range.ts"}};
+        List<String> lost = new ArrayList<>();
+        for (String[] cut : cuts) {
+            try (Server server = new Server(plain)) {
+                server.cut = cut[1];
+                server.goneAfterCutFor = 11_000;
+                long began = System.nanoTime();
+                double heard = heard(server, cut[0], FFaudioEngine.END_FINISHED, 45);
+                if (Math.abs(heard - 12) > 0.5) lost.add(cut[0] + " heard " + heard);
+                assertTrue(cut[0] + " took " + since(began), since(began) < 35);
+                assertTrue("never cut", server.cut == null);
+            } catch (AssertionError failed) {
+                lost.add(String.valueOf(failed.getMessage()));
+            }
+        }
+        assertEquals("[]", lost.toString());
+    }
+
+    /** A segment that is answered with an error for a few seconds is asked for again until it comes. */
+    @Test
+    public void aSegmentThatIsRefusedForAFewSecondsIsNotLost() throws IOException {
+        File plain = extensionless("busy", 12);
+        encrypted(12);
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        List<String> lost = new ArrayList<>();
+        // The last one on a server without byte ranges, where an encrypted segment is tried less.
+        for (String[] refused : new String[][] {{plain.getName(), "busy2"}, {"enc.m3u8", "enc2.ts"},
+                {"enc.m3u8", "enc3.ts", "noRanges"}}) {
+            try (Server server = new Server(plain)) {
+                server.noAcceptRanges = server.ignoreRange = refused.length > 2;
+                server.refused = refused[1];
+                server.refusedFor = 2500;
+                long began = System.nanoTime();
+                double heard = heard(server, refused[0], FFaudioEngine.END_FINISHED, 40);
+                if (Math.abs(heard - 12) > 0.5) lost.add(refused[0] + " heard " + heard);
+                assertTrue(refused[0] + " took " + since(began), since(began) < 25);
+                assertTrue("never refused", server.faultAt != 0);
+            } catch (AssertionError failed) {
+                lost.add(String.valueOf(failed.getMessage()));
+            }
+        }
+        assertEquals("[]", lost.toString());
+    }
+
+    @Test
+    public void aLiveStreamGoesOnAfterADropOnAServerThatIgnoresRanges() throws Exception {
+        File playlist = extensionless("onair", 40);
+        String[] lines = read(playlist).split("\n");
+        List<String> entries = new ArrayList<>();
+        for (int i = 0; i + 1 < lines.length; i++) {
+            if (lines[i].startsWith("#EXTINF")) entries.add(lines[i] + "\n" + lines[i + 1] + "\n");
+        }
+        AtomicBoolean on = new AtomicBoolean(true);
+        long opened = System.nanoTime();
+        IntConsumer publish = newest -> {
+            int from = Math.max(0, newest - 4);
+            StringBuilder window = new StringBuilder("#EXTM3U\n#EXT-X-VERSION:3\n"
+                    + "#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:" + from + "\n");
+            for (int i = from; i <= newest; i++) window.append(entries.get(i));
+            try {
+                File next = write("onair.next", window.toString());
+                assertTrue(next.renameTo(new File(dir, "live.m3u8")));
+            } catch (IOException e) {
+                throw new AssertionError(e);
+            }
+        };
+        publish.accept(4);
+        Thread station = new Thread(() -> {
+            while (on.get()) {
+                publish.accept(Math.min(entries.size() - 1, 4 + (int) (since(opened) / 2)));
+                sleep(200);
+            }
+        });
+        station.start();
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        try (Server server = new Server(playlist)) {
+            server.noAcceptRanges = true;
+            server.ignoreRange = true;
+            server.cut = "onair5";
+            int handle = FFaudioEngine.play(server.url("live.m3u8"));
+            awaitStarted(handle);
+            long began = System.nanoTime();
+            long last = began, sound = FFaudioEngine.output().soundFrames;
+            double silent = 0, longest = 0;
+            while (since(began) < 20) {
+                sleep(100);
+                long now = System.nanoTime(), frames = FFaudioEngine.output().soundFrames;
+                if (frames == sound) {
+                    silent += (now - last) / 1e9;
+                    longest = Math.max(longest, silent);
+                } else {
+                    silent = 0;
+                }
+                sound = frames;
+                last = now;
+            }
+            Log.i(TAG, "live after a drop: longest silence " + longest);
+            assertTrue("never cut", server.cut == null);
+            assertTrue("silent for " + longest, longest < 6);
+            assertNull("still playing", event(FFaudioEngine.EVENT_TRACK_ENDED, handle));
+        } finally {
+            on.set(false);
+            station.join();
+        }
+    }
+
+    /** The engine's own reading of a playlist leaves what FFmpegKit's tools accept as it was. */
+    @Test
+    public void ffmpegKitRefusesAnExtensionlessRemotePlaylistThatTheEnginePlays() throws IOException {
+        File playlist = extensionless("probed", 12);
+        write("probed", read(playlist));
+        String address = "probed";
+        try (Server server = new Server(playlist)) {
+            server.typed = address;
+            MediaInformationSession session = FFprobeKit.getMediaInformationAsync(
+                    server.url(address), done -> {});
+            await("probed", 20, () -> session.getReturnCode() != null);
+            assertFalse(ReturnCode.isSuccess(session.getReturnCode()));
+            assertNull(session.getMediaInformation());
+            start(FFaudioEngine.DEVICE_CHANNELS);
+            assertEquals(12, heard(server, address, FFaudioEngine.END_FINISHED, 30), 0.3);
+            assertEquals("both by the address without .m3u8: " + server.asked,
+                    2, java.util.Collections.frequency(server.asked, "probed"));
         }
     }
 
@@ -2430,6 +3017,8 @@ public class FFaudioPlaybackTest {
         private final File folder;
         /** Where each request's range began. */
         final List<Long> ranges = new java.util.concurrent.CopyOnWriteArrayList<>();
+        /** The names of the files asked for, in order. */
+        final List<String> asked = new java.util.concurrent.CopyOnWriteArrayList<>();
         volatile long stallAfter = -1, pauseAfter = -1, dropAfter = -1, pauseMillis;
         volatile boolean goneAfterDrop, dropped;
         // Responses that do not say how long they are; a station says what it is.
@@ -2449,12 +3038,24 @@ public class FFaudioPlaybackTest {
         /** A file whose first response breaks off halfway, and whether it is gone afterwards. */
         volatile String cut;
         volatile boolean goneAfterCut;
+        /** After that half, connections are refused for this long. */
+        volatile long goneAfterCutFor;
         private volatile String gone;
+        /** A file that breaks off halfway, and whose rest is refused. */
+        volatile String broken;
+        /** Files (a pattern of names) that are answered with an error, or go silent halfway. */
+        volatile String refused, hung;
+        /** If set, refused files are answered again after this long. */
+        volatile long refusedFor;
+        /** When one of these three first acted (nanoTime). */
+        volatile long faultAt;
         /** A file that is answered once with this many bytes. */
         volatile String resized;
         volatile int resizedTo;
         /** Where a request for "moved" is redirected. */
         volatile String redirectTo;
+        /** A playlist that says so in its Content-Type, as its address does not. */
+        volatile String typed;
         /** Range requests are answered with an error. */
         volatile boolean noRanges;
         /** No response says Accept-Ranges; and every request is answered from the start. */
@@ -2463,6 +3064,33 @@ public class FFaudioPlaybackTest {
         volatile boolean partsWithoutLength;
         /** Bytes of a file that are never sent. */
         volatile long holeFrom = -1, holeTo = -1;
+        /** A request for a part with an end gets no answer. */
+        volatile boolean deafToBounded;
+        /** Every other request for a part is answered from the start, the first one too. */
+        volatile boolean mixed;
+        private final java.util.concurrent.atomic.AtomicInteger parts =
+                new java.util.concurrent.atomic.AtomicInteger();
+        /** The cut file breaks off in every answer; or it can be asked for only that once. */
+        volatile boolean cutAlways, oneUse;
+        private volatile String used;
+        /** Where the cut file breaks off, if not halfway; and how long it is busy after that. */
+        volatile int cutAt;
+        /** The pause after each piece of what is asked for once the cut happened. */
+        volatile long paceAfterCut;
+        volatile long busyAfterCutFor;
+        private volatile String busy;
+        private volatile long busySince;
+        /** A file of which an answer brings this many bytes and then nothing, so many times. */
+        volatile String dribbled;
+        volatile int dribble, dribbles = Integer.MAX_VALUE;
+        /** A file that after 64 KB comes a byte every 5 seconds. */
+        volatile String trickled;
+        /** A body comes in pieces with this pause after each. */
+        volatile long paceMillis;
+        /** A hung file hangs once, and is refused while the connection that hangs is still held. */
+        volatile boolean single;
+        private volatile Socket held;
+        private volatile String heldFile;
         private volatile ServerSocket listening;
         private volatile boolean shut;
 
@@ -2512,6 +3140,17 @@ public class FFaudioPlaybackTest {
             return "http://127.0.0.1:" + port + "/" + name;
         }
 
+        private static boolean isHeld(Socket client) {
+            try {
+                client.setSoTimeout(300);
+                return client.getInputStream().read() >= 0;
+            } catch (java.net.SocketTimeoutException silent) {
+                return true;
+            } catch (IOException hungUp) {
+                return false;
+            }
+        }
+
         private void serve(Socket client) {
             try {
                 BufferedReader in = new BufferedReader(new InputStreamReader(
@@ -2527,8 +3166,9 @@ public class FFaudioPlaybackTest {
                     }
                 }
                 ranges.add(from);
-                if (stallAfter == 0) return; // the socket stays open and silent
+                if (stallAfter == 0 || (deafToBounded && to >= 0)) return; // the socket stays open and silent
                 File file = new File(folder, request.split(" ")[1].substring(1));
+                asked.add(file.getName());
                 OutputStream out = client.getOutputStream();
                 boolean lost = dropped && afterDrop > 0
                         && (backAfterMillis == 0 || since(lostAt) * 1000 < backAfterMillis);
@@ -2540,6 +3180,23 @@ public class FFaudioPlaybackTest {
                 }
                 boolean notYet = file.getName().equals(flaky);
                 if (notYet) flaky = null;
+                if ((refused != null && file.getName().matches(refused)
+                                && (refusedFor == 0 || faultAt == 0 || since(faultAt) * 1000 < refusedFor))
+                        || (file.getName().equals(broken) && from > 0)
+                        || (file.getName().equals(busy) && since(busySince) * 1000 < busyAfterCutFor)
+                        || (file.getName().equals(heldFile) && isHeld(held))) {
+                    if (faultAt == 0) faultAt = System.nanoTime();
+                    out.write(("HTTP/1.1 502 Gone\r\nContent-Length: 0\r\n"
+                            + "Connection: close\r\n\r\n").getBytes());
+                    client.close();
+                    return;
+                }
+                if (file.getName().equals(used)) {
+                    out.write(("HTTP/1.1 410 Gone\r\nContent-Length: 0\r\n"
+                            + "Connection: close\r\n\r\n").getBytes());
+                    client.close();
+                    return;
+                }
                 if (notYet || !file.isFile() || file.getName().equals(gone)
                         || (noRanges && from > 0) || (goneAfterDrop && dropped) || lost) {
                     out.write(("HTTP/1.1 " + (lost ? afterDrop : 404)
@@ -2583,7 +3240,7 @@ public class FFaudioPlaybackTest {
                     client.close();
                     return;
                 }
-                if (ignoreRange) {
+                if (ignoreRange || (mixed && from > 0 && parts.getAndIncrement() % 2 == 0)) {
                     from = 0;
                     to = -1;
                 }
@@ -2600,6 +3257,8 @@ public class FFaudioPlaybackTest {
                         || (!noAcceptRanges && to >= 0);
                 out.write(("HTTP/1.1 " + (partial ? "206 Partial Content" : "200 OK")
                         + (noAcceptRanges ? "" : "\r\nAccept-Ranges: bytes")
+                        + (file.getName().equals(typed)
+                                ? "\r\nContent-Type: application/vnd.apple.mpegurl" : "")
                         + "\r\nContent-Length: " + (end - start)
                         + (partial ? "\r\nContent-Range: bytes " + start + "-" + (end - 1)
                                 + "/" + body.length : "")
@@ -2608,10 +3267,37 @@ public class FFaudioPlaybackTest {
                 boolean stall = stallAfter > 0 && !(stallOnce && ranges.size() > 1);
                 if (stall) end = (int) Math.min(end, stallAfter);
                 if (dropAfter > 0 && !dropped) end = (int) Math.min(end, dropAfter);
+                boolean down = false;
                 if (file.getName().equals(cut)) {
+                    faultAt = System.nanoTime();
                     if (goneAfterCut) gone = cut;
+                    if (oneUse) used = cut;
+                    if (busyAfterCutFor > 0) {
+                        busySince = System.nanoTime();
+                        busy = cut;
+                    }
+                    end = start + (cutAt > 0 ? Math.min(cutAt, end - start) : (end - start) / 2);
+                    if (!cutAlways) cut = null;
+                    down = goneAfterCutFor > 0;
+                }
+                if (file.getName().equals(broken)) {
+                    if (faultAt == 0) faultAt = System.nanoTime();
                     end = start + (end - start) / 2;
-                    cut = null;
+                }
+                if (file.getName().equals(hung)) {
+                    faultAt = System.nanoTime();
+                    end = start + (end - start) / 2;
+                    stall = true;
+                    if (single) {
+                        held = client;
+                        heldFile = hung;
+                        hung = null;
+                    }
+                }
+                if (file.getName().equals(dribbled) && dribbles > 0 && end - start > dribble) {
+                    dribbles--;
+                    end = start + dribble;
+                    stall = true;
                 }
                 if (pauseAfter > 0 && start < pauseAfter && pauseAfter < end) {
                     out.write(body, start, (int) pauseAfter - start);
@@ -2619,8 +3305,28 @@ public class FFaudioPlaybackTest {
                     sleep(pauseMillis);
                     start = (int) pauseAfter;
                 }
-                if (end > start) out.write(body, start, end - start);
+                if (down) {
+                    backAfterMillis = goneAfterCutFor;
+                    goAway();
+                }
+                if (file.getName().equals(trickled) && end - start > 64 * 1024) {
+                    out.write(body, start, 64 * 1024);
+                    out.flush();
+                    for (start += 64 * 1024; start < end && !shut; start++) {
+                        sleep(5000);
+                        out.write(body[start]);
+                        out.flush();
+                    }
+                    return;
+                }
+                int piece = paceMillis > 0 ? 16 * 1024 : end - start;
+                for (; end > start; start += piece) {
+                    out.write(body, start, Math.min(piece, end - start));
+                    out.flush();
+                    if (paceMillis > 0) sleep(paceMillis);
+                }
                 out.flush();
+                if (paceAfterCut > 0 && cut == null) paceMillis = paceAfterCut;
                 if (stall) return;
                 boolean first = dropAfter > 0 && !dropped;
                 if (first) {

@@ -238,6 +238,8 @@ internal fun nativeMetadataEditHandled(response: String): Boolean {
 
 internal fun NativeDownloadFinalizer.embedBasicMetadata(context: Context, path: String, input: NativeDownloadFinalizer.FinalizeInput, format: String) {
     if (!input.request.optBoolean("embed_metadata", false)) return
+    val dolbyNamed = hasDolbyExtension(path)
+    if (dolbyNamed && !isMP4ContainerFile(path)) return
     val excluded = input.request.optJSONArray("excluded_download_tags")
     val tags = NativeFinalizationPolicy.DownloadTagSelection(
         List(excluded?.length() ?: 0) { excluded?.optString(it).orEmpty() },
@@ -332,13 +334,19 @@ internal fun NativeDownloadFinalizer.embedBasicMetadata(context: Context, path: 
             val response = createCoreBackend(context).editFileMetadata(path, fields.toString())
             nativeMetadataEditHandled(response)
         } catch (e: Exception) {
+            // Tags are optional, and FFmpeg would replace the MP4 with a raw
+            // stream under this name.
+            if (dolbyNamed) {
+                Log.w(TAG, "Native tag embed failed under a Dolby name; keeping the file: ${e.message}")
+                return
+            }
             if (format == "flac") throw e
             Log.w(TAG, "Native tag embed failed for $format: ${e.message}; falling back to ffmpeg")
             false
         } finally {
             nativeCover?.delete()
         }
-        if (handledNatively) return
+        if (handledNatively || dolbyNamed) return
     }
 
     val ext = normalizeExt(File(path).extension).ifBlank { ".tmp" }

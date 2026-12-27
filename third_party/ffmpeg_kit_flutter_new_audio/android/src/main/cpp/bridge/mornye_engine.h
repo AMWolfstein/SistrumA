@@ -166,6 +166,8 @@ ME_API void me_decoder_close(me_decoder_t *decoder);
 ME_API void me_debug_refuse_output(int refuse);
 /* Test hook: closes the stream as a lost device would; the control thread opens a new one. */
 ME_API int me_debug_disconnect(void);
+/* Test hook: 1 when the lock the audio callback waits for lends its priority to its holder. */
+ME_API int me_debug_priority_inheritance(void);
 
 #ifdef __cplusplus
 }

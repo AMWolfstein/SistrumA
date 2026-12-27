@@ -4,6 +4,7 @@
 mod comments;
 mod containers;
 mod file;
+mod held;
 mod id3;
 mod library;
 mod mp4;
@@ -12,6 +13,7 @@ mod write;
 use crate::text::utf8;
 pub(crate) use containers::{ogg_packets, ogg_stream_is_opus};
 pub use file::{file_metadata_extension, read_file_metadata, read_file_metadata_with_cover};
+use held::dolby_named_container;
 pub(crate) use id3::v2_tag_length;
 pub use library::{
     library_extension, library_id, library_metadata, read_library_metadata,
@@ -74,48 +76,6 @@ fn read_container_format<'a>(
         .seek(SeekFrom::Start(0))
         .map_err(|error| error.to_string())?;
     Ok(container)
-}
-
-/// What a file under a Dolby name holds, told by its first bytes; the name
-/// itself when nothing can be told.
-fn dolby_named_container<'a>(
-    reader: &mut (impl Read + Seek),
-    header: &[u8],
-    format: &'a str,
-) -> Result<&'a str, String> {
-    if format == "ac4"
-        && header.len() >= 8
-        && matches!(
-            &header[4..8],
-            b"ftyp" | b"moov" | b"mdat" | b"free" | b"skip" | b"wide"
-        )
-    {
-        return Ok("m4a");
-    }
-    let mut start = [0; 6];
-    let offset = id3::v2_tag_length(header).unwrap_or(0);
-    let length = read_prefix(reader, offset, &mut start)?;
-    let start = &start[..length];
-    // The stream version (bsid) tells AC-3 from E-AC-3.
-    if length == 6 && start.starts_with(&[0x0b, 0x77]) {
-        match start[5] >> 3 {
-            0..=10 => return Ok("raw_ac3"),
-            11..=16 => return Ok("raw_eac3"),
-            _ => {}
-        }
-    }
-    if format != "ac4" {
-        return Ok(format);
-    }
-    Ok(if start.starts_with(b"fLaC") {
-        "flac"
-    } else if crate::media::is_adts_frame(start) {
-        "adts"
-    } else if length >= 2 && start[0] == 0xff && start[1] & 0xe6 == 0xe2 {
-        "mp3"
-    } else {
-        format
-    })
 }
 
 /// The format a Library row stores for a file named with `extension`. A .ac4

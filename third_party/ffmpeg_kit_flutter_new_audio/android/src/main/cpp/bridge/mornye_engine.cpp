@@ -19,6 +19,9 @@ extern "C" {
 
 #include <android/log.h>
 
+// ffaudio's threads.h, which is not one of its public headers
+extern "C" bool ffa_priority_inheritance_active(void);
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -596,6 +599,8 @@ int me_init(int channels) {
     au_set_source_layout(channels == ME_CHANNELS_DEVICE ? 8 : 0);
     result = au_init("Mornye", nullptr, nullptr);
     if (result != AU_OK) return result;
+    __android_log_print(ANDROID_LOG_INFO, "MornyeEngine", "render lock priority inheritance: %d",
+                        me_debug_priority_inheritance());
     offline = channels == ME_OFFLINE;
     if (!offline && !output().start(channels)) {
         output().stop();
@@ -912,6 +917,8 @@ void me_debug_refuse_output(int refuse) { refuseOutput = refuse != 0; }
 void debugRefuseAbove(int channels) { refuseAbove = channels; }
 
 int me_debug_ffmpeg_log_level(void) { return av_log_get_level(); }
+
+int me_debug_priority_inheritance(void) { return ffa_priority_inheritance_active() ? 1 : 0; }
 
 int me_debug_disconnect(void) {
     return withPlayer([] {

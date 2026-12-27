@@ -693,6 +693,95 @@ fn mp4(codec: &[u8; 4]) -> Vec<u8> {
     .concat()
 }
 
+/// The full metadata read accepts whatever a scan accepts under a Dolby name,
+/// and reports the container its bytes show.
+#[test]
+fn full_reads_of_dolby_names_report_what_the_file_holds() {
+    let read = |data: &[u8], path: &str, hint: &str| {
+        read_file_metadata(&mut Cursor::new(data.to_vec()), path, hint, &|| Ok(()))
+    };
+    let title = ["TITLE=Held".to_string()];
+    for (name, data, format, codec, sample_rate) in [
+        ("flac", flac(&title), "flac", "flac", 44_100),
+        ("adts", adts(431), "aac", "aac", 44_100),
+        ("mp4", mp4(b"mp4a"), "m4a", "aac", 48_000),
+        ("ac-4 in mp4", mp4(b"ac-4"), "ac4", "ac4", 48_000),
+        ("ac-3", ac3(8), "ac3", "ac3", 0),
+        ("e-ac-3", ac3(16), "eac3", "eac3", 0),
+    ] {
+        for suffix in ["ac4", "AC3", "ec3", "eac3"] {
+            let path = format!("/music/Song.{suffix}");
+            let hint = format!("Song.{suffix}");
+            // By path, and by descriptor with the name as the only hint.
+            for (path, hint) in [(path.as_str(), ""), ("/proc/self/fd/42", hint.as_str())] {
+                let metadata = read(&data, path, hint)
+                    .unwrap_or_else(|error| panic!("{name} as {suffix}: {error}"));
+                assert_eq!(metadata["format"], format, "{name} {suffix}: {metadata}");
+                assert_eq!(metadata["audio_codec"], codec, "{name} {suffix}");
+                assert_eq!(
+                    metadata["sample_rate"].as_i64().unwrap_or(0),
+                    sample_rate,
+                    "{name} {suffix}"
+                );
+            }
+        }
+    }
+    let tagged = read(&flac(&title), "/music/Song.ac4", "").unwrap();
+    assert_eq!(tagged["title"], "Held");
+    // A scan reads its tags too; the row keeps the name's format.
+    let scanned = scan(&flac(&title), "Song.ac3");
+    assert_readable(&scanned);
+    assert_eq!(scanned["format"], "ac3");
+    assert_eq!(scanned["trackName"], "Held");
+    for suffix in ["ac4", "ac3", "ec3", "eac3"] {
+        // An MP4 row carries its codec, which is not a container to write.
+        let scanned = scan(&mp4(b"Opus"), &format!("Song.{suffix}"));
+        assert_eq!(scanned["format"], "opus", "{suffix}: {scanned}");
+        let path = format!("/music/Song.{suffix}");
+        for data in [b"not audio at all".to_vec(), ac4_frame(0x40, false)] {
+            let error = read(&data, &path, "").unwrap_err();
+            assert!(error.starts_with("unsupported file format"), "{error}");
+        }
+    }
+}
+
+/// A box type is only a codec inside an audio track's sample description.
+#[test]
+fn ac4_boxes_outside_an_audio_sample_description_do_not_mark_the_file() {
+    let entry = mp4_box(b"ac-4", &[0; 28]);
+    let stsd = mp4_box(b"stsd", &[&b"\0\0\0\0\0\0\0\x01"[..], &entry].concat());
+    let table = mp4_box(b"minf", &mp4_box(b"stbl", &stsd));
+    let video = mp4_box(
+        b"trak",
+        &mp4_box(
+            b"mdia",
+            &[
+                mp4_box(b"hdlr", b"\0\0\0\0\0\0\0\0vide\0\0\0\0\0\0\0\0\0\0\0\0\0"),
+                table.clone(),
+            ]
+            .concat(),
+        ),
+    );
+    let ftyp = mp4_box(b"ftyp", b"M4A \0\0\0\0");
+    let movie = mp4_boxes(b"mp4a", "note");
+    // Each stray box sits in front of the movie's own supported audio track.
+    for (name, stray) in [
+        ("directly under moov", entry.clone()),
+        ("in a track without media", mp4_box(b"trak", &entry)),
+        ("in a sample table outside any track", table.clone()),
+        ("in a video track's sample description", video),
+    ] {
+        let data = [
+            ftyp.clone(),
+            mp4_box(b"moov", &[stray.as_slice(), &movie[8..]].concat()),
+            mp4_box(b"mdat", &[0; 4_000]),
+        ]
+        .concat();
+        let metadata = scan(&data, "Artist - Title.m4a");
+        assert_ne!(metadata["format"], "ac4", "{name}: {metadata}");
+    }
+}
+
 /// A raw AC-4 sync frame: AC41 adds a CRC, and 0xffff announces a 24-bit size.
 fn ac4_frame(sync: u8, extended: bool) -> Vec<u8> {
     let size = 100_usize;

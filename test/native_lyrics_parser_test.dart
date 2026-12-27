@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -61,6 +62,47 @@ String _ttml(int chars) {
   }
   out.write('</body></tt>');
   return out.toString();
+}
+
+/// The calling thread and the CPU time it has used, in microseconds. Unlike a
+/// stopwatch this does not count the time the suite's other files hold the
+/// processors, which alone put a 2 ms parse over 16 ms. Away from Linux, the
+/// wall clock.
+({int thread, int microseconds}) Function() _threadClock() {
+  if (!Platform.isLinux) {
+    final watch = Stopwatch()..start();
+    return () => (thread: 0, microseconds: watch.elapsedMicroseconds);
+  }
+  final libc = DynamicLibrary.process();
+  // A struct timespec: two 64-bit words.
+  final time = libc
+      .lookupFunction<
+        Pointer<Int64> Function(IntPtr),
+        Pointer<Int64> Function(int)
+      >('malloc')(16);
+  addTearDown(
+    () =>
+        libc.lookupFunction<
+          Void Function(Pointer<Int64>),
+          void Function(Pointer<Int64>)
+        >('free')(time),
+  );
+  final read = libc
+      .lookupFunction<
+        Int32 Function(Int32, Pointer<Int64>),
+        int Function(int, Pointer<Int64>)
+      >('clock_gettime');
+  final thread = libc.lookupFunction<Int32 Function(), int Function()>(
+    'gettid',
+  );
+  const threadCpuTime = 3;
+  return () {
+    expect(read(threadCpuTime, time), 0);
+    return (
+      thread: thread(),
+      microseconds: time[0] * 1000000 + time[1] ~/ 1000,
+    );
+  };
 }
 
 void main() {
@@ -185,12 +227,17 @@ void main() {
   test('lyrics at the inline limit parse well within a frame', () async {
     final raw = _ttml(LyricsParser.inlineNativeParseChars);
     answerWith(LyricsParser.parse(raw));
+    final clock = _threadClock();
     final times = <int>[];
-    for (var i = 0; i < 9; i++) {
-      final watch = Stopwatch()..start();
+    for (var i = 0; times.length < 9 && i < 90; i++) {
+      final start = clock();
       await LyricsParser.parseAsyncNative(raw);
-      times.add(watch.elapsedMicroseconds);
+      final end = clock();
+      // Two threads' times do not subtract.
+      if (end.thread != start.thread) continue;
+      times.add(end.microseconds - start.microseconds);
     }
+    expect(times, hasLength(9));
     times.sort();
     // About 2 ms here, most of it the JSON decode the bridge always does
     // inline at this size; encoding and rebuilding take about 0.4 ms.

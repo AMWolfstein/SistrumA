@@ -1,0 +1,87 @@
+--- a/lib/globals.h
++++ b/lib/globals.h
+@@ -360,6 +360,7 @@
+     bool active;
+     int64_t pos;                // frames into the fade
+     int64_t len;                // total frames
++    double speed;               // end crossfade: the speed it was planned at, -1 = follows the position (0 = wall clock)
+     FadeCurve curve;
+ } FadeState;
+ 
+--- a/lib/mixer.c
++++ b/lib/mixer.c
+@@ -171,6 +171,7 @@
+         m->out_fade.active = true;
+         m->out_fade.pos = start;
+         m->out_fade.len = len;
++        m->out_fade.speed = 0; // Mornye
+         m->out_fade.curve = *curve;
+     }
+ 
+@@ -183,6 +184,7 @@
+         m->in_fade.active = true;
+         m->in_fade.pos = 0;
+         m->in_fade.len = len;
++        m->in_fade.speed = 0; // Mornye
+         m->in_fade.curve = *curve;
+     }
+     return true;
+@@ -266,8 +268,11 @@
+     if (!track_has_audio(m->next, m->rate, m->channels)) return; // not decoded yet: next chunk (or end gapless)
+ 
+     TrackState *cur = m->current;
+-    if (mixer_start_transition(ap, cur, m->next, remaining, curve)) // ends exactly when the current track does
++    if (mixer_start_transition(ap, cur, m->next, remaining, curve)) { // ends exactly when the current track does
+         cur->fade_reason = END_NATURAL;
++        // Mornye: and still does when the speed changes under it (follow_end())
++        m->out_fade.speed = m->in_fade.speed = cur->play_speed > 0 ? cur->play_speed : 1.0;
++    }
+ }
+ 
+ //+-----------------------------------------------------+
+@@ -374,6 +379,20 @@
+     return got;
+ }
+ 
++// Mornye: an end crossfade ends where the outgoing track does, a fixed place in it. Once that track's speed has changed
++// during the fade, what is left of the fade is what is left of the track by its position, so it takes more or fewer
++// output frames; the gains go on from where they are. `ahead`: frames of this block already read from the track and not
++// yet counted into the fade.
++static void follow_end(const Mixer *m, FadeState *f, const TrackState *t, const int ahead) {
++    if (!f->active || f->speed == 0 || f->speed == t->play_speed) return;
++    const double end = track_end(t), done = (double)f->pos / (double)f->len;
++    if (end < 0 || done >= 1) return;
++    f->speed = -1; // the speed it was planned at no longer counts
++    const int64_t left = FFMAX(1, llround((end - t->position) / t->play_speed * m->rate) + ahead);
++    f->len = FFMAX(left, llround((double)left / (1 - done)));
++    f->pos = f->len - left;
++}
++
+ // Returns the frames the fading-out track produced
+ static int render_outgoing(AudioPlayer *ap, const int frames) {
+     CHAOS_RT("render_outgoing");
+@@ -388,6 +407,8 @@
+     // The fade copy runs a million times slower, so its gain stays put within the block without a step.
+     const bool hold = m->current && !track_ready(m->current, m->rate, m->channels);
+     if (hold) {
++        follow_end(m, &m->out_fade, t, 0); // Mornye: both fades, so that they end together
++        follow_end(m, &m->in_fade, t, 0);
+         FadeState held = m->out_fade;
+         held.pos *= FADE_HOLD_SCALE;
+         held.len *= FADE_HOLD_SCALE;
+@@ -400,9 +421,13 @@
+         }
+         return got;
+     }
+-    const int64_t left = m->out_fade.len - m->out_fade.pos;
+-    const int want = (int)FFMIN((int64_t)frames, FFMAX(0, left));
++    // Mornye: an end crossfade reads the whole block, also past its planned end: a speed change shows with the samples,
++    // and only then is it known how much of the track is left (follow_end()). The track ends by itself.
++    const int want = m->out_fade.speed != 0
++            ? frames : (int)FFMIN((int64_t)frames, FFMAX(0, m->out_fade.len - m->out_fade.pos));
+     const int got = want > 0 ? pull(m, t, want, &eos, &looped) : 0;
++    follow_end(m, &m->out_fade, t, got); // Mornye: both fades, so that they end together
++    follow_end(m, &m->in_fade, t, got);
+     add_voice(m, t, m->mix_buf, m->voice_buf, got, m->channels, &m->out_fade, true);
+     m->out_fade.pos += got;
+ 

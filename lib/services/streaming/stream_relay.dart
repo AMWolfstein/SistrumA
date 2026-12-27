@@ -157,8 +157,10 @@ class StreamRelay {
   }
 
   static String? _extensionOf(Uri url) {
-    final segments = url.pathSegments;
-    final name = segments.isEmpty ? '' : segments.last.toLowerCase();
+    // Not decoded: pathSegments throws for a name in another charset.
+    final name = url.path
+        .substring(url.path.lastIndexOf('/') + 1)
+        .toLowerCase();
     final dot = name.lastIndexOf('.');
     final extension = dot < 0 ? '' : name.substring(dot + 1);
     return RegExp(r'^[a-z0-9]{1,5}$').hasMatch(extension) ? extension : null;
@@ -403,6 +405,11 @@ class StreamRelay {
   /// breaks off, it is asked again and continued where it stopped. The engine
   /// can not be told that the second answer broke off too.
   ///
+  /// A reply that states no total size (`bytes 0-199/*`) goes on as it is: the
+  /// engine asks for what follows until the server says there is nothing. A
+  /// held segment asked from its start is asked for without a range, so that
+  /// all of it comes; FFmpeg can not tell a part of it that breaks off.
+  ///
   /// The engine asks for part of a segment to go on after a drop. From a server
   /// that answers with all of it, the part is cut out here. While no length is
   /// known, the answer names no last byte and `*` for the length, as
@@ -422,6 +429,11 @@ class StreamRelay {
       for (final name in const [HttpHeaders.rangeHeader, 'if-range']) {
         final value = request.headers.value(name);
         if (value != null) headers[name] = value;
+      }
+      if (held && headers[HttpHeaders.rangeHeader] == 'bytes=0-') {
+        headers
+          ..remove(HttpHeaders.rangeHeader)
+          ..remove('if-range');
       }
       Future<OpenHttpResponse?> send() async {
         try {
@@ -529,6 +541,20 @@ class StreamRelay {
       ]) {
         final value = upstream.headers[name];
         if (value != null) out.headers.set(name, value);
+      }
+      // The engine takes the end of a reply without a length for the end of
+      // the source, unless the reply says it has ranges.
+      if (upstream.contentLength == null &&
+          upstream.statusCode != HttpStatus.partialContent) {
+        out.headers.removeAll(HttpHeaders.acceptRangesHeader);
+      }
+      // A station opened as a file: FFmpeg asks it again only when the answer
+      // says it is one. A header value may hold nothing but ASCII.
+      if (session is _FileSession) {
+        for (final MapEntry(:key, :value) in upstream.headers.entries) {
+          if (!key.startsWith('icy-')) continue;
+          out.headers.set(key, value.replaceAll(RegExp(r'[^ -~\t]'), '?'));
+        }
       }
       var length = whole ? head.length : upstream.contentLength;
       // What of the upstream body is not for the engine.
@@ -660,6 +686,11 @@ class StreamRelay {
       return _pass(request, session, remote);
     }
     try {
+      // The session's own playlist: the others were checked when listed.
+      if (_tooLong(remote)) {
+        out.statusCode = HttpStatus.requestEntityTooLarge;
+        return;
+      }
       final body = await _http.fetch(
         remote,
         maxBytes: 4 << 20,
@@ -667,19 +698,20 @@ class StreamRelay {
       );
       final port = (await _server!).port;
       final added = <int>{};
-      var tooMany = false;
+      var refused = false;
       var held = false;
       var text = '';
       try {
         text = rewriteHlsPlaylist(body.text, body.finalUrl, (target, playlist) {
-          if (tooMany) return '';
+          refused = refused || _tooLong(target);
+          if (refused) return '';
           final id = session.register(target, playlist);
           added.add(id);
-          tooMany = added.length >= maxHlsResources;
+          refused = added.length >= maxHlsResources;
           final extension = playlist ? 'm3u8' : _extensionOf(target) ?? 'bin';
           return _address(port, session, '$id.$extension').toString();
         });
-        held = !tooMany && session.keep(id, added);
+        held = !refused && session.keep(id, added);
       } finally {
         // Also when a bad address stops the rewriting part way.
         if (!held) session.drop(id, added);
@@ -704,6 +736,10 @@ class StreamRelay {
       } catch (_) {}
     }
   }
+
+  /// The relay keeps what a playlist names, so an address is bounded at the
+  /// length FFmpeg itself takes.
+  static bool _tooLong(Uri url) => url.toString().length > 4096;
 
   /// Rewrites every address in an HLS playlist [text] fetched from [base]:
   /// entry lines and `URI="..."` attributes. [local] gets each absolute
@@ -856,36 +892,30 @@ class _HlsSession extends _Session {
 
   /// Takes [named] as what [playlist] names now. A live playlist adds
   /// segments all the time, so past the limit the oldest addresses that no
-  /// playlist names are forgotten (never the root). False when those named
-  /// are more than the limit by themselves, or all the lists of names more
-  /// than twice it.
+  /// playlist names are forgotten (never the root). False, and nothing is
+  /// forgotten, when those named are more than the limit by themselves, or
+  /// all the lists of names more than twice it.
   bool keep(int playlist, Set<int> named) {
-    final before = _named[playlist];
-    _named[playlist] = named;
+    final lists = {..._named, playlist: named};
     // Playlists that share addresses name far more than there are: each list
     // is held, so they are bounded together too.
-    if (_named.values.fold(0, (sum, ids) => sum + ids.length) <= 2 * limit) {
-      var excess = resources.length - limit;
-      if (excess <= 0) return true;
-      final needed = <int>{
-        0,
-        playlist,
-        for (final ids in _named.values) ...ids,
-      };
+    if (lists.values.fold(0, (sum, ids) => sum + ids.length) > 2 * limit) {
+      return false;
+    }
+    var excess = resources.length - limit;
+    if (excess > 0) {
+      final needed = <int>{0, playlist, for (final ids in lists.values) ...ids};
+      // Refused before anything is forgotten: the last answers stay whole.
+      if (needed.length > limit) return false;
       for (final id in resources.keys.toList()) {
         if (excess <= 0) break;
         if (needed.contains(id)) continue;
         _forget(id);
         excess--;
       }
-      if (excess <= 0) return true;
     }
-    if (before == null) {
-      _named.remove(playlist);
-    } else {
-      _named[playlist] = before;
-    }
-    return false;
+    _named[playlist] = named;
+    return true;
   }
 
   /// Forgets what an answer of [playlist] that is not given registered, but

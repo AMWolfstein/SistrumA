@@ -1252,6 +1252,196 @@ void main() {
     }
   });
 
+  group('a part whose total size is not told', () {
+    final body = List.generate(200, (i) => i);
+
+    /// The relayed address of one segment, or of a file, whose server answers
+    /// every range with `bytes a-b/*`, at most [cap] bytes of it, and a request
+    /// without one with all of it. [asked] gets the range of every request for
+    /// it, `null` without one. A request past the first part gets [next]
+    /// instead, or nothing when that is empty.
+    Future<Uri> unsized({
+      required List<String?> asked,
+      bool file = false,
+      int cap = 200,
+      bool drop = false,
+      String? next,
+    }) async {
+      var open = 0;
+      final server = await raw((socket, request, index, gone) async {
+        if (request.startsWith('GET /list.m3u8')) {
+          const playlist = '#EXTM3U\n#EXTINF:4,\nseg.ts\n';
+          socket.write(
+            'HTTP/1.1 200 OK\r\nContent-Length: ${playlist.length}\r\n'
+            'Connection: close\r\n\r\n$playlist',
+          );
+          return socket.close();
+        }
+        final range = RegExp(
+          r'range: bytes=(\d+)-(\d*)',
+          caseSensitive: false,
+        ).firstMatch(request);
+        asked.add(range == null ? null : '${range[1]}-${range[2]}');
+        // A server that serves one connection at a time.
+        unawaited(gone.then((_) => open--));
+        if (++open > 1) {
+          socket.write(
+            'HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n'
+            'Connection: close\r\n\r\n',
+          );
+          return socket.close();
+        }
+        final from = range == null ? 0 : int.parse(range[1]!);
+        if (next != null && asked.length > 1) {
+          if (next.isEmpty) return;
+          socket.write(next);
+          return socket.close();
+        }
+        var to = range == null || range[2]!.isEmpty
+            ? body.length - 1
+            : min(int.parse(range[2]!), body.length - 1);
+        if (range != null) to = min(to, from + cap - 1);
+        final part = body.sublist(from, to + 1);
+        final head = range == null
+            ? '200 OK\r\nAccept-Ranges: bytes'
+            : '206 Partial Content\r\nContent-Range: bytes $from-$to/*';
+        socket.write(
+          'HTTP/1.1 $head\r\nContent-Length: ${part.length}\r\n'
+          'Connection: close\r\n\r\n',
+        );
+        socket.add(drop ? part.sublist(0, part.length ~/ 2) : part);
+        await socket.flush();
+        if (drop) return socket.destroy();
+        await socket.close();
+      });
+      if (file) return relay.openFile('file', local(server.port, '/a.mp3'));
+      final list = await relay.openHls(
+        'seg ${server.port}',
+        local(server.port, '/list.m3u8'),
+      );
+      final text = utf8.decode(await take(await fetch(list), 1 << 16));
+      return Uri.parse(
+        text.split('\n').firstWhere((line) => line.startsWith('http')),
+      );
+    }
+
+    // The engine asks for what follows by itself; FFmpeg ends at the 416.
+    for (final (kind, next) in [
+      ('a server that stays silent about what follows', ''),
+      (
+        'a server that refuses the next range',
+        'HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n'
+            'Connection: close\r\n\r\n',
+      ),
+    ]) {
+      test('of a file goes on at once as it is, from $kind', () async {
+        final asked = <String?>[];
+        final url = await unsized(
+          asked: asked,
+          file: true,
+          cap: 100,
+          next: next,
+        );
+        final waited = Stopwatch()..start();
+        final response = await fetch(url, headers: {'range': 'bytes=0-'});
+        expect(response.statusCode, HttpStatus.partialContent);
+        expect(response.headers.value('content-range'), 'bytes 0-99/*');
+        expect(response.contentLength, 100);
+        expect(await take(response, 1000), body.sublist(0, 100));
+        expect(waited.elapsed, lessThan(const Duration(seconds: 1)));
+        expect(asked, ['0-']);
+      });
+    }
+
+    test('of a segment from its start is asked for as all of it', () async {
+      final asked = <String?>[];
+      final url = await unsized(asked: asked, cap: 100);
+      final response = await fetch(url, headers: {'range': 'bytes=0-'});
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.contentLength, 200);
+      expect(await take(response, 1000), body);
+      expect(asked, [null]);
+    });
+
+    test('of a byte range of a segment goes on as it is', () async {
+      final asked = <String?>[];
+      final url = await unsized(asked: asked);
+      final response = await fetch(url, headers: {'range': 'bytes=50-149'});
+      expect(response.statusCode, HttpStatus.partialContent);
+      expect(response.headers.value('content-range'), 'bytes 50-149/*');
+      expect(await take(response, 1000), body.sublist(50, 150));
+      expect(asked, ['50-149']);
+    });
+
+    test('that breaks off reaches the engine short', () async {
+      final asked = <String?>[];
+      final url = await unsized(asked: asked, file: true, drop: true);
+      final response = await fetch(url, headers: {'range': 'bytes=0-'});
+      expect(response.contentLength, 200);
+      final got = <int>[];
+      try {
+        await response.forEach(got.addAll);
+      } on HttpException {
+        // Closed before the length it named.
+      }
+      expect(got, body.sublist(0, 100));
+    });
+
+    // A size the server did not state is never made up from its refusals.
+    test('leaves a refusal as it came', () async {
+      final asked = <String?>[];
+      final url = await unsized(
+        asked: asked,
+        file: true,
+        next:
+            'HTTP/1.1 416 Range Not Satisfiable\r\n'
+            'Content-Range: bytes */200\r\nContent-Length: 0\r\n'
+            'Connection: close\r\n\r\n',
+      );
+      await take(await fetch(url, headers: {'range': 'bytes=0-99'}), 1000);
+      final refused = await fetch(url, headers: {'range': 'bytes=100-100'});
+      expect(refused.statusCode, HttpStatus.requestedRangeNotSatisfiable);
+      expect(refused.headers.value('content-range'), 'bytes */200');
+    });
+  });
+
+  // FFmpeg takes the end of a reply without a length for the end of the
+  // source only when the reply does not say it has ranges.
+  test('a reply without a length is not said to have ranges', () async {
+    final server = await raw((socket, request, index, gone) async {
+      socket.write(
+        'HTTP/1.1 200 OK\r\nAccept-Ranges: bytes\r\n'
+        'Connection: close\r\n\r\nsound',
+      );
+      await socket.close();
+    });
+    final url = await relay.openFile('file', local(server.port, '/a.mp3'));
+    final response = await fetch(url);
+    expect(response.headers.value('accept-ranges'), isNull);
+    expect(await take(response, 100), utf8.encode('sound'));
+  });
+
+  test('a file session keeps the headers that mark a station', () async {
+    final server = await raw((socket, request, index, gone) async {
+      socket.add(
+        latin1.encode(
+          'ICY 200 OK\r\nicy-name: Test FM\r\nicy-br: 128\r\n'
+          'icy-genre: Caf\u00e9\r\n'
+          'content-type: audio/mpeg\r\nset-cookie: a=b\r\n\r\nsound',
+        ),
+      );
+      await socket.close();
+    });
+    final response = await fetch(
+      await relay.openFile('file', local(server.port, '/station')),
+    );
+    expect(response.headers.value('icy-name'), 'Test FM');
+    expect(response.headers.value('icy-br'), '128');
+    expect(response.headers.value('icy-genre'), 'Caf?');
+    expect(response.headers.value('set-cookie'), isNull);
+    expect(utf8.decode(await take(response, 100)), 'sound');
+  });
+
   test('rewrites playlists and keeps tags without addresses', () {
     final seen = <(Uri, bool)>[];
     final text = StreamRelay.rewriteHlsPlaylist(

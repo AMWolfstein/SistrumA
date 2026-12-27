@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/models/automix_options.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/services/automix_analysis.dart';
 import 'package:mornye/services/automix_status.dart';
+import 'package:mornye/services/cast_output.dart';
 import 'package:mornye/services/music_player_service.dart';
 import 'package:mornye/services/song_tempo_store.dart';
 
@@ -133,9 +135,11 @@ Future<void> _playerWith(
   PlaybackDependencies dependencies, {
   bool autoMix = false,
   bool gapless = false,
+  CastOutput? castOutput,
 }) async {
   await handler.dispose();
   handler = MusicPlayerHandler(
+    castOutput: castOutput,
     runtime: MusicPlayerRuntime(
       settings: musicPlayerRuntime.settings.copyWith(
         autoMix: autoMix,
@@ -699,6 +703,53 @@ void main() {
       expect(engine.queued, 0);
       expect(analyzer.calls, isEmpty);
     });
+
+    fakeTimeTest(
+      'a Cast receiver gets the songs one after the other',
+      () async {
+        const channel = MethodChannel('transitions-cast-test');
+        native.messenger.setMockMethodCallHandler(
+          channel,
+          (call) async => call.method == 'state' ? {'connected': false} : null,
+        );
+        addTearDown(
+          () => native.messenger.setMockMethodCallHandler(channel, null),
+        );
+        final events = StreamController<Object?>.broadcast(sync: true);
+        addTearDown(events.close);
+        final output = CastOutput(channel: channel, events: events.stream);
+        addTearDown(output.dispose);
+        final resolved = <String>[];
+        await _playerWith(
+          PlaybackDependencies(
+            createCastDeck: (_, _) => native.createDeck('music-cast'),
+            recoverMissingFile: (path) async {
+              resolved.add(path);
+              return null;
+            },
+          ),
+          autoMix: true,
+          castOutput: output,
+        );
+        setAutoMixEnabled(true);
+        await output.initialize();
+        events.add({'connected': true, 'deviceId': 'tv', 'host': '192.0.2.10'});
+        await _playNearTheEnd(testTracks.sublist(0, 2));
+        await _wait(const Duration(seconds: 5));
+        expect(native.playing, {'music-cast'});
+        // No mix is prepared: the next song is not even looked up yet.
+        expect(resolved, isNot(contains('/two.flac')));
+        expect(analyzer.calls, isEmpty);
+        expect(engine.count('queue'), 0);
+        await native.complete('music-cast');
+        await waitUntil(() => _title == 'two' && _isPlaying);
+        await _wait(const Duration(seconds: 5));
+        expect(native.sources['music-cast'], '/two.flac');
+        expect(native.playing, {'music-cast'});
+        expect(analyzer.calls, isEmpty);
+        expect(engine.count('queue'), 0);
+      },
+    );
 
     fakeTimeTest('repeat one never prepares another deck', () async {
       setAutoMixEnabled(true);

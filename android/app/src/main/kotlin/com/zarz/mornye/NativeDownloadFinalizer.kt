@@ -143,12 +143,16 @@ object NativeDownloadFinalizer {
                 checkCancelled(shouldCancel)
                 finalizeDecryption(context, effectiveInput, state, shouldCancel)
                 checkCancelled(shouldCancel)
-                timedStage("container conversion") {
-                    finalizeContainerConversion(context, effectiveInput, state, shouldCancel)
-                }
-                checkCancelled(shouldCancel)
-                timedStage("metadata") {
-                    finalizeMetadata(context, effectiveInput, state)
+                if (isReadOnlyDolbyDownload(context, state)) {
+                    Log.i(TAG, "Kept the download unchanged: it has a Dolby extension but is not an MP4, so it takes no tags")
+                } else {
+                    timedStage("container conversion") {
+                        finalizeContainerConversion(context, effectiveInput, state, shouldCancel)
+                    }
+                    checkCancelled(shouldCancel)
+                    timedStage("metadata") {
+                        finalizeMetadata(context, effectiveInput, state)
+                    }
                 }
                 checkCancelled(shouldCancel)
                 val beforeHooks = state.filePath

@@ -23,11 +23,13 @@ after they leave the native history.
 This copy also builds Mornye's native audio engine (FFaudio on the FFmpeg of the audio AAR, played
 through Oboe): `android/src/main/cpp/`, the Java package `ffaudio`, device tests in
 `android/src/androidTest/` and the NDK and CMake settings in `android/build.gradle`. Sources,
-checksums, patches and updates are described in `UPSTREAM.md`. The app does not use it yet.
-FFaudio carries five patches: resampling with swresample (libsoxr in the AAR crashes), a local file
-whose audio ends well before its declared length is reported as an error, no changes to FFmpeg settings
-shared with FFmpegKit (and priority inheritance for its locks), reading from an open file descriptor,
-and a settable track end with counts of missing output frames.
+checksums, patches and updates are described in `UPSTREAM.md`. It is the app's playback engine
+(`lib/services/ffaudio_playback_deck.dart`).
+FFaudio's local patches are listed in `UPSTREAM.md`. Among them: resampling with swresample (libsoxr in
+the AAR crashes), a local file whose audio ends well before its declared length reported as an error, no
+changes to FFmpeg settings shared with FFmpegKit (and priority inheritance for its render lock), reading
+from an open file descriptor, a settable track end with counts of missing output frames, and a crossfade at
+a track end that follows a speed change, and a position that runs out without a jump after a pause.
 
 ## Patches
 

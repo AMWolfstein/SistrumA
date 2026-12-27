@@ -19,6 +19,7 @@ void main() {
   var method = 'native_ogg';
   var applyEdits = true;
   var saveSaf = true;
+  var safBytes = 'original audio'.codeUnits;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('replaygain-test-');
@@ -33,12 +34,13 @@ void main() {
     method = 'native_ogg';
     applyEdits = true;
     saveSaf = true;
+    safBytes = 'original audio'.codeUnits;
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call.method);
       final args = Map<String, dynamic>.from(call.arguments as Map);
       switch (call.method) {
         case 'safCopyToTemp':
-          await File(tempPath).writeAsString('original audio');
+          await File(tempPath).writeAsBytes(safBytes);
           return tempPath;
         case 'editFileMetadata':
           editedFields = Map<String, String>.from(
@@ -257,6 +259,90 @@ void main() {
       isFalse,
     );
     expect(calls, ['safCopyToTemp', 'editFileMetadata', 'readFileMetadata']);
+  });
+
+  test('a file under a Dolby name is never rewritten', () async {
+    const paths = MethodChannel('plugins.flutter.io/path_provider');
+    // FFmpeg asks for a temporary folder before it rewrites anything.
+    var temporaryRequests = 0;
+    messenger.setMockMethodCallHandler(paths, (call) async {
+      temporaryRequests++;
+      return directory.path;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(paths, null));
+
+    const ec3 = [0x0b, 0x77, 0, 7, 0x3f, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const ac4 = [0xac, 0x40, 0, 4, 0, 0, 0, 0];
+    // The size of the first MP4 box reads as a Dolby sync word.
+    List<int> box(String type) => [0x0b, 0x77, 0, 8, ...type.codeUnits, ...ec3];
+    final contents = <String, List<int>>{
+      'raw E-AC-3': [...ec3, ...ec3, ...ec3],
+      'raw AC-4': [...ac4, ...ac4, ...ac4],
+      'raw after ID3': [...'ID3'.codeUnits, 4, 0, 0, 0, 0, 0, 0, ...ec3],
+      'MP4': [0, 0, 0, 24, ...'ftypM4A '.codeUnits, 0, 0, 0, 0],
+      'mdat box first': box('mdat'),
+      'udta box first': box('udta'),
+      'junk box first': box('junk'),
+      'raw after other bytes': [0, 0, 0, 0, ...ec3],
+      'WAV': 'RIFF____WAVEfmt '.codeUnits,
+      'nothing': const [],
+    };
+    const uri = 'content://music/document/42';
+    const writes = [
+      ReplayGainService.writeTrackTags,
+      ReplayGainService.writeAlbumTags,
+    ];
+    for (final name in ['song.ac3', 'song.EC3', 'song.eac3', 'song.ac4']) {
+      for (final MapEntry(key: kind, value: bytes) in contents.entries) {
+        final reason = '$name: $kind';
+        final file = File('${directory.path}/$name')..writeAsBytesSync(bytes);
+        var scans = 0;
+        for (final write in writes) {
+          expect(await write(file.path, '-3 dB', '1.0'), isFalse);
+        }
+        final applied = await ReplayGainService.applyToFile(
+          file.path,
+          scan: (_) async {
+            scans++;
+            return const ReplayGainResult(
+              trackGain: '-3.00 dB',
+              trackPeak: '1.000000',
+              integratedLufs: -15,
+              truePeakLinear: 1,
+            );
+          },
+        );
+        expect(applied, isFalse);
+        expect(scans, 1, reason: 'measuring stays possible');
+        expect(await ReplayGainService.removeFromFile(file.path), isFalse);
+        expect(calls, isEmpty, reason: reason);
+        expect(file.readAsBytesSync(), bytes, reason: reason);
+
+        tempPath = '${directory.path}/saf_$name';
+        safBytes = bytes;
+        for (final write in writes) {
+          expect(await write(uri, '-3 dB', '1.0'), isFalse);
+          expect(calls, ['safCopyToTemp'], reason: reason);
+          expect(await File(tempPath).exists(), isFalse);
+          calls.clear();
+        }
+        expect(temporaryRequests, 0, reason: reason);
+      }
+    }
+  });
+
+  test('a refused file does not stop the next one', () async {
+    method = 'native';
+    metadata = {'audio_codec': 'flac'};
+    final results = [
+      for (final name in ['a.ec3', 'b.flac'])
+        await ReplayGainService.writeTrackTags(
+          '${directory.path}/$name',
+          '-12.20 dB',
+          '1.258925',
+        ),
+    ];
+    expect(results, [isFalse, isTrue]);
   });
 
   test('removal is idempotent for an untagged local file', () async {

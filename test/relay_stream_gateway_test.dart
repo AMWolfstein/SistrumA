@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mornye/services/ffaudio_playback_deck.dart';
 import 'package:mornye/services/media_kind.dart';
 import 'package:mornye/services/music_player_runtime.dart';
 import 'package:mornye/services/playable_media.dart';
@@ -12,6 +13,8 @@ import 'package:mornye/services/streaming/stream_playlist.dart';
 import 'package:mornye/services/streaming/stream_relay.dart';
 import 'package:mornye/services/streaming/stream_resolver.dart';
 
+import 'support/ffaudio_engine_fake.dart';
+
 Future<List<int>> readAll(Stream<List<int>> body) => body
     .fold(<int>[], (bytes, chunk) => bytes..addAll(chunk))
     .timeout(const Duration(seconds: 10));
@@ -19,6 +22,7 @@ Future<List<int>> readAll(Stream<List<int>> body) => body
 void main() {
   group('HLS through the relay', hlsRelayTests);
   group('the gateway', gatewayTests);
+  group('a plain http source of the engine', plainHttpTests);
 }
 
 void gatewayTests() {
@@ -312,6 +316,10 @@ void hlsRelayTests() {
 
   Uri local(String path) => Uri.parse('http://127.0.0.1:${server.port}$path');
 
+  /// A segment name that makes an address of [length] characters.
+  String sized(int length) =>
+      '${'p' * (length - local('/').toString().length - 3)}.ts';
+
   String playlist(Iterable<String> entries, {bool ended = true}) => [
     '#EXTM3U',
     '#EXT-X-TARGETDURATION:2',
@@ -391,8 +399,33 @@ void hlsRelayTests() {
       } else if (path.startsWith('/big')) {
         out.write(playlist([for (var i = 0; i < 40; i++) '$path$i.ts']));
       } else if (path == '/odd.m3u8') {
-        // The last address cannot be decoded.
-        out.write(playlist(['o0.ts', 'o1.ts', '%FF.ts']));
+        // The last address is longer than the relay keeps.
+        out.write(playlist(['o0.ts', 'o1.ts', '${'o' * 4096}.ts']));
+      } else if (path == '/refresh.m3u8') {
+        out.write(
+          '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nsteady.m3u8\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=2\nmoving.m3u8\n',
+        );
+      } else if (path == '/steady.m3u8') {
+        out.write(playlist([for (var i = 0; i < 8; i++) 'a$i.ts']));
+      } else if (path == '/moving.m3u8') {
+        // Three segments, then more than there is room for, then three.
+        final (first, length) = switch (count) {
+          1 => (0, 3),
+          2 => (3, 12),
+          _ => (15, 3),
+        };
+        out.write(
+          playlist([
+            for (var i = first; i < first + length; i++) 'b$i.ts',
+          ], ended: false),
+        );
+      } else if (path == '/latin.m3u8') {
+        out.write(playlist(['caf%E9.ts', 'a%C7%CD.aac']));
+      } else if (path == '/edge.m3u8') {
+        out.write(playlist([sized(4096)]));
+      } else if (path == '/over.m3u8') {
+        out.write(playlist(['s0.ts', sized(4097)]));
       } else if (path == '/drop.ts') {
         // No Accept-Ranges, and the first answer breaks off part way.
         final from = request.headers.value('range');
@@ -428,7 +461,7 @@ void hlsRelayTests() {
           return;
         }
         out.add(segment);
-      } else if (path.endsWith('.ts')) {
+      } else if (path.endsWith('.ts') || path.endsWith('.aac')) {
         out.add(utf8.encode(path));
       } else {
         out.statusCode = 404;
@@ -518,6 +551,57 @@ void hlsRelayTests() {
     ]);
   });
 
+  test('a refused live refresh forgets nothing', () async {
+    final small = StreamRelay(maxHlsResources: 16);
+    addTearDown(small.dispose);
+    final variants = await entries(
+      await small.openHls('refresh', local('/refresh.m3u8')),
+    );
+    final steady = await entries(variants.first);
+    final live = await entries(variants.last);
+    final refused = await get(variants.last);
+    await refused.drain<void>();
+    expect(refused.statusCode, HttpStatus.requestEntityTooLarge);
+    expect(await body(live.first), '/b0.ts');
+    expect(await body(live.last), '/b2.ts');
+    expect(await body(steady.first), '/a0.ts');
+    expect(await body(steady.last), '/a7.ts');
+    final next = await entries(variants.last);
+    expect(next, hasLength(3));
+    expect(await body(next.last), '/b17.ts');
+  });
+
+  test('an address in another charset is passed on as it is', () async {
+    final parts = await entries(
+      await relay.openHls('latin', local('/latin.m3u8')),
+    );
+    expect(
+      [for (final part in parts) part.path.split('.').last],
+      ['ts', 'aac'],
+    );
+    expect(await body(parts.first), '/caf%E9.ts');
+    expect(await body(parts.last), '/a%C7%CD.aac');
+    final file = await relay.openFile('file', local('/a%C7%CD.aac'));
+    expect(file.path, endsWith('/file.aac'));
+    expect(await body(file), '/a%C7%CD.aac');
+  });
+
+  test('an address may be 4096 characters and no more', () async {
+    final kept = await entries(
+      await relay.openHls('edge', local('/edge.m3u8')),
+    );
+    expect(await body(kept.single), '/${sized(4096)}');
+    for (final (id, url) in [
+      ('over', local('/over.m3u8')),
+      ('root', local('/long.m3u8?${'q' * 4096}')),
+    ]) {
+      final response = await get(await relay.openHls(id, url));
+      await response.drain<void>();
+      expect(response.statusCode, HttpStatus.requestEntityTooLarge, reason: id);
+    }
+    expect(asked['/long.m3u8'], isNull);
+  });
+
   test('a cut segment reaches the engine as cut, and can be resumed', () async {
     final url = (await entries(
       await relay.openHls('drop', local('/drop.m3u8')),
@@ -603,5 +687,243 @@ void hlsRelayTests() {
       final other = url.replace(pathSegments: [url.pathSegments.first, '$id']);
       expect((await get(other)).statusCode, HttpStatus.notFound);
     }
+  });
+}
+
+/// The player's engine gets every web address but the app's own through the
+/// relay, plain http ones too: files and stations on a home network have to
+/// play, seek, stop and be queued as before, each within a time limit.
+void plainHttpTests() {
+  late ServerSocket server;
+  late RelayStreamGateway gateway;
+  late FFaudioEngineFake engine;
+  late FFaudioPlaybackDeck deck;
+  // Stands in for the engine's own requests.
+  late HttpClient client;
+  final requests = <String>[];
+  // One for each connection to the server: done once it is closed.
+  final closed = <Future<void>>[];
+  final song = List.generate(300, (i) => i % 256);
+  // Not text, so that a station is not taken for a playlist.
+  const sound = 0;
+
+  void serve(Socket socket) {
+    final gone = Completer<void>();
+    void left() {
+      if (!gone.isCompleted) gone.complete();
+      socket.destroy();
+    }
+
+    socket.done.then<void>((_) => left(), onError: (Object _) => left());
+    final head = <int>[];
+    var answered = false;
+    Future<void> answer(String request) async {
+      requests.add(request);
+      closed.add(gone.future);
+      void send(String text) => socket.add(latin1.encode(text));
+      switch (request.split(' ')[1]) {
+        case '/rest/stream?id=1':
+          final from = request.toLowerCase().contains('range: bytes=100-')
+              ? 100
+              : 0;
+          send(
+            'HTTP/1.1 ${from == 0 ? '200 OK' : '206 Partial Content'}\r\n'
+            '${from == 0 ? '' : 'Content-Range: bytes 100-299/300\r\n'}'
+            'Content-Type: audio/flac\r\n'
+            'Content-Length: ${song.length - from}\r\n\r\n',
+          );
+          socket.add(song.sublist(from));
+          await socket.close();
+        case '/radio':
+          final titles = request.contains('Icy-MetaData: 1');
+          send(
+            'ICY 200 OK\r\nicy-name: Home FM\r\ncontent-type: audio/mpeg\r\n'
+            '${titles ? 'icy-metaint: 64\r\n' : ''}\r\n',
+          );
+          final title = utf8.encode("StreamTitle='Artist - Song';");
+          final block = [2, ...title, ...List.filled(32 - title.length, 0)];
+          while (!gone.isCompleted) {
+            socket.add(List.filled(64, sound));
+            if (titles) socket.add(block);
+            await Future<void>.delayed(const Duration(milliseconds: 5));
+          }
+        case '/silent':
+          send('HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\n\r\n');
+          socket.add(List.filled(10, sound));
+      }
+    }
+
+    socket.listen(
+      (data) {
+        if (answered) return;
+        head.addAll(data);
+        final request = latin1.decode(head);
+        if (!request.contains('\r\n\r\n')) return;
+        answered = true;
+        unawaited(answer(request).catchError((Object _) {}));
+      },
+      onDone: left,
+      onError: (Object _) => left(),
+    );
+  }
+
+  setUp(() async {
+    requests.clear();
+    closed.clear();
+    server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen(serve);
+    final off = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final offPort = off.port;
+    await off.close();
+    // Every home network name leads to the server above.
+    final http = OpenHttp(
+      connector: (url, timeout) => Socket.connect(
+        InternetAddress.loopbackIPv4,
+        url.host == 'off.local' ? offPort : server.port,
+      ),
+    );
+    gateway = RelayStreamGateway(
+      http: http,
+      relay: StreamRelay(
+        http: http,
+        reconnectDelays: const [],
+        upstreamTimeout: const Duration(milliseconds: 500),
+      ),
+    );
+    engine = FFaudioEngineFake();
+    deck = FFaudioPlaybackDeck(
+      playerId: 'music-player',
+      engine: engine,
+      relay: gateway.relay,
+    );
+    client = HttpClient();
+  });
+
+  tearDown(() async {
+    client.close(force: true);
+    await deck.dispose();
+    await gateway.dispose();
+    await server.close();
+  });
+
+  Future<HttpClientResponse> fetch(String url, {String? range}) async {
+    final request = await client.getUrl(Uri.parse(url));
+    if (range != null) request.headers.set('range', range);
+    return request.close().timeout(const Duration(seconds: 5));
+  }
+
+  /// Reads on until [count] more bytes have come.
+  Future<List<int>> more(StreamIterator<List<int>> body, int count) async {
+    final bytes = <int>[];
+    while (bytes.length < count) {
+      final read = await body.moveNext().timeout(const Duration(seconds: 2));
+      expect(read, isTrue, reason: 'ended after ${bytes.length} bytes');
+      bytes.addAll(body.current);
+    }
+    return bytes;
+  }
+
+  String loopback(int handle) {
+    final url = engine.sources[handle]!;
+    expect(Uri.parse(url).host, '127.0.0.1');
+    expect(Uri.parse(url).userInfo, isEmpty);
+    return url;
+  }
+
+  test('a song on a home server plays and seeks with its sign-in', () async {
+    await deck.setNetworkSource(
+      'http://user:secret@nas.local:4533/rest/stream?id=1',
+    );
+    final url = loopback(engine.current);
+
+    final whole = await fetch(url);
+    expect(whole.statusCode, 200);
+    expect(whole.headers.contentLength, song.length);
+    expect(await readAll(whole), song);
+    final part = await fetch(url, range: 'bytes=100-');
+    expect(part.statusCode, 206);
+    expect(part.headers.value('content-range'), 'bytes 100-299/300');
+    expect(await readAll(part), song.sublist(100));
+
+    for (final request in requests) {
+      expect(request, startsWith('GET /rest/stream?id=1 HTTP/1.1\r\n'));
+      expect(request, contains('Host: nas.local:4533\r\n'));
+      expect(
+        request,
+        contains(
+          'Authorization: Basic ${base64.encode(utf8.encode('user:secret'))}',
+        ),
+      );
+    }
+    expect(requests, hasLength(2));
+  });
+
+  test('an endless station plays until the engine leaves it', () async {
+    await deck.setNetworkSource('http://radio.local/radio');
+    final response = await fetch(loopback(engine.current));
+    expect(response.headers.value('icy-name'), 'Home FM');
+    final body = StreamIterator<List<int>>(response);
+    expect(await more(body, 4096), everyElement(sound));
+
+    // What a stop, a skip or a seek does: the engine drops the connection.
+    client.close(force: true);
+    await closed.single.timeout(const Duration(seconds: 2));
+  });
+
+  test('a station the app opened keeps its titles and address', () async {
+    final url = await gateway.open(
+      PlayableMedia(
+        id: 'radio:home',
+        source: 'http://radio.local/radio',
+        title: 'Home FM',
+        artist: '',
+        kind: MediaKind.radio,
+        collectionId: 'radio:home',
+      ),
+    );
+    await deck.setNetworkSource(url);
+    // Already the relay's own address: not relayed a second time.
+    expect(engine.sources[engine.current], url);
+
+    final body = StreamIterator<List<int>>(await fetch(url));
+    expect(await more(body, 1024), everyElement(sound));
+    expect(gateway.live.value?.title, 'Artist - Song');
+
+    await gateway.close('radio:home');
+    await closed.last.timeout(const Duration(seconds: 2));
+  });
+
+  test('a home server that goes silent ends the reply in time', () async {
+    await deck.setNetworkSource('http://nas.local/silent');
+    final response = await fetch(loopback(engine.current));
+    expect(await readAll(response), List.filled(10, sound));
+    await closed.single.timeout(const Duration(seconds: 2));
+  });
+
+  test('a home server that is off is a failed request, in time', () async {
+    await deck.setNetworkSource('http://off.local/rest/stream?id=1');
+    final response = await fetch(loopback(engine.current));
+    expect(response.statusCode, HttpStatus.badGateway);
+  });
+
+  test('queueing the next song does not cut the one playing', () async {
+    await deck.setNetworkSource('http://radio.local/radio');
+    await deck.resume();
+    final current = loopback(engine.current);
+    final body = StreamIterator<List<int>>(await fetch(current));
+    await more(body, 1024);
+
+    expect(
+      await deck.queueNextSource(
+        'http://nas.local:4533/rest/stream?id=1',
+        volume: 1,
+        onStarted: () {},
+      ),
+      isTrue,
+    );
+    final next = loopback(engine.queued);
+    expect(next, isNot(current));
+    expect(await more(body, 4096), everyElement(sound));
+    expect(await readAll(await fetch(next)), song);
   });
 }

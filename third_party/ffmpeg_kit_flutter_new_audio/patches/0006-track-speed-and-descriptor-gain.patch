@@ -265,6 +265,16 @@
      // Mornye: frames the output asked of a track since au_init() and did not get: out[0] the decoder fell behind,
      // out[1] before the first audio or after a seek, out[2] while waiting for the network.
      FFAUDIO_API int au_get_shortfall(int64_t out[3]);
+@@ -459,7 +489,8 @@
+         double buffer_seconds;        // live streams: audio buffered before starting and after a stall; 0 = 2 s
+         double max_buffer_seconds;    // most audio read ahead from the network; 0 = 10 s. More rides out longer
+                                       // stalls, but costs memory (on Linux glibc keeps it afterwards, per thread)
+-        int reconnect_attempts;       // after a dropped connection, with growing delays; 0 = 5, -1 = never
++        int reconnect_attempts;       // after a dropped connection, with growing delays; 0 = 5, -1 = never.
++                                      // Each attempt may wait timeout_seconds again
+     } AuNetworkSettings;
+ 
+     // Settings for every network stream (player, au_probe(), loudness analysis); NULL restores the defaults. Can be
 --- a/lib/ffaudio_decoder.h
 +++ b/lib/ffaudio_decoder.h
 @@ -59,6 +59,10 @@
@@ -508,7 +518,19 @@
  
 --- a/lib/track.c
 +++ b/lib/track.c
-@@ -299,6 +299,7 @@
+@@ -69,7 +69,10 @@
+ 
+ static int decode_interrupt_cb(void *ctx) {
+     TrackState *t = ctx;
+-    return ffa_load(&t->abort_request);
++    if (ffa_load(&t->abort_request)) return 1;
++    // Mornye: a seek does not wait for a network read that is stalled or asking again. Only once the track is open,
++    // and not where the seek would be ignored: what was being read would then be lost.
++    return t->network && ffa_load_acquire(&t->opened) && !t->live && !t->chained_ogg && ffa_load(&t->seek_pending);
+ }
+ 
+ // Seconds of audio in the packet queue (0 when the packets have no durations)
+@@ -299,6 +302,7 @@
      t->duration_s = -1;
      t->last_frame_pts = NAN;
      t->play_speed = 1.0;
@@ -516,7 +538,19 @@
      ffa_store_relaxed(&t->eos_serial, -1);
      ffa_store(&t->loops_remaining, ffa_load(&ap->loop_count));
  
-@@ -1247,6 +1248,25 @@
+@@ -873,6 +877,11 @@
+ 
+         const int ret = av_read_frame(ic, pkt);
+         if (ret < 0) {
++            // Mornye: a read that the seek interrupted (see decode_interrupt_cb) is no end and no failure
++            if (ffa_load(&t->seek_pending) && !t->live && !t->chained_ogg) {
++                if (ic->pb) ic->pb->error = 0;
++                continue;
++            }
+             if (ret == AVERROR_EOF || avio_feof(ic->pb)) {
+                 const DemuxEnd e = handle_demux_end(t);
+                 if (e == DEMUX_LOOPED) continue;
+@@ -1247,6 +1256,25 @@
      }
  }
  
@@ -542,7 +576,7 @@
  // Copy a converted frame into the ring (in pieces of at most RING_MAX_CHUNK_FRAMES); the frame is unreferenced
  static int queue_frame(TrackState *t, AVFrame *frame, const AVRational tb, const int serial) {
      CHAOS("queue_frame");
-@@ -1260,7 +1280,15 @@
+@@ -1260,7 +1288,15 @@
      const float *src = (const float *)frame->data[0];
      int ret = 0;
      for (int done = 0; done < frame->nb_samples;) {
@@ -559,7 +593,7 @@
          const int room = ring_wait_room(t, n, serial);
          if (room <= 0) {
              ret = room < 0 ? AVERROR_EXIT : 0;
-@@ -1309,7 +1337,8 @@
+@@ -1309,7 +1345,8 @@
          // The estimate drifts a little with every live speed change (the filters hold some audio). The real
          // position can not be ahead of what went in, nor further behind it than the filters can hold: keep it
          // in that window and restart the segment from there, so errors never add up
@@ -569,7 +603,7 @@
          if (file_pos > t->speed_in_end || file_pos < lo) {
              file_pos = file_pos > t->speed_in_end ? t->speed_in_end : lo;
              t->speed_seg_in = file_pos;
-@@ -1361,18 +1390,23 @@
+@@ -1361,18 +1398,23 @@
      AVChannelLayout layout = {0};
      ffa_mutex_lock(ap->format_mutex);
      const int32_t gen = ap->speed_gen;
@@ -598,7 +632,7 @@
          char arg[32];
          ff_format_number(arg, sizeof(arg), sqrt(speed), 9, 'f');
          if (avfilter_graph_send_command(t->speed_chain.graph, SPEED_FILTER_1, "tempo", arg, NULL, 0, 0) >= 0 &&
-@@ -1392,11 +1426,11 @@
+@@ -1392,11 +1434,11 @@
          av_channel_layout_uninit(&layout);
          return ret;
      }

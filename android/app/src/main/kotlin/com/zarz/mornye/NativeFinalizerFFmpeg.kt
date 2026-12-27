@@ -1,6 +1,9 @@
 package com.zarz.mornye
 
+import android.content.Context
+import android.net.Uri
 import android.util.Log
+import androidx.documentfile.provider.DocumentFile
 import com.antonkarpenko.ffmpegkit.FFmpegKit
 import com.antonkarpenko.ffmpegkit.FFmpegKitConfig
 import com.antonkarpenko.ffmpegkit.FFmpegKitFlutterPlugin
@@ -9,6 +12,7 @@ import com.antonkarpenko.ffmpegkit.LogRedirectionStrategy
 import com.antonkarpenko.ffmpegkit.ReturnCode
 import com.zarz.mornye.SafDownloadHandler.normalizeExt
 import java.io.File
+import java.io.InputStream
 import java.io.RandomAccessFile
 import java.util.Locale
 import java.util.concurrent.CancellationException
@@ -18,17 +22,49 @@ import kotlin.math.pow
 
 internal fun isMP4ContainerFile(path: String): Boolean {
     return try {
-        File(path).inputStream().use { stream ->
-            val header = ByteArray(12)
-            val read = stream.read(header)
-            read >= 8 &&
-                header[4] == 'f'.code.toByte() &&
-                header[5] == 't'.code.toByte() &&
-                header[6] == 'y'.code.toByte() &&
-                header[7] == 'p'.code.toByte()
-        }
+        File(path).inputStream().use(::isMP4ContainerStream)
     } catch (_: Exception) {
         false
+    }
+}
+
+internal fun isMP4ContainerStream(stream: InputStream): Boolean {
+    val header = ByteArray(8)
+    var length = 0
+    // One read may return fewer bytes than asked for.
+    while (length < header.size) {
+        val count = stream.read(header, length, header.size - length)
+        if (count <= 0) return false
+        length += count
+    }
+    return header[4] == 'f'.code.toByte() &&
+        header[5] == 't'.code.toByte() &&
+        header[6] == 'y'.code.toByte() &&
+        header[7] == 'p'.code.toByte()
+}
+
+internal val dolbyExtensions = setOf(".ac3", ".ec3", ".eac3", ".ac4")
+
+internal fun hasDolbyExtension(name: String): Boolean =
+    dolbyExtensions.any { name.endsWith(it, ignoreCase = true) }
+
+/**
+ * Whether the download has a Dolby name but is not an MP4. The backend refuses
+ * to tag such a file, and FFmpeg would strip its container, so its bytes stay
+ * as delivered. A file that cannot be read counts as read-only.
+ */
+internal fun isReadOnlyDolbyDownload(context: Context, state: NativeDownloadFinalizer.FinalizeState): Boolean {
+    if (!state.filePath.startsWith("content://")) {
+        return hasDolbyExtension(state.filePath) && !isMP4ContainerFile(state.filePath)
+    }
+    val uri = Uri.parse(state.filePath)
+    val dolbyNamed = hasDolbyExtension(state.fileName) ||
+        hasDolbyExtension(DocumentFile.fromSingleUri(context, uri)?.name.orEmpty())
+    if (!dolbyNamed) return false
+    return try {
+        context.contentResolver.openInputStream(uri)?.use(::isMP4ContainerStream) != true
+    } catch (_: Exception) {
+        true
     }
 }
 
@@ -184,7 +220,7 @@ internal fun NativeDownloadFinalizer.desiredFileName(input: NativeDownloadFinali
         .ifBlank { input.request.optString("saf_file_name", "") }
         .ifBlank { state.fileName }
         .ifBlank { "${trackString(input, "artistName", input.request.optString("artist_name", "Artist"))} - ${trackString(input, "name", input.request.optString("track_name", "Track"))}" }
-    val knownExts = listOf(".flac", ".m4a", ".mp4", ".aac", ".mp3", ".opus", ".ogg", ".lrc")
+    val knownExts = listOf(".flac", ".m4a", ".mp4", ".aac", ".mp3", ".opus", ".ogg", ".lrc") + dolbyExtensions
     var base = rawName.trim()
     val lower = base.lowercase(Locale.ROOT)
     for (knownExt in knownExts) {

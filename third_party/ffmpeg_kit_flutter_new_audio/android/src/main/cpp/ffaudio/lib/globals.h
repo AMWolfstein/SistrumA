@@ -360,6 +360,7 @@ typedef struct FadeState {
     bool active;
     int64_t pos;                // frames into the fade
     int64_t len;                // total frames
+    double speed;               // end crossfade: the speed it was planned at, -1 = follows the position (0 = wall clock)
     FadeCurve curve;
 } FadeState;
 
@@ -414,6 +415,10 @@ typedef struct Mixer {
     uint32_t dither_state;
     // Mornye: frames a track had to give but did not have (au_get_shortfall()), counted where they are asked for
     int64_t missing_frames[3];
+    // Mornye: the last period that moved a track on: the track, where it stood after it, when the last of it that
+    // is not silenced is heard, and the seconds of it that a pause silenced
+    int32_t moved_handle;
+    double moved_to, heard_by, silenced;
 } Mixer;
 
 // Whether a track is in one of the mixer's slots (current, queued or fading out). Device lock held, or no device.
@@ -491,6 +496,7 @@ typedef struct StatusSnapshot {
     double callback_time;           // seconds, ffa_now_seconds()
     double duration;                // seconds, < 0 unknown
     bool advancing;                 // false while paused / underrun / idle
+    double heard_by;                // Mornye: when the end of what was rendered is heard, 0 = no such sound
     double speed;                   // playback speed of the audible audio
     double period;                  // seconds of audio per callback (SDL's buffer), 0 = no callback yet
     double latency;                 // seconds after its block has played that the audio is heard (SDL: a period)

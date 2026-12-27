@@ -1,0 +1,131 @@
+--- a/lib/ffaudio.c
++++ b/lib/ffaudio.c
+@@ -2186,9 +2186,12 @@
+ // heard `latency` later (SDL: one more period). Between renders the position moves on with the wall clock.
+ static double audible_position(const StatusSnapshot *s) {
+     if (!s->handle || s->position < 0) return -1;
+-    if (!s->advancing) return s->position;
+-    const double period = s->period;
+     const double speed = s->speed > 0 ? s->speed : 1.0;
++    // Mornye: a paused mix still has the end of what it rendered to play: the position goes on to it, without a jump
++    if (!s->advancing)
++        return s->interpolate ? FFMAX(0.0, s->position - FFMAX(0.0, s->heard_by - ffa_now_seconds()) * speed)
++                              : s->position;
++    const double period = s->period;
+     if (!s->interpolate) return FFMAX(0.0, s->position - s->latency * speed);
+     const double now = ffa_now_seconds();
+     const double elapsed = FFMIN(FFMAX(now - s->callback_time, 0.0), period);
+--- a/lib/globals.h
++++ b/lib/globals.h
+@@ -415,6 +415,10 @@
+     uint32_t dither_state;
+     // Mornye: frames a track had to give but did not have (au_get_shortfall()), counted where they are asked for
+     int64_t missing_frames[3];
++    // Mornye: the last period that moved a track on: the track, where it stood after it, when the last of it that
++    // is not silenced is heard, and the seconds of it that a pause silenced
++    int32_t moved_handle;
++    double moved_to, heard_by, silenced;
+ } Mixer;
+ 
+ // Whether a track is in one of the mixer's slots (current, queued or fading out). Device lock held, or no device.
+@@ -492,6 +496,7 @@
+     double callback_time;           // seconds, ffa_now_seconds()
+     double duration;                // seconds, < 0 unknown
+     bool advancing;                 // false while paused / underrun / idle
++    double heard_by;                // Mornye: when the end of what was rendered is heard, 0 = no such sound
+     double speed;                   // playback speed of the audible audio
+     double period;                  // seconds of audio per callback (SDL's buffer), 0 = no callback yet
+     double latency;                 // seconds after its block has played that the audio is heard (SDL: a period)
+--- a/lib/mixer.c
++++ b/lib/mixer.c
+@@ -582,8 +582,10 @@
+     ffa_store_release(&tp->published, (int32_t)(w + (uint32_t)n));
+ }
+ 
+-static void output_pass(AudioPlayer *ap, uint8_t *out, const int frames) {
++// Mornye: returns the frame from which a pause fade that ended here leaves silence, -1 = none ended
++static int output_pass(AudioPlayer *ap, uint8_t *out, const int frames) {
+     Mixer *m = &ap->mixer;
++    int silent_from = -1;
+     const float target = ffa_load(&ap->muted) ? 0.0f : atomic_get_float(&ap->volume);
+     const float step = 1.0f / (float)FFMAX(1, m->vol_ramp_frames);
+     const int frame_bytes = m->channels * m->bytes_per_sample;
+@@ -609,6 +611,7 @@
+             if (m->pause_fade.pos >= m->pause_fade.len) {
+                 m->pause_fade.active = false;
+                 m->pause_gain = m->pause_to;
++                if (m->pause_to == 0.0f) silent_from = b + n;
+             }
+             else {
+                 m->pause_gain = pause_gain_at(m, 0);
+@@ -620,10 +623,12 @@
+ 
+     if (!m->pause_fade.active && m->pause_to == 0.0f && ffa_load(&ap->paused))
+         m->frozen = true;
++    return silent_from;
+ }
+ 
+-static void publish_status(AudioPlayer *ap, const bool advancing, const int frames, const double latency,
+-                           const bool interpolate) {
++// Mornye: of the frames of a period, the pause fade let `heard` through and silenced `muted` of the current track
++static void publish_status(AudioPlayer *ap, const bool advancing, const int frames, const int heard, const int muted,
++                           const double latency, const bool interpolate) {
+     CHAOS_RT("publish_status");
+     Mixer *m = &ap->mixer;
+     TrackState *t = m->current;
+@@ -632,10 +637,24 @@
+     s.position = t ? t->position : -1;
+     s.duration = t ? track_duration(t) : -1;
+     s.callback_time = ffa_now_seconds();
+-    s.advancing = advancing;
++    // Mornye: what was rendered before the mix stopped is still on its way to the speaker (audible_position())
++    if (advancing) {
++        m->moved_handle = s.handle;
++        m->moved_to = s.position;
++    }
++    const bool stands = s.handle == m->moved_handle && s.position == m->moved_to; // not after a seek
++    s.advancing = advancing && !m->frozen;
+     s.speed = t ? t->play_speed : 1.0;
+     s.period = m->rate > 0 ? (double)frames / m->rate : 0;
+     s.latency = latency < 0 ? s.period : latency;
++    if (advancing) {
++        m->heard_by = s.callback_time + (m->rate > 0 ? (double)heard / m->rate : 0) + s.latency;
++        m->silenced = m->rate > 0 ? (double)muted / m->rate * s.speed : 0;
++    }
++    s.heard_by = stands ? m->heard_by : 0;
++    // What a pause silenced is never heard: the position stops where its fade did
++    if (interpolate && !s.advancing && stands && m->silenced > 0)
++        s.position = FFMAX(0.0, s.position - m->silenced);
+     s.interpolate = interpolate;
+     s.buffering = t && ffa_load(&t->buffering) != 0;
+     s.tap_end = ffa_load_relaxed(&ap->tap.published);
+@@ -654,6 +673,7 @@
+     const int frame_bytes = m->channels * m->bytes_per_sample;
+     bool advancing = false;
+     int audible_end = 0;
++    int heard = total, muted = 0; // Mornye: publish_status()
+ 
+     // Audio from before a seek (or for another format) goes right away, also while paused, so no decoder waits
+     if (m->current) track_drop_stale(m->current, m->rate, m->channels);
+@@ -682,7 +702,11 @@
+             if (played > 0)
+                 advancing = true;
+             if (played > 0 || faded > 0) audible_end = done + FFMAX(played, faded);
+-            output_pass(ap, stream + (size_t)done * frame_bytes, n);
++            const int silent_from = output_pass(ap, stream + (size_t)done * frame_bytes, n);
++            if (silent_from >= 0 && m->frozen) {
++                heard = done + silent_from;
++                muted = FFMAX(0, played - silent_from);
++            }
+         }
+         else {
+             // Paused and faded out: silence, without dither noise
+@@ -691,7 +715,7 @@
+         }
+         done += n;
+     }
+-    publish_status(ap, advancing && !m->frozen, total, latency, interpolate);
++    publish_status(ap, advancing, total, heard, muted, latency, interpolate);
+     ffa_store(&layout_wanted, wanted_layout(m));
+     // Events are rare (a few per track): only then is the control thread woken, with a semaphore post that never
+     // blocks; otherwise it comes by itself every CONTROL_PLAYING_MS

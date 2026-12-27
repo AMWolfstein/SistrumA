@@ -136,7 +136,34 @@ void main() {
     expect(engine.sources.values, ['fdsource:42']);
   });
 
-  test('https goes through the relay, plain http as it is', () async {
+  test('a remote http source is relayed, a loopback one is not', () async {
+    final asked = <Uri>[];
+    final relayed = FFaudioPlaybackDeck(
+      playerId: 'preview-player',
+      engine: engine,
+      relay: (slot, url) async {
+        asked.add(url);
+        return Uri.parse('http://127.0.0.1:1/${asked.length}');
+      },
+    );
+    addTearDown(relayed.dispose);
+    await relayed.setNetworkSource('HTTP://music.example.com/song.mp3');
+    await relayed.setNetworkSource('http://192.168.1.4:4533/rest/stream?id=1');
+    for (final own in [
+      'http://127.0.0.1:2/a.mp3',
+      'http://localhost:2/a.mp3',
+      'http://[::1]:2/a.mp3',
+    ]) {
+      await relayed.setNetworkSource(own);
+      expect(engine.sources[engine.current], own);
+    }
+    expect(asked, [
+      Uri.parse('http://music.example.com/song.mp3'),
+      Uri.parse('http://192.168.1.4:4533/rest/stream?id=1'),
+    ]);
+  });
+
+  test('https goes through the relay, a loopback address as it is', () async {
     final asked = <(String, Uri)>[];
     final relayed = FFaudioPlaybackDeck(
       playerId: 'preview-player',

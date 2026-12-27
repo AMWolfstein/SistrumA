@@ -65,11 +65,9 @@ void main() {
       'http://127.0.0.2:8080/song.flac': 'http://127.0.0.2:8080/song.flac',
       'http://[::1]:8080/song.flac': 'http://[::1]:8080/song.flac',
       'http://localhost:8080/song.flac': 'http://localhost:8080/song.flac',
-      'http://192.168.1.20:4533/rest/stream?id=1':
-          'http://192.168.1.20:4533/rest/stream?id=1',
-      'http://nas.example.com/song.flac': 'http://nas.example.com/song.flac',
-      'HTTP://Media.Example.com/A%2fb.flac':
-          'http://Media.Example.com/A%2fb.flac',
+      'http://192.168.1.20:4533/rest/stream?id=1': 'http://127.0.0.1:1/relayed',
+      'http://nas.example.com/song.flac': 'http://127.0.0.1:1/relayed',
+      'HTTP://Media.Example.com/A%2fb.flac': 'http://127.0.0.1:1/relayed',
       'https://192.168.1.20/song.flac': 'http://127.0.0.1:1/relayed',
       'HttpS://example.com/song.flac': 'http://127.0.0.1:1/relayed',
     };

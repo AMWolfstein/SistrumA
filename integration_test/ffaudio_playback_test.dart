@@ -20,6 +20,7 @@ import 'package:mornye/services/media_kind.dart';
 import 'package:mornye/services/music_player_service.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/playback_deck.dart';
+import 'package:mornye/services/streaming/stream_relay.dart';
 
 const _rate = 44100;
 
@@ -102,6 +103,70 @@ Future<HttpServer> _serve(
       await response.close();
     } on Object {
       // The player hung up.
+    }
+  });
+  return server;
+}
+
+/// A server of [files] that states no total size with a part (`bytes a-b/*`)
+/// and sends at most [cap] bytes of one; without [cap] it states the size. The
+/// first answer of each name in [drop] breaks off half way. Without [drop] and
+/// with [silent], nothing answers a request for what follows the first part.
+/// A file that is not a segment can only be asked for from a byte on.
+Future<HttpServer> _serveUnsized(
+  Map<String, List<int>> files, {
+  int? cap,
+  Set<String>? drop,
+  bool silent = false,
+}) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) async {
+    final response = request.response..persistentConnection = false;
+    final name = request.uri.pathSegments.last;
+    try {
+      final body = files[name];
+      final range = RegExp(
+        r'bytes=(\d+)-(\d*)',
+      ).firstMatch(request.headers.value(HttpHeaders.rangeHeader) ?? '');
+      final from = range == null ? 0 : int.parse(range[1]!);
+      if (body == null) {
+        response.statusCode = HttpStatus.notFound;
+        return await response.close();
+      }
+      if (name == 'whole.mp3' && (range?[2] ?? '').isNotEmpty) {
+        response.statusCode = HttpStatus.badRequest;
+        return await response.close();
+      }
+      if (from >= body.length) {
+        response.statusCode = HttpStatus.requestedRangeNotSatisfiable;
+        return await response.close();
+      }
+      if (silent && from > 0) return;
+      var to = body.length - 1;
+      if (range != null && range[2]!.isNotEmpty) {
+        to = math.min(to, int.parse(range[2]!));
+      }
+      if (range != null) {
+        if (cap != null) to = math.min(to, from + cap - 1);
+        response.statusCode = HttpStatus.partialContent;
+        response.headers.set(
+          HttpHeaders.contentRangeHeader,
+          'bytes $from-$to/${cap == null ? body.length : '*'}',
+        );
+      }
+      final part = body.sublist(from, to + 1);
+      response.contentLength = part.length;
+      if (drop?.remove(name) ?? false) {
+        final socket = await response.detachSocket();
+        socket.add(part.sublist(0, part.length ~/ 2));
+        await socket.flush();
+        socket.destroy();
+        return;
+      }
+      response.add(part);
+      await response.close();
+    } on Object {
+      // The relay hung up.
     }
   });
   return server;
@@ -500,6 +565,38 @@ void main() {
         await blocked.close();
         expect(cancelling.elapsed, lessThan(const Duration(seconds: 2)));
         _result('PCM blocked read: ${cancelling.elapsedMilliseconds} ms');
+        // A worker that dies, idle or in a read, leaves no call waiting.
+        final cancelled = throwsA(
+          isA<FFaudioException>().having(
+            (error) => error.cancelled,
+            'cancelled',
+            isTrue,
+          ),
+        );
+        for (final reading in [false, true]) {
+          final orphan = await FFaudioDecoder.open(
+            reading ? url('stall.wav') : file.path,
+          );
+          final read = reading ? expectLater(count(orphan), cancelled) : null;
+          if (reading) await wait(1);
+          final gone = orphan.killWorker();
+          // In a read the worker only leaves once close() has interrupted it.
+          if (!reading) await gone;
+          final closing = Stopwatch()..start();
+          await orphan.close().timeout(const Duration(seconds: 1));
+          await read;
+          await expectLater(orphan.read(1), cancelled);
+          await expectLater(orphan.seek(Duration.zero), cancelled);
+          await orphan.close();
+          await gone.timeout(const Duration(seconds: 1));
+          _result(
+            'PCM dead worker ${reading ? 'in a read' : 'idle'}: closed in '
+            '${closing.elapsedMilliseconds} ms',
+          );
+        }
+        final revived = await FFaudioDecoder.open(file.path);
+        expect(await count(revived), 30 * _rate);
+        await revived.close();
         // The song played on, in real time, through all of it.
         expect(
           await position() - songAt,
@@ -595,6 +692,114 @@ void main() {
     },
     skip: !Platform.isAndroid || _killRestore,
     timeout: const Timeout(Duration(minutes: 8)),
+  );
+
+  // The relay passes `bytes a-b/*` on: the engine asks for what follows and
+  // for what broke off by itself.
+  testWidgets(
+    'the engine reads all of a relayed source whose size is not told',
+    (tester) async {
+      final cache = await getTemporaryDirectory();
+      final folder = await cache.createTemp('ffaudio-unsized-');
+      final relay = StreamRelay();
+      final servers = <HttpServer>[];
+      try {
+        final made = '${folder.path}/tone.mp3';
+        final session = await FFmpegKit.execute(
+          '-f lavfi -i sine=frequency=330:sample_rate=44100 -t 8 '
+          '-c:a libmp3lame -b:a 128k -write_xing 0 -id3v2_version 0 '
+          '"$made"',
+        );
+        expect(ReturnCode.isSuccess(await session.getReturnCode()), isTrue);
+        final tone = File(made).readAsBytesSync();
+        final half = tone.length ~/ 2;
+        List<int> playlist(List<String> entries) => utf8.encode(
+          '#EXTM3U\n#EXT-X-VERSION:4\n#EXT-X-TARGETDURATION:9\n'
+          '${entries.map((entry) => '#EXTINF:8,\n$entry\n').join()}'
+          '#EXT-X-ENDLIST\n',
+        );
+        final files = {
+          'whole.mp3': tone,
+          'one.mp3': tone,
+          'two.mp3': tone,
+          'ranged.mp3': tone,
+          'segments.m3u8': playlist(['one.mp3', 'two.mp3']),
+          'ranges.m3u8': playlist([
+            '#EXT-X-BYTERANGE:$half@0\nranged.mp3',
+            '#EXT-X-BYTERANGE:${tone.length - half}@$half\nranged.mp3',
+          ]),
+        };
+
+        /// The frames the engine reads through the relay, and whether it then
+        /// reported an error.
+        Future<(int, bool)> read(String name, HttpServer server) async {
+          servers.add(server);
+          final remote = Uri.parse('http://127.0.0.1:${server.port}/$name');
+          final id = '$name ${server.port}';
+          final local = name.endsWith('.m3u8')
+              ? await relay.openHls(id, remote)
+              : await relay.openFile(id, remote, detectHls: true);
+          var frames = 0;
+          FFaudioDecoder? decoder;
+          try {
+            decoder = await FFaudioDecoder.open('$local');
+            while (true) {
+              final block = await decoder.read(4096);
+              if (block.isEmpty) return (frames, false);
+              frames += block.length ~/ decoder.channels;
+            }
+          } on FFaudioException {
+            return (frames, true);
+          } finally {
+            await decoder?.close();
+          }
+        }
+
+        for (final (name, dropped) in [
+          ('whole.mp3', 'whole.mp3'),
+          ('segments.m3u8', 'one.mp3'),
+          ('ranges.m3u8', 'ranged.mp3'),
+        ]) {
+          final (all, failed) = await read(name, await _serveUnsized(files));
+          expect(failed, isFalse, reason: name);
+          expect(all, greaterThan(7 * _rate), reason: name);
+          for (final drop in [null, dropped]) {
+            final result = await read(
+              name,
+              await _serveUnsized(
+                files,
+                cap: 20000,
+                drop: drop == null ? null : {drop},
+              ),
+            );
+            expect(result, (all, false), reason: '$name, drop $drop');
+          }
+          _result('unsized $name: $all frames, whole and after a drop');
+        }
+
+        final waited = Stopwatch()..start();
+        final (frames, failed) = await read(
+          'whole.mp3',
+          await _serveUnsized(files, cap: 40000, silent: true),
+        );
+        expect(failed, isTrue);
+        expect(frames, greaterThan(2 * _rate));
+        expect(waited.elapsed, lessThan(const Duration(seconds: 25)));
+        _result(
+          'unsized silent next: $frames frames, error after '
+          '${waited.elapsedMilliseconds} ms',
+        );
+      } finally {
+        await relay.dispose();
+        for (final server in servers) {
+          await server.close(force: true);
+        }
+        await FFaudioEngine.instance.shutdown();
+        await folder.delete(recursive: true);
+      }
+    },
+    skip: !Platform.isAndroid || _killRestore,
+    timeout: const Timeout(Duration(minutes: 3)),
   );
 
   // The first launch saves a session and asks to be killed; the next launch

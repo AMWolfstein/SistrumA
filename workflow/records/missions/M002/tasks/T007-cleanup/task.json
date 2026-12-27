@@ -1,0 +1,122 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M002/tasks/T007-cleanup/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "ffacbd169c58fc7e422c00abdfe81d20aa45a6db",
+    "changed_file_count": 52,
+    "check_exceptions": [],
+    "committed_at": "2026-12-27T17:55:26.769326+00:00",
+    "created": "2026-12-26T15:46:52.444663+00:00",
+    "delivery": {
+      "base": "ffacbd169c58fc7e422c00abdfe81d20aa45a6db",
+      "hash": "0162190c22a9c44e3c0c44a34c7bb0b2d78ac9e39d13a0fd33277fd39312b557"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "Anubis-M002-T007-referee-0162190c-r1",
+      "summary": "Independent review of 44 chunks and 52 files (+4505, -277). All eight criteria met, 23 FIXED and 19 ALREADY_RESOLVED, zero new findings. All 18 T006 check definitions retained and executed successfully on this diff. No exceptions, deferrals or overrides. Review evidence covers all 42. Workflow closure occurs on commit."
+    },
+    "id": "M002-T007",
+    "phase": "cleanup",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "title": "fix(audio): resolve all open M002 cleanup findings",
+    "verification": [
+      {
+        "name": "prepare Flutter SDK",
+        "sha256": "d166424c46a7a7d0a4952e02d6e89dada9deabd08f3c30ed337a9bf0e33204db",
+        "status": "PASS"
+      },
+      {
+        "name": "resolve locked dependencies",
+        "sha256": "60b4d773f160c8bceb49b17952c34ef9f7454d0ab258411c9c709b2a53150525",
+        "status": "PASS"
+      },
+      {
+        "name": "generate localizations",
+        "sha256": "c794ae2e965bd8de4ad7f33968b4bb300dbbef7040e7cf8b0f2f3d948dbb2890",
+        "status": "PASS"
+      },
+      {
+        "name": "dart format",
+        "sha256": "e82c772a6f338bbe1147225ea598153e5b7fbc60ee9a5146fb4980570714d81a",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter analyze",
+        "sha256": "7c4dde85ed7a5a267599bd67a660c04f0c8fa171ed644a479af8bc4dd26cd453",
+        "status": "PASS"
+      },
+      {
+        "name": "full Flutter tests",
+        "sha256": "46f7a030da8a65e0fe238b4b7f5aab434ea5d1bab7a397fa9492419d9e929f2d",
+        "status": "PASS"
+      },
+      {
+        "name": "Android debug build and unit tests",
+        "sha256": "b4b80b215888bb7b58e5b42a6a4a1a22516afd8b35024a3046f7a51f46b5b61c",
+        "status": "PASS"
+      },
+      {
+        "name": "engine tests on the phone",
+        "sha256": "91365e424a4d9d61cc4cc2db8fbf4eb23e6db3edcd5ff5d4e9549efe430eadf5",
+        "status": "PASS"
+      },
+      {
+        "name": "app playback on the phone after removal",
+        "sha256": "6f6c0fab3382fe1c3f7776ca1fdcc489d8ae55bd32c4ac6037a8e2261e2f4fdf",
+        "status": "PASS"
+      },
+      {
+        "name": "background playback on the phone",
+        "sha256": "2ed7c06fd6eda44e9612169d24c4d18ff04e9324ab0c1a7abd3a0fe5daf6c887",
+        "status": "PASS"
+      },
+      {
+        "name": "AutoMix analysis and mix on the phone",
+        "sha256": "20b5798b9c7c8b6a7737b5826fd56ac64339ab9c0cd073cc8b332364e8f9cfbd",
+        "status": "PASS"
+      },
+      {
+        "name": "app instrumented tests on the phone",
+        "sha256": "9f2a95553a13c6178d1896da017dba37dcacb4874b4b494e41411b724c2fd62d",
+        "status": "PASS"
+      },
+      {
+        "name": "release APK build",
+        "sha256": "b044ed6f955c9919068cb4e48d07d768eff9d23726f6556280d58b4b1babe027",
+        "status": "PASS"
+      },
+      {
+        "name": "APK library list",
+        "sha256": "969ef4d93b4c1468df9131d65c2658bb5bc410fcc0d14ab7c9989bf9ca569f59",
+        "status": "PASS"
+      },
+      {
+        "name": "APK 16 KB ZIP alignment",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "no USB driver term in the source",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "no USB driver in the release APK",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "Rust format, lints and tests",
+        "sha256": "a64cf2480d51ab0cfdb6f6b1d9c719814ef5c708a9662ae64ee22fb9f0c6f12a",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "2b3cc5aee1b818209031a6b833e95431148b7efa8d3709887b5f26ee3d38f73f"
+  }
+}

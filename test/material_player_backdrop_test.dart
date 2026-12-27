@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/routes/now_playing_route.dart';
 import 'package:mornye/theme/app_motion.dart';
+import 'package:mornye/widgets/cached_cover_image.dart';
 import 'package:mornye/widgets/material_player_backdrop.dart';
 import 'package:mornye/widgets/player_artwork.dart';
 
@@ -159,10 +160,20 @@ Widget _bandMask(MediaItem item, bool showArtwork) => MaterialPlayerBackdrop(
 Widget _wholeBoxMask(MediaItem item, bool showArtwork) =>
     _WholeBoxMask(mediaItem: item, showArtwork: showArtwork);
 
-/// Waits until the blur is cached and every image on screen has decoded.
+/// Waits until the blur is cached, every cover shows its image and every image
+/// on screen has decoded. A cover that fades in shows its placeholder, with no
+/// image at all, until its first frame, and its decode is the far larger one.
 Future<void> _waitForImages(WidgetTester tester) async {
+  bool drawn(Element cover) => find
+      .descendant(
+        of: find.byElementPredicate((element) => element == cover),
+        matching: find.byType(RawImage),
+      )
+      .evaluate()
+      .isNotEmpty;
   bool ready() =>
       _cached.evaluate().isNotEmpty &&
+      find.byType(PlayerArtwork).evaluate().every(drawn) &&
       tester
           .widgetList<RawImage>(find.byType(RawImage))
           .every((image) => image.image != null);
@@ -589,6 +600,37 @@ void main() {
       }
     });
   }
+
+  testWidgets('waits for the sharp cover when the blur is ready first', (
+    tester,
+  ) async {
+    const dpr = 2.625;
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = dpr;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(const SizedBox()));
+    // The blur's small decode is done before the cover's starts.
+    await tester.runAsync(
+      () => precacheImage(
+        coverImageProvider(
+          Uri.file(_noise.path).toString(),
+          cacheWidth: PlayerArtwork.miniCacheWidth,
+        )!,
+        tester.element(find.byType(SizedBox)),
+      ),
+    );
+    Future<Uint8List> capture(_BuildBackdrop backdrop) async {
+      await tester.pumpWidget(_app(backdrop(_item(_noise), true)));
+      await _waitForImages(tester);
+      return _capture(tester, dpr);
+    }
+
+    _expectRounding(
+      await capture(_bandMask),
+      await capture(_wholeBoxMask),
+      opaque: true,
+    );
+  });
 
   testWidgets('masks only the band of the cover the fade changes', (
     tester,

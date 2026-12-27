@@ -69,7 +69,10 @@ static void wake_producer(TrackState *t);
 
 static int decode_interrupt_cb(void *ctx) {
     TrackState *t = ctx;
-    return ffa_load(&t->abort_request);
+    if (ffa_load(&t->abort_request)) return 1;
+    // Mornye: a seek does not wait for a network read that is stalled or asking again. Only once the track is open,
+    // and not where the seek would be ignored: what was being read would then be lost.
+    return t->network && ffa_load_acquire(&t->opened) && !t->live && !t->chained_ogg && ffa_load(&t->seek_pending);
 }
 
 // Seconds of audio in the packet queue (0 when the packets have no durations)
@@ -874,6 +877,11 @@ static int net_reader(void *arg) {
 
         const int ret = av_read_frame(ic, pkt);
         if (ret < 0) {
+            // Mornye: a read that the seek interrupted (see decode_interrupt_cb) is no end and no failure
+            if (ffa_load(&t->seek_pending) && !t->live && !t->chained_ogg) {
+                if (ic->pb) ic->pb->error = 0;
+                continue;
+            }
             if (ret == AVERROR_EOF || avio_feof(ic->pb)) {
                 const DemuxEnd e = handle_demux_end(t);
                 if (e == DEMUX_LOOPED) continue;

@@ -1,7 +1,8 @@
 # Native audio engine: sources and updates
 
 Shared FFmpeg of the FFmpegKit AAR, FFaudio, a small C++ bridge, Oboe. There is no SDL and no second
-FFmpeg copy. The app does not use the engine yet; the device tests of this module run it.
+FFmpeg copy. It is the app's playback engine (`lib/services/ffaudio_playback_deck.dart`); the device
+tests of this module run it too.
 
 ## FFaudio
 
@@ -59,8 +60,9 @@ native build. Apache-2.0, shipped in `assets/licenses/oboe.txt`.
    and a WMV whose video runs longer than its audio.
 3. `0003-shared-process.patch`: FFmpeg is shared with FFmpegKit (`FFAUDIO_SHARED_FFMPEG`), so FFaudio
    leaves FFmpeg's log level, log callback and network setup alone. On Android the render lock, the one
-   mutex the audio callback takes, has priority inheritance where the system offers it (API 28, looked up
-   at run time). The other mutexes do not.
+   mutex the audio callback waits for, is made with priority inheritance from API 28 (looked up at run
+   time); `me_debug_priority_inheritance()` says whether it was, and `me_init()` logs it. The other
+   mutexes are made without.
 4. `0004-descriptor-source.patch`: a source `fdsource:N` reads an open file descriptor through its own
    duplicate with its own position. The caller may close its descriptor once the call returned, and the
    path is never reopened (Storage Access Framework and proxy descriptors). A read error ends the track
@@ -78,6 +80,8 @@ native build. Apache-2.0, shipped in `assets/licenses/oboe.txt`.
    speed, and `au_set_skip_silence()` leaves out quiet passages. A mono source is copied to both channels of a
    stereo output without the 3 dB loss of swr's spread. While the pitch is shifted the reported position may
    trail further behind the input, because three tempo stages hold more audio.
+   A seek interrupts a network read that is stalled or asking again, instead of waiting for it (not for a
+   live stream or a chained Ogg file, where the seek is ignored).
 7. `0007-broken-samples-are-silence.patch`: a decoded float sample that is no number, infinite or above
    +200 dB becomes silence before any filter sees it. Tempo and live filters keep such a value and would
    spoil the rest of the song. The app's own voice processing (`bridge/mornye_dsp.h`) does the same check
@@ -86,6 +90,14 @@ native build. Apache-2.0, shipped in `assets/licenses/oboe.txt`.
    current track's channel layout, up to the count the route takes, instead of mixing everything to the
    layout it was opened with. The mix holds while the application opens the new output. A track of another
    layout (the outgoing one of a crossfade) is remixed with swresample's matrix.
+9. `0009-resizable-fade.patch`: a crossfade at a track end (a queued mix included) still ends where the
+   outgoing track does when the speed changes under it: what is left of both fades then follows what is left
+   of that track, at the gains they have reached. Fades asked for by a command (skip, play, stop, pause) keep their length in
+   seconds.
+10. `0010-pause-tail-position.patch`: after a pause (or when the data runs out) the position goes on, in
+    real time, to the last frame that is heard (where the pause's fade ends, not what the same period rendered
+    after it) while the output's buffer plays out, and stays there. Before, it jumped to the last frame
+    rendered at once, by the output's latency (about 0.26 s on the phone tested).
 
 `bridge/mornye_net.c` is linked into `libffaudio.so` with `-Wl,--wrap` on `av_read_frame` and on
 `avformat_open_input`, `_find_stream_info`, `_seek_file` and `_close_input`. The vendored sources are not
@@ -93,11 +105,32 @@ changed for it. For network sources:
 
 - A source that makes no progress for 15 s is given up, however FFmpeg's nested retries and FFaudio's
   own stand (FFaudio's interrupt callback is kept). A plain file heals after an outage of up to about
-  10 s. An HLS segment is asked for again after 0, 1 and 3 s from where it broke off, a key or a
-  playlist whose address does not say so after 0 and 1 s, also from a server that sends no
-  `Accept-Ranges`; one that ignores `Range` cannot be resumed, and that is an error. A segment that
-  falls silent for 10 s half way is asked for again from there. A seek gets a new 15 s. A
-  live HLS playlist has 35 s once it is open; opening it has 15 s. Name lookup cannot be interrupted.
+  10 s. A live HLS playlist has 35 s once it is open; opening it has 15 s. A seek gets a new 15 s. A
+  segment that falls silent for 10 s half way is asked for again from there. Name lookup cannot be
+  interrupted.
+- An HLS segment or key that breaks off or is refused is asked for again here, not by FFmpeg (whose
+  reconnects are turned off for it). Nothing is asked of the server before something fails: no probe.
+  A read that breaks off is hung up first (a server may hold one connection per client), then asked for
+  again from where it stopped; if the server has no such part (it answers with the whole file, or with an
+  error), and for an AES-128 segment (which can only be decrypted whole), from its start, and what was
+  given already is read over. Two such starts from the beginning that get no further give it up. FFmpeg
+  sees one unbroken read. Tries are made after 0, 1 and then every 3 s for up to: 17 s for a segment that
+  breaks off while it is read, also while the source opens, when any variant may turn out to be the one
+  that plays; 5 s for one that does not open; 2 s for a key, a playlist whose address does not say so,
+  and a segment that does not open in a variant of which one already failed during the open (5 s if it
+  breaks off), so that a dead backup playlist cannot use up the time of the source. Each try for a
+  broken off segment starts the 15 s of the open anew. A backup variant whose segments break off can so
+  delay the start by about 17 s. That time counts anew once a try has brought a quarter of the segment
+  (or 64 KB), so that ever smaller pieces are not asked for. Whatever comes in between, a segment is
+  given up once reads that failed, tries, and reads over what was given already took 35 s: one that
+  goes silent in every answer is left out and the rest of the track plays, ending as an error, and so is
+  an encrypted one that drops and then starts from its beginning too slowly to get back to where it
+  was. Reading over brings nothing new, so it does not start the 15 s of an open anew either. Measured
+  on a phone: a clear 2 s segment that goes silent is left out after 42 s; a large one that brings 64 KB
+  and goes silent in every answer, after 30 s without sound. A slow download of new data that goes on is
+  not counted; one that brings too little for any audio for 35 s ends the track (the limit of an open
+  HLS source, above). A 4xx answer is not repeated. A silent encrypted connection is given up after
+  5 s, as FFmpeg's decryption waits for it twice.
 - A live station of the app's stream relay (`http://127.0.0.1:…/<32 hex>/live.*`) is not reconnected or
   retried here: the relay retries the station itself, and its end or error response goes to the handler.
 - A response without a length (chunked, or closed at its end) is over when it ends: FFmpeg's reconnects
@@ -108,13 +141,19 @@ changed for it. For network sources:
 - FFaudio ends a stream whose connection is gone for good as finished, and so an HLS stream with missing
   segments. The wrappers record a failed read, and a source that did not open, and the engine reports such
   a track as an error. A later read or playlist open clears the record; a segment's is cleared when it
-  opens on a later try, or by a seek. In a master playlist only the segments of the variant that plays
-  count. A segment or key that stays cut off part way, or a key of the wrong length, is recorded as
+  opens on a later try, or by a seek, and what a seek itself closes unread is not recorded. In a master
+  playlist only the segments and keys of the variant that plays count, each variant keeping its own record
+  also when two share an address. A segment or key that stays cut off part way, or a key of the wrong length, is recorded as
   well. A segment is told from a key or a playlist by where FFmpeg n9.1's HLS reader opens it, so this is
   to be checked again with a new FFmpeg. A segment from a server that sends neither a length nor byte
   ranges cannot be told whole from cut when the engine gets it directly; through the app's relay a
-  chunked one can. Nor can one whose server answers `Content-Range: bytes a-b/*` (total size unknown):
-  one drop in a clear or fMP4 segment can then lose audio, and the track ends as finished.
+  chunked one can. A part whose server states no total size (`Content-Range: bytes a-b/*`) is gone on
+  with: FFmpeg asks for what follows byte `b` until the server answers 416, and a drop in a byte range segment
+  is resumed, as the playlist says how long it is. The relay passes such a reply on as it is, and asks
+  for a held segment from its start without a range, so that all of it comes. One drop in an open ended
+  `/*` part that the engine gets directly can lose audio while the track ends as finished. The app sends
+  every `https` address and every `http` address of another host through the relay; only its own
+  loopback addresses reach FFmpeg directly. FFmpegKit analysis does not use the relay.
 - FFmpeg's extension check for HLS segments (`extension_picky`) is turned off only for a source whose
   address begins with `http://` or `https://`, never for a local file. What a playlist can open does not
   change with it: FFaudio's `protocol_whitelist` (`http,https,tls,tcp,crypto,httpproxy` for a network
@@ -135,7 +174,8 @@ changed for it. For network sources:
 - The app sends an HLS playlist through its relay as a playlist, whose addresses it rewrites. It is
   known by `.m3u8` in the address or, with this engine, by the response being one. The relay keeps what
   the playlists it serves still name, up to 65536 addresses (and twice that over all the playlists'
-  lists, which may share addresses), and answers an error above that.
+  lists, which may share addresses) of at most 4096 characters each, and answers an error above that
+  without forgetting what it last served.
 
 ## Build
 

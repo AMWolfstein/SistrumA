@@ -55,6 +55,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -62,6 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -433,10 +435,30 @@ public class FFaudioLifecycleTest {
         assertEquals("the other sessions", 0, failed.get());
         assertTrue(finished.get() >= 2);
         Log.i(TAG, "quiet " + quiet + "\nbusy " + busy + " sessions=" + finished.get());
+        keep("ffaudio-counters.json", "{\"sessions\":" + finished.get()
+                + ",\"start\":" + counters(start) + ",\"quiet\":" + counters(quiet)
+                + ",\"busy\":" + counters(busy) + "}");
         assertEquals(0, quiet.shortfallFrames - start.shortfallFrames);
         assertEquals("shortfall", 0, busy.shortfallFrames - quiet.shortfallFrames);
         assertTrue("underruns", busy.underruns - quiet.underruns
                 <= quiet.underruns - start.underruns);
+    }
+
+    private static String counters(FFaudioEngine.Output output) {
+        return "{\"underruns\":" + output.underruns + ",\"shortfallFrames\":" + output.shortfallFrames
+                + ",\"soundFrames\":" + output.soundFrames + ",\"callbacks\":" + output.callbacks
+                + ",\"sampleRate\":" + output.sampleRate + "}";
+    }
+
+    /** Kept with the test results: Gradle copies this folder's files, and the status names the text. */
+    private void keep(String name, String text) throws IOException {
+        String folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir");
+        File file = new File(folder != null ? new File(folder) : dir, name);
+        Files.write(file.toPath(), text.getBytes(StandardCharsets.UTF_8));
+        Bundle status = new Bundle();
+        status.putString(name, text);
+        InstrumentationRegistry.getInstrumentation().sendStatus(0, status);
+        assertEquals(text, new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
     }
 
     // ---- audio focus ----
@@ -880,6 +902,179 @@ public class FFaudioLifecycleTest {
     }
 
     @Test
+    public void aRunningMixFollowsASpeedChangeToTheOutgoingSongsEnd() throws IOException {
+        // Each song on a channel of its own, so their gains can be read apart. The outgoing one is louder over its
+        // last half second, which shows whether, and at what gain, that part is heard.
+        // It goes on past its set end at 4 s, so that the set end is what ends it.
+        int[] first = new int[RATE * 5 * 2];
+        for (int frame = 0; frame < RATE * 5; frame++) first[frame * 2] = frame < RATE * 7 / 2 ? 16384 : 32767;
+        int[] second = new int[RATE * 6 * 2];
+        for (int frame = 0; frame < RATE * 6; frame++) second[frame * 2 + 1] = 8192;
+        File a = Fixtures.wav(dir, "leaving.wav", RATE, 2, 16, first);
+        File b = Fixtures.wav(dir, "coming.wav", RATE, 2, 16, second);
+        for (double speed : new double[] {0.5, 2.0}) {
+            String when = "at " + speed + "x: ";
+            start(FFaudioEngine.OFFLINE);
+            int leaving = FFaudioEngine.play(a.getPath());
+            int coming = FFaudioEngine.queueMix(b.getPath(), 0, 2.0, false);
+            assertTrue("queued: " + coming, coming > 0);
+            assertEquals(0, FFaudioEngine.setTrackEnd(leaving, 4.0));
+            sleep(300);
+            // 0.3 s into the fade
+            float[] buffer = new float[RATE / 10 * 2];
+            List<float[]> blocks = new ArrayList<>();
+            int got = 0;
+            long deadline = System.nanoTime() + 10_000_000_000L;
+            while (got < RATE * 23 / 10) {
+                assertTrue("offline render stalled", System.nanoTime() < deadline);
+                int frames = FFaudioEngine.renderOffline(buffer, 2, RATE);
+                assertTrue("render: " + frames, frames >= 0);
+                blocks.add(Arrays.copyOf(buffer, frames * 2));
+                got += frames;
+                sleep(5);
+            }
+            assertEquals(when + "mixing", coming, FFaudioEngine.status().handle);
+            float[] rest;
+            try {
+                assertEquals(0, FFaudioEngine.setSpeed(speed, true));
+                sleep(300);
+                rest = renderUntilEnded(coming);
+            } finally {
+                FFaudioEngine.setSpeed(1.0, true);
+            }
+            float[] mix = new float[got * 2 + rest.length];
+            int at = 0;
+            for (float[] block : blocks) {
+                System.arraycopy(block, 0, mix, at, block.length);
+                at += block.length;
+            }
+            System.arraycopy(rest, 0, mix, at, rest.length);
+
+            int rise = -1;
+            float low = 1;
+            for (int frame = RATE * 2; frame < mix.length / 2 && rise < 0; frame++) {
+                low = Math.min(low, mix[frame * 2]);
+                if (mix[frame * 2] > low + 0.06f) rise = frame;
+            }
+            assertTrue(when + "the outgoing song's last part is heard", rise > 0);
+            // Read a twentieth of a second of output before the step at 3.5 s of the outgoing song, so just before
+            // three quarters of its fade
+            double done = (3.5 - 0.05 * speed - 2) / 2;
+            assertEquals(when + "outgoing gain there", 0.5 * Math.cos(done * Math.PI / 2),
+                    mix[(rise - RATE / 20) * 2], 0.03);
+            assertEquals(when + "incoming gain there", 0.25 * Math.sin(done * Math.PI / 2),
+                    mix[(rise - RATE / 20) * 2 + 1], 0.02);
+            int silent = rise;
+            while (silent < mix.length / 2 && mix[silent * 2] > 0.005f) silent++;
+            // The tempo filters hold some audio, so the position that ends the song may run slightly ahead of it
+            assertEquals(when + "the fade ends where the song does", 0.5 / speed, (silent - rise) / (double) RATE,
+                    0.15);
+            assertEquals(when + "the incoming song is at full level", 0.25f, mix[(silent + RATE / 10) * 2 + 1],
+                    0.01f);
+            // Neither gain jumps, apart from the step in the outgoing song itself
+            for (int frame = RATE * 2 - RATE / 10; frame < silent + RATE / 10; frame++) {
+                if (Math.abs(frame - rise) > RATE / 10) {
+                    assertEquals(when + "outgoing at " + frame, mix[frame * 2], mix[frame * 2 + 2], 0.02f);
+                }
+                assertEquals(when + "incoming at " + frame, mix[frame * 2 + 1], mix[frame * 2 + 3], 0.02f);
+            }
+            assertEquals(0, FFaudioEngine.shutdown());
+        }
+    }
+
+    @Test
+    public void aSlowdownThatReachesAMixInItsLastBlockKeepsTheOutgoingSongsEnd() throws IOException {
+        // The outgoing song is a 3 kHz tone, so a slower speed that lowers the pitch shows where it reaches the mix.
+        int[] first = new int[RATE * 5 * 2];
+        for (int frame = 0; frame < RATE * 5; frame++) {
+            first[frame * 2] = (int) Math.round(32000 * Math.sin((frame + 0.5) * Math.PI / 8));
+        }
+        int[] second = new int[RATE * 8 * 2];
+        for (int frame = 0; frame < RATE * 8; frame++) second[frame * 2 + 1] = 8192;
+        File a = Fixtures.wav(dir, "tone.wav", RATE, 2, 16, first);
+        File b = Fixtures.wav(dir, "after.wav", RATE, 2, 16, second);
+        // The fade is the 1.5 seconds before the set end of the outgoing song. Decoded audio already waits to
+        // be mixed, at the old speed, so the change shows later than it is made, where a decoded chunk ends:
+        // once that place is known, the set end is put just after it
+        int end = RATE * 4;
+        int change = end - 32768;
+        boolean inTheLastBlock = false;
+        for (int attempt = 0; attempt < 10 && !inTheLastBlock; attempt++) {
+            start(FFaudioEngine.OFFLINE);
+            int leaving = FFaudioEngine.play(a.getPath());
+            int coming = FFaudioEngine.queueMix(b.getPath(), 0, 1.5, false);
+            assertTrue("queued: " + coming, coming > 0);
+            assertEquals(0, FFaudioEngine.setTrackEnd(leaving, end / (double) RATE));
+            sleep(300);
+            List<float[]> blocks = new ArrayList<>();
+            renderExactly(blocks, change);
+            sleep(300); // as much audio waits as ever does
+            float[] rest;
+            try {
+                assertEquals(0, FFaudioEngine.setSpeed(0.25, false));
+                sleep(300);
+                renderExactly(blocks, end - 1000 - change);
+                sleep(300);
+                // One block that reaches the fade's planned end
+                renderExactly(blocks, 1000);
+                rest = renderUntilEnded(coming);
+            } finally {
+                FFaudioEngine.setSpeed(1.0, true);
+            }
+            float[] mix = new float[end * 2 + rest.length];
+            int at = 0;
+            for (float[] block : blocks) {
+                System.arraycopy(block, 0, mix, at, block.length);
+                at += block.length;
+            }
+            System.arraycopy(rest, 0, mix, at, rest.length);
+
+            int fadeStart = 0;
+            while (mix[fadeStart * 2 + 1] == 0) fadeStart++;
+            assertEquals("where the fade starts", end - RATE * 3 / 2, fadeStart, 50);
+            // Where the tone's half waves grow from 8 frames, and where the outgoing song is heard last
+            int marker = -1;
+            int crossing = change - 2000;
+            int silent = crossing;
+            for (int frame = crossing + 1; frame < mix.length / 2; frame++) {
+                if (Math.abs(mix[frame * 2]) > 1e-5f) silent = frame;
+                if (marker < 0 && mix[frame * 2] * mix[(frame - 1) * 2] < 0) {
+                    if (frame - crossing > 16 && crossing > change - 2000) marker = crossing;
+                    crossing = frame;
+                }
+            }
+            Log.i(TAG, "end " + end + " change " + change + " marker " + marker + " heard until " + silent);
+            if (marker < 0) {
+                change -= 1024; // the slower speed reached the mix only after the fade
+            } else {
+                int planned = end - marker;
+                inTheLastBlock = planned >= 200 && planned <= 990;
+                if (planned >= 200) {
+                    assertTrue("slowed " + planned + " frames before the planned end, the outgoing song is heard for "
+                            + (silent - marker), silent - marker >= 3 * planned);
+                }
+                end = marker + 600;
+            }
+            assertEquals(0, FFaudioEngine.shutdown());
+        }
+        assertTrue("the slower speed reached the mix in the fade's last block", inTheLastBlock);
+    }
+
+    /** Renders {@code frames} more frames of the offline mix, in blocks of at most 1000. */
+    private void renderExactly(List<float[]> blocks, int frames) {
+        long deadline = System.nanoTime() + 10_000_000_000L;
+        for (int got = 0; got < frames; ) {
+            assertTrue("offline render stalled", System.nanoTime() < deadline);
+            float[] buffer = new float[Math.min(1000, frames - got) * 2];
+            int rendered = FFaudioEngine.renderOffline(buffer, 2, RATE);
+            assertTrue("render: " + rendered, rendered >= 0);
+            blocks.add(Arrays.copyOf(buffer, rendered * 2));
+            got += rendered;
+            if (got < frames) sleep(2);
+        }
+    }
+
+    @Test
     public void aDescriptorNameNeverKeysAGain() {
         start(FFaudioEngine.OFFLINE);
         assertTrue("a path keeps its gain", FFaudioEngine.gainCacheKeeps(new File(dir, "a.flac").getPath()));
@@ -967,6 +1162,121 @@ public class FFaudioLifecycleTest {
                 }
             }
         }
+    }
+
+    @Test
+    public void shutdownEndsADecodeWhoseSourceKeepsStallingWhileItOpens() throws Exception {
+        File tone = Fixtures.sine(dir, "after.wav", RATE, 2, 5, "-c:a", "pcm_s16le");
+        List<Socket> clients = new CopyOnWriteArrayList<>();
+        // Sends the headers and the first bytes of a WAVE, then nothing, to every connection
+        try (ServerSocket server = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))) {
+            Thread answers = new Thread(() -> {
+                try {
+                    while (true) {
+                        Socket client = server.accept();
+                        clients.add(client);
+                        client.getInputStream().read(new byte[4096]);
+                        client.getOutputStream().write(("HTTP/1.1 200 OK\r\nAccept-Ranges: bytes\r\n"
+                                + "Content-Length: 1000000\r\n\r\nRIFF$\0\20\0WAVE")
+                                .getBytes(StandardCharsets.ISO_8859_1));
+                        client.getOutputStream().flush();
+                    }
+                } catch (IOException closed) {
+                    // the test is over
+                }
+            });
+            answers.start();
+            String url = "http://127.0.0.1:" + server.getLocalPort() + "/stall.wav";
+            start(FFaudioEngine.OFFLINE);
+            AtomicLong decoded = new AtomicLong(Long.MIN_VALUE);
+            Thread decode = new Thread(() -> decoded.set(FFaudioEngine.decode(url)));
+            decode.start();
+            await("connected", 5, () -> !clients.isEmpty());
+            sleep(1000);
+            assertTrue("the decode does not wait", decode.isAlive());
+            long started = System.nanoTime();
+            assertEquals(0, FFaudioEngine.shutdown());
+            double seconds = (System.nanoTime() - started) / 1e9;
+            Log.i(TAG, "shutdown of an open that stalls after its first bytes: " + seconds + " s");
+            assertTrue("slow shutdown " + seconds, seconds < 3);
+            decode.join(1000);
+            assertTrue("the open outlived shutdown", !decode.isAlive());
+            assertTrue(decoded.get() < 0);
+        } finally {
+            for (Socket client : clients) client.close();
+        }
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        assertTrue(FFaudioEngine.play(tone.getPath()) > 0);
+        await("plays again", 5, () -> FFaudioEngine.status().position > 0.2);
+    }
+
+    /** What is still in the output's buffer plays on after a pause: the position goes with it. */
+    @Test
+    public void aPauseRunsThePositionOutToWhatWasRenderedWithoutAJump() throws Exception {
+        File music = Fixtures.sine(dir, "tail.wav", RATE, 2, 30, "-c:a", "pcm_s16le");
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        assertTrue(FFaudioEngine.play(music.getPath()) > 0);
+        await("audible", 5, () -> FFaudioEngine.status().position > 1);
+        for (int round = 0; round < 3; round++) {
+            sleep(700);
+            double last = FFaudioEngine.status().position;
+            long at = System.nanoTime();
+            long end = at + 800_000_000L;
+            assertEquals(0, FFaudioEngine.pause(true));
+            double jump = 0, back = 0;
+            while (System.nanoTime() < end) {
+                sleep(5);
+                double position = FFaudioEngine.status().position;
+                long now = System.nanoTime();
+                jump = Math.max(jump, position - last - (now - at) / 1e9);
+                back = Math.max(back, last - position);
+                last = position;
+                at = now;
+            }
+            sleep(1500);
+            double held = FFaudioEngine.status().position - last;
+            Log.i(TAG, "pause: latency " + FFaudioEngine.output().latencyMs + " ms, jump "
+                    + jump + " s, back " + back + " s, moved after " + held + " s");
+            assertTrue("jumped " + jump, jump < 0.08);
+            assertTrue("went back " + back, back < 0.05);
+            assertEquals("still moving", 0, held, 0.001);
+            assertEquals(0, FFaudioEngine.pause(false));
+        }
+    }
+
+    @Test
+    public void theRenderLockLendsItsPriorityAndKeepsUpUnderLoad() throws Exception {
+        File music = Fixtures.sine(dir, "load.wav", RATE, 2, 60, "-c:a", "pcm_s16le");
+        start(FFaudioEngine.DEVICE_CHANNELS);
+        boolean offered = Build.VERSION.SDK_INT >= 28;
+        assertEquals(offered ? 1 : 0, FFaudioEngine.debugPriorityInheritance());
+        Assume.assumeTrue(offered);
+        assertTrue(FFaudioEngine.play(music.getPath()) > 0);
+        await("audible", 5, () -> FFaudioEngine.status().position > 1);
+        FFaudioEngine.Output start = FFaudioEngine.output();
+        sleep(5000);
+        FFaudioEngine.Output quiet = FFaudioEngine.output();
+        AtomicBoolean stop = new AtomicBoolean();
+        List<Thread> hogs = new ArrayList<>();
+        try {
+            for (int i = 0; i < Runtime.getRuntime().availableProcessors(); i++) {
+                Thread hog = new Thread(() -> {
+                    while (!stop.get()) { /* busy */ }
+                });
+                hog.start();
+                hogs.add(hog);
+            }
+            sleep(5000);
+        } finally {
+            stop.set(true);
+            for (Thread hog : hogs) hog.join(5000);
+        }
+        sleep(500);
+        FFaudioEngine.Output loaded = FFaudioEngine.output();
+        Log.i(TAG, "start " + start + "\nquiet " + quiet + "\nafter " + hogs.size() + " hogs " + loaded);
+        assertEquals("shortfall", 0, loaded.shortfallFrames - quiet.shortfallFrames);
+        assertTrue("underruns", loaded.underruns - quiet.underruns <= quiet.underruns - start.underruns);
+        assertTrue("played", loaded.soundFrames - quiet.soundFrames > loaded.sampleRate * 4L);
     }
 
     @Test

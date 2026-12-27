@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mornye/services/audio_metadata_mapper.dart';
 import 'package:mornye/services/ffmpeg_models.dart';
+import 'package:mornye/services/ffmpeg_replaygain.dart';
 import 'package:mornye/services/ffmpeg_support.dart';
 import 'package:mornye/services/id3v23_lyrics.dart';
 import 'package:mornye/services/platform_bridge.dart';
@@ -122,12 +123,23 @@ abstract final class FFmpegMetadata {
     return null;
   }
 
+  /// A file under a Dolby name may only be rewritten as MP4. Every other writer
+  /// calls this before it makes a temporary file.
+  static void _refuseDolbyName(String path, String format) {
+    if (!hasDolbyExtension(path)) return;
+    throw Exception(
+      'read-only: a file named ${path.substring(path.lastIndexOf('.'))} can '
+      'only be written as MP4, not $format, so its tags were not changed',
+    );
+  }
+
   static Future<String?> embedMetadata({
     required String flacPath,
     String? coverPath,
     Map<String, String>? metadata,
     String artistTagMode = artistTagModeJoined,
   }) async {
+    _refuseDolbyName(flacPath, 'FLAC');
     final tempOutput = await FFmpegOutput.tempPath('.flac');
     final arguments = <String>['-v', 'error', '-hide_banner', '-i', flacPath];
     if (coverPath != null) arguments.addAll(['-i', coverPath]);
@@ -164,6 +176,7 @@ abstract final class FFmpegMetadata {
     String artistTagMode = artistTagModeJoined,
     bool preserveMetadata = false,
   }) async {
+    _refuseDolbyName(mp3Path, 'MP3');
     // ID3 keeps one artist frame: only primary mode changes its value.
     if (metadata != null) {
       metadata = applyArtistTagModeToMetadata(metadata, artistTagMode);
@@ -270,8 +283,9 @@ abstract final class FFmpegMetadata {
     Map<String, String>? metadata,
     String artistTagMode = artistTagModeJoined,
     bool preserveMetadata = false,
-    @visibleForTesting Future<FFmpegResult> Function(List<String>)? execute,
+    Future<FFmpegResult> Function(List<String>)? execute,
   }) async {
+    _refuseDolbyName(opusPath, 'Opus');
     final tempOutput = await FFmpegOutput.tempPath('.opus');
     try {
       final arguments = <String>['-v', 'error', '-hide_banner', '-i', opusPath];
@@ -328,7 +342,7 @@ abstract final class FFmpegMetadata {
     Map<String, String>? metadata,
     String artistTagMode = artistTagModeJoined,
     bool preserveMetadata = true,
-    @visibleForTesting Future<FFmpegResult> Function(List<String>)? execute,
+    Future<FFmpegResult> Function(List<String>)? execute,
   }) async {
     if (metadata != null) {
       metadata = applyArtistTagModeToMetadata(metadata, artistTagMode);
@@ -373,8 +387,10 @@ abstract final class FFmpegMetadata {
         FFmpegExecution.arguments(arguments, execute: execute);
     var result = await run(buildArgs(false));
     // The MOV muxer drops the Dolby dac4 box. If the native AC-4 tag
-    // writer failed, leave the original intact for a later edit.
+    // writer failed, leave the original intact for a later edit. A file under
+    // a Dolby name may only become MP4.
     if (!result.success &&
+        !hasDolbyExtension(m4aPath) &&
         !result.output.contains('codec ac4 ') &&
         result.output.contains('codec not currently supported in container')) {
       _log.w(

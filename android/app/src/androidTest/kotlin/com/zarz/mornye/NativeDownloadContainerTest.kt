@@ -1,5 +1,9 @@
 package com.zarz.mornye
 
+import android.net.Uri
+import android.os.Bundle
+import android.provider.DocumentsContract
+import androidx.documentfile.provider.DocumentFile
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -69,6 +73,262 @@ class NativeDownloadContainerTest {
             assertTrue(output.readBytes().contentEquals(artwork.readBytes()))
             val library = JSONObject(backend.readAudioMetadata(input.path, input.name, ""))
             assertEquals("Enriched title", library.getString("trackName"))
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test
+    fun dolbyNamedFilesAreReadAndOnlyMp4IsEdited() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(context.cacheDir, "dolby-names-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            fun encode(name: String, vararg codec: String) = File(directory, name).also { output ->
+                val result = NativeDownloadFinalizer.runFFmpegArguments(arrayOf(
+                    "-v", "error", "-f", "lavfi", "-i", "sine=frequency=997:sample_rate=48000",
+                    "-t", "0.5", *codec, output.path,
+                ))
+                assertTrue(result.second, result.first)
+            }
+            fun assertReadOnly(file: File) {
+                val before = file.readBytes()
+                val refused = runCatching { backend.editFileMetadata(file.path, """{"title":"Never"}""") }
+                val answer = refused.fold({ it }, { it.message.orEmpty() })
+                assertTrue(answer, answer.contains("read-only: "))
+                assertTrue(before.contentEquals(file.readBytes()))
+            }
+            // An open descriptor has only the display name to go by.
+            fun read(file: File) = JSONObject(backend.readFileMetadata(file.path, file.name)).also { byPath ->
+                android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+                    .use { descriptor ->
+                        val opened = JSONObject(com.mornye.backend.readFileMetadata(
+                            "/proc/self/fd/${descriptor.fd}", file.name, null,
+                        ))
+                        assertEquals(byPath.getString("format"), opened.getString("format"))
+                    }
+            }
+
+            val flac = encode("held.ac4", "-c:a", "flac", "-f", "flac")
+            assertEquals("flac", read(flac).getString("format"))
+            assertReadOnly(flac)
+
+            val mp4 = encode("held.ec3", "-c:a", "aac", "-f", "mp4")
+            val edit = JSONObject(backend.editFileMetadata(mp4.path, """{"title":"Held title"}"""))
+            assertTrue(edit.toString(), edit.getBoolean("success"))
+            assertEquals("native_m4a", edit.getString("method"))
+            assertEquals("Held title", read(mp4).getString("title"))
+
+            // A raw Dolby Digital stream is readable but has no tag writer.
+            val frame = ByteArray(768).also { byteArrayOf(0x0b, 0x77, 0, 0, 0x1c, 0x40).copyInto(it) }
+            val raw = File(directory, "raw.ac4").apply { writeBytes(frame + frame) }
+            assertEquals("ac3", read(raw).getString("format"))
+            assertReadOnly(raw)
+        } finally { directory.deleteRecursively() }
+    }
+
+    private fun finalizeDolbyNamed(
+        input: String, name: String, request: JSONObject = JSONObject(), result: JSONObject = JSONObject(),
+    ): JSONObject {
+        request.put("contract_version", 1).put("item_id", "example-dolby")
+            .put("service", "example-provider").put("track_name", "Never written")
+            .put("artist_name", "Example artist").put("album_name", "Example album")
+            .put("quality", "LOSSLESS").put("embed_metadata", true)
+            .put("embed_lyrics", true).put("lyrics_mode", "both").put("embed_replaygain", true)
+        if (!request.has("storage_mode")) request.put("storage_mode", "app")
+        if (!request.has("output_ext")) {
+            request.put("output_ext", ".flac").put("requires_container_conversion", true)
+        }
+        return NativeDownloadFinalizer.finalize(
+            InstrumentationRegistry.getInstrumentation().targetContext, "example-dolby",
+            request.toString(), "{}",
+            result.put("success", true).put("file_path", input).put("file_name", name)
+                .put("lyrics_lrc", "[00:00.00]Example line"),
+            "{\"save_download_history\":false}",
+        )
+    }
+
+    /** Raw Dolby streams, and WAV and FLAC under a Dolby name. */
+    private fun readOnlyDolbyFiles(directory: File): List<File> {
+        fun frames(name: String, length: Int, vararg header: Int) = File(directory, name).apply {
+            val frame = ByteArray(length)
+            header.forEachIndexed { index, value -> frame[index] = value.toByte() }
+            writeBytes(frame + frame + frame + frame)
+        }
+        fun encode(name: String, codec: String, format: String) = File(directory, name).also { output ->
+            val made = NativeDownloadFinalizer.runFFmpegArguments(arrayOf(
+                "-v", "error", "-f", "lavfi", "-i", "sine=frequency=997:sample_rate=48000",
+                "-t", "0.5", "-c:a", codec, "-f", format, output.path,
+            ))
+            assertTrue(made.second, made.first)
+        }
+        return listOf(
+            frames("raw one.ac3", 768, 0x0b, 0x77, 0, 0, 0x14, 0x40),
+            frames("raw two.ec3", 512, 0x0b, 0x77, 0, 0xff, 0x3f, 0x80),
+            frames("raw three.EAC3", 512, 0x0b, 0x77, 0, 0xff, 0x3f, 0x80),
+            frames("raw four.ac4", 64, 0xac, 0x40, 0, 60),
+            encode("wav.ec3", "pcm_s16le", "wav"),
+            encode("flac.ac3", "flac", "flac"),
+            encode("flac.ac4", "flac", "flac"),
+        )
+    }
+
+    private val documents = "com.mornye.test.documents.lookup"
+    private val documentTree = DocumentsContract.buildTreeDocumentUri(documents, "root")
+
+    private fun resetDocuments(): DocumentFile {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.contentResolver.call(Uri.parse("content://$documents.control"), "lookup.reset", null, Bundle().apply {
+            putString("targetPackage", context.packageName)
+        })
+        return requireNotNull(DocumentFile.fromTreeUri(context, documentTree))
+    }
+
+    private fun documentBytes(uri: String?): ByteArray? = InstrumentationRegistry.getInstrumentation()
+        .targetContext.contentResolver.openInputStream(Uri.parse(requireNotNull(uri)))?.use { it.readBytes() }
+
+    @Test
+    fun mp4IsRecognisedWhenAProviderSendsItsHeaderInPieces() {
+        fun inPieces(bytes: ByteArray) = object : java.io.ByteArrayInputStream(bytes) {
+            override fun read(target: ByteArray, offset: Int, length: Int) =
+                super.read(target, offset, minOf(length, 3))
+        }
+        val mp4 = byteArrayOf(0, 0, 0, 24) + "ftypM4A ".toByteArray()
+        assertTrue(isMP4ContainerStream(inPieces(mp4)))
+        assertTrue(isMP4ContainerStream(inPieces(mp4.copyOf(8))))
+        assertFalse(isMP4ContainerStream(inPieces(mp4.copyOf(7))))
+        assertFalse(isMP4ContainerStream(inPieces("RIFF____WAVE".toByteArray())))
+        assertFalse(isMP4ContainerStream(inPieces(ByteArray(0))))
+        // A provider that keeps answering with no bytes must not hold the download.
+        val stalled = object : java.io.ByteArrayInputStream(mp4) {
+            var reads = 0
+            override fun read(target: ByteArray, offset: Int, length: Int): Int {
+                check(++reads < 10) { "reading never ended" }
+                return if (reads == 1) super.read(target, offset, 4) else 0
+            }
+        }
+        assertFalse(isMP4ContainerStream(stalled))
+    }
+
+    /** Tag writers pick by suffix, so a document's temporary copy has to keep it. */
+    @Test
+    fun temporaryCopiesKeepTheDolbySuffix() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val source = File(context.cacheDir, "dolby-copy-${System.nanoTime()}").apply { writeText("audio") }
+        try {
+            for (suffix in dolbyExtensions) {
+                for (name in listOf("Song$suffix", "Song${suffix.uppercase()}")) {
+                    val copy = File(
+                        requireNotNull(
+                            context.copyUriToTemp(backend, Uri.fromFile(source), displayName = name),
+                        ),
+                    )
+                    try {
+                        assertTrue("$name: ${copy.name}", copy.name.endsWith(suffix))
+                        assertEquals("audio", copy.readText())
+                    } finally { copy.delete() }
+                }
+            }
+        } finally { source.delete() }
+    }
+
+    @Test
+    fun finishedAppDownloadUnderADolbyNameIsKeptUnchanged() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(context.cacheDir, "dolby-download-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            for (file in readOnlyDolbyFiles(directory)) {
+                val before = file.readBytes()
+                val result = finalizeDolbyNamed(file.path, file.name)
+                assertTrue("${file.name}: $result", result.getBoolean("success"))
+                assertTrue(result.getBoolean("native_finalized"))
+                assertFalse(result.toString(), result.has("replaygain") || result.has("replaygain_warning"))
+                assertEquals(file.path, result.getString("file_path"))
+                assertEquals(file.name, result.getString("file_name"))
+                assertTrue(file.name, before.contentEquals(file.readBytes()))
+                val lyrics = File(directory, "${file.nameWithoutExtension}.lrc")
+                assertEquals("[00:00.00]Example line", lyrics.readText())
+                assertTrue(lyrics.delete() && file.delete())
+                assertEquals(
+                    "nothing else is left behind", emptyList<String>(),
+                    directory.list().orEmpty().filter { it.startsWith(file.nameWithoutExtension + "_") || "partial" in it },
+                )
+            }
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test
+    fun finishedDocumentDownloadUnderADolbyNameIsKeptUnchanged() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(context.cacheDir, "dolby-document-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            for (file in readOnlyDolbyFiles(directory)) {
+                val before = file.readBytes()
+                val folder = resetDocuments()
+                val uri = requireNotNull(SafDownloadHandler.writeFileToSaf(
+                    context, documentTree.toString(), "", file.name, "application/octet-stream", file.path,
+                ))
+                val request = JSONObject().put("storage_mode", "saf")
+                    .put("saf_tree_uri", documentTree.toString()).put("saf_relative_dir", "")
+                    .put("saf_file_name", file.name)
+                val result = finalizeDolbyNamed(uri, file.name, request)
+                assertTrue("${file.name}: $result", result.getBoolean("success"))
+                assertEquals("the document is not replaced", uri, result.getString("file_path"))
+                assertEquals(file.name, result.getString("file_name"))
+                assertTrue(file.name, before.contentEquals(documentBytes(uri)))
+                val lyrics = findSafChild(context, folder, "${file.nameWithoutExtension}.lrc")
+                assertEquals("[00:00.00]Example line", documentBytes(lyrics?.uri?.toString())?.decodeToString())
+            }
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test
+    fun deferredDocumentPublishUnderADolbyNameCopiesTheSameBytes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(context.cacheDir, "dolby-deferred-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            for (file in readOnlyDolbyFiles(directory)) {
+                val before = file.readBytes()
+                val folder = resetDocuments()
+                val request = JSONObject().put("storage_mode", "saf").put("defer_saf_publish", true)
+                    .put("saf_tree_uri", documentTree.toString()).put("saf_relative_dir", "")
+                    .put("saf_file_name", file.name)
+                val result = finalizeDolbyNamed(
+                    file.path, file.name, request, JSONObject().put("saf_deferred_publish", true),
+                )
+                assertTrue("${file.name}: $result", result.getBoolean("success"))
+                assertTrue(result.getBoolean("saf_deferred_published"))
+                val published = result.getString("file_path")
+                assertTrue(published, published.startsWith("content://"))
+                assertEquals(file.name.lowercase(), result.getString("file_name").lowercase())
+                assertTrue(file.name, before.contentEquals(documentBytes(published)))
+                assertTrue(findSafChild(context, folder, "${file.nameWithoutExtension}.lrc") != null)
+            }
+        } finally { directory.deleteRecursively() }
+    }
+
+    @Test
+    fun mp4DownloadUnderADolbyNameIsStillTaggedAndNeverLost() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(context.cacheDir, "dolby-mp4-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            val mp4 = File(directory, "movie.ec3")
+            val made = NativeDownloadFinalizer.runFFmpegArguments(arrayOf(
+                "-v", "error", "-f", "lavfi", "-i", "sine=frequency=997:sample_rate=48000",
+                "-t", "0.5", "-c:a", "aac", "-f", "mp4", mp4.path,
+            ))
+            assertTrue(made.second, made.first)
+            val tagged = finalizeDolbyNamed(mp4.path, mp4.name, JSONObject().put("output_ext", ".ec3"))
+            assertTrue(tagged.toString(), tagged.getBoolean("success"))
+            assertEquals(mp4.path, tagged.getString("file_path"))
+            assertTrue(isMP4ContainerFile(mp4.path))
+            assertEquals("Never written", JSONObject(backend.readFileMetadata(mp4.path, mp4.name)).getString("title"))
+
+            // The tag writer fails on an MP4 without a movie box.
+            val broken = File(directory, "broken.ec3").apply {
+                writeBytes(byteArrayOf(0, 0, 0, 16) + "ftypM4A ".toByteArray() + ByteArray(4))
+            }
+            val before = broken.readBytes()
+            val kept = finalizeDolbyNamed(broken.path, broken.name, JSONObject().put("output_ext", ".ec3"))
+            assertTrue(kept.toString(), kept.getBoolean("success"))
+            assertTrue(before.contentEquals(broken.readBytes()))
         } finally { directory.deleteRecursively() }
     }
 

@@ -171,6 +171,7 @@ bool mixer_start_transition(AudioPlayer *ap, TrackState *outgoing, TrackState *i
         m->out_fade.active = true;
         m->out_fade.pos = start;
         m->out_fade.len = len;
+        m->out_fade.speed = 0; // Mornye
         m->out_fade.curve = *curve;
     }
 
@@ -183,6 +184,7 @@ bool mixer_start_transition(AudioPlayer *ap, TrackState *outgoing, TrackState *i
         m->in_fade.active = true;
         m->in_fade.pos = 0;
         m->in_fade.len = len;
+        m->in_fade.speed = 0; // Mornye
         m->in_fade.curve = *curve;
     }
     return true;
@@ -266,8 +268,11 @@ static void maybe_start_end_crossfade(AudioPlayer *ap) {
     if (!track_has_audio(m->next, m->rate, m->channels)) return; // not decoded yet: next chunk (or end gapless)
 
     TrackState *cur = m->current;
-    if (mixer_start_transition(ap, cur, m->next, remaining, curve)) // ends exactly when the current track does
+    if (mixer_start_transition(ap, cur, m->next, remaining, curve)) { // ends exactly when the current track does
         cur->fade_reason = END_NATURAL;
+        // Mornye: and still does when the speed changes under it (follow_end())
+        m->out_fade.speed = m->in_fade.speed = cur->play_speed > 0 ? cur->play_speed : 1.0;
+    }
 }
 
 //+-----------------------------------------------------+
@@ -374,6 +379,20 @@ static int pull(Mixer *m, TrackState *t, const int frames, bool *eos, bool *loop
     return got;
 }
 
+// Mornye: an end crossfade ends where the outgoing track does, a fixed place in it. Once that track's speed has changed
+// during the fade, what is left of the fade is what is left of the track by its position, so it takes more or fewer
+// output frames; the gains go on from where they are. `ahead`: frames of this block already read from the track and not
+// yet counted into the fade.
+static void follow_end(const Mixer *m, FadeState *f, const TrackState *t, const int ahead) {
+    if (!f->active || f->speed == 0 || f->speed == t->play_speed) return;
+    const double end = track_end(t), done = (double)f->pos / (double)f->len;
+    if (end < 0 || done >= 1) return;
+    f->speed = -1; // the speed it was planned at no longer counts
+    const int64_t left = FFMAX(1, llround((end - t->position) / t->play_speed * m->rate) + ahead);
+    f->len = FFMAX(left, llround((double)left / (1 - done)));
+    f->pos = f->len - left;
+}
+
 // Returns the frames the fading-out track produced
 static int render_outgoing(AudioPlayer *ap, const int frames) {
     CHAOS_RT("render_outgoing");
@@ -388,6 +407,8 @@ static int render_outgoing(AudioPlayer *ap, const int frames) {
     // The fade copy runs a million times slower, so its gain stays put within the block without a step.
     const bool hold = m->current && !track_ready(m->current, m->rate, m->channels);
     if (hold) {
+        follow_end(m, &m->out_fade, t, 0); // Mornye: both fades, so that they end together
+        follow_end(m, &m->in_fade, t, 0);
         FadeState held = m->out_fade;
         held.pos *= FADE_HOLD_SCALE;
         held.len *= FADE_HOLD_SCALE;
@@ -400,9 +421,13 @@ static int render_outgoing(AudioPlayer *ap, const int frames) {
         }
         return got;
     }
-    const int64_t left = m->out_fade.len - m->out_fade.pos;
-    const int want = (int)FFMIN((int64_t)frames, FFMAX(0, left));
+    // Mornye: an end crossfade reads the whole block, also past its planned end: a speed change shows with the samples,
+    // and only then is it known how much of the track is left (follow_end()). The track ends by itself.
+    const int want = m->out_fade.speed != 0
+            ? frames : (int)FFMIN((int64_t)frames, FFMAX(0, m->out_fade.len - m->out_fade.pos));
     const int got = want > 0 ? pull(m, t, want, &eos, &looped) : 0;
+    follow_end(m, &m->out_fade, t, got); // Mornye: both fades, so that they end together
+    follow_end(m, &m->in_fade, t, got);
     add_voice(m, t, m->mix_buf, m->voice_buf, got, m->channels, &m->out_fade, true);
     m->out_fade.pos += got;
 
@@ -557,8 +582,10 @@ static void tap_put(AudioPlayer *ap, const float *src, const int n, const float 
     ffa_store_release(&tp->published, (int32_t)(w + (uint32_t)n));
 }
 
-static void output_pass(AudioPlayer *ap, uint8_t *out, const int frames) {
+// Mornye: returns the frame from which a pause fade that ended here leaves silence, -1 = none ended
+static int output_pass(AudioPlayer *ap, uint8_t *out, const int frames) {
     Mixer *m = &ap->mixer;
+    int silent_from = -1;
     const float target = ffa_load(&ap->muted) ? 0.0f : atomic_get_float(&ap->volume);
     const float step = 1.0f / (float)FFMAX(1, m->vol_ramp_frames);
     const int frame_bytes = m->channels * m->bytes_per_sample;
@@ -584,6 +611,7 @@ static void output_pass(AudioPlayer *ap, uint8_t *out, const int frames) {
             if (m->pause_fade.pos >= m->pause_fade.len) {
                 m->pause_fade.active = false;
                 m->pause_gain = m->pause_to;
+                if (m->pause_to == 0.0f) silent_from = b + n;
             }
             else {
                 m->pause_gain = pause_gain_at(m, 0);
@@ -595,10 +623,12 @@ static void output_pass(AudioPlayer *ap, uint8_t *out, const int frames) {
 
     if (!m->pause_fade.active && m->pause_to == 0.0f && ffa_load(&ap->paused))
         m->frozen = true;
+    return silent_from;
 }
 
-static void publish_status(AudioPlayer *ap, const bool advancing, const int frames, const double latency,
-                           const bool interpolate) {
+// Mornye: of the frames of a period, the pause fade let `heard` through and silenced `muted` of the current track
+static void publish_status(AudioPlayer *ap, const bool advancing, const int frames, const int heard, const int muted,
+                           const double latency, const bool interpolate) {
     CHAOS_RT("publish_status");
     Mixer *m = &ap->mixer;
     TrackState *t = m->current;
@@ -607,10 +637,24 @@ static void publish_status(AudioPlayer *ap, const bool advancing, const int fram
     s.position = t ? t->position : -1;
     s.duration = t ? track_duration(t) : -1;
     s.callback_time = ffa_now_seconds();
-    s.advancing = advancing;
+    // Mornye: what was rendered before the mix stopped is still on its way to the speaker (audible_position())
+    if (advancing) {
+        m->moved_handle = s.handle;
+        m->moved_to = s.position;
+    }
+    const bool stands = s.handle == m->moved_handle && s.position == m->moved_to; // not after a seek
+    s.advancing = advancing && !m->frozen;
     s.speed = t ? t->play_speed : 1.0;
     s.period = m->rate > 0 ? (double)frames / m->rate : 0;
     s.latency = latency < 0 ? s.period : latency;
+    if (advancing) {
+        m->heard_by = s.callback_time + (m->rate > 0 ? (double)heard / m->rate : 0) + s.latency;
+        m->silenced = m->rate > 0 ? (double)muted / m->rate * s.speed : 0;
+    }
+    s.heard_by = stands ? m->heard_by : 0;
+    // What a pause silenced is never heard: the position stops where its fade did
+    if (interpolate && !s.advancing && stands && m->silenced > 0)
+        s.position = FFMAX(0.0, s.position - m->silenced);
     s.interpolate = interpolate;
     s.buffering = t && ffa_load(&t->buffering) != 0;
     s.tap_end = ffa_load_relaxed(&ap->tap.published);
@@ -629,6 +673,7 @@ int mixer_render(AudioPlayer *ap, uint8_t *stream, const int total, const double
     const int frame_bytes = m->channels * m->bytes_per_sample;
     bool advancing = false;
     int audible_end = 0;
+    int heard = total, muted = 0; // Mornye: publish_status()
 
     // Audio from before a seek (or for another format) goes right away, also while paused, so no decoder waits
     if (m->current) track_drop_stale(m->current, m->rate, m->channels);
@@ -657,7 +702,11 @@ int mixer_render(AudioPlayer *ap, uint8_t *stream, const int total, const double
             if (played > 0)
                 advancing = true;
             if (played > 0 || faded > 0) audible_end = done + FFMAX(played, faded);
-            output_pass(ap, stream + (size_t)done * frame_bytes, n);
+            const int silent_from = output_pass(ap, stream + (size_t)done * frame_bytes, n);
+            if (silent_from >= 0 && m->frozen) {
+                heard = done + silent_from;
+                muted = FFMAX(0, played - silent_from);
+            }
         }
         else {
             // Paused and faded out: silence, without dither noise
@@ -666,7 +715,7 @@ int mixer_render(AudioPlayer *ap, uint8_t *stream, const int total, const double
         }
         done += n;
     }
-    publish_status(ap, advancing && !m->frozen, total, latency, interpolate);
+    publish_status(ap, advancing, total, heard, muted, latency, interpolate);
     ffa_store(&layout_wanted, wanted_layout(m));
     // Events are rare (a few per track): only then is the control thread woken, with a semaphore post that never
     // blocks; otherwise it comes by itself every CONTROL_PLAYING_MS

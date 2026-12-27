@@ -56,8 +56,8 @@ pub(crate) fn has_video_track(file: &mut (impl Read + Seek), is_m4a: bool) -> Re
     Ok(has_visual_track && !has_audio)
 }
 
-/// Whether walking the movie's boxes reaches AC-4 as its audio track. The
-/// byte search `probe` falls back to would also find the name in a tag.
+/// Whether the movie's first described audio track is AC-4. Only a sample
+/// description counts: the same four bytes elsewhere say nothing about it.
 pub(crate) fn has_ac4_audio(file: &mut (impl Read + Seek)) -> bool {
     let Ok(size) = file.seek(SeekFrom::End(0)) else {
         return false;
@@ -70,10 +70,7 @@ pub(crate) fn has_ac4_audio(file: &mut (impl Read + Seek)) -> bool {
     let Ok(Some(moov)) = reader.find(0, size, b"moov") else {
         return false;
     };
-    matches!(
-        reader.find_sample_entry(moov.payload, moov.end, 0),
-        Ok(Some((_, kind))) if &kind == b"ac-4"
-    )
+    matches!(reader.audio_track_entry(moov), Ok(Some(kind)) if &kind == b"ac-4")
 }
 
 pub(super) fn probe(
@@ -176,6 +173,38 @@ impl<R: Read + Seek> Reader<'_, R> {
             return Ok(None);
         };
         self.find(info.payload, info.end, b"stbl")
+    }
+
+    /// The codec in the sample description of the first audio track that has a
+    /// recognized one.
+    fn audio_track_entry(&mut self, moov: Atom) -> Result<Option<[u8; 4]>, String> {
+        let mut next = moov.payload;
+        while let Some(track) = self.find(next, moov.end, b"trak")? {
+            next = track.end;
+            let Some(media) = self.find(track.payload, track.end, b"mdia")? else {
+                continue;
+            };
+            let Some(handler) = self.find(media.payload, media.end, b"hdlr")? else {
+                continue;
+            };
+            if handler.end - handler.payload < 12
+                || &read_at::<4>(self.file, handler.payload + 8)? != b"soun"
+            {
+                continue;
+            }
+            let Some(table) = self.sample_table(media)? else {
+                continue;
+            };
+            let Some(description) = self.find(table.payload, table.end, b"stsd")? else {
+                continue;
+            };
+            if let Some((_, kind)) =
+                self.find_sample_entry(description.start, description.end, 0)?
+            {
+                return Ok(Some(kind));
+            }
+        }
+        Ok(None)
     }
 
     // Sum only this stream's compressed samples. Covers, padding and other

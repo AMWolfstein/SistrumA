@@ -1251,6 +1251,8 @@ void main() {
       final local = <_Deck>[];
       final tv = <_CastDeck>[];
       final runtime = _runtime(
+        // AutoMix stays out of the way of a receiver.
+        settings: const AppSettings(pauseOnMute: false, autoMix: true),
         decks: local,
         createCastDeck: (_, _) {
           final deck = _CastDeck();

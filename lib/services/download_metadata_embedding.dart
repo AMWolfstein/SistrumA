@@ -83,6 +83,18 @@ class DownloadMetadataEmbedding {
         durationMs: track.duration * 1000,
       );
 
+  /// Whether [path] has a Dolby extension but is not an MP4. The native editor
+  /// refuses such a file, so its bytes stay as downloaded.
+  static Future<bool> _isReadOnly(String path) async {
+    if (!hasDolbyExtension(path)) return false;
+    try {
+      final header = await File(path).openRead(0, 8).expand((b) => b).toList();
+      return header.length < 8 || String.fromCharCodes(header, 4, 8) != 'ftyp';
+    } on FileSystemException {
+      return true;
+    }
+  }
+
   /// Returns fetched lyrics for a later SAF sidecar save without refetching.
   Future<String?> embed(
     String filePath,
@@ -98,8 +110,9 @@ class DownloadMetadataEmbedding {
     String? downloadService,
     bool writeExternalLrc = true,
   }) async {
+    final readOnly = await _isReadOnly(filePath);
     if (!settings.embedMetadata) {
-      if (settings.embedReplayGain) {
+      if (settings.embedReplayGain && !readOnly) {
         final gain = await _scanAndApplyReplayGain(filePath);
         if (gain != null) onReplayGain(track, filePath, gain);
       }
@@ -138,7 +151,7 @@ class DownloadMetadataEmbedding {
     }
     // Start artwork before fetching lyrics so both network round trips overlap.
     final coverUrl = normalizeRemoteHttpUrl(track.coverUrl);
-    final cover = coverUrl == null || coverUrl.isEmpty
+    final cover = readOnly || coverUrl == null || coverUrl.isEmpty
         ? null
         : _acquireCover(coverUrl, settings.embeddedCoverMaxDimension);
     String? lrcContent;
@@ -193,6 +206,14 @@ class DownloadMetadataEmbedding {
         }
       }
 
+      if (readOnly) {
+        _log.i(
+          'Kept the download unchanged: it has a Dolby extension but is not an '
+          'MP4, so it takes no tags',
+        );
+        return lrcContent;
+      }
+
       ReplayGainResult? scannedReplayGain;
       if (settings.embedReplayGain && !isFlac) {
         try {
@@ -226,8 +247,10 @@ class DownloadMetadataEmbedding {
       }
 
       var embeddedNatively = false;
+      // FFmpeg could replace an MP4 under a Dolby name with another container.
+      final nativeOnly = hasDolbyExtension(filePath);
       // Opus R128 tags are written and verified after the metadata writer.
-      if (scannedReplayGain == null || format == 'opus') {
+      if (scannedReplayGain == null || format == 'opus' || nativeOnly) {
         try {
           final response = await _editMetadata(filePath, {
             ...fields,
@@ -248,11 +271,13 @@ class DownloadMetadataEmbedding {
               response['method'] != 'ffmpeg';
         } catch (error) {
           _log.w(
-            'Native $format tag embed failed, falling back to FFmpeg: $error',
+            'Native $format tag embed failed, '
+            '${nativeOnly ? 'keeping the file' : 'falling back to FFmpeg'}: '
+            '$error',
           );
         }
       }
-      if (!embeddedNatively) {
+      if (!embeddedNatively && !nativeOnly) {
         final result = await _writeWithFFmpeg(
           filePath,
           format,

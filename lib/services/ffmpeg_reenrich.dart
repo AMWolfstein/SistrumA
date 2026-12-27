@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:mornye/services/ffmpeg_metadata.dart';
+import 'package:mornye/services/ffmpeg_models.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/utils/file_access.dart';
@@ -35,6 +37,7 @@ Future<bool> applyFfmpegReEnrichResult({
   required LocalLibraryItem item,
   required Map<String, dynamic> result,
   required String artistTagMode,
+  @visibleForTesting Future<FFmpegResult> Function(List<String>)? execute,
 }) async {
   final tempPath = result['temp_path'] as String?;
   final safUri = result['saf_uri'] as String?;
@@ -74,18 +77,15 @@ Future<bool> applyFfmpegReEnrichResult({
       (k, v) => MapEntry(k, v.toString()),
     );
     final format = item.format?.toLowerCase();
-    final lowerPath = item.filePath.toLowerCase();
-    final isMp3 = format == 'mp3' || lowerPath.endsWith('.mp3');
+    // A document URI may not show the name; its temporary copy keeps the suffix.
+    bool named(String suffix) =>
+        item.filePath.toLowerCase().endsWith(suffix) ||
+        ffmpegTarget.toLowerCase().endsWith(suffix);
+    final isMp3 = format == 'mp3' || named('.mp3');
     final isM4A =
-        format == 'm4a' ||
-        format == 'aac' ||
-        lowerPath.endsWith('.m4a') ||
-        lowerPath.endsWith('.aac');
+        format == 'm4a' || format == 'aac' || named('.m4a') || named('.aac');
     final isOpus =
-        format == 'opus' ||
-        format == 'ogg' ||
-        lowerPath.endsWith('.opus') ||
-        lowerPath.endsWith('.ogg');
+        format == 'opus' || format == 'ogg' || named('.opus') || named('.ogg');
 
     String? ffmpegResult;
     if (isMp3) {
@@ -103,6 +103,7 @@ Future<bool> applyFfmpegReEnrichResult({
         metadata: metadata,
         artistTagMode: artistTagMode,
         preserveMetadata: true,
+        execute: execute,
       );
     } else if (isOpus) {
       ffmpegResult = await FFmpegMetadata.embedMetadataToOpus(
@@ -111,6 +112,7 @@ Future<bool> applyFfmpegReEnrichResult({
         metadata: metadata,
         artistTagMode: artistTagMode,
         preserveMetadata: true,
+        execute: execute,
       );
     }
 

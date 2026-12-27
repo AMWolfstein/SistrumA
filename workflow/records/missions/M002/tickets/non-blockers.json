@@ -8,7 +8,8 @@
     "fix": "Record both as known unstable tests. Look for the cause of the pixel difference in its own change instead of only repeating the run.",
     "id": "F-01ae632530216b66",
     "path": "test/material_player_backdrop_test.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -23,7 +24,8 @@
     "fix": "Add a device test with the local test server: a gap in the stream raises networkFrames and leaves shortfallFrames at 0.",
     "id": "F-01d87985a61e3b6e",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/androidTest/java/com/antonkarpenko/ffmpegkit/ffaudio/FFaudioLifecycleTest.java",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -38,7 +40,8 @@
     "fix": "In keep(), refuse before the eviction when needed.length is more than limit. Add a case that a refused refresh leaves the segments of the last answer, and those of another variant, reachable.",
     "id": "F-115d34d35341ae8f",
     "path": "lib/services/streaming/stream_relay.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -53,7 +56,8 @@
     "fix": "Add a backward seek during play and a 24-bit FLAC source to the proxy test before T006 deletes the old cases.",
     "id": "F-15bff79fe19f7207",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/androidTest/java/com/antonkarpenko/ffmpegkit/ffaudio/FFaudioLifecycleTest.java",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -68,7 +72,8 @@
     "fix": "Do not hold api while rendering: under api check the state and count the render as in flight, release api, render, then clear the count. me_shutdown must first refuse new renders, call au_stop(), and wait for the running render before au_shutdown(). Removing the lock alone would let au_shutdown() run during a render, which ffaudio.h forbids. Add a test with a trickling local stream. Fix before any code other than the sample-exact test uses offline mode.",
     "id": "F-16985cf6274be8d2",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_engine.cpp",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -83,7 +88,8 @@
     "fix": "Exercise two songs with AutoMix enabled through Cast handoff, advance through the fade window and assert ordinary receiver playback with no local mix.",
     "id": "F-200ae2c6c851aa71",
     "path": "test/music_player_runtime_test.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T006"
     ],
@@ -98,7 +104,8 @@
     "fix": "In judge, ignore a part whose playlist no played stream uses once chosen is set.",
     "id": "F-24808ab4f9c00cff",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -113,7 +120,8 @@
     "fix": "Write 50 upstream headers and one generated header, and remove the ffversion.h sentence.",
     "id": "F-2a954093e0637772",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/UPSTREAM.md",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -128,7 +136,8 @@
     "fix": "Take the size from Content-Length when the total is unknown, for example in the relay by sending the engine a complete Content-Range or none.",
     "id": "F-2af673cefd80db75",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -143,7 +152,8 @@
     "fix": "Store with each playlist where its key is opened into, or decide by the played streams when the track ends.",
     "id": "F-35360b5f7f7ddb80",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -158,7 +168,8 @@
     "fix": "Return the existing invalid-argument code, or document that an unknown handle is ignored, before T004 uses it for CUE tracks.",
     "id": "F-3585b91daf4a6584",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/ffaudio/lib/ffaudio.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -173,7 +184,8 @@
     "fix": "Optional: one phone case where FFprobeKit still refuses the extensionless playlist that the engine plays.",
     "id": "F-392c9488ac8f7b3c",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/androidTest/java/com/antonkarpenko/ffmpegkit/ffaudio/FFaudioPlaybackTest.java",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -188,7 +200,8 @@
     "fix": "Track through removal of the old player. If retained, collect position and timing on failure without relaxing the assertion.",
     "id": "F-3a5a95d3e0028aba",
     "path": "android/app/src/androidTest/kotlin/com/zarz/mornye/Media3PlayerPluginTest.kt",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T005"
     ],
@@ -203,7 +216,8 @@
     "fix": "Keep one entry per address, offset and playlist.",
     "id": "F-420f69954988fbed",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -218,7 +232,8 @@
     "fix": "Needed before T005 changes the default.",
     "id": "F-5091fd3cc5dde960",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_engine.cpp",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -233,7 +248,8 @@
     "fix": "None now.",
     "id": "F-525951599bb31734",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -248,7 +264,8 @@
     "fix": "A fade that can be resized inside the audio callback, or an owner decision to keep the limit.",
     "id": "F-59e7dd2834ce827c",
     "path": "lib/services/ffaudio_playback_deck.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T004"
     ],
@@ -263,7 +280,8 @@
     "fix": "List both cases in UPSTREAM.md. In T003 make sure such an end lets the queue continue and is not shown as an unplayable file.",
     "id": "F-66a022275ecc91a1",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/ffaudio/lib/track.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -278,7 +296,8 @@
     "fix": "None.",
     "id": "F-673e3b91054b47fd",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -293,7 +312,8 @@
     "fix": "At the start of the wrapper return AU_ERR_INVALID_ARGUMENT when out is null or channels is outside 1 to 8, and call SetFloatArrayRegion only when the native result is not negative. Add a device test for null, 0 channels and an invalid rate.",
     "id": "F-6cb7cc37f41da9e0",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_engine_jni.cpp",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -308,7 +328,8 @@
     "fix": "Record timestamped position, pause and output state around the command in T007. Diagnose the mismatch without weakening the 100 ms bound.",
     "id": "F-72045ff8c24c882e",
     "path": "integration_test/android_background_playback_test.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T006"
     ],
@@ -323,7 +344,8 @@
     "fix": "Let _extensionOf() return null when the path can not be decoded, so that the address is passed on as it is.",
     "id": "F-839113b99227d78e",
     "path": "lib/services/streaming/stream_relay.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -338,7 +360,8 @@
     "fix": "Before T004 switches on ReplayGain through FFaudio, leave fdsource names out of the cache and the scan, or key them by an identity the caller gives.",
     "id": "F-8897a494eaa08104",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/ffaudio/lib/track.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -353,7 +376,8 @@
     "fix": "In T005, before the default switch: finish() drops the song of the engine when it is not the shown one, with one test that removes the starting song, then seeks and plays.",
     "id": "F-91b6991e04901734",
     "path": "lib/services/playback_clip.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T004"
     ],
@@ -368,7 +392,8 @@
     "fix": "Optional: let a waiting seek interrupt the read, as stop does.",
     "id": "F-94ef8bb831c1f1bb",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -383,7 +408,8 @@
     "fix": "T006 removes the old engine together with this check. Until then the check stays required and unchanged, and its failures stay recorded.",
     "id": "F-a3cd05d877a97603",
     "path": "integration_test/automix_analysis_test.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T004"
     ],
@@ -398,7 +424,8 @@
     "fix": "Before T005: pass the segment on as it arrives once it has taken about 6 s, and buffer only for the FFaudio engine. Add a relay test with a slow chunked segment.",
     "id": "F-a6074b224d1712f6",
     "path": "lib/services/streaming/stream_relay.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -413,7 +440,8 @@
     "fix": "Optional: a shorter retry (0 and 1 s) while the source is opening.",
     "id": "F-b11f45e387f18261",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -428,7 +456,8 @@
     "fix": "Refuse addresses longer than FFmpeg takes (4,096), and consider a bound on entries per playlist and on variants.",
     "id": "F-b506ac0ad603482e",
     "path": "lib/services/streaming/stream_relay.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -443,7 +472,8 @@
     "fix": "In open_source, do not take a piece (segment, key or nested playlist) for a station: switch the reconnect off for every piece without a length, whatever its Icy headers. Add a case with an Icy header, closed and chunked. Do this before T005 makes the engine the default.",
     "id": "F-bd87c0a30b4ec678",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -458,7 +488,8 @@
     "fix": "Write measured values to the instrumentation result or a file that is copied, not only to logcat.",
     "id": "F-c352eada0b4a54ef",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/androidTest/java/com/antonkarpenko/ffmpegkit/ffaudio/FFaudioLifecycleTest.java",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -473,7 +504,8 @@
     "fix": "Optional: stop retrying a piece as soon as an answer starts at another place than asked for.",
     "id": "F-cb7d6cf38a8519db",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -488,7 +520,8 @@
     "fix": "Add a device test (decode stalled in the open, shutdown, init, play). Correct the header text to say that reconnects multiply the time-out. Before the app decodes network sources, make the open interruptible through an extra patch.",
     "id": "F-ccdb7712ffe3f00f",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_engine.cpp",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -503,7 +536,8 @@
     "fix": "Until T006 removes this test, wait for the new source position (below 1000 ms) before the loop. Do not lower the assertion.",
     "id": "F-cd0343ef7c1776b4",
     "path": "android/app/src/androidTest/kotlin/com/zarz/mornye/Media3PlayerPluginTest.kt",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -518,7 +552,8 @@
     "fix": "Restrict the exclusion proof to a sample entry in the audio track stsd. Add a supported track preceded by a stray ac-4 box as a negative control.",
     "id": "F-d2b8caa521f713b3",
     "path": "rust_backend/crates/core/src/media/mp4.rs",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T006"
     ],
@@ -533,7 +568,8 @@
     "fix": "Name WAV, AC-3, Matroska, WebM and WMA in the gap list. Add a truncated MP3 and M4A to the device test in T003.",
     "id": "F-d8c9491aede1e529",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/UPSTREAM.md",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -548,7 +584,8 @@
     "fix": "With T004, before a feature uses it on network or SAF sources.",
     "id": "F-e18ffcf87dafc28e",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/lib/ffaudio.dart",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -563,7 +600,8 @@
     "fix": "Clear the marks after the real seek as well, or do not judge segments closed inside a seek.",
     "id": "F-e8b60682e22f744b",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_net.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T003"
     ],
@@ -578,7 +616,8 @@
     "fix": "In T003 keep retrying at a slower pace, or send an output-lost event and offer a reopen call. Add a test with a refused open.",
     "id": "F-ea8b3aecc6966e00",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/bridge/mornye_engine.cpp",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -593,7 +632,8 @@
     "fix": "Before the app uses the engine (T002 or T003), enable the protocol at run time on API 28 or later (pthread_mutexattr_setprotocol is introduced in 28, minSdk is 24), record it as a patch, and play under CPU load while counting underruns.",
     "id": "F-ef07059eae3f89dd",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/android/src/main/cpp/ffaudio/lib/threads_posix.c",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T001"
     ],
@@ -608,7 +648,8 @@
     "fix": "Name the render lock in the text, and report once whether the protocol was set (test hook or debug value). Measure under CPU load before the app uses the engine.",
     "id": "F-f1b5e7fd03343426",
     "path": "third_party/ffmpeg_kit_flutter_new_audio/UPSTREAM.md",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T002"
     ],
@@ -623,7 +664,8 @@
     "fix": "Use validated container information for supported probes and writes. Check direct and descriptor reads, mismatched names, sidecars and safe refusal for unsupported raw writes.",
     "id": "F-f88e2a7ef23a09d1",
     "path": "rust_backend/crates/core/src/tags/library.rs",
-    "status": "OPEN",
+    "resolved_by": "M002-T007",
+    "status": "RESOLVED",
     "tasks": [
       "M002-T006"
     ],

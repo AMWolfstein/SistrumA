@@ -206,6 +206,73 @@ void main() {
     truePeakLinear: 0.9,
   );
 
+  test(
+    'a Dolby name that is not an MP4 keeps its bytes and its lyrics file',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('read-only-');
+      addTearDown(() => directory.delete(recursive: true));
+      const track = Track(
+        id: 'example',
+        name: 'Title',
+        artistName: 'Artist',
+        albumName: 'Album',
+        coverUrl: 'https://example.com/cover.jpg',
+        duration: 100,
+      );
+      final settings = AppSettings.fromJson(
+        {},
+      ).copyWith(embedReplayGain: true, lyricsMode: 'both');
+      for (final (name, bytes) in [
+        ('flac.ec3', 'fLaC_________'.codeUnits),
+        ('wav.AC3', 'RIFF____WAVEfmt '.codeUnits),
+        ('raw.eac3', [0x0b, 0x77, 0, 0xff, 0x3f, 0x80, 0, 0]),
+        ('raw.ac4', [0xac, 0x40, 0, 60, 0, 0, 0, 0]),
+      ]) {
+        final file = File('${directory.path}/$name')..writeAsBytesSync(bytes);
+        for (final embedMetadata in [true, false]) {
+          final harness = EmbeddingHarness(
+            nativeSuccess: false,
+            loadCover: (_, _) async => fail('no cover is needed'),
+          );
+          final lyrics = await harness.service.embed(
+            file.path,
+            track,
+            settings: settings.copyWith(embedMetadata: embedMetadata),
+            extensionState: const ExtensionState(),
+            format: 'flac',
+          );
+          expect(harness.events, embedMetadata ? ['lyrics'] : isEmpty);
+          expect(lyrics, embedMetadata ? '[00:01.00]Line' : isNull);
+          expect(file.readAsBytesSync(), bytes, reason: name);
+        }
+        final sidecar = file.path.replaceFirst(RegExp(r'\.[^.]+$'), '.lrc');
+        expect(File(sidecar).readAsStringSync(), '[00:01.00]Line');
+        File(sidecar).deleteSync();
+      }
+
+      final mp4 = File('${directory.path}/movie.ec3')
+        ..writeAsBytesSync([0, 0, 0, 24, ...'ftypM4A '.codeUnits]);
+      for (final nativeSuccess in [true, false]) {
+        for (final format in ['flac', 'm4a']) {
+          final harness = EmbeddingHarness(
+            nativeSuccess: nativeSuccess,
+            gain: gain,
+            loadCover: (_, _) async => null,
+          );
+          await harness.service.embed(
+            mp4.path,
+            track,
+            settings: settings,
+            extensionState: const ExtensionState(),
+            format: format,
+          );
+          expect(harness.nativeWrites.first['title'], 'Title');
+          expect(harness.fallbackWrites, isEmpty);
+        }
+      }
+    },
+  );
+
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('download-embedding-');
     ac4Writes.clear();

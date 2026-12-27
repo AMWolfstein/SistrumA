@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:ffmpeg_kit_flutter_new_audio/ffaudio.dart';
@@ -9,8 +10,9 @@ import 'package:mornye/utils/logger.dart';
 
 final _log = AppLogger('FFaudioDeck');
 
-/// Gives the loopback address of an https source, which the engine can not
-/// open itself. A [slot] keeps one address at a time.
+/// Gives the loopback address of a web source: the engine can not open https
+/// itself, and the relay repairs what FFmpeg can not take from a server. A
+/// [slot] keeps one address at a time.
 typedef HttpsRelay = Future<Uri> Function(String slot, Uri url);
 
 /// [settings] ([EqualizerSettings.toNative]) as the engine takes them, with the
@@ -394,7 +396,7 @@ class FFaudioPlaybackDeck implements MixingPlaybackDeck {
   Future<String> _input(String source, int slot) async {
     final url = Uri.tryParse(source);
     final relay = this.relay;
-    if (url != null && url.scheme == 'https' && relay != null) {
+    if (url != null && relay != null && _isRelayed(url)) {
       return (await relay('ffaudio:$playerId:$slot', url)).toString();
     }
     // FFmpeg knows its protocols by their lower case names only.
@@ -403,6 +405,15 @@ class FFaudioPlaybackDeck implements MixingPlaybackDeck {
     }
     return FFaudioEngine.source(source);
   }
+
+  /// Whether [url] is a web address other than one of the app's own on this
+  /// device.
+  static bool _isRelayed(Uri url) =>
+      url.scheme == 'https' ||
+      url.scheme == 'http' &&
+          url.host.isNotEmpty &&
+          url.host != 'localhost' &&
+          InternetAddress.tryParse(url.host)?.isLoopback != true;
 
   /// Takes the engine, parking the deck that had it.
   void _take() {

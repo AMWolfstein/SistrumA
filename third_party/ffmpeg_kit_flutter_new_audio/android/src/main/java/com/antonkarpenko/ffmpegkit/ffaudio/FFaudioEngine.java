@@ -228,6 +228,9 @@ public final class FFaudioEngine {
     /** Test hook: closes the stream as a lost device would. */
     public static native int debugDisconnect();
 
+    /** Test hook: 1 when the lock the audio callback waits for lends its priority to its holder. */
+    public static native int debugPriorityInheritance();
+
     /** Fills {@code out} (interleaved) and returns the frames that hold audio. */
     public static native int renderOffline(float[] out, int channels, int sampleRate);
 

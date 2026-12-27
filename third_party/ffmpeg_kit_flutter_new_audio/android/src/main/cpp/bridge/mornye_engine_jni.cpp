@@ -33,6 +33,7 @@ ENGINE(jint, stop)(JNIEnv *, jclass) { return me_stop(); }
 ENGINE(jint, setVolume)(JNIEnv *, jclass, jfloat gain) { return me_set_volume(gain); }
 ENGINE(void, debugRefuseOutput)(JNIEnv *, jclass, jboolean refuse) { me_debug_refuse_output(refuse); }
 ENGINE(jint, debugDisconnect)(JNIEnv *, jclass) { return me_debug_disconnect(); }
+ENGINE(jint, debugPriorityInheritance)(JNIEnv *, jclass) { return me_debug_priority_inheritance(); }
 ENGINE(void, debugRefuseAbove)(JNIEnv *, jclass, jint channels) { debugRefuseAbove(channels); }
 ENGINE(void, debugFollowSource)(JNIEnv *, jclass, jint max) { au_set_source_layout(max); }
 ENGINE(jint, debugSourceChannels)(JNIEnv *, jclass) { return au_get_source_layout(); }

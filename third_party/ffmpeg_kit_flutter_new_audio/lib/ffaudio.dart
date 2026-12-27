@@ -11,6 +11,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'ffaudio/bindings.g.dart';
 
@@ -480,6 +481,8 @@ class _NativeEngine implements FFaudioEngine {
 class FFaudioDecoder {
   FFaudioDecoder._(
     this._commands,
+    this._worker,
+    this._gone,
     this._address,
     this.channels,
     this.sampleRate,
@@ -487,6 +490,10 @@ class FFaudioDecoder {
   );
 
   final SendPort _commands;
+  final Isolate _worker;
+
+  /// When the worker has exited: whether it began to close the decoder.
+  final Future<bool> _gone;
   final int _address;
   final int channels;
   final int sampleRate;
@@ -505,14 +512,26 @@ class FFaudioDecoder {
     final native = FFaudioBindings(DynamicLibrary.open(_library));
     final ticket = native.me_decoder_ticket();
     unawaited(cancel?.then((_) => native.me_decoder_cancel_open(ticket)));
-    final ready = ReceivePort();
+    // What the worker says of itself, and its exit, on one port and in order.
+    final port = ReceivePort();
+    final ready = Completer<Object?>();
+    final gone = Completer<bool>();
+    var closing = false;
+    port.listen((message) {
+      if (!ready.isCompleted) ready.complete(message);
+      if (message == true) closing = true;
+      if (message == null) {
+        port.close();
+        gone.complete(closing);
+      }
+    });
     final isolate = await Isolate.spawn(_work, (
-      ready.sendPort,
+      port.sendPort,
       FFaudioEngine.source(source),
       sampleRate,
       ticket,
-    ), onExit: ready.sendPort);
-    final reply = await ready.first;
+    ), onExit: port.sendPort);
+    final reply = await ready.future;
     if (reply case (
       final SendPort commands,
       final int address,
@@ -522,6 +541,8 @@ class FFaudioDecoder {
     )) {
       return FFaudioDecoder._(
         commands,
+        isolate,
+        gone.future,
         address,
         channels,
         rate,
@@ -556,9 +577,27 @@ class FFaudioDecoder {
   Future<void> close() {
     if (_closed != null) return _closed!;
     interrupt();
+    return _closed = _release();
+  }
+
+  Future<void> _release() async {
     final done = ReceivePort();
     _commands.send((done.sendPort, null));
-    return _closed = done.first;
+    final closing = await Future.any<Object?>([done.first, _gone]);
+    done.close();
+    // A worker that died before it began to close left the decoder open.
+    if (closing == false) {
+      FFaudioBindings(
+        DynamicLibrary.open(_library),
+      ).me_decoder_close(Pointer.fromAddress(_address));
+    }
+  }
+
+  /// Ends the worker as a failure of it would; completes when it is gone.
+  @visibleForTesting
+  Future<void> killWorker() {
+    _worker.kill(priority: Isolate.immediate);
+    return _gone;
   }
 
   Future<Object?> _call(Object command) {
@@ -567,10 +606,12 @@ class FFaudioDecoder {
     }
     final port = ReceivePort();
     _commands.send((port.sendPort, command));
-    // A descriptor read that blocks in the kernel is not waited for.
+    // A descriptor read that blocks in the kernel is not waited for, nor is a
+    // worker that is gone.
     return Future.any([
       port.first,
       _interrupted.future.then((_) => _cancelled),
+      _gone.then((_) => _cancelled),
     ]).whenComplete(port.close);
   }
 
@@ -619,6 +660,7 @@ class FFaudioDecoder {
             ),
           );
         default:
+          ready.send(true);
           native.me_decoder_close(decoder);
           commands.close();
           reply.send(null);

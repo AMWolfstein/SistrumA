@@ -51,6 +51,8 @@ FfMutex *ffa_mutex_create(void);
 // A mutex that lends its priority to a holder that runs at a lower one (POSIX priority inheritance; a plain mutex
 // elsewhere). For locks a real-time thread takes, like the application output's mixer lock.
 FfMutex *ffa_mutex_create_pi(void);
+// Mornye: true once ffa_mutex_create_pi() has made a lock that lends priority (recorded on Android only).
+__attribute__((visibility("default"))) bool ffa_priority_inheritance_active(void);
 void ffa_mutex_destroy(FfMutex *m);
 void ffa_mutex_lock(FfMutex *m);
 bool ffa_mutex_trylock(FfMutex *m);       // true: taken

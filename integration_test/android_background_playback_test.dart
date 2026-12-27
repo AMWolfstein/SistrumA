@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/ffaudio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -52,6 +53,24 @@ Uint8List _silentWav() {
   wav.setRange(36, 40, 'data'.codeUnits);
   data.setUint32(40, wav.length - 44, Endian.little);
   return wav;
+}
+
+/// One reading around the pause: the deck's position and what the engine says.
+Future<Map<String, Object>> _sample(PlaybackDeck deck, Stopwatch clock) async {
+  final position = (await deck.getCurrentPosition())!;
+  final status = FFaudioEngine.instance.status();
+  final output = FFaudioEngine.instance.output();
+  return {
+    'at_ms': clock.elapsedMilliseconds,
+    'position_ms': position.inMilliseconds,
+    'engine_position_ms': status.position?.inMilliseconds ?? -1,
+    'paused': status.paused,
+    'open': output.open,
+    'latency_ms': output.latencyMs,
+    'callbacks': output.callbacks,
+    'sound_frames': output.soundFrames,
+    'shortfall_frames': output.shortfallFrames,
+  };
 }
 
 /// Run with android_background_playback_driver.dart on a dedicated emulator.
@@ -106,12 +125,38 @@ void main() {
       expect(background - before, greaterThan(const Duration(seconds: 12)));
       expect(handler.playbackState.value.playing, isTrue);
 
+      final clock = Stopwatch()..start();
+      final pauseSamples = [await _sample(deck, clock)];
       await handler.pause();
       await AudioService.synchronizePlaybackState();
-      final paused = (await deck.getCurrentPosition())!;
+      // What the output had buffered still plays after a pause (about its
+      // latency, 0.2 s on a phone): the position runs out with it, then holds.
+      var last = (await deck.getCurrentPosition())!;
+      var stableSince = clock.elapsed;
+      while (clock.elapsed - stableSince < const Duration(milliseconds: 150)) {
+        expect(
+          clock.elapsed,
+          lessThan(const Duration(milliseconds: 1500)),
+          reason: 'the paused position does not settle: $pauseSamples',
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        pauseSamples.add(await _sample(deck, clock));
+        final position = (await deck.getCurrentPosition())!;
+        if (position != last) {
+          last = position;
+          stableSince = clock.elapsed;
+        }
+      }
+      final settled = clock.elapsed;
+      final paused = last;
       await Future<void>.delayed(const Duration(seconds: 5));
+      final held = (await deck.getCurrentPosition())!;
+      debugPrint(
+        'BACKGROUND_PAUSE settled ${settled.inMilliseconds} ms, '
+        'held ${held.inMilliseconds} $pauseSamples',
+      );
       expect(
-        ((await deck.getCurrentPosition())! - paused).abs(),
+        (held - paused).abs(),
         lessThan(const Duration(milliseconds: 100)),
       );
       // ignore: avoid_print
@@ -125,6 +170,9 @@ void main() {
         'before_ms': before.inMilliseconds,
         'background_ms': background.inMilliseconds,
         'paused_ms': paused.inMilliseconds,
+        'held_ms': held.inMilliseconds,
+        'settled_ms': settled.inMilliseconds,
+        'pause_samples': pauseSamples,
         'resumed_ms': resumed.inMilliseconds,
       };
     } finally {
