@@ -9,7 +9,6 @@ import 'package:mornye/providers/music_player_provider.dart'
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/animation_utils.dart'
     show AnimatedSelectionCheckbox, SelectionCheckSwap;
 import 'package:mornye/widgets/app_search_field.dart';
@@ -26,7 +25,7 @@ import 'package:mornye/widgets/now_playing_indicator.dart';
 
 import 'support/painted_objects.dart';
 
-enum _Look { phone, reducedMotion, mornye, tablet, tv }
+enum _Look { phone, reducedMotion, mornye, tablet }
 
 class _RowKey {
   static int hashes = 0;
@@ -54,15 +53,11 @@ Future<ValueNotifier<bool>> _pump(
   bool from = false,
 }) async {
   tester.view.devicePixelRatio = 2.75;
-  // 1455 by 873 points for a tablet or a TV; a phone is 393 by 851.
-  tester.view.physicalSize = look == _Look.tablet || look == _Look.tv
+  // 1455 by 873 points for a tablet; a phone is 393 by 851.
+  tester.view.physicalSize = look == _Look.tablet
       ? const Size(4000, 2400)
       : const Size(1080, 2340);
   addTearDown(tester.view.reset);
-  if (look == _Look.tv) {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-  }
   final flag = ValueNotifier(from);
   await tester.pumpWidget(
     MaterialApp(
@@ -321,7 +316,7 @@ void main() {
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} swaps at once', (tester) async {
         final flag = await _pump(tester, _playGlyph, look: look);
         flag.value = true;
@@ -484,7 +479,7 @@ void main() {
       expect(find.text('9 selected'), findsOneWidget);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} changes the count in place', (tester) async {
         final flag = await _pump(tester, count, look: look);
         flag.value = true;
@@ -646,7 +641,7 @@ void main() {
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} does not turn', (tester) async {
         final flag = await _pump(tester, mode, look: look);
         flag.value = true;
@@ -700,7 +695,7 @@ void main() {
       expect(room(tester), 64);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} shows the row at once', (tester) async {
         final flag = await _pump(tester, list, look: look);
         flag.value = true;
@@ -930,7 +925,7 @@ void main() {
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} drops the row at once', (tester) async {
         final flag = await _pump(tester, list, look: look);
         flag.value = true;
@@ -1070,7 +1065,7 @@ void main() {
       expect(width(), 24);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} shows the check at once', (tester) async {
         final flag = await _pump(tester, cell, look: look);
         flag.value = true;
@@ -1176,7 +1171,7 @@ void main() {
       expect(taps, 1);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} closes it at once', (tester) async {
         final flag = await _pump(tester, column, look: look);
         final shown = rowTop(tester);
@@ -1266,7 +1261,7 @@ void main() {
       expect(tester.getRect(find.byKey(const ValueKey('cover'))), rest);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} keeps the cover still', (tester) async {
         await _pump(tester, cover, look: look);
         queueAddedByHand.value++;
@@ -1301,7 +1296,7 @@ void main() {
       await _settle(tester);
     });
 
-    for (final look in [_Look.reducedMotion, _Look.mornye, _Look.tv]) {
+    for (final look in [_Look.reducedMotion, _Look.mornye]) {
       testWidgets('${look.name} holds the bars where they are', (tester) async {
         final flag = await _pump(tester, bars, look: look, from: true);
         flag.value = false;
@@ -1318,7 +1313,7 @@ void main() {
 
     for (final compact in [false, true]) {
       testWidgets('a Material ${compact ? 'compact' : 'full'} field keeps the '
-          'placeholder a TV field draws', (tester) async {
+          'placeholder a tablet field draws', (tester) async {
         Future<String> drawnOn(_Look look) async {
           await _pump(
             tester,
@@ -1352,9 +1347,8 @@ void main() {
           ].join(' ');
         }
 
-        final tv = await drawnOn(_Look.tv);
-        debugAndroidTvOverride = null;
-        expect(await drawnOn(_Look.phone), tv);
+        final tablet = await drawnOn(_Look.tablet);
+        expect(await drawnOn(_Look.phone), tablet);
       });
     }
 

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mornye/models/app_icon_variant.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
 @immutable
@@ -42,7 +41,7 @@ class AppIconPlatformState {
 }
 
 /// The launcher icon through `com.zarz.mornye/app_icon`: activity aliases on
-/// Android, alternate icons on iOS. Computers and TVs have no choice.
+/// Android, alternate icons on iOS. Computers have no choice.
 class AppIconService {
   AppIconService({MethodChannel? channel})
     : _channel = channel ?? const MethodChannel('com.zarz.mornye/app_icon') {
@@ -57,7 +56,6 @@ class AppIconService {
   static bool get platformOffers =>
       !kIsWeb &&
       !isDesktopPlatform &&
-      !isAndroidTv &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 

@@ -14,7 +14,6 @@ import 'package:mornye/services/lyrics_output.dart';
 import 'package:mornye/services/playback_equalizer.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -303,38 +302,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // A television keeps the page with rows.
-    for (final mornye in [false, true]) {
-      testWidgets('binds the output playing now, says so and removes it '
-          '(Mornye: $mornye)', (tester) async {
-        debugAndroidTvOverride = !mornye;
-        addTearDown(() => debugAndroidTvOverride = null);
-        final (container, source) = await pump(tester, mornye: mornye);
-        expect(find.text('Equalizer per output'), findsNothing);
-        await tester.tap(find.text('Use this for Car Audio'));
-        await tester.pumpAndSettle();
-        expect(find.text('Only for Car Audio'), findsOneWidget);
-        expect(find.text('Equalizer per output'), findsOneWidget);
-        // Its row, with a switched off equalizer.
-        expect(find.text('Car Audio'), findsOneWidget);
-        expect(find.text('Off'), findsOneWidget);
+    // Mornye keeps the page with rows.
+    testWidgets('binds the output playing now, says so and removes it', (
+      tester,
+    ) async {
+      final (container, source) = await pump(tester, mornye: true);
+      expect(find.text('Equalizer per output'), findsNothing);
+      await tester.tap(find.text('Use this for Car Audio'));
+      await tester.pumpAndSettle();
+      expect(find.text('Only for Car Audio'), findsOneWidget);
+      expect(find.text('Equalizer per output'), findsOneWidget);
+      // Its row, with a switched off equalizer.
+      expect(find.text('Car Audio'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
 
-        source.value = _speaker;
-        await tester.pumpAndSettle();
-        expect(find.text('Only for Car Audio'), findsNothing);
-        expect(find.text('Use this for Phone speaker'), findsOneWidget);
-        expect(find.text('Car Audio'), findsOneWidget);
+      source.value = _speaker;
+      await tester.pumpAndSettle();
+      expect(find.text('Only for Car Audio'), findsNothing);
+      expect(find.text('Use this for Phone speaker'), findsOneWidget);
+      expect(find.text('Car Audio'), findsOneWidget);
 
-        await tester.tap(findByTooltip('Remove'));
-        await tester.pumpAndSettle();
-        expect(find.text('Remove the setting for Car Audio?'), findsOneWidget);
-        await tester.tap(find.text('Remove'));
-        await tester.pumpAndSettle();
-        expect(container.read(equalizerProvider).outputs, isEmpty);
-        expect(find.text('Equalizer per output'), findsNothing);
-        expect(tester.takeException(), isNull);
-      });
-    }
+      await tester.tap(findByTooltip('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove the setting for Car Audio?'), findsOneWidget);
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(container.read(equalizerProvider).outputs, isEmpty);
+      expect(find.text('Equalizer per output'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('offers nothing without a known output or on a computer', (
       tester,

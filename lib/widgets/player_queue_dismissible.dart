@@ -7,8 +7,6 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/queue_swipe.dart';
-import 'package:mornye/widgets/settings_group.dart'
-    show materialRefreshedLayout;
 import 'package:mornye/widgets/swipe_commit_haptic.dart';
 import 'package:mornye/widgets/swipe_glyph.dart';
 
@@ -133,35 +131,19 @@ class _PlayerQueueDismissibleState extends State<PlayerQueueDismissible>
       _haptic.update(details.reached);
       if (context.isMornye) {
         _progress.value = details.progress;
-      } else if (materialRefreshedLayout(context)) {
+      } else {
         _swipe.value = details;
       }
     },
     confirmDismiss: (_) => _confirmRemove(),
     background: context.isMornye
         ? _buildMornyeBackground(context)
-        : materialRefreshedLayout(context)
-        ? ValueListenableBuilder(
+        : ValueListenableBuilder(
             valueListenable: _swipe,
             builder: (context, swipe, _) => _buildMaterialBackground(
               context,
               reached: swipe?.reached ?? false,
               progress: swipe?.progress ?? 0,
-            ),
-          )
-        : Container(
-            alignment: AlignmentDirectional.centerEnd,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.error,
-              borderRadius: widget.materialRadius,
-            ),
-            child: AppIcon(
-              Icons.delete_outline,
-              color: Theme.of(context).colorScheme.onError,
-              semanticLabel: MaterialLocalizations.of(
-                context,
-              ).deleteButtonTooltip,
             ),
           ),
     child: _withPlayNext(context, widget.child),

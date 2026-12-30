@@ -5,7 +5,6 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/app_loading_indicator.dart';
 import 'package:mornye/widgets/decorative_phase.dart';
@@ -14,21 +13,23 @@ import 'package:mornye/widgets/loaded_sliver_fade_in.dart';
 // Keep theme transitions out of the pending frame counts.
 final _theme = AppTheme.light();
 
-Widget _app(Widget child, {bool reduced = false}) => MaterialApp(
-  theme: _theme,
-  home: Builder(
-    builder: (context) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-      child: Scaffold(body: child),
-    ),
-  ),
-);
+Widget _app(Widget child, {bool reduced = false, ThemeData? theme}) =>
+    MaterialApp(
+      theme: theme ?? _theme,
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+          child: Scaffold(body: child),
+        ),
+      ),
+    );
 
 Widget _page({
   required bool loading,
   bool enabled = true,
   bool reduced = false,
   int build = 0,
+  ThemeData? theme,
 }) => _app(
   CustomScrollView(
     slivers: [
@@ -46,6 +47,7 @@ Widget _page({
     ],
   ),
   reduced: reduced,
+  theme: theme,
 );
 
 /// The opacity of the content's fade; a skeleton kept beneath has its own.
@@ -363,13 +365,12 @@ void main() {
       expect(_sliverOpacity(tester), 1);
     });
 
-    testWidgets('a TV drops the skeleton as the content fades in', (
+    testWidgets('a Mornye page drops the skeleton as the content fades in', (
       tester,
     ) async {
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
-      await tester.pumpWidget(_page(loading: true));
-      await tester.pumpWidget(_page(loading: false));
+      final theme = MornyeTheme.build(Brightness.light);
+      await tester.pumpWidget(_page(loading: true, theme: theme));
+      await tester.pumpWidget(_page(loading: false, theme: theme));
       expect(find.text('skeleton'), findsNothing);
       expect(_sliverOpacity(tester), inExclusiveRange(0, 1));
       await tester.pumpAndSettle();
@@ -558,15 +559,9 @@ void main() {
 
     testWidgets('a loaded screen dissolves over its loading one, '
         'which stays whole', (tester) async {
-      addTearDown(() => debugAndroidTvOverride = null);
-      for (final (size, tv) in [
-        (const Size(412, 915), false),
-        (const Size(1280, 800), false),
-        (const Size(1280, 800), true),
-      ]) {
+      for (final size in [const Size(412, 915), const Size(1280, 800)]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
-        debugAndroidTvOverride = tv;
         await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(
           _app(const SkeletonCrossfade(child: Text('loading'))),
@@ -756,13 +751,8 @@ void main() {
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    for (final (look, mornye, tv) in [
-      ('Mornye', true, false),
-      ('a TV', false, true),
-    ]) {
+    for (final (look, mornye) in [('Mornye', true)]) {
       testWidgets('$look keeps the slivers as they are', (tester) async {
-        debugAndroidTvOverride = tv;
-        addTearDown(() => debugAndroidTvOverride = null);
         Widget app(bool loading) => MaterialApp(
           theme: mornye ? MornyeTheme.build(Brightness.light) : null,
           home: Scaffold(

@@ -12,8 +12,8 @@ import 'package:mornye/widgets/transition_tap_guard.dart';
 /// for the song before; 0 fades the new child in on the same spot as the
 /// old one is nearly gone.
 ///
-/// Only visible Material surfaces on mid and up move it. TV, a low
-/// budget and reduced motion show the new child at once. Paint only:
+/// Only visible Material surfaces on mid and up move it. A low budget and
+/// reduced motion show the new child at once. Paint only:
 /// the box takes the new child's size at once, and the
 /// leaving child is left out of hit testing and semantics, so a screen
 /// reader hears the new text once.

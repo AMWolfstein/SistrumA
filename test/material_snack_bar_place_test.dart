@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart' show AdaptiveUiScaler;
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/expressive_navigation_bar.dart'
@@ -265,13 +264,10 @@ void main() {
     expect(message.right, moreOrLessEquals(393 - FloatingChrome.sideMargin));
   });
 
-  for (final (label, mornye, tv, size) in [
-    ('Mornye phone', true, false, const Size(393, 851)),
-    ('TV', false, true, const Size(960, 540)),
+  for (final (label, mornye, size) in [
+    ('Mornye phone', true, const Size(393, 851)),
   ]) {
     testWidgets('a $label message keeps the plain message', (tester) async {
-      debugAndroidTvOverride = tv;
-      addTearDown(() => debugAndroidTvOverride = null);
       final chrome = await _pumpShell(tester, mornye: mornye, size: size);
       expect(find.byType(EasedPlace), findsNothing);
       final before = _messageBottom(tester);

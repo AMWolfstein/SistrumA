@@ -5,7 +5,6 @@ import 'package:mornye/models/lock_player_look.dart';
 import 'package:mornye/services/app_icon_service.dart';
 import 'package:mornye/services/desktop_holiday_icon.dart';
 import 'package:mornye/services/spatial_audio.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/exclusive_output_labels.dart';
 
@@ -307,10 +306,7 @@ class SettingsSearchCatalog {
                keywords: const ['christmas', 'holiday', 'dock', 'taskbar'],
              ),
            // Only Material on a phone or a tablet lets it snow.
-           if (holidaySeason &&
-               mornye != true &&
-               !isAndroidTv &&
-               !isDesktopPlatform)
+           if (holidaySeason && mornye != true && !isDesktopPlatform)
              SettingsSearchEntry(
                icon: Icons.ac_unit,
                title: l10n.appearanceSeasonalDecoration,
@@ -349,8 +345,8 @@ class SettingsSearchCatalog {
                'customize',
              ],
            ),
-           // Mornye and TV keep the Search they had.
-           if (mornye != true && !isAndroidTv)
+           // Mornye keeps the Search it had.
+           if (mornye != true)
              SettingsSearchEntry(
                icon: Icons.manage_search,
                title: l10n.appearanceCoverSearch,
@@ -378,7 +374,7 @@ class SettingsSearchCatalog {
              keywords: const ['layout', 'list', 'grid'],
            ),
            // The Material selection bar's buttons; Mornye shows them all.
-           if (mornye != true && !isAndroidTv)
+           if (mornye != true)
              SettingsSearchEntry(
                icon: Icons.tune,
                title: l10n.selectionButtonsTitle,
@@ -431,7 +427,7 @@ class SettingsSearchCatalog {
              title: l10n.albumTrackDurationSetting,
              keywords: const ['album', 'time', 'duration', 'length'],
            ),
-           if (!isDesktopPlatform && !isAndroidTv)
+           if (!isDesktopPlatform)
              SettingsSearchEntry(
                icon: Icons.queue_music,
                title: l10n.swipeToQueue,
@@ -991,22 +987,21 @@ class SettingsSearchCatalog {
                  'distortion',
                  'media player',
                  'audiotrack',
-                 if (mornye != true && !isAndroidTv) ...[
+                 if (mornye != true) ...[
                    l10n.outputSampleFormat,
                    l10n.outputBuffer,
                  ],
                ],
              ),
-             if (!isAndroidTv)
-               SettingsSearchEntry(
-                 icon: Icons.fast_forward_outlined,
-                 title: l10n.skipSilence,
-                 subtitle: l10n.skipSilenceDescription,
-                 keywords: const ['silence', 'quiet', 'gap', 'skip'],
-               ),
+             SettingsSearchEntry(
+               icon: Icons.fast_forward_outlined,
+               title: l10n.skipSilence,
+               subtitle: l10n.skipSilenceDescription,
+               keywords: const ['silence', 'quiet', 'gap', 'skip'],
+             ),
              // Material has one choice of output; what is set by hand for a
              // way stands on the page only while it is the chosen one.
-             if (mornye != true && !isAndroidTv) ...[
+             if (mornye != true) ...[
                SettingsSearchEntry(
                  icon: Icons.usb,
                  title: l10n.outputUsbDac,
@@ -1060,7 +1055,7 @@ class SettingsSearchCatalog {
                  ],
                ),
              ],
-             if (mornye != false || isAndroidTv) ...[
+             if (mornye != false) ...[
                SettingsSearchEntry(
                  icon: Icons.usb,
                  title: l10n.usbBitPerfect,
@@ -1082,11 +1077,9 @@ class SettingsSearchCatalog {
                ),
              ],
            ],
-           // Windows and Linux leave spatial audio to the system; Android TV
-           // output is HDMI or a soundbar.
-           if ((androidAudio ||
-                   spatialAudioPlatform != SpatialAudioPlatform.none) &&
-               !isAndroidTv)
+           // Windows and Linux leave spatial audio to the system.
+           if (androidAudio ||
+               spatialAudioPlatform != SpatialAudioPlatform.none)
              SettingsSearchEntry(
                icon: Icons.spatial_audio_outlined,
                title: l10n.spatialAudio,
@@ -1275,8 +1268,7 @@ class SettingsSearchCatalog {
                title: l10n.outsideNoticeVersions,
                keywords: const ['notification', 'alert', 'update'],
              ),
-           if (defaultTargetPlatform == TargetPlatform.android &&
-               !isAndroidTv) ...[
+           if (defaultTargetPlatform == TargetPlatform.android) ...[
              SettingsSearchEntry(
                icon: Icons.widgets_outlined,
                title: l10n.appearancePlayerWidget,
@@ -1823,10 +1815,7 @@ class SettingsSearchCatalog {
              if (showsRadioTab) l10n.navRadio,
            ],
          ),
-         if (builtInPlayer &&
-             mornye != true &&
-             !isAndroidTv &&
-             !isDesktopPlatform)
+         if (builtInPlayer && mornye != true && !isDesktopPlatform)
            SettingsSearchEntry(
              icon: Icons.settings_outlined,
              title: l10n.optionsSettingsTab,

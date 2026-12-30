@@ -549,7 +549,7 @@ class _LibrarySettingsPageState extends ConsumerState<LibrarySettingsPage> {
     ),
   );
 
-  /// The single page Mornye and the TV show.
+  /// The single page Mornye shows.
   List<Widget> _allSlivers() => [
     SliverToBoxAdapter(child: _hero()),
 

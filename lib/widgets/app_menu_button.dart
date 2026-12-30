@@ -357,7 +357,7 @@ Widget _menuOverlay(
 /// menus use; the package fills it with `surfaceContainerLow`, which barely
 /// lifts off a neutral dark page. A tablet or computer takes the wide menu,
 /// one family with the right-click menu. [fitted] is a theme from
-/// [menuFittingLabels]; Mornye and TV keep it.
+/// [menuFittingLabels]; Mornye keeps it.
 M3EMenuTheme? appMenuPopupTheme(BuildContext context, [M3EMenuTheme? fitted]) {
   if (materialWideLayout(context)) {
     return wideMaterialMenuTheme(context, fitted);

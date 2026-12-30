@@ -203,7 +203,6 @@ Future<ProviderContainer> _pump(
   List<ExploreSection> sections, {
   Size size = const Size(393, 852),
   bool mornye = false,
-  bool directional = false,
   int extensions = 1,
   bool covers = false,
   _Queue? queue,
@@ -245,16 +244,7 @@ Future<ProviderContainer> _pump(
         theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: directional
-            ? Builder(
-                builder: (context) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(navigationMode: NavigationMode.directional),
-                  child: home,
-                ),
-              )
-            : home,
+        home: home,
       ),
     ),
   );
@@ -1026,17 +1016,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (name, mornye, directional) in [
-    ('Mornye', true, false),
-    ('a remote control', false, true),
-  ]) {
+  for (final (name, mornye) in [('Mornye', true)]) {
     testWidgets('$name keeps its own feed, without moods', (tester) async {
-      await _pump(
-        tester,
-        [_read(_section('Records', 'album', 6)), _read(_moods)],
-        mornye: mornye,
-        directional: directional,
-      );
+      await _pump(tester, [
+        _read(_section('Records', 'album', 6)),
+        _read(_moods),
+      ], mornye: mornye);
       expect(find.byType(FeedSectionsSliver), findsNothing);
       expect(find.text('Records'), findsOneWidget);
       expect(find.text('Moods'), findsNothing);

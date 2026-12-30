@@ -26,8 +26,8 @@ AppMotionSpec rowRoomMotion(BuildContext context) => !moveListRows(context)
 /// slide down to make way instead of jumping.
 ///
 /// Plays once, when [arrived] is true on the first build; a row built as
-/// the list scrolls passes false. Only the Material style, at every size
-/// but TV, and not under reduced motion; elsewhere [child] is as it is.
+/// the list scrolls passes false. Only the Material style, and not under
+/// reduced motion; elsewhere [child] is as it is.
 /// Nothing ticks at rest.
 class ArrivingRow extends StatefulWidget {
   const ArrivingRow({super.key, required this.arrived, required this.child});

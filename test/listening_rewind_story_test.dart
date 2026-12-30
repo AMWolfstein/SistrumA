@@ -24,7 +24,6 @@ import 'package:mornye/services/listening_rewind.dart';
 import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_action_button.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
@@ -32,7 +31,6 @@ import 'package:mornye/widgets/cached_cover_image.dart';
 import 'package:mornye/widgets/desktop/desktop_push_button.dart';
 import 'package:mornye/widgets/desktop/desktop_window.dart';
 import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fixed_settings.dart';
@@ -733,14 +731,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Left and Right on a remote turn the pages', (tester) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-    await _open(
-      tester,
-      size: const Size(960, 540),
-      around: (child) => TvNavigation(child: child),
-    );
+  testWidgets('Left and Right keys turn the pages', (tester) async {
+    await _open(tester, size: const Size(960, 540));
     await tester.pump(const Duration(milliseconds: 100));
     expect(_page(tester), 1);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

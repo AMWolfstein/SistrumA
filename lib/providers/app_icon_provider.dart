@@ -62,7 +62,7 @@ final appIconServiceProvider = Provider<AppIconService>(
 );
 
 /// Whether this device can change its icon: Android 8+ and iOS phones and
-/// tablets, never a computer or a TV.
+/// tablets, never a computer.
 final appIconSupportedProvider = FutureProvider<bool>(
   (ref) async => (await ref.read(appIconServiceProvider).state()).supported,
 );

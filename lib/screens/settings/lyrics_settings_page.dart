@@ -55,8 +55,8 @@ LyricsSettingsSection lyricsSectionFor(AppLocalizations l10n, String label) {
 class LyricsSettingsPage extends ConsumerStatefulWidget {
   const LyricsSettingsPage({super.key, this.section});
 
-  /// The part Material shows; null shows the view. Mornye and a TV keep
-  /// every part on one page.
+  /// The part Material shows; null shows the view. Mornye keeps every part
+  /// on one page.
   final LyricsSettingsSection? section;
 
   @override

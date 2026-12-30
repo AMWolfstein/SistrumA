@@ -1065,9 +1065,7 @@ class _PodcastShowScreenState extends ConsumerState<PodcastShowScreen>
                     : TextStyle(
                         color: HeaderPalette.of(header).primary,
                         fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMornye
-                            ? FontWeight.w400
-                            : FontWeight.w600,
+                        fontWeight: FontWeight.w400,
                       ),
               ),
             ),

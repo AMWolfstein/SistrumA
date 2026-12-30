@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/scaled_drag_proxy.dart';
 import 'package:mornye/widgets/settings_form.dart';
 
@@ -149,8 +148,8 @@ class AdaptiveUiScale extends InheritedWidget {
       scale != oldWidget.scale || userScale != oldWidget.userScale;
 }
 
-/// Scales the complete app surface on tablets and TVs, and by the Interface
-/// size setting everywhere, including controls, dialogs, navigation, spacing
+/// Scales the complete app surface on tablets, and by the Interface size
+/// setting everywhere, including controls, dialogs, navigation, spacing
 /// and hit targets. The child receives the correspondingly smaller or larger
 /// logical viewport so responsive layouts still reflow instead of being
 /// cropped, while [FittedBox] maps that viewport back to the full screen.
@@ -181,8 +180,7 @@ class _AdaptiveUiScalerState extends State<AdaptiveUiScaler> {
     // Check size alone before subscribing to the full MediaQueryData so the
     // default unscaled root does not rebuild on every keyboard inset frame.
     final size = MediaQuery.sizeOf(context);
-    final scale =
-        (isAndroidTv ? 1.15 : adaptiveUiScaleForSize(size)) * widget.userScale;
+    final scale = adaptiveUiScaleForSize(size) * widget.userScale;
     final content = AdaptiveUiScale(
       key: _contentKey,
       scale: scale,

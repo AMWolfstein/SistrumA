@@ -6,8 +6,7 @@ import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/motion/material_motion_route.dart';
 import 'package:mornye/widgets/settings_group.dart';
 
-/// Whether Identify Song is the moving page: the Material style everywhere
-/// but on a television.
+/// Whether Identify Song is the moving page: the Material style, at every size.
 bool recognitionMoves(BuildContext context) => materialRefreshedLayout(context);
 
 /// The way in that starts at a microphone button. The page draws it itself,

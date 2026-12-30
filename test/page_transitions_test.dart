@@ -11,7 +11,6 @@ import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/page_transitions.dart';
 import 'package:mornye/utils/adaptive_layout.dart' show AdaptiveUiScaler;
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 
 import 'support/painted_objects.dart';
 
@@ -362,39 +361,33 @@ void main() {
     });
   }
 
-  for (final tv in [false, true]) {
-    testWidgets('Material Android slides from the left in RTL (TV: $tv)', (
-      tester,
-    ) async {
-      debugAndroidTvOverride = tv;
-      addTearDown(() => debugAndroidTvOverride = null);
-      await tester.pumpWidget(
-        MaterialApp(
-          navigatorKey: _navigatorKey,
-          theme: material.copyWith(platform: TargetPlatform.android),
-          builder: (_, child) =>
-              Directionality(textDirection: TextDirection.rtl, child: child!),
-          home: const Scaffold(body: Text('home')),
-        ),
-      );
-      final pages = find.byType(Scaffold);
-      final center = tester.getCenter(pages).dx;
-      _push('page');
-      await tester.pump();
-      await _frames(tester, 5);
-      expect(tester.getCenter(pages.last).dx, lessThan(center));
-      expect(tester.getCenter(pages.first).dx, greaterThan(center));
-      expect(_shownBelow(tester, 'home'), tv ? greaterThan(0) : 0);
-      await tester.pumpAndSettle();
-      expect(tester.getCenter(pages).dx, center);
-      _navigatorKey.currentState!.pop();
-      await tester.pump();
-      await _frames(tester, 7);
-      expect(tester.getCenter(pages.last).dx, lessThan(center));
-      await tester.pumpAndSettle();
-      expect(tester.getCenter(pages).dx, center);
-    });
-  }
+  testWidgets('Material Android slides from the left in RTL', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: _navigatorKey,
+        theme: material.copyWith(platform: TargetPlatform.android),
+        builder: (_, child) =>
+            Directionality(textDirection: TextDirection.rtl, child: child!),
+        home: const Scaffold(body: Text('home')),
+      ),
+    );
+    final pages = find.byType(Scaffold);
+    final center = tester.getCenter(pages).dx;
+    _push('page');
+    await tester.pump();
+    await _frames(tester, 5);
+    expect(tester.getCenter(pages.last).dx, lessThan(center));
+    expect(tester.getCenter(pages.first).dx, greaterThan(center));
+    expect(_shownBelow(tester, 'home'), 0);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(pages).dx, center);
+    _navigatorKey.currentState!.pop();
+    await tester.pump();
+    await _frames(tester, 7);
+    expect(tester.getCenter(pages.last).dx, lessThan(center));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(pages).dx, center);
+  });
 
   testWidgets('interrupting a Material phone push resumes the covered page', (
     tester,

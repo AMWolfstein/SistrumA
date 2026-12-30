@@ -1,9 +1,5 @@
 part of 'audio_analysis_widget.dart';
 
-/// Whether this device can pick a second file for the null test. Android TV
-/// has no dependable document picker.
-bool get audioCompareAvailable => !isAndroidTv;
-
 /// Whether the picked file is the reference itself: the same path, or (for
 /// pickers that hand back a private copy) the same name and size.
 @visibleForTesting

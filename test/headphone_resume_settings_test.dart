@@ -11,7 +11,6 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/playback_settings_page.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
@@ -86,7 +85,6 @@ Future<Set<String>> _searchTitles(WidgetTester tester) async {
 
 void main() {
   tearDown(() {
-    debugAndroidTvOverride = null;
     debugDesktopPlatformOverride = null;
   });
 
@@ -216,17 +214,14 @@ void main() {
     });
   }
 
-  testWidgets('Android TV shows and saves the choice like a phone', (
-    tester,
-  ) async {
-    debugAndroidTvOverride = true;
+  testWidgets('Android shows and saves the choice on a phone', (tester) async {
     final container = await _pumpPage(
       tester,
       settings: AppSettings.fromJson(const {'playOnHeadphonesConnected': true}),
     );
     await _scrollToChoice(tester);
     expect(find.text(_title), findsOneWidget);
-    expect(find.textContaining('Disconnecting pauses'), findsOneWidget);
+    expect(find.textContaining('pause when they go'), findsOneWidget);
     await tester.tap(_option('Reconnect'));
     await tester.pumpAndSettle();
     expect(

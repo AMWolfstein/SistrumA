@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/player_queue_dismissible.dart';
 import 'package:mornye/widgets/queue_swipe.dart';
 import 'package:mornye/widgets/swipe_delete_dismissible.dart';
@@ -180,8 +179,6 @@ Future<(double, double, double)> _arm(
 }
 
 void main() {
-  tearDown(() => debugAndroidTvOverride = null);
-
   // Removal commits at 40 % of the row; play next at a quarter of it.
   const removal = -392 * 0.4;
   const playNext = 392 * 0.25;
@@ -256,18 +253,19 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('TV grows the glyph as before, without a pop', (tester) async {
-    debugAndroidTvOverride = true;
-    await _host(tester, _Kind.delete);
+  testWidgets('Mornye keeps the delete glyph still while swiping', (
+    tester,
+  ) async {
+    await _host(tester, _Kind.delete, mornye: true);
     final gesture = await _swipe(tester, removal * 0.5);
-    final (half, peak, settled) = await _arm(
+    final (short, peak, settled) = await _arm(
       tester,
       _Kind.delete,
       gesture,
       removal * 0.6,
     );
-    expect(settled, greaterThan(half + 2));
-    expect(peak, closeTo(settled, 1));
+    expect(settled, closeTo(short, 0.5));
+    expect(peak, closeTo(short, 0.5));
     await gesture.up();
     await tester.pumpAndSettle();
   });

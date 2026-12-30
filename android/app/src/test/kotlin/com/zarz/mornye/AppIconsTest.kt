@@ -117,12 +117,18 @@ class AppIconsTest {
         val aliases = manifest.getElementsByTagName("activity-alias").elements()
             .associateBy { "com.zarz.mornye" + it.name() }
         assertEquals(AppIcons.aliases.values.toSet(), aliases.keys)
+        val categories = manifest.getElementsByTagName("category").elements().map { it.name() }
+        assertFalse("TV launcher category must be absent", categories.contains(LEANBACK))
+        val application = manifest.getElementsByTagName("application").elements().single()
+        assertFalse("TV banner must be absent", application.hasAttribute("android:banner"))
+        val features = manifest.getElementsByTagName("uses-feature").elements().map { it.name() }
+        assertFalse("Leanback feature must be absent", features.contains("android.software.leanback"))
+        assertFalse("Touchscreen feature must be absent", features.contains("android.hardware.touchscreen"))
         for ((id, alias) in AppIcons.aliases) {
             val element = aliases.getValue(alias)
             val isBrand = id == AppIcons.BRAND
             assertEquals(".MornyeActivity", element.getAttribute("android:targetActivity"))
             assertTrue(element.categories().contains(LAUNCHER))
-            assertEquals(isBrand, element.categories().contains(LEANBACK))
             assertEquals(isBrand, element.getAttribute("android:enabled") != "false")
             assertTrue(
                 "$alias needs Flutter's NormalTheme",

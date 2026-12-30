@@ -38,7 +38,6 @@ import 'package:mornye/widgets/player_artwork.dart';
 import 'package:mornye/widgets/profile_avatar.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/settings_reveal_group.dart';
-import 'package:mornye/widgets/tv_navigation.dart' show TvTapTarget;
 
 part 'profile_sections.dart';
 
@@ -1067,7 +1066,7 @@ class _Shelf extends StatelessWidget {
       ? child
       : Semantics(
           button: true,
-          child: TvTapTarget(
+          child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: child,

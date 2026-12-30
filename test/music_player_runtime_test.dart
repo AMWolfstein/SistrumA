@@ -65,7 +65,6 @@ import 'package:mornye/services/source_deletion_events.dart';
 import 'package:mornye/services/source_metadata_events.dart';
 import 'package:mornye/services/suggestion_outcomes.dart';
 import 'package:mornye/services/usb_output.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/file_access.dart';
 import 'package:mornye/utils/logger.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
@@ -4283,10 +4282,7 @@ void main() {
       expect(decks.single.state, PlaybackDeckState.playing);
     });
 
-    group('Android TV behaves like a phone', () {
-      setUp(() => debugAndroidTvOverride = true);
-      tearDown(() => debugAndroidTvOverride = null);
-
+    group('Android phone reconnection keeps the headphone choice', () {
       test('Reconnect resumes a route-loss pause', () async {
         final (_, session, decks) = await start();
         await unplug(session);

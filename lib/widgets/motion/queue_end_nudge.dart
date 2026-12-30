@@ -9,9 +9,8 @@ import 'package:mornye/widgets/settings_group.dart'
 /// back, each time Next finds nothing to go to: the button took the tap, but
 /// this is the last song.
 ///
-/// Only the Material style, at every size but TV, following Animation speed;
-/// reduced motion keeps the glyph still and leaves the tick. Nothing ticks
-/// at rest.
+/// Only the Material style, following Animation speed; reduced motion keeps
+/// the glyph still and leaves the tick. Nothing ticks at rest.
 class QueueEndNudge extends StatefulWidget {
   const QueueEndNudge({super.key, required this.child});
 

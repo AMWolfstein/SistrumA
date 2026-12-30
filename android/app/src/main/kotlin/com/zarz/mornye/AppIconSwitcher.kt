@@ -5,7 +5,6 @@ import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Build
 import android.os.PowerManager
 import io.flutter.plugin.common.BinaryMessenger
@@ -19,9 +18,9 @@ internal class AppIconSwitcher(private val context: Context) {
     private val packageManager = context.packageManager
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Adaptive icons (Android 8) on a phone, tablet or computer; never a TV. */
+    /** Adaptive icons (Android 8) on Android phones, tablets and computers. */
     val supported: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isTelevision()
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
     /** The chosen icon; the brand icon where the choice is not offered. */
     fun desired(): String =
@@ -98,12 +97,6 @@ internal class AppIconSwitcher(private val context: Context) {
             }
         }
     }
-
-    private fun isTelevision(): Boolean =
-        context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK ==
-            Configuration.UI_MODE_TYPE_TELEVISION ||
-            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
-            packageManager.hasSystemFeature(PackageManager.FEATURE_TELEVISION)
 
     companion object {
         private const val TAG = "AppIconSwitcher"

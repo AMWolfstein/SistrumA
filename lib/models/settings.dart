@@ -631,7 +631,7 @@ class AppSettings {
   final DesktopCloseBehavior desktopCloseBehavior;
 
   /// Interface size: scales the whole app, on top of the automatic tablet
-  /// and TV scale. 1 is the normal size.
+  /// scale. 1 is the normal size.
   @JsonKey(fromJson: interfaceScaleFromJson)
   final double interfaceScale;
 

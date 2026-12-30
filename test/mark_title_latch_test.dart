@@ -8,7 +8,6 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
 import 'package:mornye/widgets/motion/mark_title_latch.dart';
@@ -400,19 +399,14 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Mornye and TV keep their header', (tester) async {
-    _phone(tester);
-    await tester.pumpWidget(_app(theme: MornyeTheme.build(Brightness.dark)));
-    expect(find.byType(MarkTitle), findsNothing);
-    expect(find.text(_word), findsNothing);
-
-    await tester.pumpWidget(const SizedBox());
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-    _phone(tester, size: const Size(2640, 1485));
-    await tester.pumpWidget(_app());
-    expect(find.byType(MarkTitle), findsNothing);
-    expect(find.text(_title), findsOneWidget);
+  testWidgets('Mornye keeps its header on phone and tablet', (tester) async {
+    for (final size in [const Size(1078, 2398), const Size(2640, 1485)]) {
+      _phone(tester, size: size);
+      await tester.pumpWidget(_app(theme: MornyeTheme.build(Brightness.dark)));
+      expect(find.byType(MarkTitle), findsNothing);
+      expect(find.text(_word), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a tablet and a computer hand over the word without the mark', (

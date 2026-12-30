@@ -13,7 +13,6 @@ import 'package:mornye/widgets/backup_restore_flow.dart'
     show pickAndRestoreBackup;
 import 'package:mornye/widgets/create_playlist_sheet.dart'
     show importPlaylistFile;
-import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/theme/material_motion.dart';
@@ -1236,7 +1235,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
       });
     }
 
-    // TV and Mornye keep the plain message.
+    // Mornye keeps the plain message.
     final hasFirstHome = _showsHome && _homeRefreshed(context);
     // A computer's lies over the whole page, with its greeting.
     final firstDesk = hasFirstHome && isDesktopPlatform;

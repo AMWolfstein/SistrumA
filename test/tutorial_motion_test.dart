@@ -1,94 +1,79 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mornye/l10n/l10n.dart';
+import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/screens/onboarding/onboarding_flow.dart';
 import 'package:mornye/screens/tutorial_screen.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/widgets/animation_utils.dart';
+import 'package:mornye/theme/app_theme.dart';
 
-Widget _tutorial({bool reduced = false}) => ProviderScope(
-  child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: MediaQuery(
-      data: MediaQueryData(
-        size: const Size(400, 800),
-        disableAnimations: reduced,
+import 'support/fixed_settings.dart';
+import 'support/pump_frames.dart';
+
+Future<ProviderContainer> _pumpTutorial(
+  WidgetTester tester, {
+  Size size = const Size(400, 800),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: [settingsProvider.overrideWith(FixedSettingsNotifier.new)],
+  );
+  addTearDown(container.dispose);
+  final router = GoRouter(
+    initialLocation: '/tutorial',
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const Text('home')),
+      GoRoute(path: '/tutorial', builder: (_, _) => const TutorialScreen()),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
       ),
-      child: const TutorialScreen(),
     ),
-  ),
-);
-
-double _page(WidgetTester tester) =>
-    tester.widget<PageView>(find.byType(PageView)).controller!.page!;
-
-Finder _next(WidgetTester tester) => find.text(
-  AppLocalizations.of(tester.element(find.byType(TutorialScreen))).setupNext,
-);
+  );
+  await pumpFrames(tester, 40);
+  return container;
+}
 
 void main() {
-  // Phones and tablets show the tour as part of the first run.
-  setUp(() => debugAndroidTvOverride = true);
-  tearDown(() => debugAndroidTvOverride = null);
-
-  testWidgets('Next turns the page on the expressive slow spatial spring', (
+  testWidgets('TutorialScreen hosts the shared onboarding tour on a phone', (
     tester,
   ) async {
-    await tester.pumpWidget(_tutorial());
-    await tester.pumpAndSettle();
-    // The welcome tips rise in on the shared staggered reveal.
-    expect(find.byType(StaggeredListItem), findsNWidgets(3));
-
-    await tester.tap(_next(tester));
-    await tester.pump();
-    var highest = _page(tester);
-    var moved = false;
-    for (var frame = 0; frame < 60; frame++) {
-      await tester.pump(const Duration(milliseconds: 16));
-      moved = moved || (_page(tester) > 0 && _page(tester) < 1);
-      highest = highest > _page(tester) ? highest : _page(tester);
-    }
-    expect(moved, isTrue);
-    // The expressive slow spring overshoots slightly before settling.
-    expect(highest, inInclusiveRange(1.01, 1.02));
-    await tester.pumpAndSettle();
-    expect(_page(tester), 1);
+    await _pumpTutorial(tester);
+    expect(find.byType(OnboardingFlow), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Add what you need')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reduced motion shows the next page at once', (tester) async {
-    await tester.pumpWidget(_tutorial(reduced: true));
-    await tester.pumpAndSettle();
-    expect(find.byType(StaggeredListItem), findsNWidgets(3));
-
-    await tester.tap(_next(tester));
-    await tester.pump();
-    // The page is there in the first frame, not on the way.
-    expect(_page(tester), 1);
+  testWidgets('TutorialScreen completes the tutorial and returns home', (
+    tester,
+  ) async {
+    final container = await _pumpTutorial(tester);
+    final flow = tester.widget<OnboardingFlow>(find.byType(OnboardingFlow));
+    await flow.onDone();
+    await pumpFrames(tester, 40);
+    expect(container.read(settingsProvider).hasCompletedTutorial, isTrue);
+    expect(find.text('home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('system back turns to the previous page', (tester) async {
-    await tester.pumpWidget(_tutorial(reduced: true));
-    await tester.pumpAndSettle();
-    bool canPop() => tester
-        .widget<PopScope>(
-          find.descendant(
-            of: find.byType(TutorialScreen),
-            matching: find.byWidgetPredicate((widget) => widget is PopScope),
-          ),
-        )
-        .canPop;
-    // The first page leaves as usual.
-    expect(canPop(), isTrue);
-    await tester.tap(_next(tester));
-    await tester.pumpAndSettle();
-    expect(_page(tester), 1);
-    expect(canPop(), isFalse);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(TutorialScreen), findsOneWidget);
-    expect(_page(tester), 0);
-    expect(canPop(), isTrue);
+  testWidgets('TutorialScreen keeps the shared tour on a tablet viewport', (
+    tester,
+  ) async {
+    await _pumpTutorial(tester, size: const Size(800, 1280));
+    expect(find.byType(OnboardingFlow), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Add what you need')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

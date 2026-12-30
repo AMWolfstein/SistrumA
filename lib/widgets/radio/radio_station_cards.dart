@@ -266,9 +266,7 @@ double radioCardSize(BuildContext context) => isDesktopPlatform
     ? (context.isMornye ? 204 : 168)
     : context.isMornye
     ? 160
-    : materialRefreshedLayout(context)
-    ? 148
-    : 128;
+    : 148;
 
 double _cardGap(BuildContext context) => !context.isMornye
     ? 12
@@ -279,8 +277,6 @@ double _cardGap(BuildContext context) => !context.isMornye
 BorderRadius _cardRadius(BuildContext context) => BorderRadius.circular(
   materialRefreshedLayout(context)
       ? materialTileCoverRadius
-      : !context.isMornye
-      ? context.tokens.radiusCover
       : isDesktopPlatform
       ? 6
       : 10,
@@ -480,12 +476,10 @@ abstract class _StationTile extends ConsumerWidget {
                               color: titleColor,
                               // Small regular type under a cover in Mornye, as
                               // on Home.
-                              fontSize: context.isMornye ? 13 : null,
+                              fontSize: 13,
                               fontWeight: current
                                   ? FontWeight.w600
-                                  : context.isMornye
-                                  ? FontWeight.w400
-                                  : null,
+                                  : FontWeight.w400,
                             ),
                     ),
                   ),

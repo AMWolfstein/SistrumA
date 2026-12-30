@@ -23,7 +23,6 @@ import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_menu_button.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
@@ -563,7 +562,7 @@ class _TranscriptOptionsButtonState
             ],
           ),
         );
-      } else if (materialRefreshedLayout(context)) {
+      } else {
         await showSongMenu(
           buttonContext,
           at: anchor?.topRight,
@@ -597,28 +596,6 @@ class _TranscriptOptionsButtonState
               ],
             ],
           ),
-        );
-      } else {
-        action = await showAppMenuPopup<TranscriptAction>(
-          context: buttonContext,
-          preferAbove: true,
-          fallbackAnchor: anchor,
-          subject: MenuSubject(
-            title: media.title,
-            subtitle: media.artist,
-            art: media.artUri?.toString(),
-            icon: Icons.podcasts,
-          ),
-          items: [
-            for (final group in groups)
-              for (final (value, label, icon, destructive) in group)
-                AppMenuItem(
-                  value: value,
-                  label: label,
-                  destructive: destructive,
-                  leading: AppIcon(icon, size: 20),
-                ),
-          ],
         );
       }
       if (action != null && mounted) {

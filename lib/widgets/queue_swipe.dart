@@ -17,7 +17,6 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
@@ -42,9 +41,9 @@ class QueueSwipeActions {
   final bool addToQueue;
 }
 
-/// Phones and tablets offer the swipe and its setting. Desktop and Android
-/// TV keep their pointer and remote menus only.
-bool get queueSwipeOffered => !isDesktopPlatform && !isAndroidTv;
+/// Phones and tablets offer the swipe and its setting. Desktop keeps its
+/// pointer menus only.
+bool get queueSwipeOffered => !isDesktopPlatform;
 
 /// Shared derived provider for whether song rows accept the queue swipe, so
 /// scrolling row consumers share one subscription to [settingsProvider]

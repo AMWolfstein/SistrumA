@@ -21,7 +21,6 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/repo_provider.dart';
 import 'package:mornye/widgets/loaded_sliver_fade_in.dart';
 import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/sliver_layout_info_builder.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/screens/repo/extension_details_screen.dart';
 import 'package:mornye/screens/repo/repo_actions.dart';
@@ -154,7 +153,7 @@ class _RepoTabState extends ConsumerState<RepoTab> with RepoActions<RepoTab> {
     final l10n = context.l10n;
     // A Mornye computer lists the store under category headings, with Home's
     // edges and the search field in the toolbar.
-    final mornyeDesktop = context.isMornye && isDesktopPlatform;
+    final mornyeDesktop = isDesktopPlatform;
     // Every computer keeps the search short, in the toolbar.
     final toolbarSearch = isDesktopPlatform && hasRegistryUrl;
     // Controls share the centered column of the extension list on tablets.
@@ -172,7 +171,7 @@ class _RepoTabState extends ConsumerState<RepoTab> with RepoActions<RepoTab> {
 
     final repositories = hasRegistryUrl
         ? AppIconButton(
-            icon: Icon(context.isMornye ? CupertinoIcons.link : Icons.link),
+            icon: const Icon(CupertinoIcons.link),
             tooltip: context.l10n.storeRepositoriesTitle,
             onPressed: () => pushPage<void>(
               context,
@@ -180,7 +179,7 @@ class _RepoTabState extends ConsumerState<RepoTab> with RepoActions<RepoTab> {
             ),
           )
         : null;
-    final onTitleLine = context.isMornye && !isDesktopPlatform;
+    final onTitleLine = !isDesktopPlatform;
     // The profile ends the title's line on every Mornye tab, so it is found
     // in the same place whichever tab is open.
     final titleTrailing = !onTitleLine
@@ -249,9 +248,7 @@ class _RepoTabState extends ConsumerState<RepoTab> with RepoActions<RepoTab> {
                   // The form gets its real width here: its height is measured
                   // before its own limit applies, and a long error would not
                   // fit a low window.
-                  final width = context.isMornye && isDesktopPlatform
-                      ? 424.0
-                      : 624.0;
+                  final width = isDesktopPlatform ? 424.0 : 624.0;
                   final side = (constraints.crossAxisExtent - width) / 2;
                   return SliverPadding(
                     padding: EdgeInsets.symmetric(
@@ -411,26 +408,12 @@ class _RepoTabState extends ConsumerState<RepoTab> with RepoActions<RepoTab> {
       );
     }
 
-    // A television boxes the rows in one connected run.
-    if (context.isMornye) {
-      return SliverPadding(
-        padding: EdgeInsets.symmetric(horizontal: edge - context.tokens.gapLg),
-        sliver: SliverList.builder(
-          itemCount: extensions.length,
-          itemBuilder: row,
-        ),
-      );
-    }
-    return SliverLayoutInfoBuilder<double>(
-      select: (constraints) => constraints.crossAxisExtent,
-      builder: (context, width) {
-        final side = settingsHorizontalInset(context, width);
-        return SliverSettingsGroup(
-          itemCount: extensions.length,
-          itemBuilder: row,
-          margin: EdgeInsets.symmetric(horizontal: side, vertical: 4),
-        );
-      },
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: edge - context.tokens.gapLg),
+      sliver: SliverList.builder(
+        itemCount: extensions.length,
+        itemBuilder: row,
+      ),
     );
   }
 
@@ -1114,21 +1097,14 @@ class _RepoListSkeleton extends StatelessWidget {
           ),
         ),
     ];
-    if (context.isMornye) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(
-          edge - tokens.gapLg,
-          12,
-          edge - tokens.gapLg,
-          4,
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-      );
-    }
-    // A television boxes the placeholders in a connected run, as the rows.
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SettingsGroup(connected: true, children: rows),
+      padding: EdgeInsets.fromLTRB(
+        edge - tokens.gapLg,
+        12,
+        edge - tokens.gapLg,
+        4,
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
     );
   }
 }

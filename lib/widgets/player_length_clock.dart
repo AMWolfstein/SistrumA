@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/page_choices.dart';
 import 'package:mornye/widgets/motion/step_swap.dart';
 import 'package:mornye/widgets/slider_hold.dart' show ScrubTime;
@@ -69,7 +68,6 @@ class _PlayerLengthClockState extends State<PlayerLengthClock> {
       // U+2212, the minus that is as wide as a digit.
       child: _time(_left ? '\u2212$left' : widget.format(widget.length)),
     );
-    if (isAndroidTv) return clock;
     // Keep the seek track in place when the player learns the duration.
     // Only turn the clock into a button once there is time to count down.
     final area = ConstrainedBox(

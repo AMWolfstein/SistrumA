@@ -2,10 +2,8 @@ part of 'home_tab.dart';
 
 /// Whether Search takes the refreshed Material layout: boxed rows in
 /// connected runs, bold headings, pills, on phones, tablets and computers.
-/// Mornye and TV (directional navigation) keep their own rows.
-bool _plainSearchRows(BuildContext context) =>
-    materialRefreshedLayout(context) &&
-    MediaQuery.navigationModeOf(context) != NavigationMode.directional;
+/// Mornye keeps its own rows.
+bool _plainSearchRows(BuildContext context) => materialRefreshedLayout(context);
 
 /// From this pane width Search sets runs side by side: Quick picks pages
 /// and the All view's sections.

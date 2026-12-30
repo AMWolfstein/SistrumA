@@ -49,7 +49,6 @@ import 'package:mornye/widgets/lyric_gap_indicator.dart';
 import 'package:mornye/widgets/mornye_player_slider.dart';
 import 'package:mornye/widgets/lyrics_text_scale.dart';
 import 'package:mornye/widgets/progress_wave.dart' show PlayingInView;
-import 'package:mornye/widgets/tv_navigation.dart';
 
 part 'player_lyrics_line_style.dart';
 part 'player_lyrics_word_sweep.dart';
@@ -1810,7 +1809,7 @@ class _SyncedLyricsViewState extends ConsumerState<SyncedLyricsView>
                   padding: _linePadding(
                     index,
                   ).copyWith(bottom: _keptGap(index) > 0 ? 0 : null),
-                  child: TvTapTarget(
+                  child: GestureDetector(
                     onTap: () => ref
                         .read(musicPlayerControllerProvider)
                         .seek(_sungTime(index)),
@@ -2144,7 +2143,7 @@ class _RenderMeasuredLyricSliver extends RenderSliverVariedExtentList {
 
 // Flutter lays out from the viewport's anchor but getOffsetToReveal counts
 // from the top. Include that distance for both playback and focus requests
-// from a remote or screen reader, without changing the layout or painting.
+// from a keyboard or screen reader, without changing the layout or painting.
 class _AnchoredLyricPadding extends SliverPadding {
   const _AnchoredLyricPadding({
     super.key,

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/screens/now_playing_screen.dart';
 import 'package:mornye/services/app_orientation.dart';
-import 'package:mornye/utils/android_tv.dart';
 
 class _PlayerRoute extends NowPlayingRoute {
   _PlayerRoute() : super(child: const SizedBox());
@@ -120,14 +119,12 @@ void main() {
     expect(requests, [tablet, player]);
   });
 
-  test('a TV is never treated as a tablet', () async {
-    debugAndroidTvOverride = true;
-    debugTabletOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
+  test('a phone stays portrait and only the full player rotates', () async {
+    debugTabletOverride = false;
     await setAppOrientation();
-    expect(requests, [
-      ['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight'],
-    ]);
+    await setAppOrientation(playerVisible: true);
+    await setAppOrientation();
+    expect(requests, [portrait, player, portrait]);
   });
 
   test('a display at least 600 wide on its shorter side is a tablet', () {
@@ -148,19 +145,12 @@ void main() {
     }
   });
 
-  test('TV stays landscape in setup, library and full player', () async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
+  test('a tablet keeps rotating in setup, library and full player', () async {
+    debugTabletOverride = true;
     await setAppOrientation();
     await setAppOrientation(playerVisible: true);
     await setAppOrientation();
-    expect(
-      requests,
-      List.filled(3, [
-        'DeviceOrientation.landscapeLeft',
-        'DeviceOrientation.landscapeRight',
-      ]),
-    );
+    expect(requests, List.filled(3, tablet));
   });
 
   testWidgets('only the full player enables landscape; sheets inherit it', (

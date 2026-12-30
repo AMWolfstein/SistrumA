@@ -121,8 +121,7 @@ class AlbumDetailHeader extends StatelessWidget {
   });
 
   /// Opens a page of songs with a large cover in the Material style (see
-  /// [CollectionHero]); a phone on its side and a television keep the smaller
-  /// one.
+  /// [CollectionHero]); a phone on its side keeps the smaller one.
   final HeroPictureKind? hero;
 
   /// The wide cover's own picture, instead of [coverBuilder]'s.
@@ -1866,17 +1865,9 @@ class HeaderCircleButton extends ConsumerWidget {
     final shownIcon = selected == null
         ? glyph
         // A Material heart grows past its size as it fills.
-        : materialRefreshedLayout(context)
-        ? GlyphSwap(
+        : GlyphSwap(
             value: selected,
             kind: selected! ? GlyphSwapKind.love : GlyphSwapKind.settle,
-            child: glyph,
-          )
-        : AnimatedSwitcher(
-            duration: AppMotion.effectsFast(
-              context,
-              const AppMotionSpec(Duration.zero, Curves.linear),
-            ).duration,
             child: glyph,
           );
     if (tone != null) {

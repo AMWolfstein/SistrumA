@@ -1296,10 +1296,6 @@
   "@setupGrantPermission": {
     "description": "Button to request permission"
   },
-  "setupSkip": "現在略過",
-  "@setupSkip": {
-    "description": "Skip current step button"
-  },
   "setupStorageAccessRequired": "需要存取儲存裝置權限",
   "@setupStorageAccessRequired": {
     "description": "Title when storage access needed"
@@ -1379,10 +1375,6 @@
   "@setupIcloudNotSupported": {
     "description": "Error when user selects iCloud Drive on iOS"
   },
-  "setupDownloadInFlac": "以無損及高解析音質下載音樂",
-  "@setupDownloadInFlac": {
-    "description": "App tagline in setup"
-  },
   "setupStorageGranted": "已授予儲存空間權限！",
   "@setupStorageGranted": {
     "description": "Success message for storage permission"
@@ -1402,14 +1394,6 @@
   "setupNotificationEnable": "啟用通知",
   "@setupNotificationEnable": {
     "description": "Button to enable notifications"
-  },
-  "setupFolderChoose": "選擇下載資料夾",
-  "@setupFolderChoose": {
-    "description": "Button to choose folder"
-  },
-  "setupFolderDescription": "選擇儲存已下載音樂的資料夾。",
-  "@setupFolderDescription": {
-    "description": "Explanation for folder selection"
   },
   "setupRestoreBackup": "還原備份",
   "setupBackupRestored": "備份已還原。接下來的步驟將設定此裝置。",
@@ -1505,14 +1489,6 @@
   "setupLanguageTitle": "選擇語言",
   "@setupLanguageTitle": {
     "description": "Title for the language selection step in setup"
-  },
-  "setupLanguageDescription": "選擇偏好的 App 語言。之後可隨時在設定中變更。",
-  "@setupLanguageDescription": {
-    "description": "Description for the language selection step in setup"
-  },
-  "setupLanguageSystemDefault": "跟隨系統預設",
-  "@setupLanguageSystemDefault": {
-    "description": "Option to use the system language"
   },
   "dialogCancel": "取消",
   "@dialogCancel": {
@@ -3782,105 +3758,9 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "歡迎使用 Mornye！",
-  "@tutorialWelcomeTitle": {
-    "description": "Tutorial welcome page title"
-  },
-  "tutorialWelcomeDesc": "Learn how to find music with extensions, choose the quality you want, and keep it in your Library.",
-  "@tutorialWelcomeDesc": {
-    "description": "Tutorial welcome page description"
-  },
-  "tutorialWelcomeTip1": "使用已安裝的擴充套件搜尋，或貼上支援的音樂連結",
-  "@tutorialWelcomeTip1": {
-    "description": "Tutorial welcome tip 1"
-  },
-  "tutorialWelcomeTip2": "Choose from the audio qualities offered by your music provider",
-  "@tutorialWelcomeTip2": {
-    "description": "Tutorial welcome tip 2"
-  },
-  "tutorialWelcomeTip3": "自動嵌入中繼資料、封面、歌詞與發行資訊",
-  "@tutorialWelcomeTip3": {
-    "description": "Tutorial welcome tip 3"
-  },
-  "tutorialSearchTitle": "尋找音樂",
-  "@tutorialSearchTitle": {
-    "description": "Tutorial search page title"
-  },
-  "tutorialSearchDesc": "使用選定的擴充套件搜尋，或貼上支援的音樂連結。",
-  "@tutorialSearchDesc": {
-    "description": "Tutorial search page description"
-  },
-  "tutorialDownloadTitle": "Saving Music",
-  "@tutorialDownloadTitle": {
-    "description": "Tutorial download page title"
-  },
-  "tutorialDownloadDesc": "Pick a quality and save the song to listen offline. The queue shows its progress.",
-  "@tutorialDownloadDesc": {
-    "description": "Tutorial download page description"
-  },
   "tutorialLibraryTitle": "你的音樂庫",
   "@tutorialLibraryTitle": {
     "description": "Tutorial library page title"
-  },
-  "tutorialLibraryDesc": "Saved songs and music on your device are organized in your Library.",
-  "@tutorialLibraryDesc": {
-    "description": "Tutorial library page description"
-  },
-  "tutorialLibraryTip1": "See which songs are saving, waiting, or already saved in the Library queue",
-  "@tutorialLibraryTip1": {
-    "description": "Tutorial library tip 1"
-  },
-  "tutorialLibraryTip2": "點選歌曲即可使用內建播放器播放",
-  "@tutorialLibraryTip2": {
-    "description": "Tutorial library tip 2"
-  },
-  "tutorialLibraryTip3": "以清單或格狀檢視瀏覽歌曲、專輯與播放清單",
-  "@tutorialLibraryTip3": {
-    "description": "Tutorial library tip 3"
-  },
-  "tutorialExtensionsTitle": "擴充套件",
-  "@tutorialExtensionsTitle": {
-    "description": "Tutorial extensions page title"
-  },
-  "tutorialExtensionsDesc": "Extensions add search, music sources, metadata, lyrics, and other integrations.",
-  "@tutorialExtensionsDesc": {
-    "description": "Tutorial extensions page description"
-  },
-  "tutorialExtensionsTip1": "前往「倉庫」分頁探索實用的擴充套件",
-  "@tutorialExtensionsTip1": {
-    "description": "Tutorial extensions tip 1"
-  },
-  "tutorialExtensionsTip2": "Choose providers for search, audio, metadata, and fallbacks",
-  "@tutorialExtensionsTip2": {
-    "description": "Tutorial extensions tip 2"
-  },
-  "tutorialExtensionsTip3": "需要時連結帳號，並定期更新擴充套件",
-  "@tutorialExtensionsTip3": {
-    "description": "Tutorial extensions tip 3"
-  },
-  "tutorialSettingsTitle": "自訂你的使用體驗",
-  "@tutorialSettingsTitle": {
-    "description": "Tutorial settings page title"
-  },
-  "tutorialSettingsDesc": "Fine-tune audio quality, playback, Library behavior, appearance, and storage.",
-  "@tutorialSettingsDesc": {
-    "description": "Tutorial settings page description"
-  },
-  "tutorialSettingsTip1": "Change the storage location and folder organization",
-  "@tutorialSettingsTip1": {
-    "description": "Tutorial settings tip 1"
-  },
-  "tutorialSettingsTip2": "設定音質、同時下載數量、檔名與轉檔偏好",
-  "@tutorialSettingsTip2": {
-    "description": "Tutorial settings tip 2"
-  },
-  "tutorialSettingsTip3": "自訂 App 主題與外觀",
-  "@tutorialSettingsTip3": {
-    "description": "Tutorial settings tip 3"
-  },
-  "tutorialReadyMessage": "準備就緒。請選擇擴充套件，然後搜尋或貼上支援的連結。",
-  "@tutorialReadyMessage": {
-    "description": "Tutorial completion message"
   },
   "whatsNewIntroTitle": "Mornye {version} is here",
   "@whatsNewIntroTitle": {
@@ -6298,22 +6178,6 @@
   "@actionPaste": {
     "description": "Generic action - paste from clipboard"
   },
-  "tutorialSearchHint": "貼上連結或搜尋…",
-  "@tutorialSearchHint": {
-    "description": "Placeholder shown in the tutorial search demo"
-  },
-  "tutorialDownloadCompletedSemantics": "Song saved",
-  "@tutorialDownloadCompletedSemantics": {
-    "description": "Accessibility label for completed download state in tutorial demo"
-  },
-  "tutorialDownloadInProgressSemantics": "Saving song",
-  "@tutorialDownloadInProgressSemantics": {
-    "description": "Accessibility label for active download state in tutorial demo"
-  },
-  "tutorialStartDownloadSemantics": "Save song",
-  "@tutorialStartDownloadSemantics": {
-    "description": "Accessibility label for idle download button in tutorial demo"
-  },
   "optionsEmbedMetadata": "嵌入中繼資料",
   "@optionsEmbedMetadata": {
     "description": "Settings toggle title for writing metadata into downloaded files"
@@ -6544,10 +6408,6 @@
   "actionDismiss": "關閉",
   "@actionDismiss": {
     "description": "Generic action - dismiss"
-  },
-  "setupChangeFolderTooltip": "變更資料夾",
-  "@setupChangeFolderTooltip": {
-    "description": "Tooltip for editing the selected download folder"
   },
   "a11yOpenTrackByArtist": "開啟 {artistName} 的歌曲「{trackName}」",
   "@a11yOpenTrackByArtist": {

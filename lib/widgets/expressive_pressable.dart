@@ -25,7 +25,7 @@ typedef ExpressivePressBuilder =
 /// tablet or computer alike; a mouse click gives too, less deeply.
 ///
 /// Nothing ticks at rest, and the press only repaints the surface. Reduced
-/// motion, Mornye and TV keep the ink alone.
+/// motion and Mornye keep the ink alone.
 class ExpressivePressable extends StatefulWidget {
   const ExpressivePressable({
     super.key,
@@ -153,8 +153,8 @@ class ExpressivePressable extends StatefulWidget {
 }
 
 /// [ExpressivePressable.builder] in the refreshed Material look, on a phone,
-/// tablet or computer. In Mornye and on TV [builder]'s surface is built as
-/// it is, with no press, so its tree does not change.
+/// tablet or computer. In Mornye [builder]'s surface is built as it is, with
+/// no press, so its tree does not change.
 class PhonePressable extends StatelessWidget {
   const PhonePressable({super.key, required this.builder, this.pressedGive});
 
@@ -175,8 +175,7 @@ class PhonePressable extends StatelessWidget {
 }
 
 /// [ExpressivePressable.tracking] in the refreshed Material look, for a
-/// control that keeps its own ink. In Mornye and on TV [child] is returned
-/// as it is.
+/// control that keeps its own ink. In Mornye [child] is returned as it is.
 class PhonePressGive extends StatelessWidget {
   const PhonePressGive({
     super.key,

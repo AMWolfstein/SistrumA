@@ -8,7 +8,6 @@ import 'package:mornye/screens/radio_tab.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart' show AdaptiveUiScaler;
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_choice_chip.dart' show AppChoiceChipGroup;
 import 'package:mornye/widgets/library_view_toggle.dart' show LibraryPill;
@@ -459,14 +458,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a television keeps the primary tabs', (tester) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
+  testWidgets('a Material phone keeps the primary pills', (tester) async {
     await _pump(tester, mornye: false);
     tester.view.physicalSize = const Size(1000, 900);
     await tester.pumpAndSettle();
-    expect(find.byType(TabBar), findsOneWidget);
-    expect(find.byType(LibraryPill), findsNothing);
+    expect(find.byType(TabBar), findsNothing);
+    expect(find.byType(LibraryPill), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

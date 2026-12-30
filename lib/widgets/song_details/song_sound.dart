@@ -469,7 +469,7 @@ class _SongSoundSectionState extends State<SongSoundSection> {
             ? null
             : () => _save(data),
       ),
-      if (audioCompareAvailable && !widget.gone)
+      if (!widget.gone)
         RunButton(
           label: l10n.songCompare,
           icon: Icons.compare_arrows_rounded,

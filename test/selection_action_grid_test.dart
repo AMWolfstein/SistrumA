@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
     show DesktopGlyphButton;
@@ -75,70 +74,66 @@ void main() {
       });
     }
 
-    testWidgets('selection grid retains conditional actions ($mornye)', (
-      tester,
-    ) async {
-      // Material shows the panel only on a TV; elsewhere it has the
-      // floating bar.
-      if (!mornye) {
-        debugAndroidTvOverride = true;
-        addTearDown(() => debugAndroidTvOverride = null);
-      }
-      var queued = false;
-      var converted = false;
-      for (final (selectedCount, eligibleCount, canQueue) in [
-        (0, 0, true),
-        (1, 0, true),
-        (1, 1, false),
-        (1, 1, true),
-        (0, 0, true),
-      ]) {
-        converted = false;
-        await tester.pumpWidget(
-          _app(
-            mornye,
-            LibraryTrackSelectionBar(
-              selectedCount: selectedCount,
-              allSelected: false,
-              onClose: () {},
-              onToggleSelectAll: () {},
-              bottomPadding: 0,
-              onReEnrich: (_) {},
-              onConvert: () => converted = true,
-              onReplayGain: ({required remove}) {},
-              onDelete: () {},
-              flacEligibleCount: eligibleCount,
-              onQueueFlac: canQueue ? () => queued = true : null,
+    if (mornye) {
+      testWidgets('selection grid retains conditional actions ($mornye)', (
+        tester,
+      ) async {
+        var queued = false;
+        var converted = false;
+        for (final (selectedCount, eligibleCount, canQueue) in [
+          (0, 0, true),
+          (1, 0, true),
+          (1, 1, false),
+          (1, 1, true),
+          (0, 0, true),
+        ]) {
+          converted = false;
+          await tester.pumpWidget(
+            _app(
+              mornye,
+              LibraryTrackSelectionBar(
+                selectedCount: selectedCount,
+                allSelected: false,
+                onClose: () {},
+                onToggleSelectAll: () {},
+                bottomPadding: 0,
+                onReEnrich: (_) {},
+                onConvert: () => converted = true,
+                onReplayGain: ({required remove}) {},
+                onDelete: () {},
+                flacEligibleCount: eligibleCount,
+                onQueueFlac: canQueue ? () => queued = true : null,
+              ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        final queue = find.byWidgetPredicate(
-          (widget) =>
-              widget is SelectionActionButton &&
-              widget.icon == Icons.download_for_offline_outlined,
-        );
-        final hasQueue = eligibleCount > 0 && canQueue;
-        expect(queue, hasQueue ? findsOneWidget : findsNothing);
-        expect(
-          find.byType(SelectionActionButton),
-          findsNWidgets(hasQueue ? 7 : 6),
-        );
-        await tester.tap(
-          find.byWidgetPredicate(
+          );
+          await tester.pumpAndSettle();
+          final queue = find.byWidgetPredicate(
             (widget) =>
                 widget is SelectionActionButton &&
-                widget.icon == Icons.swap_horiz,
-          ),
-        );
-        expect(converted, selectedCount > 0);
-        if (hasQueue) {
-          await tester.tap(queue);
-          expect(queued, isTrue);
+                widget.icon == Icons.download_for_offline_outlined,
+          );
+          final hasQueue = eligibleCount > 0 && canQueue;
+          expect(queue, hasQueue ? findsOneWidget : findsNothing);
+          expect(
+            find.byType(SelectionActionButton),
+            findsNWidgets(hasQueue ? 7 : 6),
+          );
+          await tester.tap(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is SelectionActionButton &&
+                  widget.icon == Icons.swap_horiz,
+            ),
+          );
+          expect(converted, selectedCount > 0);
+          if (hasQueue) {
+            await tester.tap(queue);
+            expect(queued, isTrue);
+          }
+          expect(tester.takeException(), isNull);
         }
-        expect(tester.takeException(), isNull);
-      }
-    });
+      });
+    }
 
     // A Material computer has the floating bar, with Delete under More.
     if (mornye) {

@@ -27,7 +27,6 @@ import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/rewind_music.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/widget_capture.dart';
 import 'package:mornye/widgets/app_action_button.dart';
@@ -514,8 +513,8 @@ class _ListeningRewindScreenState extends ConsumerState<ListeningRewindScreen>
     _look();
   }
 
-  /// Left and Right turn the pages, on a keyboard as on a remote; Space
-  /// holds the page and Escape closes the story.
+  /// Left and Right turn the pages on a keyboard; Space holds the page and
+  /// Escape closes the story.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
     final onButton = FocusManager.instance.primaryFocus != _keys;
@@ -764,8 +763,8 @@ class _ListeningRewindScreenState extends ConsumerState<ListeningRewindScreen>
           backgroundColor: page.page,
           body: Focus(
             focusNode: _keys,
-            autofocus: !isAndroidTv,
-            canRequestFocus: !isAndroidTv,
+            autofocus: true,
+            canRequestFocus: true,
             skipTraversal: true,
             onKeyEvent: _onKey,
             child: body,

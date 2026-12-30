@@ -273,26 +273,6 @@ class AlbumTrackPlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    // A television row ends in a plain icon; the Material style elsewhere
-    // keeps the tonal circle.
-    if (!context.isMornye &&
-        !isDesktopPlatform &&
-        !materialRefreshedLayout(context) &&
-        !dense) {
-      return AppIconButton(
-        tooltip: isPlaying
-            ? context.l10n.actionPause
-            : context.l10n.tooltipPlay,
-        onPressed: onPlay,
-        icon: Icon(
-          isPlaying ? Icons.pause : Icons.play_arrow,
-          color: colorScheme.onSurfaceVariant,
-        ),
-        style: IconButton.styleFrom(
-          minimumSize: Size.square(context.tokens.minTouchTarget),
-        ),
-      );
-    }
     // Material draws a filled tonal icon button: a solid role pair rather
     // than a faded primary container. After a tablet's columns it is plain.
     final plain = context.isMornye || songColumnsWidth(context) != null;

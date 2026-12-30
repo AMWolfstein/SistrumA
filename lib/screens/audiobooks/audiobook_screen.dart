@@ -13,7 +13,6 @@ import 'package:mornye/screens/audiobooks/audiobook_page.dart';
 import 'package:mornye/services/media_kind.dart';
 import 'package:mornye/services/media_progress.dart';
 import 'package:mornye/theme/app_tokens.dart';
-import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -45,8 +44,8 @@ import 'package:mornye/widgets/loaded_sliver_fade_in.dart' show fadeLoadedState;
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/track_card.dart';
 
-/// One audiobook: [AudiobookPage] in the Material style. In the Mornye style,
-/// on a phone on its side and on a television it is built like an album page:
+/// One audiobook: [AudiobookPage] in the Material style. In the Mornye style
+/// and on a phone on its side it is built like an album page:
 /// cover, title, author, narrator, length and time left, one wide Start or
 /// Continue button, then the chapters across the whole book and the bookmarks.
 class AudiobookScreen extends ConsumerStatefulWidget {
@@ -488,13 +487,9 @@ class _AudiobookScreenState extends ConsumerState<AudiobookScreen>
                         fontFamily: Theme.of(
                           header,
                         ).textTheme.titleMedium?.fontFamily,
-                        color: context.isMornye
-                            ? colorScheme.primary
-                            : HeaderPalette.of(header).onSurfaceVariant,
+                        color: colorScheme.primary,
                         fontSize: context.tokens.headerSubtitleSize,
-                        fontWeight: context.isMornye
-                            ? FontWeight.w400
-                            : FontWeight.w600,
+                        fontWeight: FontWeight.w400,
                       ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -896,8 +891,7 @@ class _BookmarkList extends ConsumerWidget {
       // Under the heading's text: the title's 24 in the refreshed look.
       final edge = materialRefreshedLayout(context)
           ? radioHeadingInset(context)
-          : (context.isMornye ? 20.0 : context.tokens.gapLg + 4) +
-                wideListInset(context);
+          : 20.0 + wideListInset(context);
       return SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.fromLTRB(edge, 0, edge, context.tokens.gapLg),

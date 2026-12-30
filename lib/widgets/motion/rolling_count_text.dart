@@ -9,8 +9,8 @@ import 'package:mornye/widgets/settings_group.dart'
 /// whose changed digits roll to their new value: up when the count grows,
 /// down when it shrinks. The words around them change in place.
 ///
-/// Only the Material style rolls, at every size but TV, and not under
-/// reduced motion or off screen. Elsewhere, and at rest, it builds the plain
+/// Only the Material style rolls, and not under reduced motion or off
+/// screen. Elsewhere, and at rest, it builds the plain
 /// [Text]. The line takes its new size at once and only paint moves.
 class RollingCountText extends StatefulWidget {
   const RollingCountText(

@@ -11,7 +11,6 @@ import 'package:mornye/providers/app_icon_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/services/app_icon_service.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/seasonal_decoration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,7 +84,6 @@ void main() {
 
   tearDown(() {
     debugDesktopPlatformOverride = null;
-    debugAndroidTvOverride = null;
     AppIconService.debugReset();
   });
 
@@ -405,16 +403,13 @@ void main() {
       expect(state.applied, isTrue);
     });
 
-    test('asks nothing on a computer or a TV', () async {
+    test('asks nothing on a computer', () async {
       final platform = _Platform()..install();
       debugDesktopPlatformOverride = true;
       expect(
         (await AppIconService().choose(AppIconVariant.red)).supported,
         isFalse,
       );
-      debugDesktopPlatformOverride = false;
-      debugAndroidTvOverride = true;
-      expect((await AppIconService().state()).supported, isFalse);
       expect(platform.calls, isEmpty);
     });
 

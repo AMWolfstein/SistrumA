@@ -1,0 +1,78 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T003/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "447aae1ba6cd02dea681d616ce4166cf52a9aade",
+    "changed_file_count": 218,
+    "check_exceptions": [],
+    "committed_at": "2026-12-30T17:42:00.659723+00:00",
+    "created": "2026-12-30T14:41:53.027947+00:00",
+    "delivery": {
+      "base": "447aae1ba6cd02dea681d616ce4166cf52a9aade",
+      "hash": "2d4bd7285ca4731d6eb3f8f99ca22d7d5cf4f6d620e55bdd675269aed9a68a2a"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "56df9f63-e776-4eb6-b6e8-a67b4af33367",
+      "summary": "PASS. DOC-05 to DOC-08 closed by four comment-only edits. All 9 checks passed on this diff. T003-CODE-06 stays open as non-blocking. Device tests, phone and physical lock-screen UI were not run in this round."
+    },
+    "id": "M001-T003",
+    "phase": "implementation",
+    "review_rounds": 2,
+    "status": "COMMITTED",
+    "ticket": "P3",
+    "title": "refactor(android)!: remove Android TV, Leanback and D-pad support",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "75065ab9f5509975f4d5ed1bfc5ae10933edd3dcfe2355bcf432310c9022d263",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "450c29dc8fd8c52a3708b9ebfa23cb9a5554b84d2d3688686e46b563f07fc872",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "d52b4dd539e187da32dd5e75c1a9a6d925cab8ca93a860b0860b9ee22357636d",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "393d5b8a293151aa2b01d2712a904600c11884a15f7472ce408a55ebd8da6231",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "a77346c33c2be58bbc4ef480f912210253c7b40ed024a8bbd53d85b3b967b50b",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "0e6de1fa0a9809e3d18c9a298899e04b7a2ca755081cb4029ea8563ed8728d85"
+  }
+}

@@ -13,7 +13,6 @@ import 'package:mornye/screens/weekly_releases_screen.dart';
 import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/weekly_releases.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/animation_utils.dart' show SkeletonBox;
 import 'package:mornye/widgets/desktop/desktop_album_grid.dart';
@@ -34,191 +33,188 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: page,
     );
-    // In Material only a TV still has this page.
-    void onTv() {
-      if (mornye) return;
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
-    }
-
-    testWidgets(
-      'listening recap shows totals and supports annual view ($mornye)',
-      (tester) async {
-        onTv();
-        final requested = <({int days, int year})>[];
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              settingsProvider.overrideWith(FixedSettingsNotifier.new),
-              listeningSummaryProvider.overrideWith((ref, period) async {
-                requested.add(period);
-                return ListeningSummary.fromRows([
-                  {
-                    'day': '2026-10-01',
-                    'track_key': 'one',
-                    'title': 'One',
-                    'artist': 'Artist',
-                    'album': 'Album',
-                    'milliseconds': 120000,
-                    'plays': 1,
-                    'artwork': '/covers/album.jpg',
-                  },
-                ]);
-              }),
-            ],
-            child: app(const ListeningStatisticsScreen()),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('1 play · 1 song · 1 active day'), findsOneWidget);
-        // The expressive segmented group also lays out a measuring copy.
-        await tester.tap(find.text('${DateTime.now().year}').first);
-        await tester.pumpAndSettle();
-        expect(requested.last.days, 0);
-        expect(requested.last.year, DateTime.now().year);
-        final artistTile = find.byWidgetPredicate(
-          (widget) =>
-              widget is ListTile &&
-              widget.title is Text &&
-              (widget.title! as Text).data == 'Artist',
-        );
-        // The page's own list, past a wide pane's period pills.
-        await tester.scrollUntilVisible(
-          artistTile,
-          150,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.pumpAndSettle();
-        final artistArtwork = find.descendant(
-          of: artistTile,
-          matching: find.byType(PlayerArtwork),
-        );
-        expect(artistArtwork, findsOneWidget);
-        expect(
-          tester.widget<PlayerArtwork>(artistArtwork).artUri,
-          '/covers/album.jpg',
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'a period with no listening shows no empty top lists ($mornye)',
-      (tester) async {
-        onTv();
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              settingsProvider.overrideWith(FixedSettingsNotifier.new),
-              listeningSummaryProvider.overrideWith(
-                (ref, period) async => const ListeningSummary(),
-              ),
-            ],
-            child: app(const ListeningStatisticsScreen()),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(
-          find.textContaining('Play music with the built-in player'),
-          findsOneWidget,
-        );
-        expect(find.text('Top artists'), findsNothing);
-        expect(find.text('Top songs'), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'a period with no listening says when recording is off ($mornye)',
-      (tester) async {
-        onTv();
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              settingsProvider.overrideWith(
-                () => FixedSettingsNotifier(
-                  const AppSettings(listeningStatisticsEnabled: false),
-                ),
-              ),
-              listeningSummaryProvider.overrideWith(
-                (ref, period) async => const ListeningSummary(),
-              ),
-            ],
-            child: app(const ListeningStatisticsScreen()),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Record listening is off'), findsOneWidget);
-        expect(
-          find.textContaining('Play music with the built-in player'),
-          findsNothing,
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'listening recap shows network covers and none for broken ones ($mornye)',
-      (tester) async {
-        onTv();
-        const cover = 'network://nas/Album/cover.jpg';
-        Map<String, Object?> row(String key, String artwork, int minutes) => {
-          'day': '2026-10-01',
-          'track_key': key,
-          'title': key,
-          'artist': key,
-          'album': 'Album',
-          'milliseconds': minutes * 60000,
-          'plays': 1,
-          'artwork': artwork,
-        };
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              settingsProvider.overrideWith(FixedSettingsNotifier.new),
-              listeningSummaryProvider.overrideWith(
-                (ref, period) async => ListeningSummary.fromRows([
-                  row('Network', cover, 3),
-                  row('Old', 'http://127.0.0.1:41234/7f3a', 2),
-                ]),
-              ),
-            ],
-            child: app(const ListeningStatisticsScreen()),
-          ),
-        );
-        await tester.pumpAndSettle();
-        Finder tile(String title, {required bool artist}) =>
-            find.byWidgetPredicate(
-              (widget) =>
-                  widget is ListTile &&
-                  widget.title is Text &&
-                  (widget.title! as Text).data == title &&
-                  (widget.trailing == null) == artist,
-            );
-        Finder artwork(Finder tile) =>
-            find.descendant(of: tile, matching: find.byType(PlayerArtwork));
-        for (final (title, artist, expected) in [
-          ('Network', true, cover),
-          ('Old', true, null),
-          ('Network', false, cover),
-          ('Old', false, null),
-        ]) {
-          final row = tile(title, artist: artist);
+    if (mornye) {
+      testWidgets(
+        'listening recap shows totals and supports annual view ($mornye)',
+        (tester) async {
+          final requested = <({int days, int year})>[];
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                settingsProvider.overrideWith(FixedSettingsNotifier.new),
+                listeningSummaryProvider.overrideWith((ref, period) async {
+                  requested.add(period);
+                  return ListeningSummary.fromRows([
+                    {
+                      'day': '2026-10-01',
+                      'track_key': 'one',
+                      'title': 'One',
+                      'artist': 'Artist',
+                      'album': 'Album',
+                      'milliseconds': 120000,
+                      'plays': 1,
+                      'artwork': '/covers/album.jpg',
+                    },
+                  ]);
+                }),
+              ],
+              child: app(const ListeningStatisticsScreen()),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('1 play · 1 song · 1 active day'), findsOneWidget);
+          // The expressive segmented group also lays out a measuring copy.
+          await tester.tap(find.text('${DateTime.now().year}').first);
+          await tester.pumpAndSettle();
+          expect(requested.last.days, 0);
+          expect(requested.last.year, DateTime.now().year);
+          final artistTile = find.byWidgetPredicate(
+            (widget) =>
+                widget is ListTile &&
+                widget.title is Text &&
+                (widget.title! as Text).data == 'Artist',
+          );
+          // The page's own list, past a wide pane's period pills.
           await tester.scrollUntilVisible(
-            row,
+            artistTile,
             150,
             scrollable: find.byType(Scrollable).first,
           );
           await tester.pumpAndSettle();
-          if (artist && expected == null) {
-            expect(artwork(row), findsNothing);
-          } else {
-            expect(tester.widget<PlayerArtwork>(artwork(row)).artUri, expected);
+          final artistArtwork = find.descendant(
+            of: artistTile,
+            matching: find.byType(PlayerArtwork),
+          );
+          expect(artistArtwork, findsOneWidget);
+          expect(
+            tester.widget<PlayerArtwork>(artistArtwork).artUri,
+            '/covers/album.jpg',
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'a period with no listening shows no empty top lists ($mornye)',
+        (tester) async {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                settingsProvider.overrideWith(FixedSettingsNotifier.new),
+                listeningSummaryProvider.overrideWith(
+                  (ref, period) async => const ListeningSummary(),
+                ),
+              ],
+              child: app(const ListeningStatisticsScreen()),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('Play music with the built-in player'),
+            findsOneWidget,
+          );
+          expect(find.text('Top artists'), findsNothing);
+          expect(find.text('Top songs'), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'a period with no listening says when recording is off ($mornye)',
+        (tester) async {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                settingsProvider.overrideWith(
+                  () => FixedSettingsNotifier(
+                    const AppSettings(listeningStatisticsEnabled: false),
+                  ),
+                ),
+                listeningSummaryProvider.overrideWith(
+                  (ref, period) async => const ListeningSummary(),
+                ),
+              ],
+              child: app(const ListeningStatisticsScreen()),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('Record listening is off'),
+            findsOneWidget,
+          );
+          expect(
+            find.textContaining('Play music with the built-in player'),
+            findsNothing,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'listening recap shows network covers and none for broken ones ($mornye)',
+        (tester) async {
+          const cover = 'network://nas/Album/cover.jpg';
+          Map<String, Object?> row(String key, String artwork, int minutes) => {
+            'day': '2026-10-01',
+            'track_key': key,
+            'title': key,
+            'artist': key,
+            'album': 'Album',
+            'milliseconds': minutes * 60000,
+            'plays': 1,
+            'artwork': artwork,
+          };
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                settingsProvider.overrideWith(FixedSettingsNotifier.new),
+                listeningSummaryProvider.overrideWith(
+                  (ref, period) async => ListeningSummary.fromRows([
+                    row('Network', cover, 3),
+                    row('Old', 'http://127.0.0.1:41234/7f3a', 2),
+                  ]),
+                ),
+              ],
+              child: app(const ListeningStatisticsScreen()),
+            ),
+          );
+          await tester.pumpAndSettle();
+          Finder tile(String title, {required bool artist}) =>
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is ListTile &&
+                    widget.title is Text &&
+                    (widget.title! as Text).data == title &&
+                    (widget.trailing == null) == artist,
+              );
+          Finder artwork(Finder tile) =>
+              find.descendant(of: tile, matching: find.byType(PlayerArtwork));
+          for (final (title, artist, expected) in [
+            ('Network', true, cover),
+            ('Old', true, null),
+            ('Network', false, cover),
+            ('Old', false, null),
+          ]) {
+            final row = tile(title, artist: artist);
+            await tester.scrollUntilVisible(
+              row,
+              150,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await tester.pumpAndSettle();
+            if (artist && expected == null) {
+              expect(artwork(row), findsNothing);
+            } else {
+              expect(
+                tester.widget<PlayerArtwork>(artwork(row)).artUri,
+                expected,
+              );
+            }
           }
-        }
-        expect(tester.takeException(), isNull);
-      },
-    );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
 
     testWidgets(
       'new releases supports week/month and explains incomplete providers ($mornye)',

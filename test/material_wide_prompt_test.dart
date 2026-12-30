@@ -7,7 +7,6 @@ import 'package:mornye/services/update_checker.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart' show AppDialogSize;
@@ -283,18 +282,12 @@ void main() {
     );
   });
 
-  testWidgets('TV keeps its plain dialog', (tester) async {
-    _window(tester, const Size(960, 540), desktop: false);
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
+  testWidgets('a Material tablet keeps its plain dialog', (tester) async {
+    _window(tester, const Size(1280, 800), desktop: false);
     final theme = AppTheme.dark();
     await _confirm(tester, theme: theme, destructive: true);
 
-    // The destructive confirm keeps its red fill there.
-    expect(
-      _button(tester, 'Delete').style!.backgroundColor!.resolve(const {}),
-      theme.colorScheme.error,
-    );
+    expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.byType(AppDialogActionStack), findsNothing);
   });
 
@@ -307,14 +300,13 @@ void main() {
     expect(isDesktopPlatform, isTrue);
   });
 
-  testWidgets('TV keeps the update dialog with its version chips', (
+  testWidgets('Mornye keeps the update dialog with its version chips', (
     tester,
   ) async {
     _window(tester, const Size(960, 540), desktop: false);
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
     await tester.pumpWidget(
       _opener(
+        theme: MornyeTheme.build(Brightness.dark),
         (context) => showUpdateDialog(
           context,
           updateInfo: const UpdateInfo(

@@ -715,7 +715,6 @@ extension _QueueTabFilterWidgets on _QueueTabState {
             filterMode == 'all' &&
             _searchQuery.isEmpty &&
             !context.isMornye &&
-            (!_isSelectionMode || materialRefreshedLayout(context)) &&
             listeningStatisticsEnabled)
           SliverToBoxAdapter(
             child: FoldAway(
@@ -1593,7 +1592,7 @@ extension _QueueTabFilterWidgets on _QueueTabState {
             ],
           );
         },
-        child: TvTapTarget(
+        child: GestureDetector(
           // A cell of the pile takes the tap in its own ink.
           onTap: _coverLibrary(context) ? null : onTap,
           child: _coverLibrary(context)

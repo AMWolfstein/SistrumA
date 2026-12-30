@@ -877,8 +877,8 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(linkClientControllerProvider);
-    // Material at every size takes the grouped page; Mornye and a TV keep
-    // the long one.
+    // Material at every size takes the grouped page; Mornye keeps the long
+    // one.
     if (materialRefreshedLayout(context)) {
       if (widget.section == null) {
         // The flow for a new device may have got the permission.

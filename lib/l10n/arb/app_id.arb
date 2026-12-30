@@ -1214,10 +1214,6 @@
   "@setupGrantPermission": {
     "description": "Button to request permission"
   },
-  "setupSkip": "Lewati untuk sekarang",
-  "@setupSkip": {
-    "description": "Skip current step button"
-  },
   "storeRequiresNewerApp": "Versi ini butuh aplikasi versi {version} atau yang lebih baru. Update aplikasi dulu.",
   "@storeRequiresNewerApp": {
     "description": "Notice on a store extension page when the extension needs a newer app version than the one installed",
@@ -1365,10 +1361,6 @@
   "@setupAppFolderNotAllowed": {
     "description": "Error when the folder picked on iOS is inside the app's own storage where files cannot be saved"
   },
-  "setupDownloadInFlac": "Download musik dengan kualitas lossless dan Hi-Res",
-  "@setupDownloadInFlac": {
-    "description": "App tagline in setup"
-  },
   "setupStorageGranted": "Akses Penyimpanan Diberikan!",
   "@setupStorageGranted": {
     "description": "Success message for storage permission"
@@ -1389,21 +1381,9 @@
   "@setupNotificationEnable": {
     "description": "Button to enable notifications"
   },
-  "setupFolderChoose": "Pilih Folder Download",
-  "@setupFolderChoose": {
-    "description": "Button to choose folder"
-  },
-  "setupFolderDescription": "Pilih folder untuk menyimpan hasil download Anda.",
-  "@setupFolderDescription": {
-    "description": "Explanation for folder selection"
-  },
   "setupRestoreBackup": "Pulihkan cadangan",
   "setupRestoreMessage": "Semua isi di bawah ini akan dipulihkan ke perangkat ini. Folder download kamu pilih di langkah berikutnya.",
   "setupBackupRestored": "Cadangan kamu sudah dipulihkan. Langkah berikutnya menyiapkan perangkat ini.",
-  "setupFolderLibraryNote": "Musik yang sudah ada di folder ini ikut masuk ke Koleksi.",
-  "@setupFolderLibraryNote": {
-    "description": "Note under the folder a person chose in setup: its existing music is scanned into the Library"
-  },
   "setupSelectFolder": "Pilih Folder",
   "@setupSelectFolder": {
     "description": "Button to select folder"
@@ -1439,14 +1419,6 @@
   "setupLanguageTitle": "Pilih Bahasa",
   "@setupLanguageTitle": {
     "description": "Title for the language selection step in setup"
-  },
-  "setupLanguageDescription": "Pilih bahasa pilihan untuk aplikasi ini. Kamu dapat mengubahnya nanti di Setelan.",
-  "@setupLanguageDescription": {
-    "description": "Description for the language selection step in setup"
-  },
-  "setupLanguageSystemDefault": "Default Sistem",
-  "@setupLanguageSystemDefault": {
-    "description": "Option to use the system language"
   },
   "dialogCancel": "Batal",
   "@dialogCancel": {
@@ -4166,105 +4138,9 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Selamat datang di Mornye!",
-  "@tutorialWelcomeTitle": {
-    "description": "Tutorial welcome page title"
-  },
-  "tutorialWelcomeDesc": "Pelajari cara menemukan musik dengan ekstensi, pilih kualitas yang kamu mau, lalu simpan di Koleksi.",
-  "@tutorialWelcomeDesc": {
-    "description": "Tutorial welcome page description"
-  },
-  "tutorialWelcomeTip1": "Telusuri dengan ekstensi terpasang atau tempelkan link musik yang didukung",
-  "@tutorialWelcomeTip1": {
-    "description": "Tutorial welcome tip 1"
-  },
-  "tutorialWelcomeTip2": "Pilih kualitas audio yang tersedia dari provider musikmu",
-  "@tutorialWelcomeTip2": {
-    "description": "Tutorial welcome tip 2"
-  },
-  "tutorialWelcomeTip3": "Otomatis menyematkan metadata, foto cover, lirik, dan informasi rilisan",
-  "@tutorialWelcomeTip3": {
-    "description": "Tutorial welcome tip 3"
-  },
-  "tutorialSearchTitle": "Menemukan Musik",
-  "@tutorialSearchTitle": {
-    "description": "Tutorial search page title"
-  },
-  "tutorialSearchDesc": "Telusuri dengan ekstensi terinstal atau tempelkan link musik yang didukung.",
-  "@tutorialSearchDesc": {
-    "description": "Tutorial search page description"
-  },
-  "tutorialDownloadTitle": "Menyimpan Musik",
-  "@tutorialDownloadTitle": {
-    "description": "Tutorial download page title"
-  },
-  "tutorialDownloadDesc": "Pilih kualitas, simpan lagu untuk didengarkan offline, dan pantau di antrean.",
-  "@tutorialDownloadDesc": {
-    "description": "Tutorial download page description"
-  },
   "tutorialLibraryTitle": "Koleksi Kamu",
   "@tutorialLibraryTitle": {
     "description": "Tutorial library page title"
-  },
-  "tutorialLibraryDesc": "Lagu tersimpan dan musik di perangkatmu akan muncul di Koleksi.",
-  "@tutorialLibraryDesc": {
-    "description": "Tutorial library page description"
-  },
-  "tutorialLibraryTip1": "Pantau lagu yang sedang disimpan, menunggu, dan sudah tersimpan lewat antrean Koleksi",
-  "@tutorialLibraryTip1": {
-    "description": "Tutorial library tip 1"
-  },
-  "tutorialLibraryTip2": "Ketuk lagu untuk memutarnya dengan pemutar bawaan",
-  "@tutorialLibraryTip2": {
-    "description": "Tutorial library tip 2"
-  },
-  "tutorialLibraryTip3": "Jelajahi lagu, album, dan playlist dalam tampilan daftar atau kisi",
-  "@tutorialLibraryTip3": {
-    "description": "Tutorial library tip 3"
-  },
-  "tutorialExtensionsTitle": "Ekstensi",
-  "@tutorialExtensionsTitle": {
-    "description": "Tutorial extensions page title"
-  },
-  "tutorialExtensionsDesc": "Ekstensi menambahkan penelusuran, sumber musik, metadata, lirik, dan lainnya.",
-  "@tutorialExtensionsDesc": {
-    "description": "Tutorial extensions page description"
-  },
-  "tutorialExtensionsTip1": "Jelajahi menu Repo untuk menemukan berbagai ekstensi",
-  "@tutorialExtensionsTip1": {
-    "description": "Tutorial extensions tip 1"
-  },
-  "tutorialExtensionsTip2": "Pilih provider untuk penelusuran, audio, metadata, dan fallback",
-  "@tutorialExtensionsTip2": {
-    "description": "Tutorial extensions tip 2"
-  },
-  "tutorialExtensionsTip3": "Hubungkan akun jika diperlukan dan pastikan ekstensi selalu terupdate",
-  "@tutorialExtensionsTip3": {
-    "description": "Tutorial extensions tip 3"
-  },
-  "tutorialSettingsTitle": "Atur Semua Sesuai Selera",
-  "@tutorialSettingsTitle": {
-    "description": "Tutorial settings page title"
-  },
-  "tutorialSettingsDesc": "Sesuaikan kualitas audio, pemutaran, perilaku Koleksi, tampilan, dan penyimpanan.",
-  "@tutorialSettingsDesc": {
-    "description": "Tutorial settings page description"
-  },
-  "tutorialSettingsTip1": "Ubah lokasi penyimpanan dan atur folder",
-  "@tutorialSettingsTip1": {
-    "description": "Tutorial settings tip 1"
-  },
-  "tutorialSettingsTip2": "Atur kualitas, berapa lagu sekaligus, nama file, dan format favorit",
-  "@tutorialSettingsTip2": {
-    "description": "Tutorial settings tip 2"
-  },
-  "tutorialSettingsTip3": "Sesuaikan tampilan dan tema aplikasi",
-  "@tutorialSettingsTip3": {
-    "description": "Tutorial settings tip 3"
-  },
-  "tutorialReadyMessage": "Kamu sudah siap, Pilih ekstensi, lalu telusuri atau tempel link yang didukung.",
-  "@tutorialReadyMessage": {
-    "description": "Tutorial completion message"
   },
   "libraryForceFullScan": "Paksa Pindai Ulang Penuh",
   "@libraryForceFullScan": {
@@ -7921,22 +7797,6 @@
   "@actionPaste": {
     "description": "Generic action - paste from clipboard"
   },
-  "tutorialSearchHint": "Tempel atau telusuri...",
-  "@tutorialSearchHint": {
-    "description": "Placeholder shown in the tutorial search demo"
-  },
-  "tutorialDownloadCompletedSemantics": "Lagu tersimpan",
-  "@tutorialDownloadCompletedSemantics": {
-    "description": "Accessibility label for completed download state in tutorial demo"
-  },
-  "tutorialDownloadInProgressSemantics": "Sedang menyimpan lagu",
-  "@tutorialDownloadInProgressSemantics": {
-    "description": "Accessibility label for active download state in tutorial demo"
-  },
-  "tutorialStartDownloadSemantics": "Simpan lagu",
-  "@tutorialStartDownloadSemantics": {
-    "description": "Accessibility label for idle download button in tutorial demo"
-  },
   "optionsEmbedMetadata": "Metadata Tersemat",
   "@optionsEmbedMetadata": {
     "description": "Settings toggle title for writing metadata into downloaded files"
@@ -8169,10 +8029,6 @@
   "actionDismiss": "Abaikan",
   "@actionDismiss": {
     "description": "Generic action - dismiss"
-  },
-  "setupChangeFolderTooltip": "Ubah folder",
-  "@setupChangeFolderTooltip": {
-    "description": "Tooltip for editing the selected download folder"
   },
   "a11yOpenTrackByArtist": "Buka lagu {trackName} oleh {artistName}",
   "@a11yOpenTrackByArtist": {
@@ -11655,7 +11511,6 @@
   "audioAnalysisFileBitrateHint": "Termasuk tag dan overhead container. Nilainya dapat berbeda dari bitrate stream audio dan bukan bitrate Bluetooth.",
   "audioCompareAction": "Bandingkan dengan file lain",
   "audioCompareActionHint": "Null test: menyejajarkan versi lain lagu ini dan menunjukkan perbedaannya.",
-  "audioCompareUnavailable": "Membandingkan dengan file lain memerlukan pemilih file, yang tidak tersedia di perangkat ini.",
   "audioComparePickTitle": "Pilih file untuk dibandingkan",
   "audioCompareSameFile": "Itu file yang sama. Pilih versi lain dari lagu ini.",
   "audioCompareTitle": "Bandingkan file",

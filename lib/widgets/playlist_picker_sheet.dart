@@ -79,7 +79,7 @@ Future<void> showAddTracksToPlaylistSheet(
   await showAppModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
-    showDragHandle: !context.isMornye,
+    showDragHandle: false,
     isScrollControlled: true,
     // The picker keeps its lighter glass tint.
     mornyeGlass: false,

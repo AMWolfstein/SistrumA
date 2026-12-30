@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/app_refresh_indicator.dart';
 
 const _list = Key('list');
@@ -16,7 +15,6 @@ void main() {
     refreshes = 0;
     played = [];
   });
-  tearDown(() => debugAndroidTvOverride = null);
 
   Future<void> pumpPage(
     WidgetTester tester, {
@@ -133,13 +131,11 @@ void main() {
   });
 
   // Reduced motion keeps the plain indicator, which reports no armed state.
-  for (final (name, mornye, tv, still) in [
-    ('Mornye', true, false, false),
-    ('TV', false, true, false),
-    ('Material with reduced motion', false, false, true),
+  for (final (name, mornye, still) in [
+    ('Mornye', true, false),
+    ('Material with reduced motion', false, true),
   ]) {
     testWidgets('$name refreshes with no tick', (tester) async {
-      debugAndroidTvOverride = tv;
       await pumpPage(tester, mornye: mornye, still: still);
       await pull(tester, 80);
       expect(refreshes, 1);

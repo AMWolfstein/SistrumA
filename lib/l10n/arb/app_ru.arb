@@ -1257,10 +1257,6 @@
   "@setupGrantPermission": {
     "description": "Button to request permission"
   },
-  "setupSkip": "Пропустить",
-  "@setupSkip": {
-    "description": "Skip current step button"
-  },
   "setupStorageAccessRequired": "Требуется доступ к хранилищу",
   "@setupStorageAccessRequired": {
     "description": "Title when storage access needed"
@@ -1340,10 +1336,6 @@
   "@setupIcloudNotSupported": {
     "description": "Error when user selects iCloud Drive on iOS"
   },
-  "setupDownloadInFlac": "Скачивайте музыку в Lossless и Hi-Res качестве",
-  "@setupDownloadInFlac": {
-    "description": "App tagline in setup"
-  },
   "setupStorageGranted": "Доступ к хранилищу предоставлен!",
   "@setupStorageGranted": {
     "description": "Success message for storage permission"
@@ -1363,14 +1355,6 @@
   "setupNotificationEnable": "Включить уведомления",
   "@setupNotificationEnable": {
     "description": "Button to enable notifications"
-  },
-  "setupFolderChoose": "Выбрать папку для скачивания",
-  "@setupFolderChoose": {
-    "description": "Button to choose folder"
-  },
-  "setupFolderDescription": "Выберите папку, в которой будет сохраняться скачанная музыка.",
-  "@setupFolderDescription": {
-    "description": "Explanation for folder selection"
   },
   "setupRestoreBackup": "Восстановить из копии",
   "setupBackupRestored": "Резервная копия восстановлена. Дальше вы настроите это устройство.",
@@ -1466,14 +1450,6 @@
   "setupLanguageTitle": "Выберите язык",
   "@setupLanguageTitle": {
     "description": "Title for the language selection step in setup"
-  },
-  "setupLanguageDescription": "Выберите язык для приложения. Вы можете изменить его позже в настройках.",
-  "@setupLanguageDescription": {
-    "description": "Description for the language selection step in setup"
-  },
-  "setupLanguageSystemDefault": "Системные настройки",
-  "@setupLanguageSystemDefault": {
-    "description": "Option to use the system language"
   },
   "dialogCancel": "Отмена",
   "@dialogCancel": {
@@ -3752,105 +3728,9 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Добро пожаловать в Mornye!",
-  "@tutorialWelcomeTitle": {
-    "description": "Tutorial welcome page title"
-  },
-  "tutorialWelcomeDesc": "Узнайте, как находить музыку с помощью расширений, выбирать желаемое качество и управлять загрузками в Mornye.",
-  "@tutorialWelcomeDesc": {
-    "description": "Tutorial welcome page description"
-  },
-  "tutorialWelcomeTip1": "Воспользуйтесь установленным расширением для поиска или вставьте прямую ссылку на музыкальный контент",
-  "@tutorialWelcomeTip1": {
-    "description": "Tutorial welcome tip 1"
-  },
-  "tutorialWelcomeTip2": "Выберите одно из предложенных поставщиком загрузки значений качества звука",
-  "@tutorialWelcomeTip2": {
-    "description": "Tutorial welcome tip 2"
-  },
-  "tutorialWelcomeTip3": "Автоматически вставлять метаданные, обложку, тексты песен и информацию о релизе",
-  "@tutorialWelcomeTip3": {
-    "description": "Tutorial welcome tip 3"
-  },
-  "tutorialSearchTitle": "Поиск музыки",
-  "@tutorialSearchTitle": {
-    "description": "Tutorial search page title"
-  },
-  "tutorialSearchDesc": "Выполните поиск с помощью выбранного расширения или вставьте ссылку на музыкальный файл, поддерживаемый сервисом.",
-  "@tutorialSearchDesc": {
-    "description": "Tutorial search page description"
-  },
-  "tutorialDownloadTitle": "Скачивание музыки",
-  "@tutorialDownloadTitle": {
-    "description": "Tutorial download page title"
-  },
-  "tutorialDownloadDesc": "Выберите доступное качество, запустите загрузку и следите за её ходом в очереди.",
-  "@tutorialDownloadDesc": {
-    "description": "Tutorial download page description"
-  },
   "tutorialLibraryTitle": "Ваша медиатека",
   "@tutorialLibraryTitle": {
     "description": "Tutorial library page title"
-  },
-  "tutorialLibraryDesc": "Загруженная и отсканированная локально музыка систематизируется в вашей медиатеке.",
-  "@tutorialLibraryDesc": {
-    "description": "Tutorial library page description"
-  },
-  "tutorialLibraryTip1": "Управление активными, ожидающими и завершёнными загрузками из очереди медиатеки",
-  "@tutorialLibraryTip1": {
-    "description": "Tutorial library tip 1"
-  },
-  "tutorialLibraryTip2": "Нажмите на трек, чтобы воспроизвести его с помощью встроенного проигрывателя",
-  "@tutorialLibraryTip2": {
-    "description": "Tutorial library tip 2"
-  },
-  "tutorialLibraryTip3": "Просматривайте треки, альбомы и плейлисты в виде списка или сетки",
-  "@tutorialLibraryTip3": {
-    "description": "Tutorial library tip 3"
-  },
-  "tutorialExtensionsTitle": "Расширения",
-  "@tutorialExtensionsTitle": {
-    "description": "Tutorial extensions page title"
-  },
-  "tutorialExtensionsDesc": "Расширения добавляют функции поиска, загрузки, метаданных, текстов песен и другие интеграции.",
-  "@tutorialExtensionsDesc": {
-    "description": "Tutorial extensions page description"
-  },
-  "tutorialExtensionsTip1": "Перейдите на вкладку «Репозиторий», чтобы найти полезные расширения",
-  "@tutorialExtensionsTip1": {
-    "description": "Tutorial extensions tip 1"
-  },
-  "tutorialExtensionsTip2": "Выберите провайдеров для поиска, загрузки, метаданных и опций",
-  "@tutorialExtensionsTip2": {
-    "description": "Tutorial extensions tip 2"
-  },
-  "tutorialExtensionsTip3": "При необходимости связывайте учетные записи и обновляйте расширения",
-  "@tutorialExtensionsTip3": {
-    "description": "Tutorial extensions tip 3"
-  },
-  "tutorialSettingsTitle": "Настройте приложение под себя",
-  "@tutorialSettingsTitle": {
-    "description": "Tutorial settings page title"
-  },
-  "tutorialSettingsDesc": "Настройте параметры загрузки, воспроизведения, работы медиатеки, внешнего вида и хранения.",
-  "@tutorialSettingsDesc": {
-    "description": "Tutorial settings page description"
-  },
-  "tutorialSettingsTip1": "Изменить местоположение и организацию папок для скачивания",
-  "@tutorialSettingsTip1": {
-    "description": "Tutorial settings tip 1"
-  },
-  "tutorialSettingsTip2": "Настройка качества, параллельных потоков, имён файлов и параметров конвертации",
-  "@tutorialSettingsTip2": {
-    "description": "Tutorial settings tip 2"
-  },
-  "tutorialSettingsTip3": "Настроить тему и внешний вид приложения",
-  "@tutorialSettingsTip3": {
-    "description": "Tutorial settings tip 3"
-  },
-  "tutorialReadyMessage": "Всё готово. Выберите расширения, а затем введите поисковый запрос или вставьте поддерживаемую ссылку.",
-  "@tutorialReadyMessage": {
-    "description": "Tutorial completion message"
   },
   "whatsNewIntroTitle": "Mornye {version} is here",
   "@whatsNewIntroTitle": {
@@ -6268,22 +6148,6 @@
   "@actionPaste": {
     "description": "Generic action - paste from clipboard"
   },
-  "tutorialSearchHint": "Вставьте или найдите...",
-  "@tutorialSearchHint": {
-    "description": "Placeholder shown in the tutorial search demo"
-  },
-  "tutorialDownloadCompletedSemantics": "Загрузка завершена",
-  "@tutorialDownloadCompletedSemantics": {
-    "description": "Accessibility label for completed download state in tutorial demo"
-  },
-  "tutorialDownloadInProgressSemantics": "Идёт загрузка",
-  "@tutorialDownloadInProgressSemantics": {
-    "description": "Accessibility label for active download state in tutorial demo"
-  },
-  "tutorialStartDownloadSemantics": "Начать загрузку",
-  "@tutorialStartDownloadSemantics": {
-    "description": "Accessibility label for idle download button in tutorial demo"
-  },
   "optionsEmbedMetadata": "Встроить метаданные",
   "@optionsEmbedMetadata": {
     "description": "Settings toggle title for writing metadata into downloaded files"
@@ -6514,10 +6378,6 @@
   "actionDismiss": "Отклонить",
   "@actionDismiss": {
     "description": "Generic action - dismiss"
-  },
-  "setupChangeFolderTooltip": "Сменить папку",
-  "@setupChangeFolderTooltip": {
-    "description": "Tooltip for editing the selected download folder"
   },
   "a11yOpenTrackByArtist": "Открыть трек {trackName} от {artistName}",
   "@a11yOpenTrackByArtist": {

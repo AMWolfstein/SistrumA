@@ -863,19 +863,9 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
                               child: Material(
                                 color: settingsGroupColor(context),
                                 borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(
-                                    index == 0
-                                        ? (context.isMornye
-                                              ? 28
-                                              : context.tokens.radiusCard)
-                                        : 0,
-                                  ),
+                                  top: Radius.circular(index == 0 ? 28 : 0),
                                   bottom: Radius.circular(
-                                    index == visible.length - 1
-                                        ? (context.isMornye
-                                              ? 28
-                                              : context.tokens.radiusCard)
-                                        : 0,
+                                    index == visible.length - 1 ? 28 : 0,
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,

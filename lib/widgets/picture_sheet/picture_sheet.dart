@@ -37,7 +37,7 @@ part 'sheet_words.dart';
 /// sheet while that goes on: the picture moves with [moment] and [progress],
 /// the words change and the sheet follows with its size.
 ///
-/// Material only; Mornye and the TV keep their own prompts.
+/// Material only; Mornye keeps its own prompts.
 class PictureSheet extends StatelessWidget {
   const PictureSheet({
     super.key,

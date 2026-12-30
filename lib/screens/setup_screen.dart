@@ -3,18 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/app_content_card.dart';
-import 'package:mornye/widgets/app_icon.dart';
-import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_loading_indicator.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
-import 'package:mornye/widgets/backup_restore_flow.dart';
-import 'package:mornye/widgets/expressive_button.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
+import 'package:mornye/widgets/backup_restore_flow.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
@@ -31,28 +23,15 @@ import 'package:mornye/screens/onboarding/onboarding_flow.dart';
 import 'package:mornye/screens/onboarding/onboarding_step.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/constants/language_choices.dart';
 import 'package:mornye/models/library_database_models.dart';
 import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/utils/desktop_folders.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/file_access.dart';
-import 'package:mornye/widgets/scroll_edge_fade.dart';
 import 'package:mornye/utils/logger.dart';
 
-part 'setup_steps.dart';
-
 final _log = AppLogger('SetupScreen');
-
-// Height of the back-button/progress header row above the PageView
-// (16 vertical padding * 2 + 48 button).
-const _headerHeight = 80.0;
-
-// Welcome, language and folder: the steps of Android TV.
-const _totalSteps = 3;
 
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
@@ -69,15 +48,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   // Desktop has no runtime storage permission: setup skips that step and
   // picks a plain folder.
   final _isDesktop = isDesktopPlatform;
-  PageController? _pageController;
-  final ScrollController _languageScrollController = ScrollController();
   late final Future<void> _initialization;
   StreamSubscription<void>? _folderSelectionSubscription;
   Future<void>? _folderRecovery;
   bool _initializing = true;
-  int _currentStep = 0;
 
-  /// The step of the first run anywhere but on Android TV.
+  /// The first-run page to resume.
   OnboardingPage? _page;
 
   String _selectedLocale = 'system';
@@ -100,9 +76,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   bool _isLoading = false;
   bool _restoringBackup = false;
 
-  /// Set while the page turns to another step; the buttons stay as they are.
-  bool _turning = false;
-
   /// Whether setup restored a backup, which also skips the tutorial.
   bool _backupRestored = false;
   int _androidSdkVersion = 0;
@@ -123,11 +96,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   /// Android 17 asks for Nearby devices before LAN access, which Mornye Link
   /// and network storage need. Earlier releases allow it without asking.
   bool get _asksNearby =>
-      _platform == TargetPlatform.android &&
-      !isAndroidTv &&
-      _androidSdkVersion >= 37;
+      _platform == TargetPlatform.android && _androidSdkVersion >= 37;
 
-  void _setState(VoidCallback fn) => setState(fn);
+  void _onLanguageSelected(String locale) {
+    setState(() => _selectedLocale = locale);
+    ref.read(settingsProvider.notifier).setLocale(locale);
+  }
 
   @override
   List<SetupTicket> get tickets => [
@@ -283,8 +257,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_folderSelectionSubscription?.cancel());
-    _pageController?.dispose();
-    _languageScrollController.dispose();
     super.dispose();
   }
 
@@ -301,7 +273,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
       _selectedLocale = ref.read(settingsProvider).locale;
       if (saved != null) {
         final draft = jsonDecode(saved) as Map<String, dynamic>;
-        _currentStep = ((draft['step'] as int?) ?? 0).clamp(0, _totalSteps - 1);
         _page = OnboardingPage.values.asNameMap()[draft['page']];
         _selectedDirectory = draft['directory'] as String?;
         _selectedDirectoryBookmark = draft['bookmark'] as String?;
@@ -312,8 +283,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
       if (_isDesktop) {
         _desktopDefaultDirectory = await resolveDesktopDefaultOutputDirectory();
         _selectedDirectory ??= _desktopDefaultDirectory;
-      } else if (isAndroidTv) {
-        _selectedDirectory ??= await _getDefaultDirectory();
       }
       await _checkInitialPermissions();
       if (_platform == TargetPlatform.android) await _restoreSelectedFolder();
@@ -321,7 +290,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
       _log.e('Failed to restore setup progress', e, stack);
     } finally {
       if (mounted) {
-        _pageController = PageController(initialPage: _currentStep);
         setState(() => _initializing = false);
       }
     }
@@ -345,9 +313,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     }
   }
 
-  Future<void> _saveProgress({int? step}) async {
+  Future<void> _saveProgress() async {
     await _progressStore.writeDraft({
-      'step': step ?? _currentStep,
       'page': _page?.name,
       'directory': _selectedDirectory,
       'bookmark': _selectedDirectoryBookmark,
@@ -400,15 +367,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   }
 
   Future<void> _checkInitialPermissions() async {
-    if (isAndroidTv) {
-      if (mounted) {
-        setState(() {
-          _storagePermissionGranted = true;
-          _notificationPermissionGranted = true;
-        });
-      }
-      return;
-    }
     if (_platform == TargetPlatform.iOS) {
       final notificationStatus = await Permission.notification.status;
       if (mounted) {
@@ -818,10 +776,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   }
 
   Future<String> _getDefaultDirectory() async {
-    if (isAndroidTv) {
-      final appDir = await getApplicationDocumentsDirectory();
-      return p.join(appDir.path, desktopOutputFolderName);
-    }
     if (_platform == TargetPlatform.android) {
       final downloadDir = Directory('/storage/emulated/0/Download/Mornye');
       try {
@@ -835,25 +789,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     }
     final appDir = await getApplicationDocumentsDirectory();
     return p.join(appDir.path, desktopOutputFolderName);
-  }
-
-  Future<void> _completeSetup() async {
-    if (_selectedDirectory == null || _turning) return;
-    setState(() => _isLoading = true);
-
-    try {
-      await _storeSetup();
-      await ref
-          .read(settingsProvider.notifier)
-          .setFirstLaunchComplete(skipTutorial: _backupRestored);
-      await _progressStore.clear();
-
-      if (mounted) context.go(_backupRestored ? '/' : '/tutorial');
-    } catch (e) {
-      _showSetupError(e);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
   }
 
   /// Stores the folder and what comes with it.
@@ -942,129 +877,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     }
   }
 
-  void _nextPage() {
-    if (_isStepCompleted(_currentStep)) {
-      unawaited(_goToStep(_currentStep + 1));
-    }
-  }
-
-  void _prevPage() {
-    unawaited(_goToStep(_currentStep - 1));
-  }
-
-  Future<void> _goToStep(int step) async {
-    if (_isLoading || _turning) return;
-    _turning = true;
-    try {
-      await _saveProgress(step: step);
-      if (!mounted) return;
-      setState(() => _currentStep = step);
-      // Match the tutorial's slow spatial spring and reduced motion.
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _pageController?.jumpToPage(step);
-      } else {
-        final motion = AppMotion.spatialSlow(
-          context,
-          const AppMotionSpec(Duration(milliseconds: 300), Curves.easeInOut),
-        );
-        await _pageController?.animateToPage(
-          step,
-          duration: motion.duration,
-          curve: motion.curve,
-        );
-      }
-    } catch (e, stack) {
-      _log.e('Failed to save setup step', e, stack);
-    } finally {
-      _turning = false;
-    }
-  }
-
-  /// Only the last step, the folder, asks for something.
-  bool _isStepCompleted(int step) =>
-      step < _totalSteps - 1 || _selectedDirectory != null;
-
   @override
   Widget build(BuildContext context) {
-    if (!isAndroidTv) {
-      if (_initializing) {
-        return const Scaffold(backgroundColor: OnboardingFlow.firstBackground);
-      }
-      return OnboardingFlow(
-        setup: this,
-        firstPage: _page,
-        onDone: _finishOnboarding,
-      );
-    }
-    final colorScheme = Theme.of(context).colorScheme;
     if (_initializing) {
-      return const Scaffold(body: Center(child: AppLoadingIndicator()));
+      return const Scaffold(backgroundColor: OnboardingFlow.firstBackground);
     }
-
-    final isLastStep = _currentStep >= _totalSteps - 1;
-    final expressive = materialExpressiveEnabled(context);
-    final nextButton = !isLastStep
-        ? FloatingActionButton.extended(
-            onPressed: !_isLoading && _isStepCompleted(_currentStep)
-                ? _nextPage
-                : null,
-            label: expressive
-                ? Text(context.l10n.setupNext)
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(context.l10n.setupNext),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward),
-                    ],
-                  ),
-            icon: expressive ? const AppIcon(Icons.arrow_forward) : null,
-          )
-        : FloatingActionButton.extended(
-            onPressed: _isLoading || _selectedDirectory == null
-                ? null
-                : _completeSetup,
-            label: !expressive && _isLoading
-                ? AppLoadingIndicator(size: 20, color: colorScheme.onPrimary)
-                : Text(context.l10n.setupGetStarted),
-            icon: !expressive
-                ? const Icon(Icons.check)
-                : _isLoading
-                ? AppLoadingIndicator(size: 24, color: colorScheme.onPrimary)
-                : const AppIcon(Icons.check),
-            backgroundColor: colorScheme.primary,
-            foregroundColor: colorScheme.onPrimary,
-          );
-
-    // System back goes to the previous step, as the on-screen arrow does;
-    // the first step still leaves normally.
-    return PopScope(
-      canPop: _currentStep == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _prevPage();
-      },
-      child: Scaffold(
-        backgroundColor: colorScheme.surface,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _buildStepHeader(colorScheme),
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    _buildWelcomeStep(colorScheme),
-                    _buildLanguageStep(colorScheme),
-                    _buildDirectoryStep(colorScheme),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        floatingActionButton: nextButton,
-      ),
+    return OnboardingFlow(
+      setup: this,
+      firstPage: _page,
+      onDone: _finishOnboarding,
     );
   }
 }

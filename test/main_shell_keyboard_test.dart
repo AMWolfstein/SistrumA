@@ -22,10 +22,6 @@ import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/shell_navigation_service.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
-import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
-import 'package:mornye/widgets/tv_shell.dart';
 import 'package:mornye/widgets/expressive_navigation_bar.dart';
 import 'package:mornye/widgets/mornye_bottom_bar.dart';
 import 'package:mornye/widgets/mini_player.dart';
@@ -54,16 +50,13 @@ void main() {
 
   Future<ValueNotifier<Locale>> pumpShell(
     WidgetTester tester, {
-    bool tv = false,
     bool mornye = true,
     bool externalPlayer = false,
     bool search = false,
     bool covers = false,
     Stream<MediaItem?>? media,
   }) async {
-    debugAndroidTvOverride = tv;
-    addTearDown(() => debugAndroidTvOverride = null);
-    tester.view.physicalSize = tv ? const Size(960, 540) : const Size(430, 932);
+    tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final locale = ValueNotifier(const Locale('en'));
@@ -112,22 +105,6 @@ void main() {
             theme: mornye
                 ? MornyeTheme.build(Brightness.dark)
                 : AppTheme.dark(),
-            builder: tv
-                ? (context, child) => MediaQuery(
-                    data: MediaQuery.of(
-                      context,
-                    ).copyWith(navigationMode: NavigationMode.directional),
-                    child: AdaptiveUiScaler(
-                      child: SafeArea(
-                        minimum: const EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 24,
-                        ),
-                        child: TvNavigation(child: child!),
-                      ),
-                    ),
-                  )
-                : null,
             locale: value,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -361,88 +338,44 @@ void main() {
   }
 
   for (final mornye in [false, true]) {
+    testWidgets('phone Back on Home asks before exiting, Mornye: $mornye', (
+      tester,
+    ) async {
+      await pumpShell(tester, mornye: mornye);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Press back again to exit'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets(
-      'TV remote opens Settings and Back returns Home, Mornye: $mornye',
+      'phone Back dismisses an empty search keyboard, Mornye: $mornye',
       (tester) async {
-        await pumpShell(tester, tv: true, mornye: mornye);
-        await tester.pump(const Duration(milliseconds: 200));
-        expect(find.byType(MornyeBottomBar), findsNothing);
-        final tvShell = tester.widget<TvShell>(find.byType(TvShell));
-        for (var i = 1; i < tvShell.destinations.length; i++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-          await tester.pump();
+        await pumpShell(tester, mornye: mornye, search: true);
+        Future<void> settle() async {
+          for (var i = 0; i < 24; i++) {
+            await tester.pump(const Duration(milliseconds: 50));
+          }
         }
-        await tester.sendKeyEvent(LogicalKeyboardKey.select);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(
-          tester.widget<TvShell>(find.byType(TvShell)).selectedIndex,
-          tvShell.destinations.length - 1,
-        );
-        final back = tester.binding.handlePopRoute();
-        await tester.pump();
-        await back;
-        await tester.pump();
-        expect(tester.widget<TvShell>(find.byType(TvShell)).selectedIndex, 0);
+
+        ShellNavigationService.requestTab(ShellTab.search);
+        await settle();
+        final field = find.byType(EditableText).hitTestable();
+        await tester.tap(field);
+        await settle();
+        expect(tester.testTextInput.isVisible, isTrue);
+        await tester.binding.handlePopRoute();
+        await settle();
+        expect(tester.widget<EditableText>(field).controller.text, isEmpty);
+        expect(tester.widget<EditableText>(field).focusNode.hasFocus, isFalse);
+        expect(tester.testTextInput.isVisible, isFalse);
         expect(tester.takeException(), isNull);
         await tester.pump(const Duration(seconds: 1));
       },
     );
-
-    testWidgets('a remote gets back to the TV menu from every tab, '
-        'Mornye: $mornye', (tester) async {
-      await pumpShell(tester, tv: true, mornye: mornye, search: true);
-      await tester.pump(const Duration(milliseconds: 200));
-      Future<void> press(LogicalKeyboardKey key) async {
-        await tester.sendKeyEvent(key);
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      FocusNode? focused() => FocusManager.instance.primaryFocus;
-      bool onMenu() =>
-          focused()?.debugLabel?.startsWith('TV destination') ?? false;
-      final count = tester
-          .widget<TvShell>(find.byType(TvShell))
-          .destinations
-          .length;
-      var fields = 0;
-      for (var tab = 0; tab < count; tab++) {
-        String target() => 'TV destination $tab';
-        final above = int.parse(focused()!.debugLabel!.split(' ').last) > tab;
-        while (focused()?.debugLabel != target()) {
-          expect(onMenu(), isTrue);
-          await press(
-            above ? LogicalKeyboardKey.arrowUp : LogicalKeyboardKey.arrowDown,
-          );
-        }
-        await press(LogicalKeyboardKey.select);
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(focused()?.debugLabel, target());
-        await press(LogicalKeyboardKey.arrowRight);
-        expect(onMenu(), isFalse, reason: 'tab $tab has nothing to select');
-        for (var down = 0; down < 6 && !onMenu(); down++) {
-          await press(LogicalKeyboardKey.arrowDown);
-        }
-        final input = find.byType(EditableText).hitTestable();
-        if (input.evaluate().isNotEmpty) {
-          fields++;
-          final field = tester.widget<EditableText>(input.first).focusNode;
-          field.requestFocus();
-          await tester.pump();
-          expect(field.hasPrimaryFocus, isTrue);
-          await press(LogicalKeyboardKey.arrowDown);
-          expect(field.hasPrimaryFocus, isFalse, reason: 'field in tab $tab');
-        }
-        for (var left = 0; left < 12 && !onMenu(); left++) {
-          await press(LogicalKeyboardKey.arrowLeft);
-        }
-        expect(onMenu(), isTrue, reason: 'tab $tab at ${focused()?.rect}');
-      }
-      expect(fields, greaterThan(0));
-      expect(tester.testTextInput.isVisible, isFalse);
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(seconds: 1));
-    });
   }
 }
 

@@ -156,9 +156,7 @@ Widget buildLyricsEditorRow(
   return Material(
     color: selected
         ? scheme.secondaryContainer
-        : context.isMornye
-        ? MornyeTheme.controlFill(context)
-        : scheme.surfaceContainerHighest,
+        : MornyeTheme.controlFill(context),
     shape: selected ? chosen : rest,
     clipBehavior: Clip.antiAlias,
     child: InkWell(

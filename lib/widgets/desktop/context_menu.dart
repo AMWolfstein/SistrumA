@@ -15,7 +15,6 @@ import 'package:mornye/theme/material_expressive.dart';
 import 'package:mornye/theme/mornye_icons.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_menu_button.dart';
 import 'package:mornye/widgets/desktop/compact_menu.dart';
@@ -439,7 +438,7 @@ const double materialPointerMenuRowHeight = 36;
 /// menus take, an edge that shows over any background, and the tonal fill
 /// of a checked row. A computer adds pointer-sized rows that touch, room for
 /// the whole menu, and quick motion. [fitted] is a theme from
-/// [menuFittingLabels]; a phone, Mornye and TV get it back unchanged.
+/// [menuFittingLabels]; a phone and Mornye get it back unchanged.
 M3EMenuTheme? wideMaterialMenuTheme(
   BuildContext context, [
   M3EMenuTheme? fitted,
@@ -822,7 +821,7 @@ class _DesktopContextMenuRegionState extends State<DesktopContextMenuRegion>
   @override
   Widget build(BuildContext context) {
     final active = widget.onContextMenu != null;
-    if ((!isDesktopPlatform && !isAndroidTv) || !active) {
+    if (!isDesktopPlatform || !active) {
       if (!widget.touch || !active) return widget.child;
       return GestureDetector(
         onLongPressStart: (details) {

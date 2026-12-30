@@ -16,7 +16,6 @@ import 'package:mornye/services/app_navigation_service.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_icon_mark.dart';
 import 'package:mornye/widgets/collection_hero/hero_shapes.dart';
@@ -42,7 +41,7 @@ final openingShownProvider = Provider<Future<void>?>((ref) => null);
 ///
 /// A Home without covers, and any other tab the app starts on, opens through
 /// a soft shape that grows from behind the mark. The Mornye style has a way of
-/// its own ([_MornyeOpening]). The first run, a TV, a slow device and reduced
+/// its own ([_MornyeOpening]). The first run, a slow device and reduced
 /// motion only fade.
 class AppOpening extends ConsumerStatefulWidget {
   const AppOpening({super.key, required this.child});
@@ -105,7 +104,6 @@ class _AppOpeningState extends ConsumerState<AppOpening>
       _tier = MaterialMotionScope.of(context);
       _mornye = context.isMornye;
       final quiet =
-          isAndroidTv ||
           settings.isFirstLaunch ||
           !settings.hasCompletedTutorial ||
           ref.read(lowEndDeviceProvider) ||

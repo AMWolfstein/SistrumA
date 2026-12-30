@@ -31,18 +31,7 @@ class _ExtensionItem extends StatelessWidget {
       onTap: onTap,
       avatar: context.isMornye
           ? null
-          : materialRefreshedLayout(context)
-          ? ShelfIconBox(extension.id, size: ExtensionAvatar.size)
-          : ExtensionAvatar(
-              filePath: extension.iconPath,
-              fallbackIcon: hasError ? Icons.error_outline : Icons.extension,
-              background: hasError
-                  ? colorScheme.errorContainer
-                  : colorScheme.primaryContainer,
-              foreground: hasError
-                  ? colorScheme.error
-                  : colorScheme.onPrimaryContainer,
-            ),
+          : ShelfIconBox(extension.id, size: ExtensionAvatar.size),
       title: Text(extension.displayName),
       subtitle: Text.rich(
         hasError

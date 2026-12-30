@@ -43,7 +43,7 @@ class MetadataSettingsPage extends ConsumerWidget {
     );
   }
 
-  /// The page as Mornye and a television show it.
+  /// The page as Mornye shows it.
   List<Widget> _allSlivers(BuildContext context, _MetadataRows rows) {
     final embed = rows.settings.embedMetadata;
     return [

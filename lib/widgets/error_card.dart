@@ -53,7 +53,7 @@ class ErrorCard extends StatelessWidget {
   final VoidCallback? onRetry;
 
   /// A plain sentence Material says first, such as "Couldn't load this
-  /// album", with [error] under it. Mornye and TV show [error] alone.
+  /// album", with [error] under it. Mornye shows [error] alone.
   final String? title;
 
   /// On a Material phone, one boxed row for a part of a page that failed
@@ -97,7 +97,7 @@ class ErrorCard extends StatelessWidget {
     final message = isRateLimit
         ? context.l10n.errorRateLimitedMessage
         : displayError;
-    if (context.isMornye && isDesktopPlatform) {
+    if (isDesktopPlatform) {
       // A computer says a failure in a gray line with a Retry text button.
       return _DesktopNotice(
         title: title,

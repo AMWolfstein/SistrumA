@@ -10,7 +10,6 @@ import 'package:mornye/theme/player_artwork_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/image_cache_utils.dart';
 import 'package:mornye/widgets/album_detail_header.dart';
-import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
 import 'package:mornye/widgets/bar_back_button.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
@@ -328,15 +327,7 @@ List<Widget> desktopDetailHeaderSlivers(
                     iconSize: 18,
                     onPressed: () => Navigator.maybePop(context),
                   )
-                : refreshed
-                ? const BarBackButton()
-                : AppIconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    icon: const AppIcon(Icons.arrow_back),
-                    onPressed: () => Navigator.maybePop(context),
-                  ))
+                : const BarBackButton())
           : null);
   // The bar's title fades on the fast effects spring of the style.
   final titleFade = AppMotion.effectsFast(
@@ -355,11 +346,7 @@ List<Widget> desktopDetailHeaderSlivers(
           ],
         ];
 
-  final toolbarEnd = refreshed
-      ? detailHeaderEdgeInset(context)
-      : mornye
-      ? 8.0
-      : 16.0;
+  final toolbarEnd = refreshed ? detailHeaderEdgeInset(context) : 8.0;
   return [
     DesktopTopRow(
       trailing: toolbarEnd,
@@ -423,14 +410,10 @@ List<Widget> desktopDetailHeaderSlivers(
             automaticallyImplyLeading: false,
             toolbarHeight: _toolbarHeight,
             // Mornye controls float over the pane.
-            backgroundColor: mornye
-                ? Colors.transparent
-                : backgroundColor ?? theme.colorScheme.surface,
+            backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
-            scrolledUnderElevation: mornye ? 0 : null,
-            flexibleSpace: mornye
-                ? desktopRowFrost(context, color: backgroundColor)
-                : null,
+            scrolledUnderElevation: 0,
+            flexibleSpace: desktopRowFrost(context, color: backgroundColor),
             titleSpacing: 0,
             title: AnimatedOpacity(
               opacity: showTitle ? 1 : 0,
@@ -449,11 +432,9 @@ List<Widget> desktopDetailHeaderSlivers(
             leading: back == null
                 ? const SizedBox.shrink()
                 : Padding(
-                    padding: EdgeInsetsDirectional.only(start: mornye ? 8 : 16),
+                    padding: const EdgeInsetsDirectional.only(start: 8),
                     child: Align(
-                      alignment: mornye
-                          ? AlignmentDirectional.centerStart
-                          : Alignment.center,
+                      alignment: AlignmentDirectional.centerStart,
                       child: back,
                     ),
                   ),
@@ -461,18 +442,16 @@ List<Widget> desktopDetailHeaderSlivers(
             actions: withSearch(
               trailing.isEmpty
                   ? null
-                  : mornye
-                  ? [
+                  : [
                       MornyeActionCapsule(
                         extent: _mornyeToolbarExtent,
                         children: trailing,
                       ),
-                    ]
-                  : trailing,
+                    ],
               // Mornye sets the field on glass of its own, as the list passes
               // under the bar.
-              toolbarSearch == null || !mornye
-                  ? toolbarSearch
+              toolbarSearch == null
+                  ? null
                   : MornyeActionCapsule(
                       extent: _mornyeToolbarExtent,
                       inset: 0,

@@ -15,7 +15,6 @@ import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/services/app_icon_service.dart';
 import 'package:mornye/theme/dynamic_color_wrapper.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/seasonal_decoration.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -125,7 +124,6 @@ void _expectChosen(WidgetTester tester, AppIconVariant chosen) {
 void main() {
   tearDown(() {
     debugDesktopPlatformOverride = null;
-    debugAndroidTvOverride = null;
   });
 
   for (final style in AppThemeStyle.values) {
@@ -348,7 +346,7 @@ void main() {
     });
   }
 
-  testWidgets('hidden on computers, TVs and devices without the choice', (
+  testWidgets('hidden on computers and devices without the choice', (
     tester,
   ) async {
     _platform(supported: false);
@@ -361,11 +359,6 @@ void main() {
     expect(find.byType(AppIconChoices), findsNothing);
 
     debugDesktopPlatformOverride = false;
-    debugAndroidTvOverride = true;
-    await _open(tester);
-    expect(find.byType(AppIconChoices), findsNothing);
-
-    debugAndroidTvOverride = false;
     await _open(tester);
     expect(find.byType(AppIconChoices), findsOneWidget);
   });

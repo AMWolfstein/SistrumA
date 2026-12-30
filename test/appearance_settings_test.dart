@@ -14,7 +14,6 @@ import 'package:mornye/screens/settings/appearance_settings_page.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/theme/dynamic_color_wrapper.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
 import 'package:mornye/widgets/animation_utils.dart' show slidePageRoute;
@@ -381,21 +380,12 @@ void main() {
 
   // The phone's caching of a sliding preview is Mornye's, tested below.
   for (final lowEnd in [false, true]) {
-    testWidgets('a TV keeps the Material preview (low end $lowEnd)', (
-      tester,
-    ) async {
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
+    testWidgets('Material keeps its refreshed Appearance page (low end '
+        '$lowEnd)', (tester) async {
       await pushAppearance(tester, lowEnd: lowEnd);
-      final card = findAppIcon(Icons.play_circle_fill);
-      expect(card, findsOneWidget);
-      final preview = find.ancestor(
-        of: card,
-        matching: find.byType(SnapshotWidget),
-      );
-      expect(preview, findsNothing);
-      await tester.pumpAndSettle();
       expect(find.text('Mornye').hitTestable(), findsOneWidget);
+      expect(find.byType(SnapshotWidget), findsNothing);
+      expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   }
 

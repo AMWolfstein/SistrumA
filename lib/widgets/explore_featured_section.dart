@@ -5,7 +5,6 @@ import 'package:mornye/widgets/cached_cover_image.dart';
 import 'package:mornye/widgets/desktop/desktop_scroll_arrows.dart';
 import 'package:mornye/widgets/expressive_pressable.dart';
 import 'package:mornye/widgets/audio_quality_badges.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:mornye/widgets/settings_group.dart'
     show materialRefreshedLayout;
 
@@ -31,11 +30,9 @@ class ExploreFeaturedSection extends StatelessWidget {
     this.first = false,
   });
 
-  /// Material sets the plain heading of Search's other sections; Mornye and
-  /// TV (directional navigation) keep theirs.
-  static bool _plain(BuildContext context) =>
-      materialRefreshedLayout(context) &&
-      MediaQuery.navigationModeOf(context) != NavigationMode.directional;
+  /// Material sets the plain heading of Search's other sections; Mornye
+  /// keeps theirs.
+  static bool _plain(BuildContext context) => materialRefreshedLayout(context);
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +120,7 @@ class ExploreFeaturedSection extends StatelessWidget {
                         builder: (itemContext) => Semantics(
                           button: true,
                           child: PhonePressGive(
-                            child: TvTapTarget(
+                            child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: () => onItemTap(
                                 item,

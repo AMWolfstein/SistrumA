@@ -14,7 +14,6 @@ import 'package:mornye/screens/settings/metadata_provider_priority_page.dart';
 import 'package:mornye/screens/settings/provider_priority_list_page.dart';
 import 'package:mornye/screens/settings/provider_priority_page.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/error_card.dart';
@@ -327,15 +326,10 @@ void main() {
       }
     }
 
-    for (final page in [ExtensionsPage, DownloadSettingsPage]) {
+    for (final page in [ExtensionsPage, if (mornye) DownloadSettingsPage]) {
       testWidgets('Fallback Extensions says it needs Auto Fallback '
           '($mornye, $page)', (tester) async {
-        // Material hides the row while Auto Fallback is off at every size;
-        // a TV keeps the whole Download page with the note.
-        final tv = !mornye && page == DownloadSettingsPage;
-        debugAndroidTvOverride = tv ? true : null;
-        addTearDown(() => debugAndroidTvOverride = null);
-        tester.view.physicalSize = Size(tv ? 960 : 430, 2400);
+        tester.view.physicalSize = const Size(430, 2400);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(

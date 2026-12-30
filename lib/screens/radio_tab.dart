@@ -38,7 +38,7 @@ IconData radioTabPageIcon(RadioTabPage page, {required bool mornye}) =>
 final radioTabPage = ValueNotifier<RadioTabPage>(RadioTabPage.stations);
 
 /// Live radio, podcasts and audiobooks under one destination. Material
-/// switches them with pills (a television with primary tabs), Mornye with a
+/// switches them with pills, Mornye with a
 /// segmented control; a sideways swipe works on phones and tablets.
 class RadioTab extends StatefulWidget implements WideContentPage {
   const RadioTab({super.key, this.pages});
@@ -93,9 +93,7 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
     controller.animation!.addListener(_followSwipe);
     _nearest.value = controller.index;
     final stalePager = _pager;
-    _pager = !mornye && materialRefreshedLayout(context)
-        ? PageController(initialPage: controller.index)
-        : null;
+    _pager = !mornye ? PageController(initialPage: controller.index) : null;
     if (stale != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         stale.dispose();
@@ -261,31 +259,16 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
               else
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16 + inset,
-                      mornye ? 8 : 12,
-                      16 + inset,
-                      4,
+                    padding: EdgeInsets.fromLTRB(16 + inset, 8, 16 + inset, 4),
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _nearest,
+                      builder: (context, nearest, _) => MornyeSegmentedControl(
+                        labels: labels,
+                        selectedIndex: nearest,
+                        onChanged: (index) =>
+                            radioTabPage.value = RadioTabPage.values[index],
+                      ),
                     ),
-                    child: mornye
-                        ? ValueListenableBuilder<int>(
-                            valueListenable: _nearest,
-                            builder: (context, nearest, _) =>
-                                MornyeSegmentedControl(
-                                  labels: labels,
-                                  selectedIndex: nearest,
-                                  onChanged: (index) => radioTabPage.value =
-                                      RadioTabPage.values[index],
-                                ),
-                          )
-                        : TabBar(
-                            controller: controller,
-                            isScrollable: true,
-                            tabAlignment: TabAlignment.start,
-                            tabs: [
-                              for (final label in labels) Tab(text: label),
-                            ],
-                          ),
                   ),
                 ),
             ],
@@ -298,15 +281,10 @@ class _RadioTabState extends State<RadioTab> with TickerProviderStateMixin {
                 controller: controller,
                 // A page swapped in at once would show its loading rows for a
                 // frame on every return, so Mornye keeps the pages it has shown.
-                children: mornye
-                    ? [
-                        for (final (index, page) in pages.indexed)
-                          _KeptPage(
-                            current: index == controller.index,
-                            child: page,
-                          ),
-                      ]
-                    : pages,
+                children: [
+                  for (final (index, page) in pages.indexed)
+                    _KeptPage(current: index == controller.index, child: page),
+                ],
               ),
             },
           ),

@@ -202,4 +202,12 @@ void main() {
     expect(computer, contains('Show after'));
     expect(computer, isNot(contains('Skip by swiping')));
   });
+
+  test('Android phones and tablets keep the lock player', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    addTearDown(() => debugDesktopPlatformOverride = null);
+    debugDesktopPlatformOverride = false;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(hasLockPlayer, isTrue);
+  });
 }

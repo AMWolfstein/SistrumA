@@ -10,24 +10,31 @@ void main() {
     test('uses the current app name and extension-based workflow', () {
       for (final locale in AppLocalizations.supportedLocales) {
         final strings = lookupAppLocalizations(locale);
-        final setupTagline = strings.setupDownloadInFlac.toLowerCase();
-        final firstTip = strings.tutorialWelcomeTip1.toLowerCase();
+        final setupTagline = strings
+            .onboardingExtensionsMessage('Store')
+            .toLowerCase();
+        final firstTip = strings.onboardingFindMessage.toLowerCase();
 
         expect(
-          strings.tutorialWelcomeTitle,
+          strings.onboardingWelcomeTitle,
           contains('Mornye'),
           reason: 'Unexpected app name for $locale',
+        );
+        expect(
+          strings.onboardingOpenApp,
+          contains('Mornye'),
+          reason: 'Unexpected app name in onboarding action for $locale',
         );
         expect(strings.appName, 'Mornye', reason: 'App name for $locale');
         expect(
           setupTagline,
           isNot(contains('spotify')),
-          reason: 'Provider-specific setup tagline for $locale',
+          reason: 'Provider-specific onboarding tagline for $locale',
         );
         expect(
           firstTip,
           isNot(anyOf(contains('spotify'), contains('deezer'))),
-          reason: 'Provider-specific tutorial tip for $locale',
+          reason: 'Provider-specific onboarding tip for $locale',
         );
       }
     });
@@ -36,51 +43,89 @@ void main() {
       final english = lookupAppLocalizations(const Locale('en'));
       final indonesian = lookupAppLocalizations(const Locale('id'));
 
-      expect(english.tutorialWelcomeDesc, contains('extensions'));
-      expect(english.tutorialLibraryTip2, contains('built-in player'));
-      expect(indonesian.tutorialWelcomeDesc, contains('ekstensi'));
-      expect(indonesian.tutorialLibraryTip2, contains('pemutar bawaan'));
+      expect(
+        english.onboardingExtensionsMessage('Store'),
+        contains('Extensions'),
+      );
+      expect(english.onboardingFindMessage, contains('paste a link'));
+      expect(english.onboardingSaveMessage, contains('without internet'));
+      expect(english.onboardingLibraryMessage, contains('playlists'));
+      expect(
+        indonesian.onboardingExtensionsMessage('Setelan'),
+        contains('Ekstensi'),
+      );
+      expect(indonesian.onboardingFindMessage, contains('tempel tautan'));
+      expect(indonesian.onboardingSaveMessage, contains('tanpa internet'));
+      expect(indonesian.onboardingLibraryMessage, contains('playlist'));
     });
 
     test('English and Indonesian present a music app, not a downloader', () {
       final strings = <String Function(AppLocalizations)>[
-        (l) => l.tutorialWelcomeTitle,
-        (l) => l.tutorialWelcomeDesc,
-        (l) => l.tutorialWelcomeTip1,
-        (l) => l.tutorialWelcomeTip2,
-        (l) => l.tutorialWelcomeTip3,
-        (l) => l.tutorialSearchTitle,
-        (l) => l.tutorialSearchDesc,
-        (l) => l.tutorialSearchHint,
-        (l) => l.tutorialDownloadTitle,
-        (l) => l.tutorialDownloadDesc,
-        (l) => l.tutorialDownloadCompletedSemantics,
-        (l) => l.tutorialDownloadInProgressSemantics,
-        (l) => l.tutorialStartDownloadSemantics,
-        (l) => l.tutorialLibraryTitle,
-        (l) => l.tutorialLibraryDesc,
-        (l) => l.tutorialLibraryTip1,
-        (l) => l.tutorialLibraryTip2,
-        (l) => l.tutorialLibraryTip3,
-        (l) => l.tutorialExtensionsTitle,
-        (l) => l.tutorialExtensionsDesc,
-        (l) => l.tutorialExtensionsTip1,
-        (l) => l.tutorialExtensionsTip2,
-        (l) => l.tutorialExtensionsTip3,
-        (l) => l.tutorialSettingsTitle,
-        (l) => l.tutorialSettingsDesc,
-        (l) => l.tutorialSettingsTip1,
-        (l) => l.tutorialSettingsTip2,
-        (l) => l.tutorialSettingsTip3,
-        (l) => l.tutorialReadyMessage,
+        (l) => l.onboardingWelcomeTitle,
+        (l) => l.onboardingWelcomeMessage,
+        (l) => l.onboardingLanguageTitle,
+        (l) => l.onboardingLanguageMessage,
+        (l) => l.onboardingPermissionsTitle(1),
+        (l) => l.onboardingPermissionsMessage,
+        (l) => l.onboardingTicketStorageNote,
+        (l) => l.onboardingTicketNotifications,
+        (l) => l.onboardingTicketNotificationsNote,
+        (l) => l.onboardingTicketNearbyNote,
+        (l) => l.onboardingTicketAllowed,
+        (l) => l.onboardingFolderTitle,
+        (l) => l.onboardingFolderMessage,
+        (l) => l.onboardingFolderChosen,
+        (l) => l.onboardingExtensionsTitle,
+        (l) => l.onboardingExtensionsMessage('Store'),
+        (l) => l.onboardingExtensionSongInfo,
+        (l) => l.onboardingExtensionSources,
+        (l) => l.onboardingFindTitle,
+        (l) => l.onboardingFindMessage,
+        (l) => l.onboardingFindHint,
+        (l) => l.onboardingSaveTitle,
+        (l) => l.onboardingSaveMessage,
+        (l) => l.onboardingQualitySmall,
+        (l) => l.onboardingPlaysOffline,
+        (l) => l.onboardingLibraryTitle,
+        (l) => l.onboardingLibraryMessage,
+        (l) => l.onboardingSongCount(2),
+        (l) => l.onboardingLookTitle,
+        (l) => l.onboardingLookMessage,
+        (l) => l.onboardingReadyTitle,
+        (l) => l.onboardingReadyMessage,
+        (l) => l.onboardingOpenApp,
+        (l) => l.onboardingSkip,
+        (l) => l.onboardingFolderChange,
+        (l) => l.onboardingFolderDropHint,
+        (l) => l.onboardingFolderDrop,
+        (l) => l.onboardingFolderJoins,
+        (l) => l.onboardingFolderReady,
+        (l) => l.onboardingFolderSongs(2),
+        (l) => l.onboardingSampleFolder,
+        (l) => l.onboardingExtensionSearchNote,
+        (l) => l.onboardingExtensionSongInfoNote,
+        (l) => l.onboardingExtensionSourcesNote,
+        (l) => l.onboardingExtensionLyricsNote,
+        (l) => l.onboardingQualityHiResNote,
+        (l) => l.onboardingQualityLosslessNote,
+        (l) => l.onboardingQualitySmallNote,
+        (l) => l.onboardingKeyboardTitle,
+        (l) => l.onboardingKeyboardMessage('Ctrl'),
+        (l) => l.onboardingVolume(50),
       ];
-      // Every tutorial string of the English source is checked.
+      // Every live onboarding string of the English source is checked.
       final source =
           jsonDecode(File('lib/l10n/arb/app_en.arb').readAsStringSync())
               as Map<String, dynamic>;
       expect(
-        source.keys.where((key) => key.startsWith('tutorial')),
+        source.keys.where((key) => key.startsWith('onboarding')),
         hasLength(strings.length),
+      );
+      // tutorialLibraryTitle remains for the profile's Ways entry; the old
+      // tutorial panels and their other strings were removed with TV support.
+      expect(
+        source.keys.where((key) => key.startsWith('tutorial')).toList(),
+        equals(['tutorialLibraryTitle']),
       );
       for (final code in ['en', 'id']) {
         final l10n = lookupAppLocalizations(Locale(code));
@@ -92,6 +137,12 @@ void main() {
             reason: '$code: ${read(l10n)}',
           );
         }
+        expect(l10n.tutorialLibraryTitle, isNotEmpty, reason: code);
+        expect(
+          l10n.tutorialLibraryTitle.toLowerCase(),
+          isNot(anyOf(contains('download'), contains('unduh'))),
+          reason: '$code: ${l10n.tutorialLibraryTitle}',
+        );
       }
     });
   });

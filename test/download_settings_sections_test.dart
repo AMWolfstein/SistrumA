@@ -11,7 +11,6 @@ import 'package:mornye/screens/settings/download_settings_page.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
 import 'package:mornye/widgets/settings_previews.dart';
 
@@ -293,29 +292,24 @@ void main() {
     expect(find.text(l10n.dialogSave), findsOneWidget);
   });
 
-  for (final tv in [false, true]) {
-    testWidgets('${tv ? 'a TV' : 'a Mornye phone'} keeps the single '
-        'Download page', (tester) async {
-      debugAndroidTvOverride = tv ? true : null;
-      addTearDown(() => debugAndroidTvOverride = null);
-      await _pump(
-        tester,
-        const DownloadSettingsPage(),
-        mornye: !tv,
-        size: tv ? const Size(960, 540) : _phone,
-      );
-      expect(find.byType(SettingsPreviewRow), findsNothing);
-      for (final title in [
-        l10n.downloadAutoConvert,
-        l10n.settingsConcurrentDownloads,
-        l10n.optionsAutoFallback,
-        l10n.downloadSongLinkRegion,
-      ]) {
-        await _scrollTo(tester, find.text(title));
-        expect(find.text(title), findsOneWidget, reason: title);
-      }
-    });
-  }
+  testWidgets('a Mornye phone keeps the single Download page', (tester) async {
+    await _pump(
+      tester,
+      const DownloadSettingsPage(),
+      mornye: true,
+      size: _phone,
+    );
+    expect(find.byType(SettingsPreviewRow), findsNothing);
+    for (final title in [
+      l10n.downloadAutoConvert,
+      l10n.settingsConcurrentDownloads,
+      l10n.optionsAutoFallback,
+      l10n.downloadSongLinkRegion,
+    ]) {
+      await _scrollTo(tester, find.text(title));
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+  });
 
   for (final mornye in [false, true]) {
     testWidgets('the fallback list keeps its text only in Mornye '

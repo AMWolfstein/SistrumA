@@ -191,7 +191,7 @@ class _AppSheetHandleState extends State<AppSheetHandle>
     final margin =
         widget.margin ??
         EdgeInsets.only(top: tokens.gapMd, bottom: tokens.gapSm);
-    // Mornye and TV keep the still line.
+    // Mornye keeps the still line.
     if (!materialRefreshedLayout(context)) {
       return ExcludeSemantics(
         child: Center(

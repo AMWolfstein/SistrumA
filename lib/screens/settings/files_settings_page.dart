@@ -297,7 +297,7 @@ class _FilesSettingsPageState extends ConsumerState<FilesSettingsPage> {
     showDivider: false,
   );
 
-  /// Every part in one list, as in Mornye and on a TV.
+  /// Every part in one list, as in Mornye.
   List<Widget> _allSlivers() {
     final colorScheme = Theme.of(context).colorScheme;
     return [

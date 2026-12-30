@@ -35,7 +35,6 @@ import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/user_profile_store.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/expressive_button.dart';
 import 'package:mornye/widgets/mornye_chrome.dart' show MornyeGlassPanel;
@@ -202,8 +201,8 @@ class _Playback extends PlaybackController {
   }) async => played.add(([for (final song in queue) song.title], startIndex));
 }
 
-/// The profile as Mornye and a TV have it; without a [theme] on a TV.
-/// [inLibrary] are the titles of the top songs the Library still has.
+/// The Mornye profile page. [inLibrary] are the titles of the top songs
+/// the Library still has.
 Future<_Playback> _pump(
   WidgetTester tester, {
   bool recording = true,
@@ -212,8 +211,6 @@ Future<_Playback> _pump(
   Set<String> inLibrary = const {},
   ThemeData? theme,
 }) async {
-  debugAndroidTvOverride = theme == null;
-  addTearDown(() => debugAndroidTvOverride = null);
   final playback = _Playback();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -289,7 +286,7 @@ Future<_Playback> _pump(
         ),
       ],
       child: MaterialApp(
-        theme: theme ?? AppTheme.light(),
+        theme: theme ?? MornyeTheme.build(Brightness.light),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ProfileSettingsPage(profile: UserProfile()),
@@ -597,7 +594,7 @@ void main() {
     expect(find.byType(ProfileEditPage), findsOneWidget);
   });
 
-  for (final mornye in [false, true]) {
+  for (final mornye in [true]) {
     testWidgets('the top songs and artists lead to the music '
         '(Mornye: $mornye)', (tester) async {
       final playback = await _pump(

@@ -1296,10 +1296,6 @@
   "@setupGrantPermission": {
     "description": "Button to request permission"
   },
-  "setupSkip": "Şimdilik atla",
-  "@setupSkip": {
-    "description": "Skip current step button"
-  },
   "setupStorageAccessRequired": "Depolama Erişimi Gerekli",
   "@setupStorageAccessRequired": {
     "description": "Title when storage access needed"
@@ -1379,10 +1375,6 @@
   "@setupIcloudNotSupported": {
     "description": "Error when user selects iCloud Drive on iOS"
   },
-  "setupDownloadInFlac": "Müzikleri kayıpsız ve Hi-Res kalitede indirin",
-  "@setupDownloadInFlac": {
-    "description": "App tagline in setup"
-  },
   "setupStorageGranted": "Depolama İzni Verildi!",
   "@setupStorageGranted": {
     "description": "Success message for storage permission"
@@ -1402,14 +1394,6 @@
   "setupNotificationEnable": "Bildirimleri Etkinleştir",
   "@setupNotificationEnable": {
     "description": "Button to enable notifications"
-  },
-  "setupFolderChoose": "İndirilecek Klasörü Seç",
-  "@setupFolderChoose": {
-    "description": "Button to choose folder"
-  },
-  "setupFolderDescription": "İndirdiğin şarkıların kaydedileceği klasörü seç.",
-  "@setupFolderDescription": {
-    "description": "Explanation for folder selection"
   },
   "setupRestoreBackup": "Yedeği geri yükle",
   "setupBackupRestored": "Yedeğin geri yüklendi. Şimdi bu cihazı ayarla.",
@@ -1505,14 +1489,6 @@
   "setupLanguageTitle": "Dil Seçin",
   "@setupLanguageTitle": {
     "description": "Title for the language selection step in setup"
-  },
-  "setupLanguageDescription": "Uygulama için tercih ettiğiniz dili seçin. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
-  "@setupLanguageDescription": {
-    "description": "Description for the language selection step in setup"
-  },
-  "setupLanguageSystemDefault": "Sistem Varsayılanı",
-  "@setupLanguageSystemDefault": {
-    "description": "Option to use the system language"
   },
   "dialogCancel": "İptal",
   "@dialogCancel": {
@@ -3789,105 +3765,9 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Mornye'ye hoş geldiniz!",
-  "@tutorialWelcomeTitle": {
-    "description": "Tutorial welcome page title"
-  },
-  "tutorialWelcomeDesc": "Uzantılarla müzik bulmayı, istediğiniz kaliteyi seçmeyi ve Mornye'de indirmeleri yönetmeyi öğrenin.",
-  "@tutorialWelcomeDesc": {
-    "description": "Tutorial welcome page description"
-  },
-  "tutorialWelcomeTip1": "Yüklü bir eklentiyle arayın veya desteklenen bir müzik bağlantısı yapıştırın",
-  "@tutorialWelcomeTip1": {
-    "description": "Tutorial welcome tip 1"
-  },
-  "tutorialWelcomeTip2": "İndirme sağlayıcınızın sunduğu ses kaliteleri arasından seçin",
-  "@tutorialWelcomeTip2": {
-    "description": "Tutorial welcome tip 2"
-  },
-  "tutorialWelcomeTip3": "Meta verileri, kapak resmini, şarkı sözlerini ve sürüm bilgilerini otomatik olarak gömün",
-  "@tutorialWelcomeTip3": {
-    "description": "Tutorial welcome tip 3"
-  },
-  "tutorialSearchTitle": "Müzik Bulma",
-  "@tutorialSearchTitle": {
-    "description": "Tutorial search page title"
-  },
-  "tutorialSearchDesc": "Seçili eklentinizle arayın veya desteklenen bir müzik bağlantısı yapıştırın.",
-  "@tutorialSearchDesc": {
-    "description": "Tutorial search page description"
-  },
-  "tutorialDownloadTitle": "Müzik İndirme",
-  "@tutorialDownloadTitle": {
-    "description": "Tutorial download page title"
-  },
-  "tutorialDownloadDesc": "Kullanılabilir bir kalite seçin, indirmeyi başlatın ve ilerlemesini kuyruktan takip edin.",
-  "@tutorialDownloadDesc": {
-    "description": "Tutorial download page description"
-  },
   "tutorialLibraryTitle": "Kitaplığınız",
   "@tutorialLibraryTitle": {
     "description": "Tutorial library page title"
-  },
-  "tutorialLibraryDesc": "İndirilen ve yerel olarak taranan müzikler Kitaplığınızda düzenlenir.",
-  "@tutorialLibraryDesc": {
-    "description": "Tutorial library page description"
-  },
-  "tutorialLibraryTip1": "Etkin, bekleyen ve tamamlanan indirmeleri Kitaplık kuyruğundan yönetin",
-  "@tutorialLibraryTip1": {
-    "description": "Tutorial library tip 1"
-  },
-  "tutorialLibraryTip2": "Yerleşik oynatıcıyla çalmak için bir parçaya dokunun",
-  "@tutorialLibraryTip2": {
-    "description": "Tutorial library tip 2"
-  },
-  "tutorialLibraryTip3": "Parçalara, albümlere ve çalma listelerine liste veya ızgara görünümünde göz atın",
-  "@tutorialLibraryTip3": {
-    "description": "Tutorial library tip 3"
-  },
-  "tutorialExtensionsTitle": "Uzantılar",
-  "@tutorialExtensionsTitle": {
-    "description": "Tutorial extensions page title"
-  },
-  "tutorialExtensionsDesc": "Eklentiler arama, indirme, meta veri, şarkı sözü ve diğer entegrasyonları ekler.",
-  "@tutorialExtensionsDesc": {
-    "description": "Tutorial extensions page description"
-  },
-  "tutorialExtensionsTip1": "Faydalı uzantıları keşfetmek için Depo sekmesine göz atın",
-  "@tutorialExtensionsTip1": {
-    "description": "Tutorial extensions tip 1"
-  },
-  "tutorialExtensionsTip2": "Arama, indirme, meta veri ve yedekler için sağlayıcıları seçin",
-  "@tutorialExtensionsTip2": {
-    "description": "Tutorial extensions tip 2"
-  },
-  "tutorialExtensionsTip3": "Gerektiğinde hesapları bağlayın ve eklentileri güncel tutun",
-  "@tutorialExtensionsTip3": {
-    "description": "Tutorial extensions tip 3"
-  },
-  "tutorialSettingsTitle": "Deneyiminizi Özelleştirin",
-  "@tutorialSettingsTitle": {
-    "description": "Tutorial settings page title"
-  },
-  "tutorialSettingsDesc": "İndirmeleri, oynatmayı, Kitaplık davranışını, görünümü ve depolamayı ince ayarlayın.",
-  "@tutorialSettingsDesc": {
-    "description": "Tutorial settings page description"
-  },
-  "tutorialSettingsTip1": "İndirme konumunu ve klasör düzenini değiştirin",
-  "@tutorialSettingsTip1": {
-    "description": "Tutorial settings tip 1"
-  },
-  "tutorialSettingsTip2": "Kalite, eşzamanlılık, dosya adları ve dönüştürme tercihlerini ayarlayın",
-  "@tutorialSettingsTip2": {
-    "description": "Tutorial settings tip 2"
-  },
-  "tutorialSettingsTip3": "Uygulama temasını ve görünümünü özelleştirin",
-  "@tutorialSettingsTip3": {
-    "description": "Tutorial settings tip 3"
-  },
-  "tutorialReadyMessage": "Hazırsınız. Eklentilerinizi seçin, ardından arayın veya desteklenen bir bağlantı yapıştırın.",
-  "@tutorialReadyMessage": {
-    "description": "Tutorial completion message"
   },
   "whatsNewIntroTitle": "Mornye {version} geldi",
   "@whatsNewIntroTitle": {
@@ -6305,22 +6185,6 @@
   "@actionPaste": {
     "description": "Generic action - paste from clipboard"
   },
-  "tutorialSearchHint": "Yapıştır veya ara...",
-  "@tutorialSearchHint": {
-    "description": "Placeholder shown in the tutorial search demo"
-  },
-  "tutorialDownloadCompletedSemantics": "İndirme tamamlandı",
-  "@tutorialDownloadCompletedSemantics": {
-    "description": "Accessibility label for completed download state in tutorial demo"
-  },
-  "tutorialDownloadInProgressSemantics": "İndirme sürüyor",
-  "@tutorialDownloadInProgressSemantics": {
-    "description": "Accessibility label for active download state in tutorial demo"
-  },
-  "tutorialStartDownloadSemantics": "İndirmeyi başlat",
-  "@tutorialStartDownloadSemantics": {
-    "description": "Accessibility label for idle download button in tutorial demo"
-  },
   "optionsEmbedMetadata": "Meta verileri göm",
   "@optionsEmbedMetadata": {
     "description": "Settings toggle title for writing metadata into downloaded files"
@@ -6551,10 +6415,6 @@
   "actionDismiss": "Kapat",
   "@actionDismiss": {
     "description": "Generic action - dismiss"
-  },
-  "setupChangeFolderTooltip": "Klasörü değiştir",
-  "@setupChangeFolderTooltip": {
-    "description": "Tooltip for editing the selected download folder"
   },
   "a11yOpenTrackByArtist": "{artistName} sanatçısının {trackName} parçasını aç",
   "@a11yOpenTrackByArtist": {

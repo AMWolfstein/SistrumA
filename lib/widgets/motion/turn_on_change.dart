@@ -10,8 +10,8 @@ import 'package:mornye/widgets/settings_group.dart'
 /// shuffle or repeat just turned on. A turn never passes edge-on, so the
 /// glyph shows on every frame.
 ///
-/// Only the Material style turns, at every size but TV, and not under
-/// reduced motion. Paint only; nothing ticks at rest, where the child paints
+/// Only the Material style turns, and not under reduced motion. Paint only;
+/// nothing ticks at rest, where the child paints
 /// as it is.
 class TurnOnChange extends StatefulWidget {
   const TurnOnChange({

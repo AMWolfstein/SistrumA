@@ -41,7 +41,6 @@ import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_loading_indicator.dart';
 import 'package:mornye/widgets/open_audio_button.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:mornye/widgets/app_refresh_indicator.dart';
 import 'package:mornye/widgets/app_search_field.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
@@ -2195,7 +2194,7 @@ class _MornyeLibraryScreenState extends ConsumerState<MornyeLibraryScreen>
       child: Semantics(
         button: true,
         selected: false,
-        child: TvTapTarget(
+        child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: open,
           child: Column(

@@ -253,7 +253,7 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
       context: context,
       builder: (context) {
         // Material says what each choice reads and keeps Cancel the only
-        // bare label; Mornye and TV keep the plain alert.
+        // bare label; Mornye keeps the plain alert.
         final material = materialRefreshedLayout(context);
         return AppAlertDialog(
           icon: material ? const AppIcon(Icons.image_search_outlined) : null,
@@ -656,7 +656,6 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final mornye = context.isMornye;
     final form = MornyeSettingsForm.of(context);
     final overview = _overview;
     // Material has the refresh in its own summary.
@@ -739,9 +738,7 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: mornye
-                                        ? colorScheme.onSurface
-                                        : colorScheme.onPrimaryContainer,
+                                    color: colorScheme.onSurface,
                                   ),
                             ),
                             const SizedBox(height: 6),
@@ -750,21 +747,14 @@ class _CacheManagementPageState extends ConsumerState<CacheManagementPage> {
                                 formatBytes(overview.totalKnownDiskCacheBytes),
                               ),
                               style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(
-                                    color: mornye
-                                        ? colorScheme.onSurface
-                                        : colorScheme.onPrimaryContainer,
-                                  ),
+                                  ?.copyWith(color: colorScheme.onSurface),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               context.l10n.cacheSummarySubtitle,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: mornye
-                                        ? colorScheme.onSurfaceVariant
-                                        : colorScheme.onPrimaryContainer
-                                              .withValues(alpha: 0.85),
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                             ),
                             const SizedBox(height: 12),

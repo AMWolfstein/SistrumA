@@ -15,9 +15,8 @@ bool sheetPageOnShow(BuildContext context) {
 
 /// Lets a choice in a sheet show before the sheet closes. In the Material
 /// style at any size [settleThen] waits for the chosen row's mark to settle
-/// on the effects spring, so the selection is seen moving; in Mornye, on a
-/// television and with reduced motion it runs at once. Taps while it waits
-/// are ignored.
+/// on the effects spring, so the selection is seen moving; in Mornye and with
+/// reduced motion it runs at once. Taps while it waits are ignored.
 mixin SheetChoiceSettle<T extends StatefulWidget> on State<T>, TickerProvider {
   /// Made on the first choice, so a sheet nobody picks from has no ticker.
   AnimationController? _settle;

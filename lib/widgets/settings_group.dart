@@ -24,7 +24,6 @@ import 'package:mornye/widgets/settings_part_scope.dart';
 import 'package:mornye/widgets/settings_reveal_group.dart';
 import 'package:mornye/widgets/settings_title_line.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
 /// Whether the calm Material phone look applies: the Material style on a
@@ -32,13 +31,11 @@ import 'package:mornye/utils/desktop_platform.dart';
 bool materialPhoneLayout(BuildContext context) =>
     !context.isMornye &&
     !isDesktopPlatform &&
-    !isAndroidTv &&
     MediaQuery.sizeOf(context).shortestSide < 600;
 
 /// Whether the refreshed Material look applies at any size: the Material
-/// style on a phone, a tablet or a computer, never a television.
-bool materialRefreshedLayout(BuildContext context) =>
-    !context.isMornye && !isAndroidTv;
+/// style on a phone, a tablet or a computer.
+bool materialRefreshedLayout(BuildContext context) => !context.isMornye;
 
 /// The refreshed Material look on a tablet or a computer, where a page has
 /// room a phone lacks and may be driven by a pointer and a keyboard.
@@ -1554,7 +1551,7 @@ class SettingsSectionHeader extends StatelessWidget {
     final entrance = part?.entrance;
     final desktop = MornyeSettingsTheme.desktopList(context);
     // Material labels are small and bold and take the accent, as Material
-    // list subheaders, at every size (TV as before).
+    // list subheaders, at every size.
     final accent = !context.isMornye;
     final label = Text(
       title,

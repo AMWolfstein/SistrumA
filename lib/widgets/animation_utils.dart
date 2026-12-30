@@ -1992,12 +1992,7 @@ class HomeSearchSkeleton extends StatelessWidget {
           padding:
               (mornye
                       ? const EdgeInsetsDirectional.fromSTEB(20, 16, 24, 10)
-                      : EdgeInsetsDirectional.fromSTEB(
-                          materialRefreshedLayout(context) ? 24 : 16,
-                          8,
-                          16,
-                          8,
-                        ))
+                      : const EdgeInsetsDirectional.fromSTEB(24, 8, 16, 8))
                   .add(EdgeInsets.symmetric(horizontal: inset)),
           child: ShimmerLoading(
             child: SizedBox(
@@ -2031,7 +2026,6 @@ class HomeSearchSkeleton extends StatelessWidget {
     bool first = false,
     bool wide = false,
   }) {
-    final mornye = context.isMornye;
     final colorScheme = Theme.of(context).colorScheme;
     final inset = wideListInset(context);
     // A computer's result rows sit flat on the page, in columns.
@@ -2070,7 +2064,7 @@ class HomeSearchSkeleton extends StatelessWidget {
     final rows = List.generate(itemCount, (index) {
       return Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: mornye ? 12 : 16,
+          horizontal: 12,
           vertical: context.tokens.trackRowPaddingV,
         ),
         child: Row(
@@ -2095,65 +2089,34 @@ class HomeSearchSkeleton extends StatelessWidget {
                 ],
               ),
             ),
-            if (!mornye)
-              const SkeletonBox(width: 10, height: 16, borderRadius: 4),
           ],
         ),
       );
     });
-    // Material uses the result groups' own container tier; Mornye's glass
-    // results keep a faint neutral wash.
-    final groupColor = mornye
-        ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-        : colorScheme.surfaceContainer;
+    // Mornye's glass results keep a faint neutral wash.
+    final groupColor = colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.3,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _headerSkeleton(context, headerWidth, first: first),
-        if (mornye)
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: 16 + inset),
-            decoration: BoxDecoration(
-              color: groupColor,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                for (var index = 0; index < rows.length; index++) ...[
-                  if (index > 0)
-                    const Divider(height: 1, indent: 80, endIndent: 12),
-                  ShimmerLoading(surface: groupColor, child: rows[index]),
-                ],
-              ],
-            ),
-          )
-        else
-          // Matches the connected result list: one surface per row.
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16 + inset),
-            child: Column(
-              children: [
-                for (var index = 0; index < rows.length; index++) ...[
-                  if (index > 0) const SizedBox(height: 2),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: groupColor,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(index == 0 ? 20 : 4),
-                        bottom: Radius.circular(
-                          index == rows.length - 1 ? 20 : 4,
-                        ),
-                      ),
-                    ),
-                    child: ShimmerLoading(
-                      surface: groupColor,
-                      child: rows[index],
-                    ),
-                  ),
-                ],
-              ],
-            ),
+        Container(
+          margin: EdgeInsets.symmetric(horizontal: 16 + inset),
+          decoration: BoxDecoration(
+            color: groupColor,
+            borderRadius: BorderRadius.circular(24),
           ),
+          child: Column(
+            children: [
+              for (var index = 0; index < rows.length; index++) ...[
+                if (index > 0)
+                  const Divider(height: 1, indent: 80, endIndent: 12),
+                ShimmerLoading(surface: groupColor, child: rows[index]),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

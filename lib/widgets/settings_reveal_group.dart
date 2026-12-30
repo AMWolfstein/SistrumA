@@ -3,7 +3,6 @@ import 'dart:math' show max;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/settings_choice_item.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/settings_part_scope.dart';
@@ -380,7 +379,7 @@ class _SettingsRevealGroupState extends State<SettingsRevealGroup>
 
 /// A settings group whose rows come and go with motion: the page builds the
 /// list it wants, and a row it adds or leaves out grows or shrinks in its
-/// place. Television takes the rows as they are.
+/// place.
 class SettingsMovingGroup extends StatelessWidget {
   const SettingsMovingGroup({
     super.key,
@@ -420,8 +419,7 @@ class SettingsMovingRows extends StatelessWidget {
   Widget build(BuildContext context) {
     // A hand-built form or a plain layout never shows the transitions.
     // Skip the row diff, keys and tickers altogether in that case.
-    if (!(context.isMornye || materialRefreshedLayout(context)) ||
-        rows.any((row) => row is SizedBox || row is Divider)) {
+    if (rows.any((row) => row is SizedBox || row is Divider)) {
       return builder(context, rows);
     }
     return _AnimatedRows(this);

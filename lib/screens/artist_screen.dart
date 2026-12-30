@@ -97,7 +97,6 @@ import 'package:mornye/widgets/desktop/desktop_selection.dart';
 import 'package:mornye/widgets/desktop/detail_header.dart';
 import 'package:mornye/widgets/desktop/hover_play_button.dart';
 import 'package:mornye/widgets/desktop/row_action_reveal.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_expressive.dart';
@@ -834,14 +833,11 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen>
         child: Builder(builder: _buildPage),
       );
     }
-    if (materialRefreshedLayout(context)) {
-      final image = _headerImageUrl ?? widget.headerImageUrl ?? widget.coverUrl;
-      return CollectionTint(
-        source: image == null || image.isEmpty ? null : image,
-        child: Builder(builder: _buildPage),
-      );
-    }
-    return _buildPage(context);
+    final image = _headerImageUrl ?? widget.headerImageUrl ?? widget.coverUrl;
+    return CollectionTint(
+      source: image == null || image.isEmpty ? null : image,
+      child: Builder(builder: _buildPage),
+    );
   }
 
   Widget _buildPage(BuildContext context) {

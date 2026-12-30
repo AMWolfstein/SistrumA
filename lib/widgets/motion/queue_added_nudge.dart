@@ -13,8 +13,8 @@ import 'package:mornye/widgets/settings_group.dart'
 ///
 /// Wrap it outside every clip of the cover's resting size. At rest the
 /// scale is exactly 1, so the cover's rect, and a Hero flight from it, are
-/// as without it. Only the Material style, at every size but TV, following
-/// Animation speed; reduced motion keeps it still. Nothing ticks at rest.
+/// as without it. Only the Material style, following Animation speed;
+/// reduced motion keeps it still. Nothing ticks at rest.
 class QueueAddedNudge extends StatefulWidget {
   const QueueAddedNudge({super.key, required this.child});
 

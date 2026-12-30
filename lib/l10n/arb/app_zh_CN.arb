@@ -1114,10 +1114,6 @@
   "@setupGrantPermission": {
     "description": "Button to request permission"
   },
-  "setupSkip": "暂时跳过",
-  "@setupSkip": {
-    "description": "Skip current step button"
-  },
   "setupStorageAccessRequired": "需要存储访问权限",
   "@setupStorageAccessRequired": {
     "description": "Title when storage access needed"
@@ -1197,10 +1193,6 @@
   "@setupIcloudNotSupported": {
     "description": "Error when user selects iCloud Drive on iOS"
   },
-  "setupDownloadInFlac": "以无损和高解析质量下载音乐",
-  "@setupDownloadInFlac": {
-    "description": "App tagline in setup"
-  },
   "setupStorageGranted": "已授予存储权限！",
   "@setupStorageGranted": {
     "description": "Success message for storage permission"
@@ -1220,14 +1212,6 @@
   "setupNotificationEnable": "启用通知",
   "@setupNotificationEnable": {
     "description": "Button to enable notifications"
-  },
-  "setupFolderChoose": "选择下载文件夹",
-  "@setupFolderChoose": {
-    "description": "Button to choose folder"
-  },
-  "setupFolderDescription": "选择保存您下载的音乐的文件夹。",
-  "@setupFolderDescription": {
-    "description": "Explanation for folder selection"
   },
   "setupRestoreBackup": "恢复备份",
   "setupBackupRestored": "备份已恢复。接下来的步骤将设置此设备。",
@@ -1322,14 +1306,6 @@
   "setupLanguageTitle": "选择语言",
   "@setupLanguageTitle": {
     "description": "Title for the language selection step in setup"
-  },
-  "setupLanguageDescription": "选择应用的首选语言。你可以稍后在设置中更改。",
-  "@setupLanguageDescription": {
-    "description": "Description for the language selection step in setup"
-  },
-  "setupLanguageSystemDefault": "跟随系统",
-  "@setupLanguageSystemDefault": {
-    "description": "Option to use the system language"
   },
   "dialogCancel": "取消",
   "@dialogCancel": {
@@ -3660,105 +3636,9 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "欢迎使用 Mornye！",
-  "@tutorialWelcomeTitle": {
-    "description": "Tutorial welcome page title"
-  },
-  "tutorialWelcomeDesc": "了解如何在 Mornye 中通过扩展查找音乐、选择想要的音质并管理下载。",
-  "@tutorialWelcomeDesc": {
-    "description": "Tutorial welcome page description"
-  },
-  "tutorialWelcomeTip1": "使用已安装的扩展搜索或粘贴支持的音乐链接",
-  "@tutorialWelcomeTip1": {
-    "description": "Tutorial welcome tip 1"
-  },
-  "tutorialWelcomeTip2": "从下载提供商提供的音频质量中选择",
-  "@tutorialWelcomeTip2": {
-    "description": "Tutorial welcome tip 2"
-  },
-  "tutorialWelcomeTip3": "自动嵌入元数据、封面、歌词和发行信息",
-  "@tutorialWelcomeTip3": {
-    "description": "Tutorial welcome tip 3"
-  },
-  "tutorialSearchTitle": "查找音乐",
-  "@tutorialSearchTitle": {
-    "description": "Tutorial search page title"
-  },
-  "tutorialSearchDesc": "使用你选择的扩展搜索，或粘贴支持的音乐链接。",
-  "@tutorialSearchDesc": {
-    "description": "Tutorial search page description"
-  },
-  "tutorialDownloadTitle": "下载音乐",
-  "@tutorialDownloadTitle": {
-    "description": "Tutorial download page title"
-  },
-  "tutorialDownloadDesc": "选择可用质量，开始下载，并在队列中跟踪进度。",
-  "@tutorialDownloadDesc": {
-    "description": "Tutorial download page description"
-  },
   "tutorialLibraryTitle": "你的乐库",
   "@tutorialLibraryTitle": {
     "description": "Tutorial library page title"
-  },
-  "tutorialLibraryDesc": "已下载和本地扫描的音乐在你的乐库中组织。",
-  "@tutorialLibraryDesc": {
-    "description": "Tutorial library page description"
-  },
-  "tutorialLibraryTip1": "从乐库队列管理进行中、待处理和已完成的下载",
-  "@tutorialLibraryTip1": {
-    "description": "Tutorial library tip 1"
-  },
-  "tutorialLibraryTip2": "点击曲目用内置播放器播放",
-  "@tutorialLibraryTip2": {
-    "description": "Tutorial library tip 2"
-  },
-  "tutorialLibraryTip3": "在列表或网格视图中浏览曲目、专辑和播放列表",
-  "@tutorialLibraryTip3": {
-    "description": "Tutorial library tip 3"
-  },
-  "tutorialExtensionsTitle": "扩展",
-  "@tutorialExtensionsTitle": {
-    "description": "Tutorial extensions page title"
-  },
-  "tutorialExtensionsDesc": "扩展添加搜索、下载、元数据、歌词和其他集成。",
-  "@tutorialExtensionsDesc": {
-    "description": "Tutorial extensions page description"
-  },
-  "tutorialExtensionsTip1": "浏览仓库标签页发现有用的扩展",
-  "@tutorialExtensionsTip1": {
-    "description": "Tutorial extensions tip 1"
-  },
-  "tutorialExtensionsTip2": "为搜索、下载、元数据和回退选择提供商",
-  "@tutorialExtensionsTip2": {
-    "description": "Tutorial extensions tip 2"
-  },
-  "tutorialExtensionsTip3": "需要时连接账号并保持扩展更新",
-  "@tutorialExtensionsTip3": {
-    "description": "Tutorial extensions tip 3"
-  },
-  "tutorialSettingsTitle": "自定义你的体验",
-  "@tutorialSettingsTitle": {
-    "description": "Tutorial settings page title"
-  },
-  "tutorialSettingsDesc": "微调下载、播放、乐库行为、外观和存储。",
-  "@tutorialSettingsDesc": {
-    "description": "Tutorial settings page description"
-  },
-  "tutorialSettingsTip1": "更改下载位置和文件夹组织",
-  "@tutorialSettingsTip1": {
-    "description": "Tutorial settings tip 1"
-  },
-  "tutorialSettingsTip2": "设置质量、并发、文件名和转换首选项",
-  "@tutorialSettingsTip2": {
-    "description": "Tutorial settings tip 2"
-  },
-  "tutorialSettingsTip3": "自定义应用主题和外观",
-  "@tutorialSettingsTip3": {
-    "description": "Tutorial settings tip 3"
-  },
-  "tutorialReadyMessage": "你已准备就绪。选择你的扩展，然后搜索或粘贴支持的链接。",
-  "@tutorialReadyMessage": {
-    "description": "Tutorial completion message"
   },
   "whatsNewIntroTitle": "Mornye {version} is here",
   "@whatsNewIntroTitle": {
@@ -6176,22 +6056,6 @@
   "@actionPaste": {
     "description": "Generic action - paste from clipboard"
   },
-  "tutorialSearchHint": "粘贴或搜索……",
-  "@tutorialSearchHint": {
-    "description": "Placeholder shown in the tutorial search demo"
-  },
-  "tutorialDownloadCompletedSemantics": "下载完成",
-  "@tutorialDownloadCompletedSemantics": {
-    "description": "Accessibility label for completed download state in tutorial demo"
-  },
-  "tutorialDownloadInProgressSemantics": "下载进行中",
-  "@tutorialDownloadInProgressSemantics": {
-    "description": "Accessibility label for active download state in tutorial demo"
-  },
-  "tutorialStartDownloadSemantics": "开始下载",
-  "@tutorialStartDownloadSemantics": {
-    "description": "Accessibility label for idle download button in tutorial demo"
-  },
   "optionsEmbedMetadata": "嵌入元数据",
   "@optionsEmbedMetadata": {
     "description": "Settings toggle title for writing metadata into downloaded files"
@@ -6422,10 +6286,6 @@
   "actionDismiss": "忽略",
   "@actionDismiss": {
     "description": "Generic action - dismiss"
-  },
-  "setupChangeFolderTooltip": "更改文件夹",
-  "@setupChangeFolderTooltip": {
-    "description": "Tooltip for editing the selected download folder"
   },
   "a11yOpenTrackByArtist": "打开 {artistName} 的曲目 {trackName}",
   "@a11yOpenTrackByArtist": {
@@ -16173,7 +16033,6 @@
   "audioAnalysisFileBitrateHint": "包含标签和容器开销。它可能与音频流比特率不同，也不是蓝牙比特率。",
   "audioCompareAction": "与另一个文件比较",
   "audioCompareActionHint": "零位测试：将这首歌曲的另一个版本对齐，并显示两者差异。",
-  "audioCompareUnavailable": "与另一个文件比较需要文件选择器，而此设备没有该功能。",
   "audioComparePickTitle": "选择要比较的文件",
   "audioCompareSameFile": "这是同一个文件。请选择这首歌曲的另一个版本。",
   "audioCompareTitle": "比较文件",

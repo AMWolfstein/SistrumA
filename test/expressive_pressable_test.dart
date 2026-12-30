@@ -8,7 +8,6 @@ import 'package:mornye/routes/mornye_zoom_route.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/cached_cover_image.dart';
 import 'package:mornye/widgets/expressive_pressable.dart';
@@ -368,6 +367,7 @@ void main() {
       bool enabled = true,
       Size view = const Size(400, 800),
       bool scrolls = false,
+      ThemeData? theme,
     }) async {
       tester.view.physicalSize = view;
       tester.view.devicePixelRatio = 1;
@@ -383,7 +383,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: theme ?? AppTheme.light(),
           home: Scaffold(
             body: scrolls
                 ? ListView(
@@ -667,10 +667,12 @@ void main() {
       }
     });
 
-    testWidgets('on TV the control is returned as it is', (tester) async {
-      addTearDown(() => debugAndroidTvOverride = null);
-      debugAndroidTvOverride = true;
-      await pumpTracked(tester, view: const Size(1280, 720));
+    testWidgets('in Mornye the control is returned as it is', (tester) async {
+      await pumpTracked(
+        tester,
+        view: const Size(1280, 720),
+        theme: MornyeTheme.build(Brightness.dark),
+      );
       expect(find.byType(ExpressivePressable), findsNothing);
       expect(find.byType(PressTracker), findsNothing);
     });

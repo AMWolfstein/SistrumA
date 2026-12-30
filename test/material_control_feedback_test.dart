@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_checkbox.dart';
@@ -231,19 +230,16 @@ void main() {
     });
 
     testWidgets('a tablet and a computer chip take the phone pill and give; '
-        'Mornye and TV keep their old tree', (tester) async {
+        'Mornye keeps its old tree', (tester) async {
       addTearDown(() {
         debugDesktopPlatformOverride = null;
-        debugAndroidTvOverride = null;
       });
-      for (final (name, size, theme, desktop, tv) in [
-        ('tablet', _tablet, AppTheme.dark(), false, false),
-        ('computer', const Size(1280, 800), AppTheme.dark(), true, false),
-        ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false, false),
-        ('TV', const Size(1280, 720), AppTheme.dark(), false, true),
+      for (final (name, size, theme, desktop) in [
+        ('tablet', _tablet, AppTheme.dark(), false),
+        ('computer', const Size(1280, 800), AppTheme.dark(), true),
+        ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false),
       ]) {
         debugDesktopPlatformOverride = desktop;
-        debugAndroidTvOverride = tv;
         _view(tester, size);
         await tester.pumpWidget(_host(chip(), theme: theme));
         final refreshed = name == 'tablet' || name == 'computer';
@@ -1360,19 +1356,16 @@ void main() {
     });
 
     testWidgets('a tablet and a computer choice ease and give too; Mornye '
-        'and TV change at once, as before', (tester) async {
+        'changes at once, as before', (tester) async {
       addTearDown(() {
         debugDesktopPlatformOverride = null;
-        debugAndroidTvOverride = null;
       });
-      for (final (name, size, theme, desktop, tv) in [
-        ('tablet', _tablet, AppTheme.dark(), false, false),
-        ('computer', const Size(1280, 800), AppTheme.dark(), true, false),
-        ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false, false),
-        ('TV', const Size(1280, 720), AppTheme.dark(), false, true),
+      for (final (name, size, theme, desktop) in [
+        ('tablet', _tablet, AppTheme.dark(), false),
+        ('computer', const Size(1280, 800), AppTheme.dark(), true),
+        ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false),
       ]) {
         debugDesktopPlatformOverride = desktop;
-        debugAndroidTvOverride = tv;
         _view(tester, size);
         await tester.pumpWidget(_host(grid(0), theme: theme));
         await tester.pumpWidget(_host(grid(1), theme: theme));
@@ -1501,32 +1494,31 @@ void main() {
       }
     });
 
-    testWidgets('a tablet and a computer button swap too; Mornye and TV '
-        'keep their old tree', (tester) async {
-      addTearDown(() {
-        debugDesktopPlatformOverride = null;
-        debugAndroidTvOverride = null;
-      });
-      for (final (name, size, theme, desktop, tv) in [
-        ('tablet', _tablet, AppTheme.dark(), false, false),
-        ('computer', const Size(1280, 800), AppTheme.dark(), true, false),
-        ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false, false),
-        ('TV', const Size(1280, 720), AppTheme.dark(), false, true),
-      ]) {
-        debugDesktopPlatformOverride = desktop;
-        debugAndroidTvOverride = tv;
-        _view(tester, size);
-        await tester.pumpWidget(_host(heart(false), theme: theme));
-        await tester.pumpWidget(_host(heart(true), theme: theme));
-        final refreshed = name == 'tablet' || name == 'computer';
-        expect(
-          find.byType(GlyphSwap),
-          refreshed ? findsOneWidget : findsNothing,
-          reason: name,
-        );
-        await tester.pumpWidget(const SizedBox());
-      }
-    });
+    testWidgets(
+      'a tablet and a computer button swap too; Mornye keeps its old tree',
+      (tester) async {
+        addTearDown(() {
+          debugDesktopPlatformOverride = null;
+        });
+        for (final (name, size, theme, desktop) in [
+          ('tablet', _tablet, AppTheme.dark(), false),
+          ('computer', const Size(1280, 800), AppTheme.dark(), true),
+          ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false),
+        ]) {
+          debugDesktopPlatformOverride = desktop;
+          _view(tester, size);
+          await tester.pumpWidget(_host(heart(false), theme: theme));
+          await tester.pumpWidget(_host(heart(true), theme: theme));
+          final refreshed = name == 'tablet' || name == 'computer';
+          expect(
+            find.byType(GlyphSwap),
+            refreshed ? findsOneWidget : findsNothing,
+            reason: name,
+          );
+          await tester.pumpWidget(const SizedBox());
+        }
+      },
+    );
 
     testWidgets('a dense phone button gives under the finger like the bar, '
         'a disabled one stays, and Mornye keeps the plain button', (
@@ -1904,27 +1896,20 @@ void main() {
       expect(height(tester), closeTo(short + 300, 0.5));
     });
 
-    testWidgets('a Mornye sheet eases as well; on TV it changes at once', (
-      tester,
-    ) async {
-      addTearDown(() => debugAndroidTvOverride = null);
-      for (final (name, size, theme, tv) in [
-        ('Mornye', _phone, MornyeTheme.build(Brightness.dark), false),
-        ('TV', const Size(1280, 720), AppTheme.dark(), true),
-      ]) {
-        debugAndroidTvOverride = tv;
-        await open(tester, size: size, theme: theme);
-        final short = height(tester);
-        setBody(() => tall = true);
-        await tester.pump();
-        if (!tv) {
-          await tester.pump(const Duration(milliseconds: 60));
-          expect(height(tester), lessThan(short + 290), reason: name);
-          await tester.pumpAndSettle();
-        }
-        expect(height(tester), closeTo(short + 300, 0.5), reason: name);
-        await tester.pumpWidget(const SizedBox());
-      }
+    testWidgets('a Mornye sheet eases as well', (tester) async {
+      await open(
+        tester,
+        size: _phone,
+        theme: MornyeTheme.build(Brightness.dark),
+      );
+      final short = height(tester);
+      setBody(() => tall = true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(height(tester), lessThan(short + 290));
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(short + 300, 0.5));
+      await tester.pumpWidget(const SizedBox());
     });
   });
 

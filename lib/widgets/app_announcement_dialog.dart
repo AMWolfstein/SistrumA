@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -140,7 +139,7 @@ class _AppAnnouncementDialogState extends State<AppAnnouncementDialog> {
     }
 
     final colorScheme = Theme.of(context).colorScheme;
-    final desktop = isDesktopPlatform && context.isMornye;
+    final desktop = isDesktopPlatform;
     final icon = AppIcon.adaptive(
       newsIcon(message.icon, urgent: isUrgent),
       size: desktop ? 32 : null,

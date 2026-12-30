@@ -274,7 +274,7 @@ extension _HomeTabExploreUI on _HomeTabState {
       label: l10n.a11yOpenItem(typeLabel, item.name),
       // A feed card gives under the finger, as Home's own shelves do.
       child: PhonePressGive(
-        child: TvTapTarget(
+        child: GestureDetector(
           onTap: () => _navigateToExploreItem(
             item,
             itemContext,
@@ -667,131 +667,35 @@ extension _HomeTabExploreUI on _HomeTabState {
       );
       return;
     }
-    if (context.isMornye) {
-      final box = itemContext.findRenderObject();
-      final anchor = box is RenderBox && box.hasSize
-          ? box.localToGlobal(Offset.zero) & box.size
-          : null;
-      showMornyeContextMenu<void>(
-        context: itemContext,
-        // Featured cards can exceed the menu helper's page-size heuristic.
-        anchor: anchor,
-        builder: (menuContext) => MornyeContextMenu(
-          groups: [
-            [
-              MornyeMenuAction(
-                icon: mornyeIconFor(Icons.download),
-                label: menuContext.l10n.downloadTitle,
-                onPressed: () {
-                  Navigator.pop(menuContext);
-                  _handleExploreTrackPrimaryAction(item);
-                },
-              ),
-              MornyeMenuAction(
-                icon: mornyeIconFor(Icons.album),
-                label: menuContext.l10n.homeGoToAlbum,
-                onPressed: () {
-                  Navigator.pop(menuContext);
-                  openAlbum();
-                },
-              ),
-            ],
-          ],
-        ),
-      );
-      return;
-    }
-
-    final colorScheme = Theme.of(context).colorScheme;
-
-    showAppModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const AppSheetHandle(),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  DownloadableCover(
-                    coverUrl: item.coverUrl,
-                    baseName: '${item.artists} - ${item.name}',
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LocalOrNetworkCoverImage(
-                        url: item.coverUrl ?? '',
-                        width: 64,
-                        height: 64,
-                        placeholder: (_) => Container(
-                          width: 64,
-                          height: 64,
-                          color: colorScheme.surfaceContainerHighest,
-                          child: Icon(
-                            Icons.music_note,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ExplicitTrackTitle(
-                          title: item.name,
-                          explicit: item.explicit == true,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        ClickableArtistName(
-                          artistName: item.artists,
-                          coverUrl: item.coverUrl,
-                          extensionId: item.providerId,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    final box = itemContext.findRenderObject();
+    final anchor = box is RenderBox && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    showMornyeContextMenu<void>(
+      context: itemContext,
+      // Featured cards can exceed the menu helper's page-size heuristic.
+      anchor: anchor,
+      builder: (menuContext) => MornyeContextMenu(
+        groups: [
+          [
+            MornyeMenuAction(
+              icon: mornyeIconFor(Icons.download),
+              label: menuContext.l10n.downloadTitle,
+              onPressed: () {
+                Navigator.pop(menuContext);
+                _handleExploreTrackPrimaryAction(item);
+              },
             ),
-            // Material sheets separate the header by space alone.
-            if (context.isMornye) const Divider(height: 1),
-            AppSheetOptions(
-              children: [
-                ListTile(
-                  leading: Icon(Icons.download, color: colorScheme.primary),
-                  title: Text(context.l10n.downloadTitle),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _handleExploreTrackPrimaryAction(item);
-                  },
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.album,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  title: Text(context.l10n.homeGoToAlbum),
-                  onTap: () {
-                    Navigator.pop(context);
-                    openAlbum();
-                  },
-                ),
-              ],
+            MornyeMenuAction(
+              icon: mornyeIconFor(Icons.album),
+              label: menuContext.l10n.homeGoToAlbum,
+              onPressed: () {
+                Navigator.pop(menuContext);
+                openAlbum();
+              },
             ),
-            const SizedBox(height: 8),
           ],
-        ),
+        ],
       ),
     );
   }

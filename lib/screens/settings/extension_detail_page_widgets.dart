@@ -839,16 +839,12 @@ class _ExtensionFeatureRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: context.isMornye
-                      ? Colors.transparent
-                      : colorScheme.secondaryContainer,
+                  color: Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: AppIcon(
-                  context.isMornye ? cupertinoIcon : materialIcon,
-                  color: context.isMornye
-                      ? colorScheme.primary
-                      : colorScheme.onSecondaryContainer,
+                  cupertinoIcon,
+                  color: colorScheme.primary,
                   size: 20,
                 ),
               ),

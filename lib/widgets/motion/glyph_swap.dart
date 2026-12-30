@@ -26,7 +26,7 @@ enum GlyphSwapKind {
 /// Swaps a glyph for another when [value] changes: the old one shrinks and
 /// fades, the new one grows in on a spring, so a tap reads as taken.
 ///
-/// Only the Material style plays it, at every size but TV, and not under
+/// Only the Material style plays it, and not under
 /// reduced motion; elsewhere, and at rest, it builds [child] alone. Paint
 /// only, and nothing ticks at rest: the controller is made on the first swap.
 class GlyphSwap extends StatefulWidget {

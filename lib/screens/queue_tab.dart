@@ -203,7 +203,6 @@ import 'package:mornye/widgets/desktop/selection_bar_room.dart';
 import 'package:mornye/widgets/desktop/sliver_wheel_zoom.dart';
 import 'package:mornye/widgets/desktop/song_drag.dart';
 import 'package:mornye/widgets/desktop/track_table.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 
 part 'queue_tab_helpers.dart';
 part 'queue_tab_widgets.dart';

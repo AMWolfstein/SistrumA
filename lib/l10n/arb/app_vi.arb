@@ -1305,10 +1305,6 @@
   "@setupGrantPermission": {
     "description": "Button to request permission"
   },
-  "setupSkip": "Bỏ qua lúc này",
-  "@setupSkip": {
-    "description": "Skip current step button"
-  },
   "setupStorageAccessRequired": "Cần cấp quyền truy cập bộ nhớ",
   "@setupStorageAccessRequired": {
     "description": "Title when storage access needed"
@@ -1388,10 +1384,6 @@
   "@setupIcloudNotSupported": {
     "description": "Error when user selects iCloud Drive on iOS"
   },
-  "setupDownloadInFlac": "Tải nhạc chất lượng cao chuẩn Lossless và Hi-Res",
-  "@setupDownloadInFlac": {
-    "description": "App tagline in setup"
-  },
   "setupStorageGranted": "Đã cấp quyền truy cập bộ nhớ!",
   "@setupStorageGranted": {
     "description": "Success message for storage permission"
@@ -1411,14 +1403,6 @@
   "setupNotificationEnable": "Bật thông báo",
   "@setupNotificationEnable": {
     "description": "Button to enable notifications"
-  },
-  "setupFolderChoose": "Chọn thư mục tải xuống",
-  "@setupFolderChoose": {
-    "description": "Button to choose folder"
-  },
-  "setupFolderDescription": "Chọn thư mục để lưu các tệp nhạc tải xuống.",
-  "@setupFolderDescription": {
-    "description": "Explanation for folder selection"
   },
   "setupRestoreBackup": "Khôi phục bản sao lưu",
   "setupBackupRestored": "Đã khôi phục bản sao lưu. Các bước tiếp theo sẽ thiết lập thiết bị này.",
@@ -1514,14 +1498,6 @@
   "setupLanguageTitle": "Chọn ngôn ngữ",
   "@setupLanguageTitle": {
     "description": "Title for the language selection step in setup"
-  },
-  "setupLanguageDescription": "Chọn ngôn ngữ hiển thị cho ứng dụng. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.",
-  "@setupLanguageDescription": {
-    "description": "Description for the language selection step in setup"
-  },
-  "setupLanguageSystemDefault": "Mặc định hệ thống",
-  "@setupLanguageSystemDefault": {
-    "description": "Option to use the system language"
   },
   "dialogCancel": "Hủy",
   "@dialogCancel": {
@@ -3798,105 +3774,9 @@
       }
     }
   },
-  "tutorialWelcomeTitle": "Chào mừng bạn đến với Mornye!",
-  "@tutorialWelcomeTitle": {
-    "description": "Tutorial welcome page title"
-  },
-  "tutorialWelcomeDesc": "Tìm hiểu cách tìm nhạc bằng các tiện ích mở rộng, chọn chất lượng mong muốn và quản lý tải xuống trong Mornye.",
-  "@tutorialWelcomeDesc": {
-    "description": "Tutorial welcome page description"
-  },
-  "tutorialWelcomeTip1": "Tìm kiếm bằng tiện ích đã cài hoặc dán liên kết nhạc được hỗ trợ",
-  "@tutorialWelcomeTip1": {
-    "description": "Tutorial welcome tip 1"
-  },
-  "tutorialWelcomeTip2": "Chọn chất lượng âm thanh do nguồn tải xuống cung cấp",
-  "@tutorialWelcomeTip2": {
-    "description": "Tutorial welcome tip 2"
-  },
-  "tutorialWelcomeTip3": "Tự động nhúng metadata, ảnh bìa, lời bài hát và thông tin phát hành",
-  "@tutorialWelcomeTip3": {
-    "description": "Tutorial welcome tip 3"
-  },
-  "tutorialSearchTitle": "Tìm kiếm nhạc",
-  "@tutorialSearchTitle": {
-    "description": "Tutorial search page title"
-  },
-  "tutorialSearchDesc": "Tìm kiếm bằng tiện ích bạn đã chọn hoặc dán trực tiếp liên kết nhạc được hỗ trợ.",
-  "@tutorialSearchDesc": {
-    "description": "Tutorial search page description"
-  },
-  "tutorialDownloadTitle": "Tải nhạc",
-  "@tutorialDownloadTitle": {
-    "description": "Tutorial download page title"
-  },
-  "tutorialDownloadDesc": "Chọn chất lượng mong muốn, bắt đầu tải về và theo dõi tiến trình ngay trong hàng chờ.",
-  "@tutorialDownloadDesc": {
-    "description": "Tutorial download page description"
-  },
   "tutorialLibraryTitle": "Thư viện của bạn",
   "@tutorialLibraryTitle": {
     "description": "Tutorial library page title"
-  },
-  "tutorialLibraryDesc": "Nhạc tải về và nhạc quét từ bộ nhớ máy đều được sắp xếp gọn gàng trong Thư viện của bạn.",
-  "@tutorialLibraryDesc": {
-    "description": "Tutorial library page description"
-  },
-  "tutorialLibraryTip1": "Quản lý các mục đang tải, chờ tải và đã hoàn tất ngay trong hàng chờ Thư viện",
-  "@tutorialLibraryTip1": {
-    "description": "Tutorial library tip 1"
-  },
-  "tutorialLibraryTip2": "Chạm vào một bài hát để phát bằng trình phát tích hợp",
-  "@tutorialLibraryTip2": {
-    "description": "Tutorial library tip 2"
-  },
-  "tutorialLibraryTip3": "Duyệt xem bài hát, album và danh sách phát dưới dạng danh sách hoặc dạng lưới",
-  "@tutorialLibraryTip3": {
-    "description": "Tutorial library tip 3"
-  },
-  "tutorialExtensionsTitle": "Tiện ích mở rộng",
-  "@tutorialExtensionsTitle": {
-    "description": "Tutorial extensions page title"
-  },
-  "tutorialExtensionsDesc": "Tiện ích mở rộng giúp bổ sung nguồn tìm kiếm, tải nhạc, metadata, lời bài hát và nhiều tích hợp khác.",
-  "@tutorialExtensionsDesc": {
-    "description": "Tutorial extensions page description"
-  },
-  "tutorialExtensionsTip1": "Duyệt tab Kho tiện ích để khám phá các tiện ích mở rộng hữu ích",
-  "@tutorialExtensionsTip1": {
-    "description": "Tutorial extensions tip 1"
-  },
-  "tutorialExtensionsTip2": "Chọn nguồn cung cấp cho việc tìm kiếm, tải nhạc, metadata và nguồn dự phòng",
-  "@tutorialExtensionsTip2": {
-    "description": "Tutorial extensions tip 2"
-  },
-  "tutorialExtensionsTip3": "Kết nối tài khoản khi cần thiết và luôn cập nhật các tiện ích mở rộng",
-  "@tutorialExtensionsTip3": {
-    "description": "Tutorial extensions tip 3"
-  },
-  "tutorialSettingsTitle": "Tùy chỉnh trải nghiệm của bạn",
-  "@tutorialSettingsTitle": {
-    "description": "Tutorial settings page title"
-  },
-  "tutorialSettingsDesc": "Tinh chỉnh toàn diện cài đặt tải nhạc, trình phát, hoạt động của Thư viện, giao diện và bộ nhớ lưu trữ.",
-  "@tutorialSettingsDesc": {
-    "description": "Tutorial settings page description"
-  },
-  "tutorialSettingsTip1": "Thay đổi vị trí lưu và cách sắp xếp thư mục tải về",
-  "@tutorialSettingsTip1": {
-    "description": "Tutorial settings tip 1"
-  },
-  "tutorialSettingsTip2": "Thiết lập chất lượng, số luồng tải đồng thời, quy tắc đặt tên tệp và tùy chọn chuyển đổi",
-  "@tutorialSettingsTip2": {
-    "description": "Tutorial settings tip 2"
-  },
-  "tutorialSettingsTip3": "Tùy biến giao diện và phong cách hiển thị của ứng dụng",
-  "@tutorialSettingsTip3": {
-    "description": "Tutorial settings tip 3"
-  },
-  "tutorialReadyMessage": "Mọi thứ đã sẵn sàng! Hãy chọn tiện ích mở rộng, sau đó tìm kiếm bài hát hoặc dán liên kết nhạc bạn muốn tải.",
-  "@tutorialReadyMessage": {
-    "description": "Tutorial completion message"
   },
   "whatsNewIntroTitle": "Mornye phiên bản {version} đã có",
   "@whatsNewIntroTitle": {
@@ -6314,22 +6194,6 @@
   "@actionPaste": {
     "description": "Generic action - paste from clipboard"
   },
-  "tutorialSearchHint": "Dán liên kết hoặc tìm kiếm...",
-  "@tutorialSearchHint": {
-    "description": "Placeholder shown in the tutorial search demo"
-  },
-  "tutorialDownloadCompletedSemantics": "Tải xuống hoàn tất",
-  "@tutorialDownloadCompletedSemantics": {
-    "description": "Accessibility label for completed download state in tutorial demo"
-  },
-  "tutorialDownloadInProgressSemantics": "Đang trong quá trình tải xuống",
-  "@tutorialDownloadInProgressSemantics": {
-    "description": "Accessibility label for active download state in tutorial demo"
-  },
-  "tutorialStartDownloadSemantics": "Bắt đầu tải",
-  "@tutorialStartDownloadSemantics": {
-    "description": "Accessibility label for idle download button in tutorial demo"
-  },
   "optionsEmbedMetadata": "Nhúng Metadata",
   "@optionsEmbedMetadata": {
     "description": "Settings toggle title for writing metadata into downloaded files"
@@ -6560,10 +6424,6 @@
   "actionDismiss": "Bỏ qua",
   "@actionDismiss": {
     "description": "Generic action - dismiss"
-  },
-  "setupChangeFolderTooltip": "Đổi thư mục",
-  "@setupChangeFolderTooltip": {
-    "description": "Tooltip for editing the selected download folder"
   },
   "a11yOpenTrackByArtist": "Mở bài hát {trackName} by {artistName}",
   "@a11yOpenTrackByArtist": {

@@ -14,7 +14,6 @@ import 'package:mornye/screens/radio/radio_station_list_screen.dart';
 import 'package:mornye/services/radio/radio_genres.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/widgets/album_detail_header.dart';
@@ -48,8 +47,7 @@ import 'package:mornye/widgets/track_card.dart';
 /// Live radio. Phones and tablets lead with a tuner: one large station
 /// logo over a dial, then the listener's stations, the ones played lately
 /// and what is popular. A computer sets the stations as a wall of logos
-/// beside a column of choices ([RadioWall]). A television keeps plain
-/// sections.
+/// beside a column of choices ([RadioWall]).
 ///
 /// While the search field holds text its results replace the page.
 class RadioView extends ConsumerStatefulWidget {
@@ -198,7 +196,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
     final editing = _order != null;
     final searching = _query.isNotEmpty && !editing;
     final wall = isDesktopPlatform && !editing;
-    final tuner = !isDesktopPlatform && !isAndroidTv;
+    final tuner = !isDesktopPlatform;
     // A Material phone's tools: the search opens its field in the page.
     final phoneTools = !tuner || context.isMornye || editing
         ? null
@@ -776,7 +774,6 @@ class _RadioViewState extends ConsumerState<RadioView> {
 
   Widget _countryButton(BuildContext context, WidgetRef ref, Widget? child) {
     final l10n = context.l10n;
-    final mornye = context.isMornye;
     final countryLabel = radioCountryLabel(context, ref);
     void choose() => unawaited(chooseRadioCountry(context, ref));
     return Semantics(
@@ -788,7 +785,6 @@ class _RadioViewState extends ConsumerState<RadioView> {
               text: true,
               // Mornye's sits after the heading, where a glyph would crowd
               // it.
-              icon: mornye ? null : const Icon(Icons.public),
               onPressed: choose,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -796,7 +792,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
                   ConstrainedBox(
                     // The heading's line has a little more room than the
                     // chip row.
-                    constraints: BoxConstraints(maxWidth: mornye ? 136 : 112),
+                    constraints: const BoxConstraints(maxWidth: 136),
                     child: Text(
                       countryLabel,
                       maxLines: 1,
@@ -804,10 +800,7 @@ class _RadioViewState extends ConsumerState<RadioView> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  if (mornye)
-                    const Icon(CupertinoIcons.chevron_up_chevron_down, size: 14)
-                  else
-                    const AppIcon.adaptive(Icons.expand_more, size: 18),
+                  const Icon(CupertinoIcons.chevron_up_chevron_down, size: 14),
                 ],
               ),
             ),
@@ -961,30 +954,13 @@ class _RadioViewState extends ConsumerState<RadioView> {
                       ),
                     ),
                   )
-                : context.isMornye
-                ? SizedBox.square(
+                : SizedBox.square(
                     dimension: tokens.coverCompact,
                     child: Center(
                       child: AppIcon.adaptive(
                         entry.icon,
                         size: 24,
                         color: colors.primary,
-                      ),
-                    ),
-                  )
-                : ClipRRect(
-                    borderRadius: tokens.borderRadiusThumb,
-                    child: SizedBox.square(
-                      dimension: tokens.coverCompact,
-                      child: ColoredBox(
-                        color: colors.secondaryContainer,
-                        child: Center(
-                          child: AppIcon.adaptive(
-                            entry.icon,
-                            size: 22,
-                            color: colors.onSecondaryContainer,
-                          ),
-                        ),
                       ),
                     ),
                   ),

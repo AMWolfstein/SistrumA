@@ -136,9 +136,6 @@ class _AudioInfoCard extends StatelessWidget {
             ),
           ),
           aside(l10n.audioCompareActionHint),
-        ] else if (!audioCompareAvailable) ...[
-          const SizedBox(height: 8),
-          aside(l10n.audioCompareUnavailable),
         ],
       ],
     );
@@ -384,12 +381,6 @@ class _AudioInfoCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 context.l10n.audioCompareActionHint,
-                style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
-              ),
-            ] else if (!audioCompareAvailable) ...[
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.audioCompareUnavailable,
                 style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
               ),
             ],

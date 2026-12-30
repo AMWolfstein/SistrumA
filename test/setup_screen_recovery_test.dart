@@ -14,8 +14,8 @@ import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/screens/onboarding/onboarding_flow.dart';
 import 'package:mornye/screens/setup_screen.dart';
-import 'package:mornye/utils/android_tv.dart';
 
 import 'support/fake_extension_backend.dart';
 import 'support/pump_frames.dart';
@@ -260,35 +260,19 @@ void main() {
     expect(folderStep, findsOneWidget);
   }
 
-  testWidgets(
-    'TV setup uses writable app storage without permission or picker',
-    (tester) async {
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
-      final directory = Directory.systemTemp.createTempSync('mornye-tv-setup-');
-      addTearDown(() => directory.deleteSync(recursive: true));
-      const paths = MethodChannel('plugins.flutter.io/path_provider');
-      messenger.setMockMethodCallHandler(paths, (_) async => directory.path);
-      addTearDown(() => messenger.setMockMethodCallHandler(paths, null));
-      audioGranted = notificationsGranted = false;
-      tester.view.physicalSize = const Size(960, 540);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_setup());
-      await tester.pumpAndSettle();
-      expect(find.text('1/3'), findsOneWidget);
-      for (var step = 0; step < 2; step++) {
-        await tester.tap(find.text('Next'));
-        await tester.pumpAndSettle();
-      }
-      expect(find.text('3/3'), findsOneWidget);
-      expect(find.text('${directory.path}/Mornye'), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
-      expect(permissionRequests, 0);
-      expect(pickerCalls, 0);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('tablet setup uses the shared onboarding flow', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_setup());
+    await pumpFrames(tester, 40);
+    expect(find.byType(OnboardingFlow), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('1/3'), findsNothing);
+    expect(permissionRequests, 0);
+    expect(pickerCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Next asks for a folder until one is chosen', (tester) async {
     await openFolderStep(tester);

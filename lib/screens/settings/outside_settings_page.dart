@@ -8,7 +8,6 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/outside_look.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/platform_bridge.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/notification_permission.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
@@ -198,4 +197,4 @@ bool get hasVersionNotice => defaultTargetPlatform != TargetPlatform.iOS;
 /// Whether the widgets open their editor from here: an Android phone or
 /// tablet. An iPhone edits a widget where it stands.
 bool get hasHomeScreenWidgets =>
-    defaultTargetPlatform == TargetPlatform.android && !isAndroidTv;
+    defaultTargetPlatform == TargetPlatform.android;

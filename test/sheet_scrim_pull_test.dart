@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 
@@ -144,8 +143,6 @@ Future<void> _drag(WidgetTester tester, TestGesture gesture, double dy) async {
 }
 
 void main() {
-  tearDown(() => debugAndroidTvOverride = null);
-
   for (final still in [false, true]) {
     final name = still ? 'Material with reduced motion' : 'Material';
 
@@ -361,20 +358,20 @@ void main() {
     expect(await _bytes(tester), plain);
   });
 
-  testWidgets('TV keeps the whole scrim while its scrolling sheet is pulled', (
-    tester,
-  ) async {
-    debugAndroidTvOverride = true;
-    await _pumpPage(tester, show: _rows);
-    await _open(tester);
-    final rest = await _shade(tester);
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.text('Row 3')),
-    );
-    await _drag(tester, gesture, 150);
-    expect(await _shade(tester), moreOrLessEquals(rest, epsilon: 0.5));
-    await _drag(tester, gesture, -150);
-    await gesture.up();
-    await tester.pumpAndSettle();
-  });
+  testWidgets(
+    'Mornye keeps the whole scrim while its scrolling sheet is pulled',
+    (tester) async {
+      await _pumpPage(tester, mornye: true, show: _rows);
+      await _open(tester);
+      final rest = await _shade(tester);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Row 3')),
+      );
+      await _drag(tester, gesture, 150);
+      expect(await _shade(tester), moreOrLessEquals(rest, epsilon: 0.5));
+      await _drag(tester, gesture, -150);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    },
+  );
 }

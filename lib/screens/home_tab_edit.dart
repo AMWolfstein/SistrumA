@@ -10,7 +10,7 @@ const _homeFoldRest = Duration(milliseconds: 420);
 const _homeFoldSlop = 12.0;
 
 /// Arranges Home: the page folds into its own list, or where it cannot (the
-/// Mornye style and TV) another page has the list.
+/// Mornye style) another page has the list.
 void _editHome(BuildContext context) {
   final fold = _HomeFoldScope.maybeOf(context);
   if (fold == null) {

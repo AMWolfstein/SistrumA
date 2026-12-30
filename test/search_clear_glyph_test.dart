@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/app_icon_button.dart';
 import 'package:mornye/widgets/app_search_field.dart';
 
@@ -129,8 +128,6 @@ Future<(List<int>, int)> _typeAndWatch(
 }
 
 void main() {
-  tearDown(() => debugAndroidTvOverride = null);
-
   for (final mornye in [false, true]) {
     testWidgets(
       '${mornye ? 'Mornye' : 'Material'} keeps Clear while typing and selecting',
@@ -226,13 +223,11 @@ void main() {
     expect((await _frame(tester)).ink(box), first);
   });
 
-  for (final (name, mornye, tv, still) in [
-    ('Mornye', true, false, false),
-    ('TV', false, true, false),
-    ('reduced motion', false, false, true),
+  for (final (name, mornye, still) in [
+    ('Mornye', true, false),
+    ('reduced motion', false, true),
   ]) {
     testWidgets('$name shows the clear button at once', (tester) async {
-      debugAndroidTvOverride = tv;
       final controller = await _host(
         tester,
         mornye: mornye,

@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/reorder_lift.dart';
 import 'package:mornye/widgets/scaled_drag_proxy.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -330,10 +329,11 @@ void main() {
   Future<void> expectUnchanged(
     WidgetTester tester, {
     bool mornye = false,
+    bool reducedMotion = false,
   }) async {
     _realShadows();
     final played = _haptics(tester);
-    await _host(tester, mornye: mornye);
+    await _host(tester, mornye: mornye, reducedMotion: reducedMotion);
     final rest = tester.getRect(find.byKey(_row(2)));
     final before = await _frame(tester);
     final gesture = await tester.startGesture(rest.center);
@@ -354,9 +354,9 @@ void main() {
     await expectUnchanged(tester, mornye: true);
   });
 
-  testWidgets('TV drags the row as it is, without a tick', (tester) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-    await expectUnchanged(tester);
+  testWidgets('Mornye keeps the row as it is with reduced motion', (
+    tester,
+  ) async {
+    await expectUnchanged(tester, mornye: true, reducedMotion: true);
   });
 }

@@ -222,7 +222,7 @@ class _LoadingOrErrorScaffold extends StatelessWidget {
         if (tinted) {
           return CollectionTint(source: hasCover ? cover : null, child: page);
         }
-        if (context.isMornye && !isDesktopPlatform) {
+        if (!isDesktopPlatform) {
           return MornyeArtistSurface(
             imageSource: cover,
             neutralActions: true,
@@ -472,7 +472,6 @@ class _ArtistLoadingScaffold extends StatelessWidget {
         url != null &&
         url.isNotEmpty &&
         Uri.tryParse(url)?.hasAuthority == true;
-    if (!materialRefreshedLayout(context)) return _buildPage(context, hasImage);
     return CollectionTint(
       source: hasImage ? url : null,
       child: Builder(

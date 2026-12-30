@@ -14,7 +14,6 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/cover_art_utils.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/image_cache_utils.dart';
@@ -444,7 +443,7 @@ class _OpeningCoversState extends State<OpeningCovers> {
     _started = true;
     _afterLayout();
     final Object? route = ModalRoute.of(context);
-    if (route is! SteadyStartRoute || context.isMornye || isAndroidTv) return;
+    if (route is! SteadyStartRoute || context.isMornye) return;
     route.holdStart(
       _decoded.future.timeout(detailCoverHeadStart(context), onTimeout: () {}),
     );
@@ -1059,8 +1058,7 @@ Future<void> precacheMetadataCover(
 
 /// Two frames for a cached cover. A slower decode can finish while the
 /// Material page opens. Keep the existing allowance for other layouts.
-Duration detailCoverHeadStart(BuildContext context) =>
-    context.isMornye || isAndroidTv
+Duration detailCoverHeadStart(BuildContext context) => context.isMornye
     ? const Duration(milliseconds: 80)
     : SteadyStartTicks.frameFor(context) * 2;
 
@@ -1135,7 +1133,7 @@ class RestedTouch {
 /// Lets the page behind [child] start early, once the finger has rested on it
 /// briefly. A fling, a cancelled touch or a recycled cell should never queue
 /// more artwork. A quick tap still opens through the page's ordinary path, as
-/// everything does in Mornye and on a television.
+/// everything does in Mornye.
 class RestedPress extends StatefulWidget {
   const RestedPress({
     super.key,
@@ -1170,7 +1168,7 @@ class _RestedPressState extends State<RestedPress> {
     }
     _touch?._end();
     _touch = null;
-    if (context.isMornye || isAndroidTv) return;
+    if (context.isMornye) return;
     _timer = Timer(const Duration(milliseconds: 36), () {
       if (context.isMornye || !TickerMode.valuesOf(context).enabled) return;
       widget.onRest(context, _touch = RestedTouch());

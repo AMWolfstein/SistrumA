@@ -7,7 +7,6 @@ import 'package:mornye/routes/mornye_zoom_route.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/player_underlay.dart' show PageRecede;
 import 'package:mornye/widgets/repainting_scale_transition.dart';
 import 'package:mornye/widgets/repainting_slide_transition.dart';
@@ -31,7 +30,7 @@ class SteadyPageRoute<T> extends MaterialPageRoute<T> with SteadyStartRoute<T> {
   });
 
   @override
-  bool get smoothFrameGaps => !isAndroidTv && !navigator!.context.isMornye;
+  bool get smoothFrameGaps => !navigator!.context.isMornye;
 
   // Heroes follow the route's actual clock even when the page builder
   // shows the final frame. Read the preference again for an ordinary pop.
@@ -156,8 +155,7 @@ class MaterialTabTransition extends StatelessWidget {
           builder: (context, constraints) {
             final travel = constraints.maxWidth * (1 - enterScale);
             // The same way in, over at most [_enterReach].
-            final reach =
-                travel.isFinite && travel > _enterReach && !isAndroidTv
+            final reach = travel.isFinite && travel > _enterReach
                 ? _enterReach / travel
                 : 1.0;
             return PictureScaleTransition(
@@ -335,19 +333,6 @@ class MornyeDesktopPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// The opacity of the arriving phone page: it follows the page's own way in,
-/// so the page is faint while it moves fastest and solid before it lands.
-class _ArrivingFade extends Curve {
-  const _ArrivingFade();
-
-  @override
-  double transformInternal(double t) {
-    final way = Easing.standard.transform(t);
-    final opacity = way / MaterialPhonePageTransitionsBuilder._solidAt;
-    return opacity < 1 ? opacity : 1;
-  }
-}
-
 /// The Material phone push. The page it covers moves aside and fades to the
 /// page colour within the first sixth of the push; the new page comes from a
 /// third of the width away and fades in just behind it, so no two pages are
@@ -373,19 +358,10 @@ class MaterialPhonePageTransitionsBuilder extends PageTransitionsBuilder {
   static const double _cardInset = 32;
   static const double _cardRadius = 28;
 
-  static const double _scrim = 0.32;
-
   static final Animatable<double> _move = CurveTween(curve: Easing.standard);
 
-  /// How much of its way in the arriving page has made when it is solid.
-  static const double _solidAt = 0.75;
-
-  static final Animatable<double> _solid = CurveTween(
-    curve: const _ArrivingFade(),
-  );
-
   /// Where in a push the covered page has faded to the page colour, and
-  /// where the arriving page starts and ends fading in. TV keeps [_solid].
+  /// where the arriving page starts and ends fading in.
   static const double _hiddenAt = 0.16;
   static const double _arriveFrom = 0.08;
   static const double _arrivedAt = 0.34;
@@ -491,9 +467,9 @@ class _PhonePageTransitionState extends State<_PhonePageTransition> {
   final _shade = ValueNotifier<double>(0);
   final ProxyAnimation _landing = ProxyAnimation();
   late final Listenable _cardTicks = Listenable.merge([_leave, _landing]);
-  late final Animation<double> _opacity = isAndroidTv
-      ? MaterialPhonePageTransitionsBuilder._solid.animate(_enter)
-      : MaterialPhonePageTransitionsBuilder._arrive.animate(_enter);
+  late final Animation<double> _opacity = MaterialPhonePageTransitionsBuilder
+      ._arrive
+      .animate(_enter);
   late final Widget _surface = Builder(builder: _buildSurface);
 
   late AnimationStatus _pageStatus = widget.animation.status;
@@ -588,8 +564,8 @@ class _PhonePageTransitionState extends State<_PhonePageTransition> {
         ? ReverseAnimation(page)
         : kAlwaysDismissedAnimation;
     // A pushed page lands as the card a popped page leaves as, so the two
-    // read as one movement both ways; TV lands as a plain page.
-    _landing.parent = _leaving || isAndroidTv
+    // read as one movement both ways.
+    _landing.parent = _leaving
         ? kAlwaysDismissedAnimation
         : ReverseAnimation(
             MaterialPhonePageTransitionsBuilder._move.animate(page),
@@ -609,9 +585,7 @@ class _PhonePageTransitionState extends State<_PhonePageTransition> {
   // Hero coordinates without updating visibility or tickers again.
   void _updateShade() {
     final progress = widget.secondaryAnimation.value;
-    _shade.value = isAndroidTv
-        ? _covered.value
-        : _uncovering
+    _shade.value = _uncovering
         ? MaterialPhonePageTransitionsBuilder._reveal.transform(1 - progress)
         : MaterialPhonePageTransitionsBuilder._hide.transform(progress);
   }
@@ -623,16 +597,11 @@ class _PhonePageTransitionState extends State<_PhonePageTransition> {
   Widget _buildSurface(BuildContext context) {
     // On a small motion budget, keep the page full size. Scaling live text
     // can rasterize every glyph at a different size on each frame.
-    final slideOnly =
-        !isAndroidTv &&
-        MaterialMotionScope.of(context) == MaterialMotionTier.low;
+    final slideOnly = MaterialMotionScope.of(context) == MaterialMotionTier.low;
     final width = MediaQuery.sizeOf(context).width;
     final direction = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
     double shift(double fraction, double limit) =>
-        direction *
-        (width > 0 && !isAndroidTv
-            ? math.min(fraction, limit / width)
-            : fraction);
+        direction * (width > 0 ? math.min(fraction, limit / width) : fraction);
     final enter = shift(
       MaterialPhonePageTransitionsBuilder._enterShift,
       MaterialPhonePageTransitionsBuilder._enterReach,
@@ -820,7 +789,7 @@ class _LeavingCard extends AnimatedWidget {
     // A wide card draws in by no more than a large phone's does.
     final width = MediaQuery.sizeOf(context).width;
     var shrink = 1 - MaterialPhonePageTransitionsBuilder._cardScale;
-    if (width > 0 && !isAndroidTv) {
+    if (width > 0) {
       shrink = math.min(
         shrink,
         MaterialPhonePageTransitionsBuilder._cardInset * 2 / width,
@@ -843,7 +812,7 @@ class _LeavingCard extends AnimatedWidget {
         // Always in the tree, so the page keeps its state when it leaves.
         child: DecoratedBox(
           position: DecorationPosition.foreground,
-          decoration: drawnIn > 0 && !isAndroidTv
+          decoration: drawnIn > 0
               ? BoxDecoration(
                   borderRadius: radius,
                   border: Border.all(
@@ -862,7 +831,7 @@ class _LeavingCard extends AnimatedWidget {
   }
 }
 
-/// The moving page fades to the app surface, or dims under a scrim on TV.
+/// The moving page fades to the app surface.
 class _CoveredPage extends AnimatedWidget {
   const _CoveredPage({required this.shade, required this.child})
     : super(listenable: shade);
@@ -874,11 +843,7 @@ class _CoveredPage extends AnimatedWidget {
   Widget build(BuildContext context) {
     final amount = shade.value;
     final page = Theme.of(context).scaffoldBackgroundColor;
-    final tint = isAndroidTv
-        ? Colors.black.withValues(
-            alpha: MaterialPhonePageTransitionsBuilder._scrim * amount,
-          )
-        : page.withValues(alpha: page.a * amount);
+    final tint = page.withValues(alpha: page.a * amount);
     final visible = tint.a < 1;
     return DecoratedBox(
       position: DecorationPosition.foreground,

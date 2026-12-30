@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/seasonal_decoration.dart';
 import 'package:mornye/widgets/decorative_phase.dart';
@@ -25,7 +24,6 @@ class HolidaySnow extends ConsumerWidget {
         ref.watch(holidayDecorationProvider) &&
         !context.isMornye &&
         !isDesktopPlatform &&
-        !isAndroidTv &&
         !MediaQuery.disableAnimationsOf(context);
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;

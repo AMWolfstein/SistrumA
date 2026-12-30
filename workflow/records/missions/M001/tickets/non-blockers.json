@@ -1,1 +1,17 @@
-{}
+{
+  "F-9c5a207af177c3fa": {
+    "accepted_risk": false,
+    "at": "2026-12-30T17:40:47.659983+00:00",
+    "classification": "NON_BLOCKING",
+    "description": "T003-CODE-06 Material branches remain in views only Mornye reaches.",
+    "evidence": "materialRefreshedLayout returns the Material sheet at line 63, so the non-Mornye return at line 92 cannot run. The same pattern remains in UpdateDialog, _HomeRecommendedPage, RepositoriesScreen and _ThemePreviewCard. No runtime effect.",
+    "fix": "Remove these branches in theme tickets M1 to M5.",
+    "id": "F-9c5a207af177c3fa",
+    "path": "lib/widgets/playlist_picker_sheet.dart",
+    "status": "OPEN",
+    "tasks": [
+      "M001-T003"
+    ],
+    "was_non_blocking": true
+  }
+}

@@ -54,7 +54,7 @@ Future<void> confirmHomeReset(BuildContext context, WidgetRef ref) async {
 
 /// Where the person arranges Home: which sections show and in what order.
 /// Every change applies at once. The Material Home folds into the same list
-/// by itself; Settings, the Mornye style and TV open this page.
+/// by itself; Settings and the Mornye style open this page.
 class HomeLayoutPage extends ConsumerWidget {
   const HomeLayoutPage({super.key});
 
@@ -336,8 +336,6 @@ class _SectionRow extends ConsumerWidget {
                     color:
                         shown &&
                             (isDesktopPlatform ||
-                                MediaQuery.navigationModeOf(context) ==
-                                    NavigationMode.directional ||
                                 MediaQuery.sizeOf(context).shortestSide >= 600)
                         ? colorScheme.primary
                         : colorScheme.onSurfaceVariant,

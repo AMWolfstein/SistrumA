@@ -141,7 +141,7 @@ class LeavingRows<K> {
 /// that it is on screen; [leaving], it fades out while its room closes and
 /// then calls [onGone].
 ///
-/// Only the Material style, at every size but TV, and not under reduced
+/// Only the Material style, and not under reduced
 /// motion; the list then lays out no leaving rows. Nothing ticks at rest.
 class LeavingRow<K> extends StatefulWidget {
   const LeavingRow({

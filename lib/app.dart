@@ -33,7 +33,6 @@ import 'package:mornye/theme/page_transitions.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/android_keyboard_lifecycle.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
@@ -56,7 +55,6 @@ import 'package:mornye/widgets/mornye_glass_preparation.dart';
 import 'package:mornye/widgets/opening/app_opening.dart';
 import 'package:mornye/widgets/playback_feedback.dart';
 import 'package:mornye/widgets/theme_reveal.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 
 String initialLocationForAppState({
   required bool isFirstLaunch,
@@ -132,7 +130,7 @@ class _VerticalScrollbarBehavior extends MaterialScrollBehavior {
     Widget child,
     ScrollableDetails details,
   ) {
-    if (child is SnowBackdrop || isDesktopPlatform || isAndroidTv) return child;
+    if (child is SnowBackdrop || isDesktopPlatform) return child;
     if (axisDirectionToAxis(details.direction) == Axis.horizontal ||
         Scrollable.maybeOf(context, axis: Axis.vertical) != null) {
       return child;
@@ -300,15 +298,6 @@ Widget buildAppContent(
       ),
     );
   }
-  if (isAndroidTv) {
-    appContent = ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: SafeArea(
-        minimum: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-        child: TvNavigation(child: appContent),
-      ),
-    );
-  }
   return _AppMaterialMotion(child: _AppMediaQuery(child: appContent));
 }
 
@@ -333,7 +322,7 @@ class _AppMaterialMotion extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tier = isAndroidTv || context.isMornye
+    final tier = context.isMornye
         ? MaterialMotionTier.flagship
         : ref.watch(_motionCeiling);
     return MaterialMotionScope(tier: tier, child: child);
@@ -363,9 +352,6 @@ class _AppMediaQuery extends ConsumerWidget {
         // transitions and controls that read disableAnimations agree.
         disableAnimations:
             mediaQuery.disableAnimations || mediaQuery.reduceMotion,
-        navigationMode: isAndroidTv
-            ? NavigationMode.directional
-            : mediaQuery.navigationMode,
       ),
       child: AppOpening(
         child: AndroidKeyboardLifecycle(
@@ -454,8 +440,7 @@ class MornyeApp extends ConsumerWidget {
     );
     final locale = localeFromSetting(localeString);
     // An animated Theme rebuilds every colour consumer on every tick.
-    final instantMaterial =
-        !isAndroidTv && ref.watch(_motionCeiling) == MaterialMotionTier.low;
+    final instantMaterial = ref.watch(_motionCeiling) == MaterialMotionTier.low;
 
     return DynamicColorWrapper(
       builder: (lightTheme, darkTheme, themeMode) {

@@ -8,8 +8,8 @@ import 'package:mornye/widgets/settings_group.dart'
 /// Eases a row's content aside when its selection check comes or goes, so
 /// the rows make room for the check instead of jumping by its [width].
 ///
-/// Only the Material style moves it, at every size but TV, and not under
-/// reduced motion; elsewhere [child] is built as it is. Paint only: the row
+/// Only the Material style moves it, and not under reduced motion;
+/// elsewhere [child] is built as it is. Paint only: the row
 /// takes its new layout at once and is drawn from where it stood, the check
 /// sliding in from the start edge. Nothing ticks at rest.
 ///

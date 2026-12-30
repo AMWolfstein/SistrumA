@@ -12,12 +12,9 @@ import 'package:mornye/screens/equalizer_screen.dart';
 import 'package:mornye/services/playback_equalizer.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_menu_button.dart';
 import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/expressive_icon_button.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/widgets/mornye_level_slider.dart';
 import 'package:mornye/widgets/settings_form.dart';
@@ -426,10 +423,10 @@ void main() {
     expect(restored.read(equalizerProvider).presets.length, 3);
   });
 
-  testWidgets('preset actions end the row on a television', (tester) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-    tester.view.physicalSize = const Size(1200, 3000);
+  testWidgets('preset actions stay in the refreshed phone menu', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer();
@@ -446,28 +443,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-
-    final save = tester.getRect(
-      find.ancestor(
-        of: find.text('Save preset'),
-        matching: find.byType(ExpressiveButton),
-      ),
-    );
-    final more = tester.getRect(
-      find.byWidgetPredicate(
-        (widget) => widget is AppMenuButton && widget.tooltip == 'Presets',
-      ),
-    );
-    final reset = tester.getRect(
-      find.byWidgetPredicate(
-        (widget) => widget is ExpressiveIconButton && widget.tooltip == 'Reset',
-      ),
-    );
-    // Save starts the row and the menu ends it, the same distance from
-    // their edges of the page.
-    expect(1200 - more.right, closeTo(save.left, 0.5));
-    expect(reset.right, closeTo(more.left, 0.5));
-    expect(save.width, lessThan(300));
+    final menu = find.byWidgetPredicate((widget) => widget is AppMenuButton);
+    expect(menu, findsOneWidget);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(find.text('Save preset'), findsOneWidget);
+    expect(find.text('Manage presets'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the desktop form picks a preset from a pop-up', (tester) async {

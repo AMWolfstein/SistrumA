@@ -19,7 +19,6 @@ import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
 import 'support/fixed_settings.dart';
@@ -269,11 +268,9 @@ void main() {
     expect(find.text('Artist information not available'), findsOneWidget);
   });
 
-  testWidgets('a remote reaches the buttons before it turns the slide', (
+  testWidgets('a focused button takes arrows before the slide turns', (
     tester,
   ) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
     final playback = await _pump(
       tester,
       const ListeningRewindScreen(period: ListeningRewindPeriod.weeks),

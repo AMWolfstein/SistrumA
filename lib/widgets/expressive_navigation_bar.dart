@@ -176,7 +176,7 @@ class _RenderClearedHitTest extends RenderProxyBox {
 }
 
 /// Where the shell's floating chrome sits across the window, so a message
-/// can line up with it. Above every shell but the TV's, in both styles.
+/// can line up with it. Above every shell, in both styles.
 class FloatingChromeFrame extends InheritedWidget {
   const FloatingChromeFrame({
     super.key,

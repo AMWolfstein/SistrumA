@@ -15,7 +15,6 @@ import 'package:mornye/widgets/desktop/desktop_push_button.dart';
 import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetButtons;
 import 'package:mornye/widgets/expressive_pressable.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 import 'package:mornye/widgets/settings_group.dart'
     show connectedRowRadius, materialRefreshedLayout, settingsGroupColor;
 import 'package:mornye/utils/adaptive_layout.dart'
@@ -203,9 +202,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
                     children: [
                       HeaderCircleButton(
                         buttonSize: 48,
-                        icon: context.isMornye
-                            ? CupertinoIcons.xmark
-                            : Icons.close,
+                        icon: CupertinoIcons.xmark,
                         tooltip: MaterialLocalizations.of(
                           context,
                         ).closeButtonTooltip,
@@ -233,7 +230,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
                       child: Text.rich(
                         text,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          fontSize: context.isMornye ? 18 : 16,
+                          fontSize: 18,
                           height: 1.45,
                           color: theme.colorScheme.onSurface,
                         ),
@@ -398,7 +395,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
             ? Rect.fromLTRB(0, lastTop, side(fadeStart), height)
             : Rect.fromLTRB(fadeStart, lastTop, width, height);
         void open() => _showFullDescription(context, text);
-        return TvTapTarget(
+        return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: open,
           child: SizedBox(
@@ -585,7 +582,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
     if (materialRefreshedLayout(context)) {
       return _boxPreview(context, text, more);
     }
-    final desktop = context.isMornye && isDesktopPlatform;
+    final desktop = isDesktopPlatform;
     final previewStyle = desktop
         ? theme.textTheme.bodyMedium?.copyWith(
             fontSize: 13,
@@ -593,7 +590,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
             color: theme.colorScheme.onSurfaceVariant,
           )
         : theme.textTheme.bodyLarge?.copyWith(
-            fontSize: context.isMornye ? 17 : 16,
+            fontSize: 17,
             height: 1.4,
             color: theme.colorScheme.onSurfaceVariant,
           );
@@ -640,7 +637,7 @@ class _AlbumDescriptionState extends State<AlbumDescription> {
                       if (hasMore) ...[
                         const SizedBox(width: 8),
                         Text(
-                          context.isMornye ? more.toUpperCase() : more,
+                          more.toUpperCase(),
                           style: theme.textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: theme.colorScheme.onSurface,

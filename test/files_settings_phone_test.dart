@@ -10,7 +10,6 @@ import 'package:mornye/screens/settings/files_settings_page.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/settings_previews.dart';
@@ -390,11 +389,11 @@ void main() {
     expect(find.text(l10n.filesNamesTitle), findsNothing);
   });
 
-  testWidgets('a TV keeps the whole page in one list', (tester) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
+  testWidgets('a Material phone keeps the refreshed Files page', (
+    tester,
+  ) async {
     await _pump(tester, const FilesSettingsPage(), size: const Size(960, 540));
     expect(find.byType(SettingsPreviewRow), findsNothing);
-    expect(find.text(l10n.downloadFilenameFormat), findsOneWidget);
+    expect(find.text(l10n.filesNamesTitle), findsOneWidget);
   });
 }

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/routes/card_page_route.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/page_transitions.dart';
-import 'package:mornye/utils/android_tv.dart';
 
 /// A Material phone page that grows out of the card it was opened from.
 ///
@@ -131,7 +130,7 @@ class MaterialCardPageRoute<T> extends CardPageRoute<T> {
     final time = (1 - t).clamp(0.0, 1.0);
     final drawnIn = Easing.standard.transform(time);
     var shrink = 1 - _cardScale;
-    if (size.width > 0 && !isAndroidTv) {
+    if (size.width > 0) {
       shrink = math.min(shrink, _cardInset * 2 / size.width);
     }
     final scale = 1 - shrink * drawnIn;

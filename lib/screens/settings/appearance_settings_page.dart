@@ -20,7 +20,6 @@ import 'package:mornye/widgets/app_slider.dart';
 import 'package:mornye/widgets/expressive_pressable.dart' show PhonePressGive;
 import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/services/desktop_holiday_icon.dart';
 import 'package:mornye/services/frame_boost.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -39,7 +38,6 @@ import 'package:mornye/widgets/app_sliver_header.dart';
 import 'package:mornye/widgets/beta_badge.dart';
 import 'package:mornye/widgets/custom_font_setting.dart';
 import 'package:mornye/widgets/desktop/desktop_window_controls.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 
 part 'appearance_settings_page_widgets.dart';
 
@@ -94,8 +92,7 @@ SettingsSwitchItem _softLightBackground(
 class AppearanceSettingsPage extends ConsumerWidget {
   const AppearanceSettingsPage({super.key, this.section});
 
-  /// The part Material shows; null shows the theme. Mornye and a TV keep one
-  /// page.
+  /// The part Material shows; null shows the theme. Mornye keeps one page.
   final AppearanceSettingsSection? section;
 
   @override
@@ -364,7 +361,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                       .setHistoryViewMode(mode),
                 ),
                 // Only Mornye on a computer has the striped Songs table.
-                if (isDesktopPlatform && context.isMornye)
+                if (isDesktopPlatform)
                   SettingsSwitchItem(
                     key: const ValueKey('desktop-songs-table'),
                     icon: Icons.table_rows_outlined,
@@ -626,8 +623,7 @@ class _AppearancePhonePageState extends ConsumerState<_AppearancePhonePage> {
             // In its season, where it snows: Material on a phone or tablet.
             if (ref.watch(holidaySeasonProvider) &&
                 !context.isMornye &&
-                !isDesktopPlatform &&
-                !isAndroidTv)
+                !isDesktopPlatform)
               SettingsSwitchItem(
                 key: const ValueKey('seasonal-decoration'),
                 icon: Icons.ac_unit,
@@ -706,7 +702,7 @@ class _AppearancePhonePageState extends ConsumerState<_AppearancePhonePage> {
           ],
         ),
       ),
-      if (!context.isMornye && !isAndroidTv) ...[
+      if (!context.isMornye) ...[
         _header(l10n.mornyeSearch),
         _box(
           SettingsRevealGroup(

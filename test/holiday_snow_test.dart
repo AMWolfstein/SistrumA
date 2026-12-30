@@ -7,7 +7,6 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/seasonal_decoration.dart';
 import 'package:mornye/widgets/decorative_phase.dart';
@@ -282,8 +281,9 @@ void main() {
     expect(_falls(tester), isFalse);
   });
 
-  testWidgets('it does not snow with reduced motion, on Mornye, a computer '
-      'or a television', (tester) async {
+  testWidgets('it does not snow with reduced motion, on Mornye or a computer', (
+    tester,
+  ) async {
     await tester.pumpWidget(_holiday(reducedMotion: true));
     expect(_falls(tester), isFalse);
 
@@ -297,11 +297,6 @@ void main() {
     await tester.pumpWidget(_holiday());
     expect(_falls(tester), isFalse);
     debugDesktopPlatformOverride = null;
-
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-    await tester.pumpWidget(_holiday());
-    expect(_falls(tester), isFalse);
   });
 
   testWidgets('out of season nothing is drawn and no frame is asked for', (

@@ -6,7 +6,6 @@ import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart' show AdaptiveUiScaler;
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/animation_utils.dart'
     show AnimatedSelectionCheckbox;
 import 'package:mornye/widgets/motion/selection_shift.dart';
@@ -257,17 +256,14 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  for (final (label, mornye, tv, reduced) in [
-    ('Mornye', true, false, false),
-    ('TV', false, true, false),
-    ('reduced motion', false, false, true),
+  for (final (label, mornye, reduced) in [
+    ('Mornye', true, false),
+    ('reduced motion', false, true),
   ]) {
     testWidgets('a $label row moves at once', (tester) async {
-      debugAndroidTvOverride = tv;
-      addTearDown(() => debugAndroidTvOverride = null);
       final selecting = await _pumpRows(
         tester,
-        size: tv ? const Size(960, 540) : const Size(400, 800),
+        size: const Size(400, 800),
         mornye: mornye,
         reducedMotion: reduced,
       );

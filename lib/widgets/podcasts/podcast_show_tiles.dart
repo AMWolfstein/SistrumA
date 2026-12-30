@@ -4,7 +4,6 @@ import 'package:mornye/controllers/clickable_metadata.dart';
 import 'package:mornye/providers/podcast_episode_sort_provider.dart';
 import 'package:mornye/providers/podcast_provider.dart';
 import 'package:mornye/screens/podcasts/podcast_show_screen.dart';
-import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/animation_utils.dart';
@@ -119,8 +118,6 @@ class PodcastShowRow extends StatelessWidget {
 double podcastCoverRadius(BuildContext context) =>
     materialRefreshedLayout(context)
     ? materialTileCoverRadius
-    : !context.isMornye
-    ? context.tokens.radiusCover
     : isDesktopPlatform
     ? 6
     : 10;
@@ -192,10 +189,8 @@ class PodcastShowTile extends StatelessWidget {
                             color: colorScheme.onSurface,
                             // Small regular type under a cover in Mornye, as
                             // on Home.
-                            fontSize: context.isMornye ? 13 : null,
-                            fontWeight: context.isMornye
-                                ? FontWeight.w400
-                                : null,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
                           ),
                   ),
                 ),

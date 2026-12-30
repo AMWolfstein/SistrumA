@@ -29,7 +29,7 @@ class AppSettingsPage extends ConsumerWidget {
       child: SettingsPageFrame(
         title: context.l10n.settingsApp,
         // Material groups the rows by purpose, the rare ones last; Mornye
-        // and a TV keep the long list.
+        // keeps the long list.
         slivers: materialRefreshedLayout(context)
             ? _materialSlivers(context, rows, settings)
             : [
@@ -40,7 +40,7 @@ class AppSettingsPage extends ConsumerWidget {
     );
   }
 
-  /// The page as Mornye and a TV show it.
+  /// The page as Mornye shows it.
   List<Widget> _allSlivers(
     BuildContext context,
     _AppRows rows,

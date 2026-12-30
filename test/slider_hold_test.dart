@@ -12,7 +12,6 @@ import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
 import 'package:mornye/widgets/app_slider.dart';
 import 'package:mornye/widgets/playback_seek_slider.dart';
@@ -131,8 +130,9 @@ Future<void> _host(
   Widget child, {
   bool mornye = false,
   bool reducedMotion = false,
+  Size size = const Size(1080, 2340),
 }) async {
-  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -189,8 +189,6 @@ Offset _trackAt(WidgetTester tester, Finder slider, double fraction) {
 }
 
 void main() {
-  tearDown(() => debugAndroidTvOverride = null);
-
   group('settings sliders', () {
     Finder slider() => find.byKey(const ValueKey('row-slider'));
     Finder value() => find.descendant(
@@ -432,19 +430,23 @@ void main() {
   });
 
   group('seek bar', () {
-    Future<void> seekHost(WidgetTester tester, {bool reducedMotion = false}) =>
-        _host(
-          tester,
-          Center(
-            child: PlaybackSeekSlider(
-              key: const ValueKey('seek'),
-              position: const Duration(seconds: 30),
-              duration: const Duration(seconds: 100),
-              onSeek: (_) async {},
-            ),
-          ),
-          reducedMotion: reducedMotion,
-        );
+    Future<void> seekHost(
+      WidgetTester tester, {
+      bool reducedMotion = false,
+      Size size = const Size(1080, 2340),
+    }) => _host(
+      tester,
+      Center(
+        child: PlaybackSeekSlider(
+          key: const ValueKey('seek'),
+          position: const Duration(seconds: 30),
+          duration: const Duration(seconds: 100),
+          onSeek: (_) async {},
+        ),
+      ),
+      reducedMotion: reducedMotion,
+      size: size,
+    );
 
     Finder seek() => find.byKey(const ValueKey('seek'));
 
@@ -516,17 +518,16 @@ void main() {
       expect(after, closeTo(4, 0.4));
     });
 
-    testWidgets('a television keeps the track still', (tester) async {
-      debugAndroidTvOverride = true;
-      await seekHost(tester);
+    testWidgets('a tablet scrubs the seek track like a phone', (tester) async {
+      await seekHost(tester, size: const Size(2400, 1800));
       final box = tester.getRect(seek());
       final gesture = await tester.startGesture(_trackAt(tester, seek(), 0.3));
       await _moveBy(tester, gesture, Offset(box.width * 0.2, 0));
       await _moveBy(tester, gesture, Offset(-box.width * 0.2, 0));
       await _frames(tester, 20);
       final (track, handle) = await look(tester, 0.3);
-      expect(track, closeTo(4, 0.7));
-      expect(handle, closeTo(24, 0.7));
+      expect(track, closeTo(8, 0.7));
+      expect(handle, closeTo(32, 0.7));
       await gesture.up();
       await tester.pumpAndSettle();
     });

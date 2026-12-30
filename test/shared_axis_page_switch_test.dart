@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_theme.dart';
+import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/shared_axis_page_switch.dart';
 
 const _motion = AppMotionSpec(Duration(milliseconds: 300), Curves.easeOut);
@@ -25,13 +25,14 @@ void main() {
     bool visible = true,
     MaterialMotionTier tier = MaterialMotionTier.flagship,
     TextDirection direction = TextDirection.ltr,
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = view;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: theme ?? AppTheme.light(),
         builder: (_, child) => MaterialMotionScope(
           tier: tier,
           child: TickerMode(enabled: visible, child: child!),
@@ -499,10 +500,12 @@ void main() {
     expect(built, isNot(contains(1)));
   });
 
-  testWidgets('a TV scrolls to the page as before', (tester) async {
-    debugAndroidTvOverride = true;
-    addTearDown(() => debugAndroidTvOverride = null);
-    await pump(tester, view: const Size(960, 540));
+  testWidgets('Mornye scrolls to the page as before', (tester) async {
+    await pump(
+      tester,
+      view: const Size(960, 540),
+      theme: MornyeTheme.build(Brightness.light),
+    );
     go(2);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));

@@ -16,7 +16,6 @@ import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/cover_palette.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_content_card.dart';
 import 'package:mornye/widgets/album_detail_header.dart';
@@ -1008,74 +1007,51 @@ void main() {
       expect(find.byKey(avatar).hitTestable(), findsNothing);
     });
 
-    testWidgets(
-      'collapsing header picture-scales during intermediate scroll frames',
-      (tester) async {
-        // A TV keeps the collapsing header; refreshed Material hands its
-        // title over instead.
-        debugAndroidTvOverride = true;
-        addTearDown(() => debugAndroidTvOverride = null);
-        final controller = ScrollController();
-        addTearDown(controller.dispose);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.light(),
-            home: Scaffold(
-              body: CustomScrollView(
-                controller: controller,
-                slivers: const [
-                  AppSliverHeader.tabRoot(title: 'Library'),
-                  SliverToBoxAdapter(child: SizedBox(height: 1200)),
-                ],
-              ),
+    testWidgets('refreshed Material header hands its title to the bar', (
+      tester,
+    ) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: CustomScrollView(
+              controller: controller,
+              slivers: const [
+                AppSliverHeader.tabRoot(title: 'Library'),
+                SliverToBoxAdapter(child: SizedBox(height: 1200)),
+              ],
             ),
           ),
-        );
+        ),
+      );
 
-        // At rest (fully expanded), text renders natively without Transform.
-        expect(
-          find.ancestor(
-            of: find.text('Library'),
-            matching: find.byWidgetPredicate(
-              (w) => w is Transform && w.filterQuality == FilterQuality.low,
-            ),
+      // At rest the large line is the only title, painted as text.
+      expect(find.text('Library'), findsOneWidget);
+      expect(find.byType(MarkTitle), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.text('Library'),
+          matching: find.byWidgetPredicate(
+            (w) => w is Transform && w.filterQuality == FilterQuality.low,
           ),
-          findsNothing,
-        );
+        ),
+        findsNothing,
+      );
 
-        // Mid-collapse, title scales as a picture from the expanded font size.
-        controller.jumpTo(32);
-        await tester.pump();
-        expect(
-          find.ancestor(
-            of: find.text('Library'),
-            matching: find.byWidgetPredicate(
-              (w) => w is Transform && w.filterQuality == FilterQuality.low,
-            ),
-          ),
-          findsOneWidget,
-        );
-        // The Material phone's expanded title size.
-        expect(tester.widget<Text>(find.text('Library')).style?.fontSize, 34);
-
-        // Fully collapsed returns to crisp native collapsed font size.
-        controller.jumpTo(AppTokens.standard.headerExpandedHeight);
-        await tester.pump();
-        expect(
-          find.ancestor(
-            of: find.text('Library'),
-            matching: find.byWidgetPredicate(
-              (w) => w is Transform && w.filterQuality == FilterQuality.low,
-            ),
-          ),
-          findsNothing,
-        );
-        expect(
-          tester.widget<Text>(find.text('Library')).style?.fontSize,
-          AppTokens.standard.headerCollapsedTitleSize,
-        );
-      },
-    );
+      controller.jumpTo(AppTokens.standard.headerExpandedHeight);
+      await tester.pumpAndSettle();
+      final word = find.descendant(
+        of: find.byType(MarkTitle),
+        matching: find.text('Library'),
+      );
+      expect(word, findsOneWidget);
+      expect(
+        tester.widget<Text>(word).style?.fontSize,
+        AppTokens.standard.headerCollapsedTitleSize,
+      );
+    });
 
     test('is the only collapsing header implementation left', () {
       final offenders = _libSources()

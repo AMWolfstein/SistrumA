@@ -43,7 +43,7 @@ const double desktopDetailArtworkMaxSize = 300;
 const double collectionPictureMaxSize = 412;
 
 /// The largest side of the cover in a Material header that keeps it small: a
-/// phone on its side and a television.
+/// phone on its side.
 const double _smallHeaderCoverMaxSize = 240;
 
 /// A landscape header cover, such as a 16:9 video thumbnail, decoded this

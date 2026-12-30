@@ -151,8 +151,8 @@ class AppChoiceChip extends StatelessWidget {
         trailing: trailing,
         type: M3EChipType.filter,
         selected: selected,
-        // Outside TV an unselected chip takes the elevated chip's
-        // neutral fill in place of the outline.
+        // An unselected chip takes the elevated chip's neutral fill in place
+        // of the outline.
         elevated: refreshed && !selected,
         onPressed: onSelected == null ? null : () => onSelected!(!selected),
       );
@@ -671,8 +671,8 @@ class _RefreshedChipState extends State<_RefreshedChip>
 /// [child], as the bottom bar's pill does: one chosen fill moves from the
 /// old chip to the new one, stretching on its way, and each label crosses
 /// as it passes. Between chips on different lines of a wrap, and under
-/// reduced motion, the chips cross-fade in place as they do alone; Mornye
-/// and TV are unchanged.
+/// reduced motion, the chips cross-fade in place as they do alone; Mornye is
+/// unchanged.
 ///
 /// Put it directly around the `Wrap` or `Row` that holds the chips, inside
 /// any scroll view. Chips that toggle on their own (filters) need no group.

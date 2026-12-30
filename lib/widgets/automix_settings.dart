@@ -211,7 +211,7 @@ class _AutoMixSettingsState extends ConsumerState<AutoMixSettings> {
           onSelected: notifier.setAutoMixMatching,
         ),
         // The form picks the effect from a pop-up and Material from the
-        // shared choice sheet; Mornye phones and television keep theirs.
+        // shared choice sheet; Mornye phones keep theirs.
         if (MornyeSettingsForm.of(context) || materialRefreshedLayout(context))
           SettingsChoiceItem<AutoMixEffect>(
             icon: Icons.tune,

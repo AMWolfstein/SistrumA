@@ -1044,8 +1044,7 @@ class _TrackMetadataScreenState extends ConsumerState<TrackMetadataScreen>
     );
   }
 
-  /// The page with a small cover: the Mornye style, a television and a phone
-  /// on its side.
+  /// The page with a small cover: the Mornye style and a phone on its side.
   Widget _buildCompactPage(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     // Only the header's cover flies. Skip the walk through all the facts,

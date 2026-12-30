@@ -6,7 +6,6 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/library_mix_screen.dart';
 import 'package:mornye/screens/mornye_library_screen.dart';
 import 'package:mornye/theme/app_motion.dart';
-import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
@@ -51,7 +50,7 @@ class LibraryArtistScreen extends ConsumerWidget {
     );
     // Beside the Mornye desktop artist list, the albums view lists each
     // album with its songs; the switch and the link move to its More menu.
-    final albumSections = embedded && isDesktopPlatform && context.isMornye;
+    final albumSections = embedded && isDesktopPlatform;
     final l10n = context.l10n;
     return AnimatedSwitcher(
       duration: motion.duration,

@@ -25,20 +25,17 @@ bool _homeDesktop(BuildContext context) =>
     isDesktopPlatform && !context.isMornye;
 
 /// The Material Home on a phone: one row of pill shortcuts, compact Quick
-/// play tiles and one shelf card. TV, desktop and Mornye keep theirs.
+/// play tiles and one shelf card. Desktop and Mornye keep theirs.
 bool _homeMaterialPhone(BuildContext context) =>
     !context.isMornye &&
     !isDesktopPlatform &&
-    MediaQuery.navigationModeOf(context) != NavigationMode.directional &&
     MediaQuery.sizeOf(context).shortestSide < 600;
 
 /// The refreshed Material Home on a tablet or computer: the phone's
 /// headings, pills and quiet cards, laid out for the width.
-bool _homeMaterialWide(BuildContext context) =>
-    materialWideLayout(context) &&
-    MediaQuery.navigationModeOf(context) != NavigationMode.directional;
+bool _homeMaterialWide(BuildContext context) => materialWideLayout(context);
 
-/// The refreshed Material Home at any size. TV and Mornye keep theirs.
+/// The refreshed Material Home at any size. Mornye keeps its own.
 bool _homeRefreshed(BuildContext context) =>
     _homeMaterialPhone(context) || _homeMaterialWide(context);
 
@@ -1724,7 +1721,7 @@ class _HomeSection extends StatelessWidget {
                 ? heading
                 : Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TvTapTarget(
+                    child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: onShowAll,
                       child: MouseRegion(
@@ -1867,7 +1864,7 @@ class _HomeSection extends StatelessWidget {
 }
 
 /// The active track or the last dismissed session, with its saved progress,
-/// in Mornye and on TV. The Material Home has it on its stage.
+/// in Mornye. The Material Home has it on its stage.
 class _HomeContinueListeningCard extends ConsumerStatefulWidget {
   const _HomeContinueListeningCard();
 
@@ -3684,7 +3681,7 @@ class _HomeTopPicksSection extends ConsumerWidget {
 }
 
 enum _HomeShortcutsLayout {
-  /// Two columns of tall tiles, on TV.
+  /// Two columns of tall tiles, in the Mornye Home.
   grid,
 
   /// One sideways row of pills, pins after them, on a phone or tablet.

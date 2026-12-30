@@ -94,7 +94,7 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
     );
   }
 
-  /// Every part in one list, as in Mornye and on a TV.
+  /// Every part in one list, as in Mornye.
   List<Widget> _allSlivers() => [
     ...settingsSectionSlivers(
       title: context.l10n.sectionService,

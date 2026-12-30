@@ -626,22 +626,17 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
                 icon ?? Icons.folder,
                 glyphColor ?? colorScheme.onSurfaceVariant,
               )
-            : null) ??
-        Container(
-          decoration: BoxDecoration(
-            color: context.isMornye
-                ? iconBgColor ?? colorScheme.surfaceContainerHighest
-                : colorScheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: AppIcon(
-            icon ?? Icons.folder,
-            color: context.isMornye
-                ? Colors.white
-                : colorScheme.onSecondaryContainer,
-            size: 40,
-          ),
-        );
+            : Container(
+                decoration: BoxDecoration(
+                  color: iconBgColor ?? colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: AppIcon(
+                  icon ?? Icons.folder,
+                  color: Colors.white,
+                  size: 40,
+                ),
+              ));
 
     return DesktopContextMenuRegion(
       onContextMenu:
@@ -704,7 +699,6 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
     _PocketBuilder? pocket,
   }) {
     // A computer captions the tile as the album grid: two 13 pt lines.
-    final desktop = context.isMornye && isDesktopPlatform;
     final dark = colorScheme.brightness == Brightness.dark;
     if (materialRefreshedLayout(context)) {
       return _materialCollectionCell(
@@ -717,6 +711,7 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
         pocket: pocket,
       );
     }
+    final desktop = isDesktopPlatform;
     return Semantics(
       button: true,
       // Reads the count as the card shows it: tracks or artists.
@@ -725,7 +720,7 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
       excludeSemantics: true,
       onTap: onTap,
       onLongPress: onLongPress,
-      child: TvTapTarget(
+      child: GestureDetector(
         onTap: onTap,
         onLongPress: onLongPress,
         child: Column(
@@ -1214,7 +1209,7 @@ extension _QueueTabCollectionItemWidgets on _QueueTabState {
                 button: true,
                 checked: isSelected,
                 label: playlist.name,
-                child: TvTapTarget(
+                child: GestureDetector(
                   onTap: () => _togglePlaylistSelection(playlist.id),
                   behavior: HitTestBehavior.opaque,
                   child: ConstrainedBox(

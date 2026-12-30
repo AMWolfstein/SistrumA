@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart' show debugAndroidTvOverride;
 import 'package:mornye/widgets/cover_viewer.dart';
 
 const _cover = ValueKey('cover');
@@ -153,8 +152,6 @@ Future<void> _dragOn(
 }
 
 void main() {
-  tearDown(() => debugAndroidTvOverride = null);
-
   testWidgets('Material: the corners round with the drag and the tick plays '
       'where letting go closes', (tester) async {
     final played = _haptics(tester);
@@ -230,14 +227,10 @@ void main() {
     expect(played, hasLength(1));
   });
 
-  for (final (name, mornye, tv) in [
-    ('Mornye', true, false),
-    ('TV', false, true),
-  ]) {
+  for (final (name, mornye) in [('Mornye', true)]) {
     testWidgets('$name keeps square corners and ticks on the release', (
       tester,
     ) async {
-      debugAndroidTvOverride = tv;
       final played = _haptics(tester);
       await _openViewer(tester, mornye: mornye);
       final gesture = await _grab(tester);

@@ -16,8 +16,7 @@ class HomeArrangement {
 
   final bool mornye;
 
-  /// Home leads with the stage of Top Picks: the Material Home anywhere but
-  /// on TV.
+  /// Home leads with the stage of Top Picks on the Material Home.
   final bool stage;
 
   /// The built-in player is in use, and the Radio tab is on.

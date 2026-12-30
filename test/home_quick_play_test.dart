@@ -30,7 +30,6 @@ import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/weekly_releases.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/expressive_pressable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -908,19 +907,20 @@ void main() {
       );
     });
 
-    testWidgets('TV keeps its shelf, tiles and grid of shortcuts', (
-      tester,
-    ) async {
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
-      await _open(tester, _home, width: 1280, saved: false);
-      expect(tester.takeException(), isNull);
-      expect(find.byKey(_grid), findsNothing);
-      expect(find.byKey(const ValueKey('home-shortcut-pills')), findsNothing);
-      expect(find.text('Shortcuts'), findsOneWidget);
-      expect(tester.getSize(tileOf('Newest').first).width, 120);
-      expect(radiusOf(tester, 'Newest'), 20);
-    });
+    testWidgets(
+      'a Material tablet keeps its shelf, quick grid and shortcut pills',
+      (tester) async {
+        await _open(tester, _home, width: 1280, saved: false);
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(_grid), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('home-shortcut-pills')),
+          findsOneWidget,
+        );
+        expect(tester.getSize(tileOf('Newest').first).width, 148);
+        expect(radiusOf(tester, 'Newest'), 16);
+      },
+    );
 
     testWidgets('Mornye on a tablet keeps its own shelves', (tester) async {
       await _open(tester, _home, width: 1280, mornye: true, saved: false);

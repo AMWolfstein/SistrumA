@@ -23,8 +23,8 @@ enum CollectionForm {
 }
 
 /// The form of the collection page around [context], from the size of its
-/// pane. Null where the page keeps a small cover: a phone on its side, a
-/// television and the Mornye style.
+/// pane. Null where the page keeps a small cover: a phone on its side and
+/// the Mornye style.
 CollectionForm? collectionFormOf(BuildContext context) {
   if (!materialRefreshedLayout(context)) return null;
   final size = MediaQuery.sizeOf(context);

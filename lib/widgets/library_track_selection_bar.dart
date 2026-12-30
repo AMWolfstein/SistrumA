@@ -6,7 +6,6 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/library_database_models.dart';
 import 'package:mornye/models/unified_library_item.dart';
 import 'package:mornye/services/local_track_redownload_service.dart';
-import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
 import 'package:mornye/widgets/desktop/library_track_menu.dart';
@@ -339,7 +338,7 @@ class LibraryTrackSelectionBar extends StatelessWidget {
             child: Text(
               context.l10n.trackEditMetadata,
               // A computer's group caption is a small gray line.
-              style: context.isMornye && isDesktopPlatform
+              style: isDesktopPlatform
                   ? Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: 11,
                       color: colorScheme.onSurfaceVariant,

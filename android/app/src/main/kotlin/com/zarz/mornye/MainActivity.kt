@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.media.AudioManager
@@ -55,10 +54,9 @@ import java.util.concurrent.atomic.AtomicReference
 private val dataJobDispatcher by lazy { Dispatchers.IO.limitedParallelism(1) }
 
 internal fun backendMethodDispatcher(method: String): CoroutineDispatcher = when (method) {
-    // Start the two checks that gate the first frame without posting them
+    // Start the check that gates the first frame without posting it
     // behind the first layout.
     "ensureInstallMarker" -> Dispatchers.IO
-    "isAndroidTv" -> Dispatchers.Main.immediate
     "runNativeDataJob", "cancelNativeDataJob" -> dataJobDispatcher
     else -> Dispatchers.Main
 }
@@ -135,7 +133,6 @@ open class MainActivity: DiscordRpcActivity() {
     internal var surfaceListener: FlutterUiDisplayListener? = null
     internal val coreBackend: CoreBackend by lazy { createCoreBackend(applicationContext) }
     private val nativeBackendMethods = setOf(
-        "isAndroidTv",
         "getAndroidSdkVersion",
         "openPlayerWidgetSettings",
         "setScreenAwake",
@@ -281,7 +278,7 @@ open class MainActivity: DiscordRpcActivity() {
         }
 
         // The app marks its own focused control; Android would frame the
-        // whole app once a key of a keyboard or remote is pressed.
+        // whole app once a key of a keyboard is pressed.
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -460,12 +457,12 @@ open class MainActivity: DiscordRpcActivity() {
         AudioOpenBridge.consume(this, intent)
         // Phones start in portrait and tablets follow the device until
         // setAppOrientation in app_orientation.dart applies its own rule.
-        requestedOrientation = when {
-            isTelevisionDevice() -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            resources.configuration.smallestScreenWidthDp >= 600 ->
+        requestedOrientation =
+            if (resources.configuration.smallestScreenWidthDp >= 600) {
                 ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
         val runs = FlutterEngineCache.getInstance()
             .contains(AudioServicePlugin.getFlutterEngineId())
         // Ensure the shared audio_service engine exists before the activity
@@ -544,14 +541,12 @@ open class MainActivity: DiscordRpcActivity() {
      * in use. Flutter never asks, and several phone makers hold an app that
      * has not asked at 60 Hz, whatever the panel can do. Stock Android
      * still puts the person's own limits first (a 60 Hz display setting,
-     * battery saver). A television is left alone: a mode change there can
-     * blank the picture.
+     * battery saver).
      *
      * Runs again when the display changes: another screen of a foldable has
      * mode ids of its own, and an id it does not know counts as no request.
      */
     private fun requestHighestRefreshRate() {
-        if (isTelevisionDevice()) return
         try {
             val display = windowDisplay() ?: return
             val current = display.mode.toOption()
@@ -575,29 +570,22 @@ open class MainActivity: DiscordRpcActivity() {
     private fun Display.Mode.toOption() =
         DisplayModeOption(modeId, physicalWidth, physicalHeight, refreshRate)
 
-    private fun isTelevisionDevice(): Boolean =
-        resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION ||
-            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
-            packageManager.hasSystemFeature(PackageManager.FEATURE_TELEVISION)
-
     override fun onStart() {
         super.onStart()
-        if (!isTelevisionDevice()) {
-            flutterEngine?.let(displayRefresh::start)
-            flutterEngine?.let(frameBoost::start)
-            // Before the window shows, and again after a change made while the
-            // app was hidden, such as another resolution in the settings.
-            requestHighestRefreshRate()
-            getSystemService(DisplayManager::class.java)
-                ?.registerDisplayListener(displayModeListener, null)
-        }
+        flutterEngine?.let(displayRefresh::start)
+        flutterEngine?.let(frameBoost::start)
+        // Before the window shows, and again after a change made while the
+        // app was hidden, such as another resolution in the settings.
+        requestHighestRefreshRate()
+        getSystemService(DisplayManager::class.java)
+            ?.registerDisplayListener(displayModeListener, null)
     }
 
     override fun onStop() {
         getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayModeListener)
         displayRefresh.stop()
         frameBoost.stop()
-        keyboardDismissalPending = !isTelevisionDevice()
+        keyboardDismissalPending = true
         super.onStop()
         applyAppIconAfterLeaving()
     }
@@ -724,7 +712,6 @@ open class MainActivity: DiscordRpcActivity() {
                         return@launch
                     }
                     when (call.method) {
-                        "isAndroidTv" -> result.success(isTelevisionDevice())
                         "getAndroidSdkVersion" -> result.success(Build.VERSION.SDK_INT)
                         "openPlayerWidgetSettings" -> {
                             PlayerWidgetConfigurationActivity.openFromSettings(

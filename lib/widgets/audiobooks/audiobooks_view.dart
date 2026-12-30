@@ -48,7 +48,6 @@ import 'package:mornye/widgets/shelf_tile_ink.dart';
 import 'package:mornye/widgets/sliver_layout_info_builder.dart';
 import 'package:mornye/widgets/spoken/spoken_press.dart';
 import 'package:mornye/widgets/track_card.dart';
-import 'package:mornye/widgets/tv_navigation.dart';
 
 /// Audiobooks: the books found in the listener's audiobook folders.
 ///
@@ -458,7 +457,7 @@ class _AudiobooksViewState extends ConsumerState<AudiobooksView> {
         ),
       );
 
-  /// The page of a phone, a tablet or a TV.
+  /// The page of a phone or a tablet.
   List<Widget> _bookSlivers(
     BuildContext context, {
     required double inset,
@@ -901,7 +900,7 @@ class _BookTile extends ConsumerWidget {
                     child: tile,
                   ),
                 )
-              : TvTapTarget(
+              : GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: open,
                   child: tile,

@@ -20,7 +20,6 @@ import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/album_track_tile.dart' show AlbumTrackPlayButton;
 import 'package:mornye/widgets/app_choice_chip.dart';
@@ -762,7 +761,7 @@ class _LibrarySearchResultsState extends ConsumerState<LibrarySearchResults>
       child: DesktopContextMenuRegion(
         onContextMenu: (position) => _showHitMenu(hit, position),
         child: GestureDetector(
-          onSecondaryTapUp: isDesktopPlatform || isAndroidTv
+          onSecondaryTapUp: isDesktopPlatform
               ? null
               : (details) => _showHitMenu(hit, details.globalPosition),
           child: InkWell(

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/widgets/android_keyboard_lifecycle.dart';
 
 void _setLifecycle(AppLifecycleState state) {
@@ -30,7 +29,6 @@ void _setLifecycle(AppLifecycleState state) {
 void main() {
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
-    debugAndroidTvOverride = null;
   });
 
   for (final mornye in [false, true]) {
@@ -93,12 +91,9 @@ void main() {
     );
   }
 
-  for (final tv in [false, true]) {
-    testWidgets('does not close desktop or TV input, TV: $tv', (tester) async {
-      debugDefaultTargetPlatformOverride = tv
-          ? TargetPlatform.android
-          : TargetPlatform.windows;
-      debugAndroidTvOverride = tv;
+  for (final platform in [TargetPlatform.windows, TargetPlatform.macOS]) {
+    testWidgets('does not close desktop input, $platform', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
       _setLifecycle(AppLifecycleState.resumed);
       await tester.pumpWidget(
         const MaterialApp(

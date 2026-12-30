@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/theme/material_motion.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
 /// True on low-end hardware (low-RAM or an Android phone on the low motion
@@ -67,7 +66,6 @@ final mornyeGlassLevelProvider = Provider<MornyeGlassLevel>((ref) {
 
 bool get usesMornyePhoneGlassSettings =>
     !isDesktopPlatform &&
-    !isAndroidTv &&
     (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS);
 

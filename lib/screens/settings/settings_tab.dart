@@ -48,7 +48,6 @@ import 'package:mornye/services/shell_navigation_service.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/utils/seasonal_decoration.dart';
@@ -485,19 +484,16 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       searchEntries: () => searchCatalog.app,
       pageBuilder: () => const AppSettingsPage(),
     );
-    // A TV shows no notifications or widgets.
-    final outside = isAndroidTv
-        ? null
-        : _Destination(
-            id: _Page.outside,
-            icon: Icons.notifications_outlined,
-            iconColor: Colors.red,
-            title: l10n.outsideTitle,
-            subtitle: l10n.outsideSubtitle,
-            keywords: const ['notification', 'widget', 'alert'],
-            searchEntries: () => searchCatalog.outside,
-            pageBuilder: () => const OutsideSettingsPage(),
-          );
+    final outside = _Destination(
+      id: _Page.outside,
+      icon: Icons.notifications_outlined,
+      iconColor: Colors.red,
+      title: l10n.outsideTitle,
+      subtitle: l10n.outsideSubtitle,
+      keywords: const ['notification', 'widget', 'alert'],
+      searchEntries: () => searchCatalog.outside,
+      pageBuilder: () => const OutsideSettingsPage(),
+    );
     final lockPlayer = builtInPlayer && hasLockPlayer
         ? _Destination(
             id: _Page.lockPlayer,
@@ -579,7 +575,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
         sources,
         _Group([appearance, playback]),
       ],
-      _Group([app, ?outside, ?lockPlayer, ?keyboard, cache, backup]),
+      _Group([app, outside, ?lockPlayer, ?keyboard, cache, backup]),
       // Support sits with the pages about the app, after the settings.
       _Group([logs, donate, about]),
     ];
@@ -738,7 +734,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
 
   @override
   Widget build(BuildContext context) {
-    // Material opens on the places; Mornye and a TV keep the categories.
+    // Material opens on the places; Mornye keeps the categories.
     if (materialRefreshedLayout(context)) {
       return SettingsPlacesRoot(asPage: widget.asPage);
     }

@@ -45,7 +45,6 @@ import 'package:mornye/widgets/expressive_pressable.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/widgets/motion/step_swap.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/string_utils.dart';
 
 export 'package:mornye/services/audio_analysis_ffmpeg.dart';
@@ -715,13 +714,11 @@ class _AudioAnalysisCardState extends State<AudioAnalysisCard> {
         _AudioInfoCard(
           data: data,
           onRescan: () => _analyze(forceRefresh: true),
-          onCompare: audioCompareAvailable
-              ? () => pickAndShowAudioCompare(
-                  context,
-                  referencePath: widget.filePath,
-                  referenceSize: data.fileSize,
-                )
-              : null,
+          onCompare: () => pickAndShowAudioCompare(
+            context,
+            referencePath: widget.filePath,
+            referenceSize: data.fileSize,
+          ),
         ),
         if (_spectrogramImage != null) ...[
           SizedBox(height: info ? 16 : 12),

@@ -43,7 +43,6 @@ import 'package:mornye/screens/equalizer_screen.dart';
 import 'package:mornye/screens/settings/windows_dolby_setting_item.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/exclusive_output_labels.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
@@ -179,7 +178,7 @@ bool get playbackHasOutput =>
 class PlaybackSettingsPage extends ConsumerStatefulWidget {
   const PlaybackSettingsPage({super.key, this.section});
 
-  /// The part Material shows; null shows the sound. Mornye and a TV keep
+  /// The part Material shows; null shows the sound. Mornye keeps
   /// every part on one page.
   final PlaybackSettingsSection? section;
 
@@ -497,7 +496,7 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
     );
   }
 
-  /// Every part in one list, as in Mornye and on a TV.
+  /// Every part in one list, as in Mornye.
   List<Widget> _allSlivers() => [
     ...settingsSectionSlivers(
       title: context.l10n.sectionPlayer,
@@ -594,10 +593,8 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
           children: [
             _newEngineRow(),
             // Phones and tablets only; media3 does the skipping.
-            if (!isAndroidTv) _skipSilenceRow(),
-            // TV output is HDMI or a soundbar, outside the spatializer.
-            if (!isAndroidTv)
-              const _SpatialAudioItem(platform: SpatialAudioPlatform.android),
+            _skipSilenceRow(),
+            const _SpatialAudioItem(platform: SpatialAudioPlatform.android),
             _usbBitPerfectRow(),
             if (settings.usbBitPerfect) ...[
               _usbDirectRow(),

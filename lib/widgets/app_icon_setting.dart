@@ -17,7 +17,7 @@ import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/settings_reveal_group.dart';
 
 /// The Appearance group "App icon": the launcher icons and "Match the app
-/// color". Hidden where the icon cannot change: computers, TVs, Android 7.
+/// color". Hidden where the icon cannot change: computers, Android 7.
 class AppIconSetting extends ConsumerWidget {
   const AppIconSetting({super.key});
 

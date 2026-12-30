@@ -11,7 +11,6 @@ import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_action_button.dart';
 import 'package:mornye/widgets/app_checkbox.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_text_field.dart';
 import 'package:mornye/widgets/desktop/desktop_info_section.dart'
     show desktopInfoLabelGap, desktopInfoNoteStyle, desktopInfoValueStyle;
 import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
@@ -652,63 +651,36 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
                 if (index > 0) const Divider(height: 1),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                  child: context.isMornye
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _manualLabelFor(
-                                manualBatchMetadataFields[index],
-                                l10n,
-                              ),
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
-                            const SizedBox(height: 6),
-                            CupertinoTextField(
-                              controller:
-                                  _manualControllers[manualBatchMetadataFields[index]],
-                              onChanged: (_) => setState(() {}),
-                              placeholder: _manualHintFor(
-                                manualBatchMetadataFields[index],
-                                l10n,
-                              ),
-                              style: Theme.of(context).textTheme.bodyLarge,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: MornyeTheme.controlFill(context),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                          ],
-                        )
-                      : AppTextField(
-                          controller:
-                              _manualControllers[manualBatchMetadataFields[index]],
-                          onChanged: (_) => setState(() {}),
-                          outlined: true,
-                          label: _manualLabelFor(
-                            manualBatchMetadataFields[index],
-                            l10n,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: _manualLabelFor(
-                              manualBatchMetadataFields[index],
-                              l10n,
-                            ),
-                            hintText: _manualHintFor(
-                              manualBatchMetadataFields[index],
-                              l10n,
-                            ),
-                            border: const OutlineInputBorder(),
-                            isDense: true,
-                          ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _manualLabelFor(manualBatchMetadataFields[index], l10n),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                         ),
+                      ),
+                      const SizedBox(height: 6),
+                      CupertinoTextField(
+                        controller:
+                            _manualControllers[manualBatchMetadataFields[index]],
+                        onChanged: (_) => setState(() {}),
+                        placeholder: _manualHintFor(
+                          manualBatchMetadataFields[index],
+                          l10n,
+                        ),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: MornyeTheme.controlFill(context),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ],
@@ -838,23 +810,6 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
     if (materialRefreshedLayout(context)) {
       // A sheet option, whose box gives under a press like the rows above.
       return AppSheetOption(
-        leading: _coverThumbnail(scheme),
-        title: Text(l10n.editMetadataFieldCover),
-        subtitle: error != null
-            ? Text(error, style: TextStyle(color: scheme.error))
-            : Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: cover == null
-            ? null
-            : AppIconButton(
-                tooltip: l10n.trackCoverClearSelected,
-                onPressed: _clearCover,
-                icon: const Icon(Icons.close),
-              ),
-        onTap: onPick,
-      );
-    }
-    if (!context.isMornye) {
-      return ListTile(
         leading: _coverThumbnail(scheme),
         title: Text(l10n.editMetadataFieldCover),
         subtitle: error != null
@@ -1018,19 +973,6 @@ class _ReEnrichFieldSheetState extends State<_ReEnrichFieldSheet> {
         title: title,
         subtitle: subtitle,
         selected: _mode == mode,
-        onTap: select,
-      );
-    }
-    if (!context.isMornye) {
-      return ListTile(
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        selected: _mode == mode,
-        selectedColor: scheme.onSurface,
-        trailing: _mode == mode
-            ? Icon(Icons.check, color: scheme.primary)
-            : null,
         onTap: select,
       );
     }

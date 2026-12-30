@@ -10,8 +10,8 @@ import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/widgets/settings_group.dart'
     show materialRefreshedLayout;
 
-/// Whether the sleep timer is the flower: the Material style. Mornye and
-/// televisions keep the list.
+/// Whether the sleep timer is the flower: the Material style. Mornye keeps
+/// the list.
 bool sleepFlowerLayout(BuildContext context) =>
     materialRefreshedLayout(context);
 

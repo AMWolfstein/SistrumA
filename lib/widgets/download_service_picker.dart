@@ -23,7 +23,6 @@ import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/widgets/mornye_squircle_border.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/sheet_pages.dart' show SheetFlow;
-import 'package:mornye/widgets/tv_navigation.dart';
 
 class DownloadServicePicker extends ConsumerStatefulWidget {
   final String? trackName;
@@ -74,14 +73,13 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
         onSelect: onSelect,
       );
     }
-    final mornye = context.isMornye;
     var picked = false;
 
     await showAppModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      showDragHandle: !mornye,
+      showDragHandle: false,
       // Phones float the glass above the home indicator; the desktop dialog
       // draws its own glass around the picker.
       mornyeGlass: isDesktopPlatform,
@@ -102,7 +100,6 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
           },
           recommendedService: recommendedService,
         );
-        if (!context.isMornye) return picker;
         // The computer layout sets its own margins in the panel.
         if (isDesktopPlatform) return picker;
         final content = Column(
@@ -842,7 +839,7 @@ class _ServiceChip extends StatelessWidget {
         ],
       ),
     );
-    return TvTapTarget(
+    return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ConstrainedBox(

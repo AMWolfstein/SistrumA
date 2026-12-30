@@ -149,10 +149,8 @@ class AudiobookProgressLine extends StatelessWidget {
       wavy: false,
       minHeight: 4,
       borderRadius: BorderRadius.circular(2),
-      // The refreshed look takes the episode line's neutral track.
-      trackColor: context.isMornye || materialRefreshedLayout(context)
-          ? colorScheme.onSurface.withValues(alpha: 0.12)
-          : colorScheme.secondaryContainer,
+      // The episode line's neutral track.
+      trackColor: colorScheme.onSurface.withValues(alpha: 0.12),
       semanticsLabel: context.l10n.audiobookListened((value * 100).round()),
     );
   }
@@ -212,7 +210,7 @@ class AudiobookSectionTitle extends StatelessWidget {
     if (materialRefreshedLayout(context)) {
       return MediaSectionHeading(title: title, trailing: trailing);
     }
-    final start = (context.isMornye ? 20.0 : tokens.gapLg + 4) + inset;
+    final start = 20.0 + inset;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         start,
@@ -281,11 +279,7 @@ class AudiobookSectionTitle extends StatelessWidget {
 
 /// The corners of a cover in the book grid: 16 in the refreshed Material
 /// look, as the other shelf and grid covers there.
-double audiobookGridRadius(BuildContext context) => context.isMornye
-    ? 8
-    : materialRefreshedLayout(context)
-    ? 16
-    : context.tokens.radiusCover;
+double audiobookGridRadius(BuildContext context) => context.isMornye ? 8 : 16;
 
 /// The height of a grid cell's text under its cover: title, author and the
 /// progress line or finished mark.

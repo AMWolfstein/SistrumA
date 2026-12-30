@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
 enum ShellTab { home, library, radio, repository, settings, search }
@@ -8,11 +7,11 @@ enum ShellTab { home, library, radio, repository, settings, search }
 /// Whether a window of [size] has the phone layout.
 bool shellPhoneLayout(Size size) => size.shortestSide < 600;
 
-/// Whether Settings is a destination. Desktop and TV always list it, a
-/// Material phone or tablet while Radio leaves the bar room. Elsewhere Home's
-/// profile button opens it.
+/// Whether Settings is a destination. Desktop always lists it, a Material
+/// phone or tablet while Radio leaves the bar room. Elsewhere Home's profile
+/// button opens it.
 bool shellSettingsIsTab({required bool mornye, required bool showRadio}) =>
-    isDesktopPlatform || isAndroidTv || (!mornye && !showRadio);
+    isDesktopPlatform || (!mornye && !showRadio);
 
 /// The destinations in order: Home, Library, Radio when switched on, the
 /// Store when shown, Search, then Settings where it is a destination.

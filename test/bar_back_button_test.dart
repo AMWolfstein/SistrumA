@@ -7,7 +7,6 @@ import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/album_detail_header.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
@@ -104,7 +103,6 @@ Finder _back() => find.descendant(
 void main() {
   tearDown(() {
     debugDesktopPlatformOverride = null;
-    debugAndroidTvOverride = null;
   });
 
   for (final (device, size, desktop) in [
@@ -275,28 +273,21 @@ void main() {
     });
   }
 
-  testWidgets('Mornye and TV keep their back buttons', (tester) async {
-    _window(tester, const Size(392, 872));
-    for (final header in <Widget>[
-      const AppSliverHeader.page(title: 'Playback'),
-      _album(),
-    ]) {
-      await _pump(tester, header, theme: MornyeTheme.build(Brightness.dark));
-      expect(find.byType(BarBackButton), findsNothing);
-      expect(find.byType(AppIconButtonTone), findsNothing);
-      await tester.pumpWidget(const SizedBox());
+  testWidgets('Mornye keeps its back buttons on phone and tablet', (
+    tester,
+  ) async {
+    for (final size in [const Size(392, 872), const Size(800, 1280)]) {
+      _window(tester, size);
+      for (final header in <Widget>[
+        const AppSliverHeader.page(title: 'Playback'),
+        _album(),
+      ]) {
+        await _pump(tester, header, theme: MornyeTheme.build(Brightness.dark));
+        expect(find.byType(BarBackButton), findsNothing);
+        expect(find.byType(AppIconButtonTone), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     }
-    debugAndroidTvOverride = true;
-    _window(tester, const Size(960, 540));
-    await _pump(tester, _album());
-    expect(find.byType(AppIconButtonTone), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(HeaderCircleButton),
-        matching: find.byType(AppIconButton),
-      ),
-      findsNothing,
-    );
   });
 
   testWidgets('Mornye\'s 44 pt glass back takes a 48 dp target', (

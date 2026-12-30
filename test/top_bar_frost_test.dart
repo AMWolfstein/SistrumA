@@ -8,7 +8,6 @@ import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/album_detail_header.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
@@ -358,19 +357,17 @@ void main() {
       expect(_frost(tester).progress, 1);
     });
 
-    testWidgets('Mornye and TV keep their $name bar', (tester) async {
-      _phone(tester);
-      await tester.pumpWidget(
-        _app(header, theme: MornyeTheme.build(Brightness.dark)),
-      );
-      expect(find.byType(TopBarFrost), findsNothing);
-
-      await tester.pumpWidget(const SizedBox());
-      debugAndroidTvOverride = true;
-      addTearDown(() => debugAndroidTvOverride = null);
-      _phone(tester, size: const Size(2640, 1485));
-      await tester.pumpWidget(_app(header));
-      expect(find.byType(TopBarFrost), findsNothing);
+    testWidgets('Mornye keeps its $name bar on phone and tablet', (
+      tester,
+    ) async {
+      for (final size in [const Size(1078, 2398), const Size(2640, 1485)]) {
+        _phone(tester, size: size);
+        await tester.pumpWidget(
+          _app(header, theme: MornyeTheme.build(Brightness.dark)),
+        );
+        expect(find.byType(TopBarFrost), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('a tablet and a computer frost their $name bar too', (

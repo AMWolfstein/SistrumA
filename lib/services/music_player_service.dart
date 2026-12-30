@@ -1307,8 +1307,8 @@ class MusicPlayerHandler extends BaseAudioHandler
         _settings.playerMode == 'internal' &&
         _settings.pauseOnMute &&
         !_songsUnchanged;
-    // Android and iOS, Android TV included: TVs pair Bluetooth or USB
-    // headphones too.
+    // Android and iOS: phones and tablets pair Bluetooth or USB headphones
+    // too.
     final headphoneResume =
         !_cast.active &&
             !isDesktopPlatform &&

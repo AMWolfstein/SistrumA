@@ -21,7 +21,7 @@ import 'package:mornye/widgets/eased_size.dart';
 import 'package:mornye/widgets/update_sheet.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 
-/// A new version in the Mornye style and on a TV; the Material style has the
+/// A new version in the Mornye style; the Material style has the
 /// `UpdateSheet`.
 class UpdateDialog extends StatefulWidget {
   final UpdateInfo updateInfo;
