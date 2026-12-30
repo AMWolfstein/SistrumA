@@ -12,3 +12,4 @@
 - "D18 the owner pre-approved deleting the 36 MB encrypted Discord archive in R1, including its large-file guard report (msg 1b808e7e)."
 - "D19 the wishlist feature and its database table are removed (owner, msg 45e76f22)."
 - "D20 every retained database starts at schema version 1 (owner, msg 45e76f22)."
+- "D21 device baseline correction: 13 performance probe suites cannot load under flutter test and are excluded from the device suite shards (recorded NOT RUN); the intermittently hanging album replaygain completion suite runs as a separate non-required check whose result is recorded."

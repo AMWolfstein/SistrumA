@@ -1,8 +1,9 @@
 {
   "files": {
-    "workflow/records/missions/M001/decisions.md": "f90cf6a0d51af4402248496215c15cd2d3ea9b600345108d5111c5c0f84f2bea",
-    "workflow/records/missions/M001/mission.json": "a816d1ddf3b8827d7af91fe72c5fd20803025f151c33e76c40f0998bd82def36",
-    "workflow/records/missions/M001/plan-review.json": "c20e702ac9c32823d597e7bd784a25554476a31816c93a6fd37f8dcfe4d9c0cf",
+    "workflow/records/missions/M001/decisions.md": "fa9a9ba01ed83bc17a87adf4fff30cf04c773d47cc2b10530193e5847f5fa104",
+    "workflow/records/missions/M001/mission.json": "3635a606f66b40515d8d2344f65b35ba15368768bdcd8796fb26b74144293d8b",
+    "workflow/records/missions/M001/plan-amendments.json": "181d9cf575a0fe08bf5a7cdb0059a165d09a342fc60155fc1fc9ab6bbe682e1c",
+    "workflow/records/missions/M001/plan-review.json": "561049def9759799c04f095a4e2a02d27b2b7307bc81dc0caf09cc36da132953",
     "workflow/records/missions/M001/plan.md": "b41e4a194667c28716b409bfd4b9bfbd8aa90960cfebce86c2bdc2b6c2b269a6",
     "workflow/records/missions/M001/spec.md": "f21cd419ca4715b2258b753a8bf7d02c5b4296e2fd2fa3157a01342482c34f90",
     "workflow/records/missions/M001/tasks/T001/audit.json.gz": "2606435acfac4395854eeb0acfb7c9b60d6b56558cdeded8c50d740ad89f89da",
@@ -51,7 +52,7 @@
     "workflow/records/missions/M001/tickets/T042.md": "9aaa85752a0962b28de6600eda9af0b3529501fda1a8c7cc0977dca8397ffafe",
     "workflow/records/missions/M001/tickets/T043.md": "1a6bff6103f9aaa8e205581fb26cbfaa3160ab9ef3c463ee817b5606be58c1f1",
     "workflow/records/missions/M001/tickets/non-blockers.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-    "workflow/records/missions/M001/verification.json": "8635304dd4c120f346f3948781cfe2358bfd17d3ae6b3f8b09e4234875d1ef14"
+    "workflow/records/missions/M001/verification.json": "101b1c972d1d47d84bce708b40e76d9331d9bb9f6660fe352bb98cae3f906cf0"
   },
   "findings": [],
   "tasks": {

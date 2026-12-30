@@ -1,26 +1,26 @@
 {
   "adaptive_review": true,
-  "at": "2026-12-30T08:20:55.147970+00:00",
+  "at": "2026-12-30T13:33:52.411485+00:00",
   "coverage": {
-    "architecture": "LibrarySchema and native_library use 26. Collections uses 3 live and 2 for staging, native_collections and native_backup/collections. The cover snapshot writes 17 and native_cache/unix accepts 17 or 18. Z1 covers both ends, app state 6 and statistics 2. The other eight retained stores already use 1.",
-    "budget": "No timeout or task-count regression. Each changed task retains a required targeted Flutter run with a 3600-second limit.",
-    "dependencies": "Link retirement in L2 precedes E6. E6 removes wishlist before D3 deletes history and queue state. Z1 compares against the resulting retained schema, after removals.",
-    "granularity": "The existing three tickets provide appropriate boundaries. No additional task required.",
-    "integration": "Checked the collection restore fixture, Dart codec, Rust backup and row snapshot paths, home shortcut and unfinished row, sorting, selection actions and localization. D3 includes recent_access_state, hidden_recent_downloads, download_queue_items and legacy migration callers. Keep playback reset behavior during installation restore.",
-    "policy": "Requested hash verified on beta1 at 3fc23d69ae4bfce8b285543342188ac555c1310c. No repository edits, mission approval, device changes, commits or push.",
-    "requirements": "D19 supersedes the former wishlist decision. D20 covers every retained database. D18 records the owner’s Discord archive approval while R1 retains the exact-report gate.",
-    "risk": "Checked for stale SQL after table deletion, unknown saved shortcuts, partial hydration, backup round-trip loss, stale snapshot guards and loss of playback resume. These paths fall under the changed steps and acceptance.",
-    "scope": "Compared revision 7 and 8. Changed tasks are E6, D3 and Z1. Their scopes include the Dart, Rust, Android, fixture and integration test paths needed. Final manual coverage now names favorite artists.",
-    "simplicity": "Reset SQLite versions together with the staging checks. Backup format, scan metadata and application versions are separate contracts.",
-    "steps": "Non-blocking implementation note. E6 query removal includes rust_backend/crates/mobile/src/native_collections.rs:15–16 and lib/services/library_cleanup.dart:117 even though the focused step lists neither individually. Remove both during E6 to avoid querying wishlist_tracks after its deletion. D3 separately covers the download queue reference at line 133.",
-    "testability": "All targeted paths for the three tasks exist and none has a preceding whole-file removal. wishlist_owned_test.dart covers only wishlist. D3 confines reductions in home_recent and recent_access_persistence to download assertions. Preserve artist deduplication in the mixed home_recent case.",
-    "verification_cost": "plan-check passed with 43 implementation tickets, three closing phases, 458 invocations and 66 unique commands. Static delta review within a 20-minute limit. No builds or runtime database tests performed."
+    "architecture": "The shared embedded source matches .work/M001-device-check-rev9.py. The only script differences are the exclusion entries, constants, album function and mode dispatch. The required profile aggregates are unchanged.",
+    "budget": "Album uses a 600-second Flutter limit and an 1800-second outer limit with bounded SDK and adb calls. Each required shard retains 10800 seconds.",
+    "dependencies": "Of 75 previously sharded files, exactly 13 call PerformanceTestBinding.ensureInitialized and one is the album test. All 61 others remain required across five shards of 13, 12, 12, 12 and 12 files.",
+    "granularity": "The amendment adds one optional check and no implementation ticket.",
+    "integration": "The existing release, instrumentation, host, Rust, JVM and profile commands retain their behavior. Separate profile aggregate execution is distinct from standalone probe coverage.",
+    "policy": "Hash verified by workflow plan-hash. Independent amendment review only. No repository edits, device use, mission amendment, commits or push.",
+    "requirements": "Compared the proposed amendment with the stored mission status. D21 records the 13 probes as NOT RUN in the shards and the separate recorded album result.",
+    "risk": "Simulated success, failure, incomplete output, timeout and an existing package. The album check returned zero only on success. Each simulated run that installed packages stopped and removed both simulated debug packages and checked absence. Preflight refused an existing package.",
+    "scope": "Only decisions and final.checks changed. All 43 tickets, existing decisions, specification, plan text, acceptance and steps match the stored plan.",
+    "simplicity": "The new mode reuses SDK validation, preflight, classifier and finally cleanup. No workflow changes or new permanent runner.",
+    "steps": "Non-blocking lifecycle note. The album suite imports download_queue_provider, history_database and extension_provider. If D3 retires the suite under the test guard, record its final disposition as removed with the feature and reconcile the optional command then. A missing file is not a ReplayGain regression.",
+    "testability": "The shard 0 log confirms failed loading for download_pipeline_performance, logs_performance and material_motion_performance. The other ten were identified by the same binding call in source. The album log shows timeout and unfinished native-2.",
+    "verification_cost": "Plan-check passed with 459 invocations and 67 unique commands. Compared the stored checks after isolating the source delta. Used in-memory simulation only. No live baseline rerun."
   },
   "findings": [],
   "owner_approved": true,
-  "plan_hash": "5cef4728f4e4c0c6d23073e8e06be544e4d31842912fa57983f994eb633d3b2f",
+  "plan_hash": "4c3384e6d0e488748861c1ad065da5db096782fd2089daad2ae692cd309abd9e",
   "result": "PASS",
   "reviewer": "Anubis",
-  "session": "ff2c66a1-6b1a-43c3-9771-61aad5f1eb11",
-  "summary": "No blocking issue found in the revision 8 delta. E6 removes wishlist across storage, backup and UI. D3 removes download state while retaining playback and recent access. Z1 covers all twelve retained databases and the native staging contracts. This is a planning verdict only."
+  "session": "d41d223b-0183-4e4b-9a73-67a6705c8f34",
+  "summary": "No blocker in the amendment. The 13 added performance exclusions exactly match the previously sharded PerformanceTestBinding callers. Only album ReplayGain becomes a separate non-required check. All existing check flags, timeouts and other execution paths are unchanged. Album behavior was simulated without a device."
 }
