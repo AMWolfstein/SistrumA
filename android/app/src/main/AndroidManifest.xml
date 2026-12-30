@@ -65,9 +65,6 @@
             android:name="com.google.mlkit.common.internal.MlKitInitProvider"
             android:authorities="${applicationId}.mlkitinitprovider"
             tools:node="remove" />
-        <!-- Presence uses RPC only; do not expose unused SDK voice/auth components. -->
-        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
-        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
         <activity
             android:name=".AudioOutputActivity"
             android:exported="false"

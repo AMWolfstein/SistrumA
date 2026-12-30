@@ -4,7 +4,6 @@ import 'package:mornye/theme/app_tokens.dart';
 /// The services a person can connect, each with its own mark. The outlines
 /// are the services' published artwork; see `assets/licenses/logos.txt`.
 enum AccountLogo {
-  discord(ground: Color(0xFF5865F2)),
   lastfm(ground: Color(0xFFD51007)),
 
   /// Only has a name written in white on red, set here on two lines.
@@ -21,61 +20,10 @@ enum AccountLogo {
   /// The lines of a mark that is a word.
   List<String> get words => this == librefm ? const ['LIBRE', '.FM'] : const [];
 
-  // Artwork units: Discord and Last.fm fill a square of 24, ListenBrainz is
-  // 25 wide and 28 high.
+  // Artwork units: Last.fm fills a square of 24, ListenBrainz is 25 wide and
+  // 28 high.
   static const _drawing = 24.0;
   static const _hexagon = Rect.fromLTRB(1, 1, 26, 29);
-
-  static final Path _discord = Path()
-    ..fillType = PathFillType.evenOdd
-    ..moveTo(20.32, 4.37)
-    ..cubicTo(18.76, 3.66, 17.12, 3.15, 15.43, 2.85)
-    ..cubicTo(15.4, 2.85, 15.37, 2.86, 15.35, 2.89)
-    ..cubicTo(15.14, 3.27, 14.91, 3.76, 14.75, 4.14)
-    ..cubicTo(12.9, 3.86, 11.07, 3.86, 9.26, 4.14)
-    ..cubicTo(9.09, 3.75, 8.85, 3.27, 8.64, 2.89)
-    ..cubicTo(8.62, 2.86, 8.59, 2.85, 8.56, 2.85)
-    ..cubicTo(6.87, 3.15, 5.23, 3.65, 3.68, 4.37)
-    ..cubicTo(3.66, 4.38, 3.65, 4.39, 3.64, 4.4)
-    ..cubicTo(.53, 9.05, -.32, 13.58, .1, 18.06)
-    ..cubicTo(.1, 18.08, .11, 18.1, .13, 18.11)
-    ..cubicTo(2.18, 19.62, 4.17, 20.54, 6.12, 21.14)
-    ..cubicTo(6.15, 21.15, 6.19, 21.14, 6.21, 21.12)
-    ..cubicTo(6.67, 20.49, 7.08, 19.82, 7.43, 19.12)
-    ..cubicTo(7.44, 19.1, 7.44, 19.08, 7.44, 19.06)
-    ..cubicTo(7.43, 19.04, 7.41, 19.02, 7.39, 19.02)
-    ..cubicTo(6.74, 18.77, 6.12, 18.47, 5.52, 18.12)
-    ..cubicTo(5.5, 18.11, 5.48, 18.09, 5.48, 18.06)
-    ..cubicTo(5.48, 18.04, 5.49, 18.01, 5.51, 18)
-    ..cubicTo(5.64, 17.9, 5.76, 17.8, 5.88, 17.7)
-    ..cubicTo(5.91, 17.69, 5.94, 17.68, 5.96, 17.69)
-    ..cubicTo(9.89, 19.49, 14.14, 19.49, 18.02, 17.69)
-    ..cubicTo(18.05, 17.68, 18.08, 17.69, 18.1, 17.7)
-    ..cubicTo(18.22, 17.8, 18.35, 17.9, 18.47, 18)
-    ..cubicTo(18.49, 18.01, 18.51, 18.04, 18.5, 18.06)
-    ..cubicTo(18.5, 18.09, 18.49, 18.11, 18.47, 18.12)
-    ..cubicTo(17.87, 18.47, 17.24, 18.77, 16.59, 19.01)
-    ..cubicTo(16.57, 19.02, 16.56, 19.04, 16.55, 19.06)
-    ..cubicTo(16.54, 19.08, 16.54, 19.1, 16.55, 19.12)
-    ..cubicTo(16.91, 19.82, 17.33, 20.48, 17.78, 21.11)
-    ..cubicTo(17.8, 21.14, 17.83, 21.15, 17.86, 21.14)
-    ..cubicTo(19.82, 20.54, 21.81, 19.62, 23.87, 18.11)
-    ..cubicTo(23.88, 18.1, 23.89, 18.08, 23.9, 18.06)
-    ..cubicTo(24.4, 12.88, 23.06, 8.38, 20.35, 4.4)
-    ..cubicTo(20.34, 4.39, 20.33, 4.38, 20.32, 4.37)
-    ..close()
-    ..moveTo(8.02, 15.33)
-    ..cubicTo(6.84, 15.33, 5.86, 14.25, 5.86, 12.91)
-    ..cubicTo(5.86, 11.58, 6.82, 10.49, 8.02, 10.49)
-    ..cubicTo(9.23, 10.49, 10.2, 11.59, 10.18, 12.91)
-    ..cubicTo(10.18, 14.25, 9.22, 15.33, 8.02, 15.33)
-    ..close()
-    ..moveTo(15.99, 15.33)
-    ..cubicTo(14.81, 15.33, 13.84, 14.25, 13.84, 12.91)
-    ..cubicTo(13.84, 11.58, 14.79, 10.49, 15.99, 10.49)
-    ..cubicTo(17.21, 10.49, 18.17, 11.59, 18.15, 12.91)
-    ..cubicTo(18.15, 14.25, 17.21, 15.33, 15.99, 15.33)
-    ..close();
 
   static final Path _lastfm = Path()
     ..moveTo(10.58, 17.21)
@@ -137,8 +85,6 @@ enum AccountLogo {
       ..scale(size / box.longestSide)
       ..translate(-box.center.dx, -box.center.dy);
     switch (this) {
-      case discord:
-        canvas.drawPath(_discord, fill(Colors.white));
       case lastfm:
         canvas.drawPath(_lastfm, fill(Colors.white));
       case listenBrainz:

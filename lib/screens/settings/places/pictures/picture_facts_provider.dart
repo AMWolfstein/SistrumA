@@ -209,14 +209,7 @@ final _accountsProvider = Provider.autoDispose<PictureAccounts>((ref) {
   final on = [
     for (final service in services) service.connected && service.enabled,
   ];
-  return (
-    lastfm: on[0],
-    librefm: on[1],
-    listenBrainz: on[2],
-    discord: ref.watch(
-      settingsProvider.select((s) => s.discordRichPresenceEnabled),
-    ),
-  );
+  return (lastfm: on[0], librefm: on[1], listenBrainz: on[2]);
 });
 
 typedef _Devices = ({int count, bool connected, bool isPhone});

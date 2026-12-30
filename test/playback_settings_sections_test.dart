@@ -12,7 +12,6 @@ import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/discord_presence_settings.dart';
 import 'package:mornye/widgets/settings_group.dart';
 
 import 'support/settings_part_page.dart';
@@ -324,24 +323,6 @@ void main() {
     for (var i = 1; i < rows.length; i++) {
       expect(rows[i].top - rows[i - 1].bottom, 2, reason: 'row $i');
     }
-  });
-
-  testWidgets('Discord in the run of accounts has the short description', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const Scaffold(
-        body: DiscordPresenceSettings(
-          run: (first: true, last: false),
-          brief: true,
-        ),
-      ),
-    );
-    expect(find.text(l10n.discordPresenceBrief), findsOneWidget);
-    expect(find.text(l10n.discordPresenceDescription), findsNothing);
-    expect(find.byType(ConnectedGroupRow), findsOneWidget);
-    expect(find.byType(SettingsGroup), findsNothing);
   });
 
   testWidgets('another app playing leaves Controls with the player choice', (

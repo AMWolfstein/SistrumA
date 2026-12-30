@@ -1,4 +1,4 @@
-"""Check release selection and audits without building APKs or deleting artifacts."""
+"""Check the release build script and its audits without building APKs or deleting artifacts."""
 
 import json
 import os
@@ -16,8 +16,7 @@ args = sys.argv[1:]
 if Path(sys.argv[0]).name == 'fvm':
     assert args.pop(0) in ('flutter', 'dart')
 with open(os.environ['BUILD_TEST_LOG'], 'a') as log:
-    log.write(json.dumps({'tool': Path(sys.argv[0]).name, 'args': args,
-        'sdk': os.environ.get('MORNYE_DISCORD_SDK', '1')}) + '\\n')
+    log.write(json.dumps({'tool': Path(sys.argv[0]).name, 'args': args}) + '\\n')
 if args == ['scripts/prepare_flutter_sdk.dart']:
     sys.exit(int(os.environ.get('BUILD_TEST_PATCH_FAIL', '0')))
 elif args == ['scripts/gen_l10n.dart']:
@@ -48,22 +47,10 @@ class AndroidBuildScriptTest(unittest.TestCase):
         (self.project / "scripts").mkdir()
         shutil.copyfile(Path(__file__).with_name("build_android.sh"), self.project / "scripts/build_android.sh")
         (self.project / ".fvmrc").write_text('{"flutter":"3.47.5"}')
-        sdk = self.project / "third_party/mornye_discord/sdk"
-        sdk.mkdir(parents=True)
-        (sdk / "discord_partner_sdk.aar").write_bytes(b"staged fixture")
-        for name in (
-            "notices/Discord-License-Notices.txt",
-            "android/prefab/modules/discord_partner_sdk/include/discordpp.h",
-            "android/jni/arm64-v8a/libdiscord_partner_sdk.so",
-        ):
-            path = sdk / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(b"staged fixture")
         self.tools = self.project / "tools"
         self.tools.mkdir()
         self.log = self.project / "calls.jsonl"
         self.env = os.environ.copy()
-        self.env.pop("MORNYE_DISCORD_SDK", None)
         self.env.update(PATH=str(self.tools) + os.pathsep + os.defpath, BUILD_TEST_LOG=str(self.log))
         self.tool(self.tools / "python3", PYTHON_STUB)
         git = self.tools / "git"
@@ -87,7 +74,7 @@ class AndroidBuildScriptTest(unittest.TestCase):
     def calls(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()]
 
-    def test_default_full_audits_arm64_split(self):
+    def test_default_audits_arm64_split(self):
         result = self.run_build("--verbose")
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = self.calls()
@@ -104,35 +91,22 @@ class AndroidBuildScriptTest(unittest.TestCase):
         self.assertEqual([Path(args[0]).name for args in audits], [
             "app-arm64-v8a-release.apk",
         ])
-        self.assertTrue(all("--discord-sdk" in args for args in audits))
-        self.assertEqual(audits[-1][audits[-1].index("--abis") + 1], "arm64-v8a")
+        self.assertEqual(audits[0][1:], ["--backend", "rust", "--abis", "arm64-v8a"])
 
-    def test_lite_audits_only_arm64_and_preserves_previous_artifacts(self):
+    def test_audits_only_arm64_and_preserves_previous_artifacts(self):
         output = self.project / "build/app/outputs/flutter-apk"
         output.mkdir(parents=True)
         previous = output / "app-release.apk"
         previous.write_bytes(b"previous build")
-        result = self.run_build("--lite")
+        result = self.run_build()
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = self.calls()
         build = next(call for call in calls if call["args"][:2] == ["build", "apk"])
-        self.assertEqual(build["sdk"], "0")
-        self.assertNotIn("--lite", build["args"])
         self.assertIn("android-arm64", build["args"])
         audits = [call["args"] for call in calls if call["tool"] == "audit"]
         self.assertEqual(len(audits), 1)
-        self.assertTrue(all("--discord-sdk" not in args for args in audits))
-        self.assertTrue(all(args[args.index("--abis") + 1] == "arm64-v8a" for args in audits))
+        self.assertEqual(audits[0][1:], ["--backend", "rust", "--abis", "arm64-v8a"])
         self.assertEqual(previous.read_bytes(), b"previous build")
-
-    def test_explicit_sdk_disable_is_honored_without_lite_argument(self):
-        self.env["MORNYE_DISCORD_SDK"] = "0"
-        result = self.run_build()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        audits = [call["args"] for call in self.calls() if call["tool"] == "audit"]
-        self.assertEqual(len(audits), 1)
-        self.assertTrue(all("--discord-sdk" not in args for args in audits))
-        self.assertTrue(all(args[args.index("--abis") + 1] == "arm64-v8a" for args in audits))
 
     def test_fvm_fallback_uses_pinned_version(self):
         self.pinned.unlink()
@@ -142,40 +116,6 @@ class AndroidBuildScriptTest(unittest.TestCase):
         self.assertEqual(self.calls()[0]["tool"], "fvm")
         preparation = next(call for call in self.calls() if call["args"] == ["scripts/prepare_flutter_sdk.dart"])
         self.assertEqual(preparation["tool"], "fvm")
-
-    def test_production_requires_full_even_with_inherited_sdk_disable(self):
-        self.env["MORNYE_DISCORD_SDK"] = "0"
-        result = self.run_build("--production")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        calls = self.calls()
-        build = next(call for call in calls if call["args"][:2] == ["build", "apk"])
-        self.assertEqual(build["sdk"], "1")
-        self.assertNotIn("--production", build["args"])
-        self.assertTrue(all("--discord-sdk" in call["args"] for call in calls if call["tool"] == "audit"))
-
-    def test_production_rejects_lite_in_either_argument_order(self):
-        for arguments in (("--production", "--lite"), ("--lite", "--production")):
-            result = self.run_build(*arguments)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("cannot be combined", result.stderr)
-        self.assertFalse(self.log.exists())
-
-    def test_production_missing_sdk_components_stops_before_flutter(self):
-        sdk = self.project / "third_party/mornye_discord/sdk"
-        for name in (
-            "discord_partner_sdk.aar", "notices/Discord-License-Notices.txt",
-            "android/prefab/modules/discord_partner_sdk/include/discordpp.h",
-            "android/jni/arm64-v8a/libdiscord_partner_sdk.so",
-        ):
-            with self.subTest(component=name):
-                path = sdk / name
-                data = path.read_bytes()
-                path.unlink()
-                result = self.run_build("--production")
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("production requires", result.stderr)
-                path.write_bytes(data)
-        self.assertFalse(self.log.exists())
 
     def test_wrong_flutter_version_stops_before_build_or_audit(self):
         self.env["BUILD_TEST_FLUTTER_VERSION"] = "0.0.0"

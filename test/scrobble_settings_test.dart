@@ -10,7 +10,6 @@ import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/account_logo.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/discord_presence_settings.dart';
 import 'package:mornye/widgets/lastfm_settings.dart';
 import 'package:mornye/widgets/scrobble_settings.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -74,6 +73,7 @@ void main() {
   testWidgets('an account with a switch is as tall as one without', (
     tester,
   ) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
     final service = LastfmService(
       api: FakeLastfmApi(),
       store: MemoryLastfmStore()..session = null,
@@ -84,9 +84,18 @@ void main() {
         tester,
         Column(
           children: [
-            const DiscordPresenceSettings(
-              brief: true,
+            accountRows(
               run: (first: true, last: false),
+              [
+                SettingsSwitchItem(
+                  leading: const AccountLogoTile(AccountLogo.lastfm),
+                  title: l10n.lastfmScrobbling,
+                  subtitle: l10n.lastfmDescription,
+                  value: false,
+                  showDivider: false,
+                  onChanged: (_) {},
+                ),
+              ],
             ),
             LastfmSettings(service: service, run: (first: false, last: true)),
           ],

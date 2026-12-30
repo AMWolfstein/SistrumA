@@ -113,8 +113,6 @@ AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => AppSettings(
   autoBackupFolder: json['autoBackupFolder'] as String? ?? '',
   autoBackupFolderLabel: json['autoBackupFolderLabel'] as String? ?? '',
   autoBackupFolderBookmark: json['autoBackupFolderBookmark'] as String? ?? '',
-  discordRichPresenceEnabled:
-      json['discordRichPresenceEnabled'] as bool? ?? false,
   usbBitPerfect: json['usbBitPerfect'] as bool? ?? false,
   usbDirect: json['usbDirect'] as bool? ?? false,
   usbDsdOverPcm: json['usbDsdOverPcm'] as bool? ?? false,
@@ -444,7 +442,6 @@ Map<String, dynamic> _$AppSettingsToJson(
   'autoBackupFolder': instance.autoBackupFolder,
   'autoBackupFolderLabel': instance.autoBackupFolderLabel,
   'autoBackupFolderBookmark': instance.autoBackupFolderBookmark,
-  'discordRichPresenceEnabled': instance.discordRichPresenceEnabled,
   'usbBitPerfect': instance.usbBitPerfect,
   'usbDirect': instance.usbDirect,
   'usbDsdOverPcm': instance.usbDsdOverPcm,

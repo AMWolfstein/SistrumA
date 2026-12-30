@@ -75,7 +75,7 @@ PictureFacts _facts({double mix = .5}) => PictureFacts(
     analysis: 96000000,
   ),
   backupOn: true,
-  accounts: (lastfm: true, librefm: false, listenBrainz: false, discord: true),
+  accounts: (lastfm: true, librefm: false, listenBrainz: false),
   version: '1.2.3',
 );
 

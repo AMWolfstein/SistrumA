@@ -375,7 +375,6 @@ class AppSettings {
     lowPass: autoMixLowPass,
     matching: autoMixMatching,
   );
-  final bool discordRichPresenceEnabled;
   final bool usbBitPerfect;
   final bool usbDirect;
   final bool usbDsdOverPcm;
@@ -864,7 +863,6 @@ class AppSettings {
     this.autoBackupFolder = '',
     this.autoBackupFolderLabel = '',
     this.autoBackupFolderBookmark = '',
-    this.discordRichPresenceEnabled = false,
     this.usbBitPerfect = false,
     this.usbDirect = false,
     this.usbDsdOverPcm = false,
@@ -1127,7 +1125,6 @@ class AppSettings {
     String? autoBackupFolder,
     String? autoBackupFolderLabel,
     String? autoBackupFolderBookmark,
-    bool? discordRichPresenceEnabled,
     bool? usbBitPerfect,
     bool? usbDirect,
     bool? usbDsdOverPcm,
@@ -1363,8 +1360,6 @@ class AppSettings {
           autoBackupFolderLabel ?? this.autoBackupFolderLabel,
       autoBackupFolderBookmark:
           autoBackupFolderBookmark ?? this.autoBackupFolderBookmark,
-      discordRichPresenceEnabled:
-          discordRichPresenceEnabled ?? this.discordRichPresenceEnabled,
       usbBitPerfect: usbBitPerfect ?? this.usbBitPerfect,
       usbDirect: usbDirect ?? this.usbDirect,
       usbDsdOverPcm: usbDsdOverPcm ?? this.usbDsdOverPcm,

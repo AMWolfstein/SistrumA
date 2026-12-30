@@ -171,7 +171,6 @@ String _factOf(
     if (facts.accounts.lastfm) 'Last.fm',
     if (facts.accounts.librefm) 'Libre.fm',
     if (facts.accounts.listenBrainz) 'ListenBrainz',
-    if (facts.accounts.discord) 'Discord',
   ], l10n.linkStateDisconnected),
   SettingsPlace.about => l10n.extensionsVersion(facts.version),
 };

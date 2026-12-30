@@ -1,0 +1,93 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T004/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "1315f7c31a99e4caef99daadb0adfb20b0b4e83d",
+    "changed_file_count": 83,
+    "check_exceptions": [],
+    "committed_at": "2026-12-30T19:02:52.942319+00:00",
+    "created": "2026-12-30T17:42:40.528618+00:00",
+    "delivery": {
+      "base": "1315f7c31a99e4caef99daadb0adfb20b0b4e83d",
+      "hash": "8ece8c55a5099cb5c840ff7caabbfc727c999058fac70e901ea3ae84faa8fed1"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "329ef209-11ec-420d-b0b3-a6914f91e76a",
+      "summary": "Discord integration removed completely. Verification 12/12. No open finding from this ticket. Phone start is implementer evidence for the byte-identical APK."
+    },
+    "id": "M001-T004",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R1",
+    "title": "feat(discord)!: remove Discord integration",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "e97517bca2b82d615f2d4250d355c5ddeca37578c32914cbcbde47dc2b6ac758",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "6539c789f45c9098ac75405c3ed78f00d7d775cc5c73cd59c81ac2cc99e36f8c",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "1d7bd560ec40ba2c741694940c4ea673d179c9931b371fbff5cb0b96c4a5717c",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "f39c074ef39b78edaa07288cd2d117ddd68df6911913542cc8c4cef504d9d9c0",
+        "status": "PASS"
+      },
+      {
+        "name": "release-apk-arm64",
+        "sha256": "85ef34fe6f41a26fa2c122ed0420a5a5861dbc8e228b6ebcc1755c2265ba2cb6",
+        "status": "PASS"
+      },
+      {
+        "name": "apk-audit",
+        "sha256": "28947743b5f63c755e4c6587e644d5a0cd7e02a15a502558fdfbbe9e35527779",
+        "status": "PASS"
+      },
+      {
+        "name": "script-tests",
+        "sha256": "b2fcd9556187f806ee2501fb5c8e33cae665738aa49a2a61f3bfbcd5397aff0b",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "e416b1a021ba3278281190978640d4e516eed9d648a465f21a48b179936f09f9",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "52597d798fc4da7f98324124a71beaac980550cc6de3150d170c52942a95a059"
+  }
+}

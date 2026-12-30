@@ -53,7 +53,6 @@ import 'package:mornye/services/share_intent_service.dart';
 import 'package:mornye/services/music_playback_deck.dart';
 import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/desktop_icon_progress.dart';
-import 'package:mornye/services/discord_presence_service.dart';
 import 'package:mornye/services/app_actions.dart';
 import 'package:mornye/services/notification_service.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
@@ -347,11 +346,6 @@ class _MainShellState extends ConsumerState<MainShell>
     );
     final settings = ref.read(settingsProvider);
     playback.configure(settings);
-    unawaited(
-      DiscordPresenceService.instance.setEnabled(
-        settings.discordRichPresenceEnabled,
-      ),
-    );
     listeningRecorder.setEnabled(settings.listeningStatisticsEnabled);
     // Deezer & co. localize artist/genre names by IP unless told the app's
     // language (issue #480).
@@ -1392,12 +1386,6 @@ class _MainShellState extends ConsumerState<MainShell>
     });
     ref.listen(soundsBesideRemoteProvider, (_, beside) {
       ref.read(musicPlayerRuntimeProvider).soundsBesideRemote = beside;
-    });
-    ref.listen(settingsProvider.select((s) => s.discordRichPresenceEnabled), (
-      _,
-      enabled,
-    ) {
-      unawaited(DiscordPresenceService.instance.setEnabled(enabled));
     });
     ref.listen(
       settingsProvider.select((s) => s.listeningStatisticsEnabled),

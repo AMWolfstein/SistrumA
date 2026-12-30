@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the supported Android release APKs for Mornye.
+# Build the supported Android release APK for Mornye.
 
 set -euo pipefail
 
@@ -7,12 +7,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 OUTPUT_DIR="$PROJECT_DIR/build/app/outputs/flutter-apk"
 FLUTTER_ARGS=()
-PRODUCTION_BUILD=0
-LITE_BUILD=0
 for argument in "$@"; do
   case "$argument" in
-    --production) PRODUCTION_BUILD=1 ;;
-    --lite) LITE_BUILD=1; export MORNYE_DISCORD_SDK=0 ;;
     --target-platform|--target-platform=*|--split-per-abi|--no-split-per-abi)
       echo "Error: the release APK builds arm64-v8a only." >&2
       exit 1
@@ -21,39 +17,7 @@ for argument in "$@"; do
   esac
 done
 
-if [[ "$PRODUCTION_BUILD" == "1" ]]; then
-  if [[ "$LITE_BUILD" == "1" ]]; then
-    echo "Error: production builds require Discord; --production cannot be combined with --lite." >&2
-    exit 1
-  fi
-  export MORNYE_DISCORD_SDK=1
-fi
-
-case "${MORNYE_DISCORD_SDK:-1}" in
-  0|1) ;;
-  *) echo "Error: MORNYE_DISCORD_SDK must be 0 (Lite) or 1 (full)." >&2; exit 1 ;;
-esac
-
 TARGET_PLATFORM="android-arm64"
-
-if [[ "$PRODUCTION_BUILD" == "1" ]]; then
-  SDK_ROOT="$PROJECT_DIR/third_party/mornye_discord/sdk"
-  for sdk_file in discord_partner_sdk.aar notices/Discord-License-Notices.txt android/prefab/modules/discord_partner_sdk/include/discordpp.h; do
-    if [[ ! -f "$SDK_ROOT/$sdk_file" ]]; then
-      echo "Error: production requires the staged Discord SDK ($sdk_file). Run scripts/setup_discord_sdk.sh with the official SDK first." >&2
-      exit 1
-    fi
-  done
-  if [[ ! -f "$SDK_ROOT/android/jni/arm64-v8a/libdiscord_partner_sdk.so" ]]; then
-    echo "Error: production requires the Discord SDK library for arm64-v8a." >&2
-    exit 1
-  fi
-fi
-
-AUDIT_FLAGS=()
-if [[ "${MORNYE_DISCORD_SDK:-1}" != "0" && -f "$PROJECT_DIR/third_party/mornye_discord/sdk/discord_partner_sdk.aar" ]]; then
-  AUDIT_FLAGS+=(--discord-sdk)
-fi
 
 cd "$PROJECT_DIR"
 if [[ -x "$PROJECT_DIR/.fvm/flutter_sdk/bin/flutter" ]]; then
@@ -93,7 +57,6 @@ if [[ ! -f "$apk" ]]; then
   echo "Error: expected APK was not created: $apk" >&2
   exit 1
 fi
-python3 scripts/check_backend_apk.py "$apk" \
-  --backend rust --abis arm64-v8a ${AUDIT_FLAGS[@]+"${AUDIT_FLAGS[@]}"}
+python3 scripts/check_backend_apk.py "$apk" --backend rust --abis arm64-v8a
 
-echo "Built Android release APKs in $OUTPUT_DIR"
+echo "Built Android release APK in $OUTPUT_DIR"

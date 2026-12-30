@@ -488,19 +488,13 @@ class AppPictures {
     (logo: AccountLogo.lastfm, shape: SoftShape.hexagon),
     (logo: AccountLogo.librefm, shape: SoftShape.sun),
     (logo: AccountLogo.listenBrainz, shape: SoftShape.clover),
-    (logo: AccountLogo.discord, shape: SoftShape.cookie9),
   ];
 
   /// The song that plays, and the accounts that hear about it.
   void accounts(Rect room, double open) {
     final scheme = kit.scheme;
     final facts = _facts.accounts;
-    final connected = [
-      facts.lastfm,
-      facts.librefm,
-      facts.listenBrainz,
-      facts.discord,
-    ];
+    final connected = [facts.lastfm, facts.librefm, facts.listenBrainz];
     final size = math.min(
       math.min(room.height * mix(.35, .23, open), room.width * .2),
       66.0,
@@ -515,11 +509,16 @@ class AppPictures {
     for (var i = 0; i < _accounts.length; i++) {
       final account = _accounts[i];
       final on = clamped(kit.flag(('account', i), connected[i]));
-      // Two by two on a tile, under each other on the page.
+      // Two above one on a tile, under each other on the page.
       final other =
           room.left + room.width * mix(i.isEven ? .62 : .83, .74, open);
       final row =
-          y + mix((i < 2 ? -1 : 1) * radius * 1.22, (i - 1.5) * step, open);
+          y +
+          mix(
+            (i < 2 ? -1 : 1) * radius * 1.22,
+            (i - (_accounts.length - 1) / 2) * step,
+            open,
+          );
       for (var j = 0; j < 4 && on > .01; j++) {
         final along = (j / 4 + kit.now * .3 + i * .13) % 1;
         kit.dot(

@@ -295,7 +295,7 @@ List<String> settingsPartKeywords(SettingsPart part) => switch (part) {
   SettingsPart.general => const ['update', 'channel', 'language'],
   SettingsPart.outside => const ['notification', 'widget', 'alert', 'badge'],
   SettingsPart.backup => const ['export', 'import', 'restore', 'json'],
-  SettingsPart.accounts => const ['scrobble', 'last.fm', 'discord'],
+  SettingsPart.accounts => const ['scrobble', 'last.fm'],
   SettingsPart.about => const [
     'version',
     'license',

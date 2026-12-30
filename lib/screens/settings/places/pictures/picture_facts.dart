@@ -124,12 +124,7 @@ class PictureStorage {
 enum PictureQuality { small, cd, hiRes }
 
 /// The accounts that hear about what is playing.
-typedef PictureAccounts = ({
-  bool lastfm,
-  bool librefm,
-  bool listenBrainz,
-  bool discord,
-});
+typedef PictureAccounts = ({bool lastfm, bool librefm, bool listenBrainz});
 
 /// Everything the pictures of Settings read: how things are set now.
 @immutable
@@ -210,12 +205,7 @@ class PictureFacts {
     this.backupRunning = false,
     this.backupFailed = false,
     this.lastBackup,
-    this.accounts = (
-      lastfm: false,
-      librefm: false,
-      listenBrainz: false,
-      discord: false,
-    ),
+    this.accounts = (lastfm: false, librefm: false, listenBrainz: false),
     this.version = '',
   });
 

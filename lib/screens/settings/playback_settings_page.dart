@@ -63,7 +63,6 @@ import 'package:mornye/widgets/settings_page_frame.dart';
 import 'package:mornye/widgets/settings_part_scope.dart';
 import 'package:mornye/widgets/settings_percent_slider.dart';
 import 'package:mornye/widgets/settings_reveal_group.dart';
-import 'package:mornye/widgets/discord_presence_settings.dart';
 import 'package:mornye/widgets/dither_type_choice.dart';
 import 'package:mornye/widgets/lastfm_settings.dart';
 import 'package:mornye/widgets/lyrics_accessibility.dart';
@@ -160,7 +159,6 @@ PlaybackSettingsSection playbackSectionFor(
         l10n.sectionPlayer: controls,
         l10n.libraryExternalPlayer: controls,
         l10n.libraryBuiltInPreviewPlayer: controls,
-        'Discord': accounts,
         'Last.fm': accounts,
         'Libre.fm': accounts,
         'ListenBrainz': accounts,
@@ -669,8 +667,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
   List<Widget> _accountRunSlivers() {
     final runtime = ref.read(musicPlayerRuntimeProvider);
     final accounts = <(String, Widget Function(AccountRun run))>[
-      if (Platform.isAndroid || Platform.isIOS || isDesktopPlatform)
-        ('Discord', (run) => DiscordPresenceSettings(run: run, brief: true)),
       ('Last.fm', (run) => LastfmSettings(service: runtime.lastfm, run: run)),
       (
         'Libre.fm',
@@ -1531,12 +1527,8 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
     showDivider: false,
   );
 
-  /// Discord, Last.fm, Libre.fm and ListenBrainz, each under its header.
+  /// Last.fm, Libre.fm and ListenBrainz, each under its header.
   List<Widget> _accountSlivers() => [
-    if (Platform.isAndroid || Platform.isIOS || isDesktopPlatform) ...[
-      const SliverToBoxAdapter(child: SettingsSectionHeader(title: 'Discord')),
-      const SliverToBoxAdapter(child: DiscordPresenceSettings()),
-    ],
     const SliverToBoxAdapter(child: SettingsSectionHeader(title: 'Last.fm')),
     SliverToBoxAdapter(
       child: LastfmSettings(
