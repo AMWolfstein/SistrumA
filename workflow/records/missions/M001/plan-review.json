@@ -1,0 +1,26 @@
+{
+  "adaptive_review": true,
+  "at": "2026-12-30T08:20:55.147970+00:00",
+  "coverage": {
+    "architecture": "LibrarySchema and native_library use 26. Collections uses 3 live and 2 for staging, native_collections and native_backup/collections. The cover snapshot writes 17 and native_cache/unix accepts 17 or 18. Z1 covers both ends, app state 6 and statistics 2. The other eight retained stores already use 1.",
+    "budget": "No timeout or task-count regression. Each changed task retains a required targeted Flutter run with a 3600-second limit.",
+    "dependencies": "Link retirement in L2 precedes E6. E6 removes wishlist before D3 deletes history and queue state. Z1 compares against the resulting retained schema, after removals.",
+    "granularity": "The existing three tickets provide appropriate boundaries. No additional task required.",
+    "integration": "Checked the collection restore fixture, Dart codec, Rust backup and row snapshot paths, home shortcut and unfinished row, sorting, selection actions and localization. D3 includes recent_access_state, hidden_recent_downloads, download_queue_items and legacy migration callers. Keep playback reset behavior during installation restore.",
+    "policy": "Requested hash verified on beta1 at 3fc23d69ae4bfce8b285543342188ac555c1310c. No repository edits, mission approval, device changes, commits or push.",
+    "requirements": "D19 supersedes the former wishlist decision. D20 covers every retained database. D18 records the owner’s Discord archive approval while R1 retains the exact-report gate.",
+    "risk": "Checked for stale SQL after table deletion, unknown saved shortcuts, partial hydration, backup round-trip loss, stale snapshot guards and loss of playback resume. These paths fall under the changed steps and acceptance.",
+    "scope": "Compared revision 7 and 8. Changed tasks are E6, D3 and Z1. Their scopes include the Dart, Rust, Android, fixture and integration test paths needed. Final manual coverage now names favorite artists.",
+    "simplicity": "Reset SQLite versions together with the staging checks. Backup format, scan metadata and application versions are separate contracts.",
+    "steps": "Non-blocking implementation note. E6 query removal includes rust_backend/crates/mobile/src/native_collections.rs:15–16 and lib/services/library_cleanup.dart:117 even though the focused step lists neither individually. Remove both during E6 to avoid querying wishlist_tracks after its deletion. D3 separately covers the download queue reference at line 133.",
+    "testability": "All targeted paths for the three tasks exist and none has a preceding whole-file removal. wishlist_owned_test.dart covers only wishlist. D3 confines reductions in home_recent and recent_access_persistence to download assertions. Preserve artist deduplication in the mixed home_recent case.",
+    "verification_cost": "plan-check passed with 43 implementation tickets, three closing phases, 458 invocations and 66 unique commands. Static delta review within a 20-minute limit. No builds or runtime database tests performed."
+  },
+  "findings": [],
+  "owner_approved": true,
+  "plan_hash": "5cef4728f4e4c0c6d23073e8e06be544e4d31842912fa57983f994eb633d3b2f",
+  "result": "PASS",
+  "reviewer": "Anubis",
+  "session": "ff2c66a1-6b1a-43c3-9771-61aad5f1eb11",
+  "summary": "No blocking issue found in the revision 8 delta. E6 removes wishlist across storage, backup and UI. D3 removes download state while retaining playback and recent access. Z1 covers all twelve retained databases and the native staging contracts. This is a planning verdict only."
+}

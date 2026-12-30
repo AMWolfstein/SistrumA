@@ -1,0 +1,8 @@
+M001 — Android-only consolidation and feature removal for Sistrum.
+Sistrum is an unreleased Android local music player, unrelated to Mornye. Nobody has installed it, so nothing is kept for old data or old installs: no compatibility layer, no migration, nothing that no retained feature uses.
+Baseline: branch beta1 at 3fc23d69ae4bfce8b285543342188ac555c1310c. Toolchain: Flutter 3.50.4 (installed on the build host before the first task; the baseline ran on 3.50.3), Rust 1.100.1, NDK 30.0.16248370 (ANDROID_NDK_HOME set).
+Shipping ABI: arm64-v8a only.
+Remove: iOS, macOS, Windows, Linux, Android TV; the Material theme; the extension ecosystem with every feature that depends on it; Last.fm/ListenBrainz/Libre.fm; Network Storage; Mornye on Other Devices; DLNA server; Discord; AI translation; external player; Convert Format; cover resolution selector; App Icon customization; Music Recognition; upstream remote config, announcements, donate and upstream links except the lyrics ones.
+Keep: local playback and library features, the update check (now on github.com/AMWolfstein/Sistrum), built-in online lyrics, Cast sender, reorganize files, device transfer without conversion, Podcasts, Audiobooks, Radio, Mornye theme with Liquid Glass 1.32.1.
+Out of scope: rename of app or package id, redesign, dependency upgrades, new audio engine, broad Rust rewrite.
+CHANGELOG.md is immutable (SHA-256 4a7f859c14b9ae8b84fb7d0e5eff4b7cd4e7d4544fbebe16782614dfd17b9c16, 308449 bytes). Legal and attribution notices stay.
