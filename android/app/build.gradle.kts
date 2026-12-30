@@ -47,20 +47,13 @@ if (keystorePropertiesFile.exists()) {
 
 val rustBackendDir = rootProject.file("../rust_backend")
 val dolbyDecoderDir = layout.buildDirectory.dir("generated/dolbyDecoder")
-val rustAndroidAbis = providers.environmentVariable("MORNYE_RUST_ANDROID_ABIS")
-    .orElse("arm64-v8a,armeabi-v7a")
-    .get()
-    .split(",")
-val supportedRustAndroidAbis = setOf("arm64-v8a", "armeabi-v7a")
+val rustAndroidAbi = "arm64-v8a"
+val splittingApkAbis =
+    !gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) } &&
+        (project.findProperty("split-per-abi")?.toString()?.toBoolean() ?: false)
 val discordSdk = file("../../third_party/mornye_discord/sdk/discord_partner_sdk.aar")
 val discordSdkEnabled = providers.environmentVariable("MORNYE_DISCORD_SDK").orElse("1").get() != "0" &&
     discordSdk.isFile
-require(rustAndroidAbis.size == rustAndroidAbis.toSet().size) {
-    "MORNYE_RUST_ANDROID_ABIS must not contain duplicate ABIs"
-}
-require(rustAndroidAbis.all { it in supportedRustAndroidAbis }) {
-    "MORNYE_RUST_ANDROID_ABIS must contain only arm64-v8a and/or armeabi-v7a"
-}
 
 android {
     namespace = "com.zarz.mornye"
@@ -175,7 +168,7 @@ android {
 
         ndk {
             abiFilters.clear()
-            abiFilters += rustAndroidAbis
+            if (!splittingApkAbis) abiFilters += rustAndroidAbi
         }
     }
 
@@ -216,13 +209,12 @@ android {
 
     splits {
         abi {
-            // ABI splits apply to APK builds only; AAB handles splits natively.
-            isEnable = !gradle.startParameter.taskNames.any {
-                it.contains("bundle", ignoreCase = true)
-            }
+            // ABI splits apply only when the caller asks for split APKs;
+            // other APK and AAB builds use the arm64 abiFilter above.
+            isEnable = splittingApkAbis
             reset()
-            include(*rustAndroidAbis.toTypedArray())
-            isUniversalApk = true
+            include(rustAndroidAbi)
+            isUniversalApk = false
         }
     }
 }
@@ -278,7 +270,6 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("release
 val buildRustBackend = tasks.register<Exec>("buildRustBackend") {
     workingDir(rootProject.projectDir.parentFile)
     commandLine("bash", "scripts/build_rust_backend.sh", "android")
-    environment("MORNYE_RUST_ANDROID_ABIS", rustAndroidAbis.joinToString(","))
     environment(
         "ANDROID_NDK_HOME",
         System.getenv("ANDROID_NDK_HOME")
@@ -288,7 +279,6 @@ val buildRustBackend = tasks.register<Exec>("buildRustBackend") {
         include("**/*.rs", "**/*.toml", "**/*.lock", "**/*.js", "**/*.tsv", "**/*.pem", "crates/**/src/**/*.bin")
         exclude("target/**", "smoke/**")
     })
-    inputs.property("MORNYE_RUST_ANDROID_ABIS", rustAndroidAbis.joinToString(","))
     inputs.file(rootProject.file("../scripts/build_rust_backend.sh"))
     outputs.dir(rustBackendDir.resolve("target/bindings/kotlin"))
     outputs.dir(rustBackendDir.resolve("target/android/jniLibs"))
@@ -298,10 +288,9 @@ val buildDolbyDecoder = tasks.register<Exec>("buildDolbyDecoder") {
     val media3 = rootProject.extra["media3Version"].toString()
     val ndk = android.sdkDirectory.resolve("ndk/${android.ndkVersion}")
     commandLine(listOf("bash", script.absolutePath, dolbyDecoderDir.get().asFile.absolutePath,
-        ndk.absolutePath, media3) + rustAndroidAbis)
+        ndk.absolutePath, media3))
     inputs.files(script, rootProject.file("../scripts/media3_ac4.patch"))
     inputs.property("media3", media3)
-    inputs.property("abis", rustAndroidAbis)
     inputs.property("ndkVersion", android.ndkVersion.orEmpty())
     outputs.dirs(dolbyDecoderDir.map { it.dir("java") }, dolbyDecoderDir.map { it.dir("jni") })
 }

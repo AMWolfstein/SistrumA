@@ -3,10 +3,13 @@
 # must not resolve symbols from FFmpegKit, which uses a different codec build.
 set -euo pipefail
 
+if (( $# != 3 )); then
+    echo "Usage: $0 <output-dir> <ndk> <media3-version>" >&2
+    exit 2
+fi
 output=$1
 ndk=$2
 media3=$3
-shift 3
 script_dir=$(cd "$(dirname "$0")" && pwd)
 work="$output/work"
 java="$output/java/androidx/media3/decoder/ffmpeg"
@@ -49,28 +52,24 @@ fetch "$base/jni/ffmpeg_jni.cc" "$work/ffmpeg_jni.cc" \
 
 tools=("$ndk"/toolchains/llvm/prebuilt/*/bin)
 bin=${tools[0]}
-for abi in "$@"; do
-    case "$abi" in
-        arm64-v8a) arch=aarch64; target=aarch64-linux-android ;;
-        armeabi-v7a) arch=arm; target=armv7a-linux-androideabi ;;
-        *) echo "Unsupported Android ABI $abi" >&2; exit 1 ;;
-    esac
-    mkdir -p "$work/$abi" "$output/jni/$abi"
-    cd "$work/$abi"
-    cc="$bin/${target}24-clang"
-    "$source_dir/configure" --target-os=android --arch="$arch" --enable-cross-compile \
-        --cc="$cc" --ar="$bin/llvm-ar" --nm="$bin/llvm-nm" --ranlib="$bin/llvm-ranlib" \
-        --strip="$bin/llvm-strip" --disable-everything --disable-autodetect --disable-programs \
-        --disable-doc --disable-network --disable-avformat --disable-avdevice --disable-avfilter \
-        --disable-swscale --disable-debug --enable-small --enable-pic --enable-swresample \
-        --enable-decoder=ac3,eac3,ac4,alac --extra-cflags="-fvisibility=hidden -ffunction-sections -fdata-sections"
-    make -s -j4
-    # Match the app's native libraries. APS2 works on API 24, unlike RELR.
-    "$bin/${target}24-clang++" -std=c++17 -Os -fvisibility=hidden -shared -static-libstdc++ \
-        -idirafter . -idirafter "$source_dir" "$work/ffmpeg_jni.cc" \
-        -Wl,--start-group libswresample/libswresample.a libavcodec/libavcodec.a libavutil/libavutil.a \
-        -Wl,--end-group -Wl,--exclude-libs,ALL -Wl,-Bsymbolic -Wl,--gc-sections \
-        -Wl,--pack-dyn-relocs=android -Wl,--icf=safe \
-        -Wl,-z,max-page-size=16384 -Wl,--no-undefined -landroid -llog -lm -latomic \
-        -o "$output/jni/$abi/libffmpegJNI.so"
-done
+abi=arm64-v8a
+arch=aarch64
+target=aarch64-linux-android
+mkdir -p "$work/$abi" "$output/jni/$abi"
+cd "$work/$abi"
+cc="$bin/${target}24-clang"
+"$source_dir/configure" --target-os=android --arch="$arch" --enable-cross-compile \
+    --cc="$cc" --ar="$bin/llvm-ar" --nm="$bin/llvm-nm" --ranlib="$bin/llvm-ranlib" \
+    --strip="$bin/llvm-strip" --disable-everything --disable-autodetect --disable-programs \
+    --disable-doc --disable-network --disable-avformat --disable-avdevice --disable-avfilter \
+    --disable-swscale --disable-debug --enable-small --enable-pic --enable-swresample \
+    --enable-decoder=ac3,eac3,ac4,alac --extra-cflags="-fvisibility=hidden -ffunction-sections -fdata-sections"
+make -s -j4
+# Match the app's native libraries. APS2 works on API 24, unlike RELR.
+"$bin/${target}24-clang++" -std=c++17 -Os -fvisibility=hidden -shared -static-libstdc++ \
+    -idirafter . -idirafter "$source_dir" "$work/ffmpeg_jni.cc" \
+    -Wl,--start-group libswresample/libswresample.a libavcodec/libavcodec.a libavutil/libavutil.a \
+    -Wl,--end-group -Wl,--exclude-libs,ALL -Wl,-Bsymbolic -Wl,--gc-sections \
+    -Wl,--pack-dyn-relocs=android -Wl,--icf=safe \
+    -Wl,-z,max-page-size=16384 -Wl,--no-undefined -landroid -llog -lm -latomic \
+    -o "$output/jni/$abi/libffmpegJNI.so"

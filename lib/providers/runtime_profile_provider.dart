@@ -6,10 +6,9 @@ import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/utils/android_tv.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 
-/// True on low-end hardware (arm32-only, low-RAM or an Android phone on the
-/// low motion tier), resolved at startup in main.dart via a ProviderScope
-/// override. UI uses it to skip expensive effects like the shell's backdrop
-/// blur.
+/// True on low-end hardware (low-RAM or an Android phone on the low motion
+/// tier), resolved at startup in main.dart via a ProviderScope override. UI
+/// uses it to skip expensive effects like the shell's backdrop blur.
 final lowEndDeviceProvider = Provider<bool>((ref) => false);
 
 /// Hardware ceiling for Material decorations. A preference for glass or a

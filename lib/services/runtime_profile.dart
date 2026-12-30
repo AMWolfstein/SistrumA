@@ -50,7 +50,6 @@ class RuntimeProfile {
           motion == MaterialMotionTier.low;
 
   factory RuntimeProfile.android({
-    required bool arm32Only,
     required bool lowRam,
     required int ramMiB,
     required int processors,
@@ -58,7 +57,7 @@ class RuntimeProfile {
     PhoneChip chip = PhoneChip.ordinary,
     bool memoryPressure = false,
   }) {
-    final limited = arm32Only || lowRam || ramMiB <= 2500;
+    final limited = lowRam || ramMiB <= 2500;
     final lowEnd = limited || memoryPressure;
     final memory = lowEnd
         ? _MemoryTier.low
@@ -100,7 +99,6 @@ class RuntimeProfile {
       _readChip(processors),
     ).wait;
     return RuntimeProfile.android(
-      arm32Only: info.supported64BitAbis.isEmpty,
       lowRam: info.systemFeatures.contains('android.hardware.ram.low'),
       // device_info_plus 13.3 reports MemoryInfo.lowMemory here. Keep
       // this launch light without persisting a temporary shortage.

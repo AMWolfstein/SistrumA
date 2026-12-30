@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:ffi' show Abi;
 import 'dart:io';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/constants/app_info.dart';
@@ -11,19 +10,15 @@ import 'package:mornye/utils/logger.dart';
 
 final _log = AppLogger('UpdateChecker');
 
-enum _ApkVariant { arm64, arm32, universal }
-
 class _ApkAsset {
   final String name;
   final String url;
-  final _ApkVariant variant;
   final String? sha256;
   final int? size;
 
   const _ApkAsset({
     required this.name,
     required this.url,
-    required this.variant,
     this.sha256,
     this.size,
   });
@@ -235,7 +230,6 @@ class UpdateChecker {
   final http.Client? _client;
   final String _installedVersion;
   final UpdateHost _host;
-  final List<String>? _supportedAbis;
 
   /// [host] defaults to the running build. [isAndroid] is a shorthand for
   /// tests: true for Android, false for a platform without updates.
@@ -243,7 +237,6 @@ class UpdateChecker {
     http.Client? client,
     String installedVersion = AppInfo.version,
     bool? isAndroid,
-    List<String>? supportedAbis,
     UpdateHost? host,
   }) : _client = client,
        _installedVersion = installedVersion,
@@ -253,8 +246,7 @@ class UpdateChecker {
              true => UpdateHost.android,
              false => UpdateHost.unsupported,
              null => UpdateHost.current(),
-           },
-       _supportedAbis = supportedAbis;
+           };
 
   /// Android updates come from the main repository; desktop packages are
   /// released in their own.
@@ -461,7 +453,7 @@ class UpdateChecker {
       }
 
       final assets = _collectApkAssets(releaseAssets);
-      final selectedAsset = await _selectApkForCurrentDevice(assets);
+      final selectedAsset = assets.firstOrNull;
       final apkUrl = selectedAsset?.url;
 
       _log.i(
@@ -577,9 +569,8 @@ class UpdateChecker {
         continue;
       }
 
-      final variant = _apkVariantFromName(normalizedName);
-      if (variant == null) {
-        _log.w('Skipping APK with unknown variant: ${asset.name}');
+      if (!normalizedName.contains('arm64')) {
+        _log.w('Skipping non-arm64 APK asset: ${asset.name}');
         continue;
       }
 
@@ -587,7 +578,6 @@ class UpdateChecker {
         _ApkAsset(
           name: asset.name,
           url: asset.url,
-          variant: variant,
           sha256: asset.sha256,
           size: asset.size,
         ),
@@ -682,94 +672,4 @@ class UpdateChecker {
     );
     return RegExp(r'^[a-f0-9]{64}$').hasMatch(normalized) ? normalized : null;
   }
-
-  static _ApkVariant? _apkVariantFromName(String name) {
-    if (name.contains('universal')) {
-      return _ApkVariant.universal;
-    }
-    if (name.contains('arm64') || name.contains('arm64-v8a')) {
-      return _ApkVariant.arm64;
-    }
-    if (name.contains('arm32') ||
-        name.contains('armeabi') ||
-        name.contains('armv7') ||
-        name.contains('v7a')) {
-      return _ApkVariant.arm32;
-    }
-    return null;
-  }
-
-  Future<_ApkAsset?> _selectApkForCurrentDevice(List<_ApkAsset> assets) async {
-    if (assets.isEmpty) {
-      return null;
-    }
-
-    _ApkAsset? arm64Asset;
-    _ApkAsset? arm32Asset;
-    _ApkAsset? universalAsset;
-    for (final asset in assets) {
-      switch (asset.variant) {
-        case _ApkVariant.arm64:
-          arm64Asset ??= asset;
-          break;
-        case _ApkVariant.arm32:
-          arm32Asset ??= asset;
-          break;
-        case _ApkVariant.universal:
-          universalAsset ??= asset;
-          break;
-      }
-    }
-
-    final supportedAbis = _supportedAbis ?? await _getSupportedAndroidAbis();
-    final hasArm64 = supportedAbis.any(_isArm64Abi);
-    final hasArm32 = supportedAbis.any(_isArm32Abi);
-
-    if (hasArm64) {
-      return arm64Asset ?? universalAsset ?? arm32Asset;
-    }
-    if (hasArm32) {
-      return arm32Asset ?? universalAsset;
-    }
-
-    if (universalAsset != null) {
-      _log.w(
-        'Could not match APK asset to supported ABIs ${supportedAbis.join(', ')}; '
-        'falling back to universal APK.',
-      );
-      return universalAsset;
-    }
-
-    _log.w(
-      'Could not match APK asset to supported ABIs ${supportedAbis.join(', ')}; '
-      'no universal APK available.',
-    );
-    return null;
-  }
-
-  static Future<List<String>> _getSupportedAndroidAbis() async {
-    if (!Platform.isAndroid) {
-      return const [];
-    }
-
-    try {
-      final androidInfo = await DeviceInfoPlugin().androidInfo;
-      final supportedAbis = androidInfo.supportedAbis
-          .map((abi) => abi.toLowerCase())
-          .where((abi) => abi.isNotEmpty)
-          .toSet()
-          .toList();
-      _log.i('Detected supported Android ABIs: ${supportedAbis.join(', ')}');
-      return supportedAbis;
-    } catch (e) {
-      _log.w('Failed to detect supported Android ABIs: $e');
-      return const [];
-    }
-  }
-
-  static bool _isArm64Abi(String abi) =>
-      abi.contains('arm64') || abi.contains('aarch64');
-
-  static bool _isArm32Abi(String abi) =>
-      abi.contains('armeabi') || abi.contains('armv7') || abi.contains('arm');
 }

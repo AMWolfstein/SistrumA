@@ -177,7 +177,7 @@ jobs:
           apksigner="$build_tools/apksigner"
           apk_dir=build/app/outputs/flutter-apk
 
-          for target in arm64-v8a:arm64 armeabi-v7a:arm32; do
+          for target in arm64-v8a:arm64; do
             abi="${target%%:*}"
             label="${target##*:}"
             apk="$apk_dir/Mornye-${VERSION}-${label}.apk"
@@ -227,9 +227,7 @@ jobs:
           apk_dir=build/app/outputs/flutter-apk
           python3 scripts/check_backend_apk.py "$apk_dir/Mornye-${VERSION}-arm64.apk" \
             --backend rust --abis arm64-v8a --discord-sdk
-          python3 scripts/check_backend_apk.py "$apk_dir/Mornye-${VERSION}-arm32.apk" \
-            --backend rust --abis armeabi-v7a --discord-sdk
-          for abi in arm64 arm32; do
+          for abi in arm64; do
             "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 4 \
               "$apk_dir/Mornye-${VERSION}-${abi}.apk"
             # Every app icon choice must still have an icon of its own.
@@ -243,7 +241,6 @@ jobs:
       - name: Record Android symbol provenance
         run: |
           test -s build/symbols/android/app.android-arm64.symbols
-          test -s build/symbols/android/app.android-arm.symbols
           test -s build/app/outputs/mapping/release/mapping.txt
           git rev-parse HEAD > build/symbols/android/commit.txt
           sha256sum build/app/outputs/flutter-apk/Mornye-*.apk > build/symbols/android/apk-sha256.txt
@@ -343,11 +340,10 @@ jobs:
           ### Downloads
 
           #### Android
-          - **arm64**: \`Mornye-${VERSION}-arm64.apk\` (recommended for modern devices)
-          - **arm32**: \`Mornye-${VERSION}-arm32.apk\` (older devices)
+          - **arm64-v8a**: \`Mornye-${VERSION}-arm64.apk\`
           - \`*.apk.idsig\`: V4 signatures for \`adb install --incremental\` only; normal installs do not need them
 
-          [Verify either APK](https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${GITHUB_SHA}/README.md#apk-signature-verification)
+          [Verify the APK](https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${GITHUB_SHA}/README.md#apk-signature-verification)
           using the package name and signing certificate SHA-256 fingerprint below.
 
           \`\`\`text

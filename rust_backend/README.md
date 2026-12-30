@@ -83,7 +83,7 @@ checks are in `rust_backend/vendor/README.md`. Third-party notices are in
 | Command | Result |
 | --- | --- |
 | `bash scripts/build_rust_backend.sh host` | Release host library and Kotlin bindings |
-| `bash scripts/build_rust_backend.sh android` | Host step, then `libmornye_mobile.so` for each ABI |
+| `bash scripts/build_rust_backend.sh android` | Host step, then `libmornye_mobile.so` for arm64-v8a |
 | `bash scripts/check_rust_backend.sh` | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` |
 
 Every `cargo build`, `cargo run`, `cargo clippy` and `cargo test` call in
@@ -97,7 +97,7 @@ Kotlin. Output goes to `rust_backend/target/`:
 
 - `target/release/`: host library (`.dylib` on macOS, `.so` on Linux)
 - `target/bindings/kotlin/`: generated Kotlin bindings
-- `target/android/jniLibs/<abi>/`: Android libraries
+- `target/android/jniLibs/arm64-v8a/`: Android library
 
 ### Android
 
@@ -107,8 +107,7 @@ enough. For a manual build:
 
 - Set `ANDROID_NDK_HOME` to NDK 30.0.16248370 (the version CI installs in
   `.github/workflows/ci.yml` and `android/app/build.gradle.kts` uses).
-- `MORNYE_RUST_ANDROID_ABIS` selects `arm64-v8a`, `armeabi-v7a` or both
-  (comma-separated; the default is both).
+- Android builds target `arm64-v8a` only.
 - Libraries link against API 24 with 16 KB page alignment.
 
 `bash scripts/check_android_statx.sh arm64-v8a` checks the vendored Rustix

@@ -24,16 +24,16 @@ class BackendApkAuditTest(unittest.TestCase):
             ):
                 self.entries[f"lib/{abi}/{library}"] = bytes(header)
 
-    def audit(self, abis=("arm64-v8a", "armeabi-v7a"), discord_sdk=False):
+    def audit(self, abis=("arm64-v8a",), discord_sdk=False):
         with zipfile.ZipFile(self.apk, "w") as zf:
             for name, data in self.entries.items():
                 zf.writestr(name, data)
         return checker.audit(self.apk, "rust", abis, discord_sdk)
 
-    def test_universal_passes(self):
+    def test_arm64_apk_passes(self):
         self.assertEqual(len(self.audit()), 64)
 
-    def test_split_apks_pass(self):
+    def test_single_abi_apk_passes(self):
         original = self.entries.copy()
         for abi in checker.ABI_LAYOUT:
             self.entries = {name: data for name, data in original.items()
@@ -80,7 +80,7 @@ class BackendApkAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(checker.AuditError, "corrupt APK entry " + path):
             checker.audit(self.apk, "rust", tuple(checker.ABI_LAYOUT))
 
-    def test_missing_backend_in_either_abi_fails(self):
+    def test_missing_backend_library_fails(self):
         for abi in checker.ABI_LAYOUT:
             for library in ("libmornye_mobile.so", "libjnidispatch.so"):
                 with self.subTest(abi=abi, library=library):
@@ -91,11 +91,26 @@ class BackendApkAuditTest(unittest.TestCase):
                     self.entries[path] = data
 
     def test_wrong_architecture_fails(self):
+        path = "lib/arm64-v8a/libmornye_mobile.so"
+        header = bytearray(self.entries[path])
+        header[4] = 1
+        self.entries[path] = bytes(header)
+        with self.assertRaisesRegex(checker.AuditError, "ELF class"):
+            self.audit()
+
+    def test_unexpected_lib_abi_directory_fails(self):
         self.entries["lib/armeabi-v7a/libmornye_mobile.so"] = self.entries[
             "lib/arm64-v8a/libmornye_mobile.so"
         ]
-        with self.assertRaisesRegex(checker.AuditError, "ELF class"):
+        with self.assertRaisesRegex(checker.AuditError, "unexpected lib ABI directory"):
             self.audit()
+
+    def test_unsupported_abis_rejected(self):
+        for abi in ("armeabi-v7a", "x86_64"):
+            with self.subTest(abi=abi), self.assertRaisesRegex(
+                checker.AuditError, "unsupported ABI"
+            ):
+                checker.parse_abis(abi)
 
     def test_disabled_sdk_cannot_leak_from_build_cache(self):
         for abi in checker.ABI_LAYOUT:
@@ -105,12 +120,12 @@ class BackendApkAuditTest(unittest.TestCase):
                 self.audit()
             del self.entries[path]
 
-    def test_enabled_sdk_requires_both_libraries_for_each_abi(self):
+    def test_enabled_sdk_requires_both_libraries(self):
         for abi in checker.ABI_LAYOUT:
             for library in checker.DISCORD_LIBRARIES:
                 self.entries[f"lib/{abi}/{library}"] = self.entries[f"lib/{abi}/libapp.so"]
         self.assertEqual(len(self.audit(discord_sdk=True)), 64)
-        del self.entries["lib/armeabi-v7a/libdiscord_partner_sdk.so"]
+        del self.entries["lib/arm64-v8a/libdiscord_partner_sdk.so"]
         with self.assertRaisesRegex(checker.AuditError, "missing APK entry"):
             self.audit(discord_sdk=True)
 

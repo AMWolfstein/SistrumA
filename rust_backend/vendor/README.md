@@ -10,7 +10,7 @@ The sole upstream source change is in `src/backend/libc/fs/syscalls.rs`: Android
 uses `weakcall!` for `statx`, rather than `weak_or_syscall!`. Bionic exports this
 function from API 30. On earlier releases, probing the raw syscall can terminate
 the app with `SIGSYS/SYS_SECCOMP` instead of returning an error (observed on
-Android 10 ARM32, syscall 397 during `read_audio_metadata`). Missing symbols now
+an Android 10 device, syscall 397 during `read_audio_metadata`). Missing symbols now
 return `ENOSYS`, allowing the existing `fstat64`/`fstatat64` fallback. Newer Android
 continues to use Bionic's `statx`; non-Android targets retain upstream behavior.
 
@@ -19,15 +19,15 @@ References:
 - [Upstream Rustix](https://github.com/bytecodealliance/rustix)
 
 When upgrading Rustix, check whether upstream has fixed this path before removing
-the patch. Keep the Android metadata smoke test and verify both APK ABIs.
+the patch. Keep the Android metadata smoke test and verify the arm64-v8a APK.
 
-Run `bash scripts/check_android_statx.sh arm64-v8a` (or `armeabi-v7a`) with
+Run `bash scripts/check_android_statx.sh arm64-v8a` with
 `ANDROID_NDK_HOME` set and a matching Android device connected through `adb`.
 The isolated test executable checks regular metadata access, then hides the libc
 symbol and blocks the raw syscall to exercise the legacy fallback. A final probe
 deliberately exits with `SIGSYS` to verify that the filter is active. Neither the
 symbol wrapper nor the filter is included in the application. This simulated
-sandbox check complements testing the APK on an actual older ARM32 device.
+sandbox check complements testing the APK on an actual older Android device.
 
 # libusb native source update
 
@@ -35,7 +35,7 @@ sandbox check complements testing the APK on an actual older ARM32 device.
 libusb 1.0.27, so the workspace patch replaces the C source directory and MSVC
 configuration with the official libusb 1.0.30 release. The Rust API and bindings
 are unchanged; `build.rs` reports 1.0.30 when compiling the vendored C library.
-The Android dependency keeps its `vendored` feature, so both APK ABIs use these
+The Android dependency keeps its `vendored` feature, so the arm64-v8a APK uses these
 sources instead of an arbitrary host installation. Upstream licenses are retained.
 
 Source: https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2

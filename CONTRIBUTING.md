@@ -99,9 +99,9 @@ For development release APKs, use `bash scripts/build_android.sh`. Full builds
 remain the default; add `--lite` to omit the optional Discord SDK while keeping
 playback and downloads. Debug builds can also run without the SDK.
 
-To build only ARM64, set `MORNYE_RUST_ANDROID_ABIS=arm64-v8a`. The script uses
-the Flutter version in `.fvmrc` and audits the selected split APKs and universal
-APK. Android Gradle builds the Rust native artifacts automatically.
+The script builds the arm64-v8a release APK using the Flutter version in
+`.fvmrc` and audits it with `scripts/check_backend_apk.py`. Android Gradle builds
+the Rust native artifacts automatically.
 
 ### Android Crash Symbols
 

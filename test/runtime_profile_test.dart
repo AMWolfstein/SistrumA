@@ -10,12 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 RuntimeProfile _device({
   int ram = 12000,
   int processors = 8,
-  bool arm32Only = false,
   bool lowRam = false,
   bool memoryPressure = false,
   PhoneChip chip = PhoneChip.ordinary,
 }) => RuntimeProfile.android(
-  arm32Only: arm32Only,
   lowRam: lowRam,
   memoryPressure: memoryPressure,
   ramMiB: ram,
@@ -31,11 +29,7 @@ Future<SharedPreferences> _preferences(Map<String, Object> values) {
 
 void main() {
   test('animation limits preserve the existing cache and glass budgets', () {
-    for (final device in [
-      _device(arm32Only: true),
-      _device(lowRam: true),
-      _device(ram: 2500),
-    ]) {
+    for (final device in [_device(lowRam: true), _device(ram: 2500)]) {
       expect(device.motion, MaterialMotionTier.low);
       expect(device.imageCacheMaximumSize, 500);
       expect(device.imageCacheMaximumSizeBytes, 24 << 20);

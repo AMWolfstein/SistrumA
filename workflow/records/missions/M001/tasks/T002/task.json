@@ -1,0 +1,108 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T002/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "3509dd6f7fa5ad0cdff7fe7563636d6f2f7b05aa",
+    "changed_file_count": 21,
+    "check_exceptions": [],
+    "committed_at": "2026-12-30T14:41:35.184080+00:00",
+    "created": "2026-12-30T13:34:11.241132+00:00",
+    "delivery": {
+      "base": "3509dd6f7fa5ad0cdff7fe7563636d6f2f7b05aa",
+      "hash": "396fe36dcd812d2e383128e23cc6e690caebb47ac483060943d23f5e4be1a9db"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "159426b3-4645-4f25-83eb-9ebdc9d06788",
+      "summary": "All ten acceptance criteria met. All 15 checks executed successfully on unchanged preflight inputs. Checked each verification log digest. No exceptions or open findings."
+    },
+    "id": "M001-T002",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "P2",
+    "title": "chore(android)!: build arm64-v8a only",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "691c3a67280e24cdebcdd20150316ce78b365c7d6f9f98a8a8826f7cb609926a",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "ff5aee1645d5aed856420c233167f54337c870beebbe0b9b3f24d6438f54f218",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "f011d4f658df0fe9e3b57b44b59dd8c9b7b5f030c95f4d2c997f24ce6b69d8cd",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-fmt",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-clippy",
+        "sha256": "8aaaf67c7294860ce97abdb6182827d9d644d1d2ee40120bd54c848723b861aa",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-test-skipping-baseline-failure",
+        "sha256": "1ac22490eafe35c48214ee68bf13abe257f9b39348a5c09a86e543fe15aa4c79",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "0afa3d7426d4ecd6e7c7c2875df9f3c69f29ea43aee3cb00d31e38639300d2b4",
+        "status": "PASS"
+      },
+      {
+        "name": "release-apk-arm64-lite",
+        "sha256": "d10a45040f90fded919ab2adf5fa14fa8531728175c539cd3d8807f208b79f5b",
+        "status": "PASS"
+      },
+      {
+        "name": "apk-audit",
+        "sha256": "702d6c8055287e11b6ee0193bdc96b51e96fab765b226fc5c6359a3230059d52",
+        "status": "PASS"
+      },
+      {
+        "name": "script-tests",
+        "sha256": "ecbb9f139c614fd0d8b8f2675b41d5bd58f2dbb929f549b3502876e4c0b9ffab",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "adcc88d28e5d59becce38ec7d24814cb21f71d2d735800d70d76d480c8cafed5",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "0919af9565180a92f225dd0d619b8141a73dfa5c7f5cda2cd55e67c470df8676"
+  }
+}

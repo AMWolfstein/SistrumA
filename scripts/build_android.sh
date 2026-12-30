@@ -14,7 +14,7 @@ for argument in "$@"; do
     --production) PRODUCTION_BUILD=1 ;;
     --lite) LITE_BUILD=1; export MORNYE_DISCORD_SDK=0 ;;
     --target-platform|--target-platform=*|--split-per-abi|--no-split-per-abi)
-      echo "Error: set MORNYE_RUST_ANDROID_ABIS to select the release APK architectures." >&2
+      echo "Error: the release APK builds arm64-v8a only." >&2
       exit 1
       ;;
     *) FLUTTER_ARGS+=("$argument") ;;
@@ -34,24 +34,7 @@ case "${MORNYE_DISCORD_SDK:-1}" in
   *) echo "Error: MORNYE_DISCORD_SDK must be 0 (Lite) or 1 (full)." >&2; exit 1 ;;
 esac
 
-ANDROID_ABIS_RAW="${MORNYE_RUST_ANDROID_ABIS-arm64-v8a,armeabi-v7a}"
-case "$ANDROID_ABIS_RAW" in
-  arm64-v8a|armeabi-v7a|arm64-v8a,armeabi-v7a|armeabi-v7a,arm64-v8a) ;;
-  *)
-    echo "Error: MORNYE_RUST_ANDROID_ABIS must contain arm64-v8a and/or armeabi-v7a, comma-separated without spaces or duplicates." >&2
-    exit 1
-    ;;
-esac
-export MORNYE_RUST_ANDROID_ABIS="$ANDROID_ABIS_RAW"
-IFS=',' read -r -a ANDROID_ABIS <<< "$ANDROID_ABIS_RAW"
-TARGET_PLATFORMS=()
-for abi in "${ANDROID_ABIS[@]}"; do
-  case "$abi" in
-    arm64-v8a) TARGET_PLATFORMS+=(android-arm64) ;;
-    armeabi-v7a) TARGET_PLATFORMS+=(android-arm) ;;
-  esac
-done
-TARGET_PLATFORM_LIST="$(IFS=','; echo "${TARGET_PLATFORMS[*]}")"
+TARGET_PLATFORM="android-arm64"
 
 if [[ "$PRODUCTION_BUILD" == "1" ]]; then
   SDK_ROOT="$PROJECT_DIR/third_party/mornye_discord/sdk"
@@ -61,12 +44,10 @@ if [[ "$PRODUCTION_BUILD" == "1" ]]; then
       exit 1
     fi
   done
-  for abi in "${ANDROID_ABIS[@]}"; do
-    if [[ ! -f "$SDK_ROOT/android/jni/$abi/libdiscord_partner_sdk.so" ]]; then
-      echo "Error: production requires the Discord SDK library for $abi." >&2
-      exit 1
-    fi
-  done
+  if [[ ! -f "$SDK_ROOT/android/jni/arm64-v8a/libdiscord_partner_sdk.so" ]]; then
+    echo "Error: production requires the Discord SDK library for arm64-v8a." >&2
+    exit 1
+  fi
 fi
 
 AUDIT_FLAGS=()
@@ -102,24 +83,17 @@ BUILD_GIT_COMMIT="$(git rev-parse --short=8 HEAD)"
   --obfuscate \
   --split-debug-info "$PROJECT_DIR/build/symbols/android" \
   --split-per-abi \
-  --target-platform "$TARGET_PLATFORM_LIST" \
+  --target-platform "$TARGET_PLATFORM" \
   --dart-define="GIT_COMMIT=$BUILD_GIT_COMMIT" \
   --dart-define="MORNYE_MOBILE=true" \
   ${FLUTTER_ARGS[@]+"${FLUTTER_ARGS[@]}"}
 
-for target in "${ANDROID_ABIS[@]}" universal; do
-  apk="app-$target-release.apk"
-  abis="$target"
-  if [[ "$target" == "universal" ]]; then
-    apk=app-release.apk
-    abis="$ANDROID_ABIS_RAW"
-  fi
-  if [[ ! -f "$OUTPUT_DIR/$apk" ]]; then
-    echo "Error: expected APK was not created: $OUTPUT_DIR/$apk" >&2
-    exit 1
-  fi
-  python3 scripts/check_backend_apk.py "$OUTPUT_DIR/$apk" \
-    --backend rust --abis "$abis" ${AUDIT_FLAGS[@]+"${AUDIT_FLAGS[@]}"}
-done
+apk="$OUTPUT_DIR/app-arm64-v8a-release.apk"
+if [[ ! -f "$apk" ]]; then
+  echo "Error: expected APK was not created: $apk" >&2
+  exit 1
+fi
+python3 scripts/check_backend_apk.py "$apk" \
+  --backend rust --abis arm64-v8a ${AUDIT_FLAGS[@]+"${AUDIT_FLAGS[@]}"}
 
 echo "Built Android release APKs in $OUTPUT_DIR"
