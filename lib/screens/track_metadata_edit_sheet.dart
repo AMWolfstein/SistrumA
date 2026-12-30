@@ -138,8 +138,6 @@ class _SaveWorkScope extends InheritedWidget {
 }
 
 class _EditMetadataSheetState extends State<EditMetadataSheet> {
-  static const _coverResizeDimensions = <int>[500, 1000, 1500, 2000, 3000];
-
   bool _saving = false;
   final _covers = MetadataCoverResources();
   late final _persistence = MetadataPersistenceService(covers: _covers);
@@ -154,7 +152,6 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
   String? _currentCoverPath;
   String? _currentCoverTempDir;
   bool _loadingCurrentCover = false;
-  int? _coverMaxDimension;
   final Map<String, ({int width, int height, int bytes})> _coverDetails = {};
   final Set<String> _coverDetailLoads = {};
   String? _selectedMetadataProviderId;
@@ -176,8 +173,6 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
     required bool Function(T option) isSelected,
     required String Function(BuildContext sheetContext, T option) label,
     required IconData Function(BuildContext sheetContext, T option) icon,
-    bool ellipsizeLabels = false,
-    bool checkInSheetTheme = false,
   }) {
     FocusScope.of(context).unfocus();
     Widget choices(BuildContext sheetContext) {
@@ -204,15 +199,14 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
                     ),
                     title: Text(
                       label(sheetContext, items[index]),
-                      maxLines: ellipsizeLabels ? 2 : null,
-                      overflow: ellipsizeLabels ? TextOverflow.ellipsis : null,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     selected: isSelected(items[index]),
                     selectedColor: cs.primary,
                     trailing: isSelected(items[index])
                         ? Icon(
-                            (checkInSheetTheme ? sheetContext : context)
-                                    .isMornye
+                            sheetContext.isMornye
                                 ? CupertinoIcons.checkmark
                                 : Icons.check_rounded,
                           )
@@ -298,8 +292,7 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
   bool get _hasChanges =>
       _form.hasChanges ||
       _selectedCoverPath != null ||
-      _selectedMotionArtworkUrl != null ||
-      _coverMaxDimension != null;
+      _selectedMotionArtworkUrl != null;
 
   // Only the back and swipe guards need to follow an edit or its undo.
   void _syncFormChanges() {
@@ -468,7 +461,6 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
         artistTagMode: widget.artistTagMode,
         selectedCoverPath: _selectedCoverPath,
         currentCoverPath: _currentCoverPath,
-        coverMaxDimension: _coverMaxDimension,
         preserveUnspecifiedTags: true,
       ),
     );
@@ -491,10 +483,6 @@ class _EditMetadataSheetState extends State<EditMetadataSheet> {
         return l10n.metadataSaveFailedFfmpeg;
       case MetadataSaveFailure.storage:
         return l10n.metadataSaveFailedStorage;
-      case MetadataSaveFailure.noCover:
-        return l10n.snackbarError(l10n.trackCoverNoEmbeddedArt);
-      case MetadataSaveFailure.resize:
-        return l10n.snackbarError(l10n.trackCoverResizeFailed);
       case MetadataSaveFailure.unexpected:
         return l10n.snackbarError(l10n.errorMessage(result.error));
     }

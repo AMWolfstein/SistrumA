@@ -1,0 +1,73 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T006/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "ef74650d22f0f5f3c6f6865e6ee6d22b8b03be3c",
+    "changed_file_count": 29,
+    "check_exceptions": [],
+    "committed_at": "2026-12-30T21:02:34.885595+00:00",
+    "created": "2026-12-30T20:11:26.177746+00:00",
+    "delivery": {
+      "base": "ef74650d22f0f5f3c6f6865e6ee6d22b8b03be3c",
+      "hash": "3bf8d2f8dbe3949994aba860287e5e7fe6eb2b66b19064fcd4d5cc1408fdf987"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "329ef209-11ec-420d-b0b3-a6914f91e76a",
+      "summary": "Cover resolution selector removed completely; a chosen cover is saved unchanged. Verification 8/8. No open finding from this ticket. Phone not run."
+    },
+    "id": "M001-T006",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R3",
+    "title": "feat(metadata)!: remove the cover resolution selector",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "d31d5da6f89578dafcd439ee4d0c952ce1f366ae5519602385a32c2aa8c4cb27",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "010ecd76f02d63e78b49170fbd0efb6cf63e2be688b34b821956680bb09c8880",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "368c518b3c0769a7875019aa7e01550783689c8cc8e7e3964fbf118a66ca9bed",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "f514ded925c4446d308975791bb981ea879c05bc3e01b66f1f68e17cd22c4a43",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "19466c579bbc839ddb064a819a5b56f8e56ccec0b3f54346f39068f4567fb69b"
+  }
+}

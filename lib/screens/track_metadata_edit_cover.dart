@@ -1,41 +1,6 @@
 part of 'track_metadata_edit_sheet.dart';
 
 extension _EditMetadataSheetCover on _EditMetadataSheetState {
-  Future<void> _showCoverResolutionPicker() async {
-    final currentValue = _coverMaxDimension ?? 0;
-    final selectedValue = await _showEditorOptionPicker<int>(
-      title: (sheetContext) => sheetContext.l10n.trackCoverResolution,
-      options: (sheetContext) => [
-        0,
-        ..._EditMetadataSheetState._coverResizeDimensions,
-      ],
-      isSelected: (value) => value == currentValue,
-      label: (sheetContext, value) => value == 0
-          ? _originalCoverResolutionLabel(
-              sheetContext.l10n.trackConvertOriginal,
-            )
-          : '$value px',
-      icon: (sheetContext, value) => context.isMornye
-          ? CupertinoIcons.photo
-          : value == 0
-          ? Icons.photo_size_select_actual_outlined
-          : Icons.photo_size_select_large_outlined,
-    );
-
-    if (!mounted || selectedValue == null) return;
-    _setState(() {
-      _coverMaxDimension = selectedValue == 0 ? null : selectedValue;
-    });
-  }
-
-  String _originalCoverResolutionLabel(String originalLabel) {
-    final sourcePath = _selectedCoverPath ?? _currentCoverPath;
-    final details = sourcePath == null ? null : _coverDetails[sourcePath];
-    if (details == null) return originalLabel;
-    return '$originalLabel · ${details.width} × ${details.height} px · '
-        '${_formatCoverBytes(details.bytes)}';
-  }
-
   // The shared sizes, so a large cover reads "3.0 MB", not "3072.0 KB".
   String _formatCoverBytes(int bytes) => formatBytes(bytes);
 
@@ -88,11 +53,7 @@ extension _EditMetadataSheetCover on _EditMetadataSheetState {
 
   Future<void> _clearSelectedCover() async {
     await _cleanupSelectedCoverTemp();
-    if (!mounted) return;
-    _setState(() {
-      // A size without a cover would make Save fail.
-      if (!_hasValue(_currentCoverPath)) _coverMaxDimension = null;
-    });
+    if (mounted) _setState(() {});
   }
 
   Future<void> _pickCoverImage() async {
@@ -189,21 +150,6 @@ extension _EditMetadataSheetCover on _EditMetadataSheetState {
             top: 6,
             Text(context.l10n.trackCoverReplaceNotice, style: note),
           ),
-        if (hasCurrentCover || hasSelectedCover) ...[
-          const SizedBox(height: 12),
-          MetadataEditorSelectionField(
-            colorScheme: widget.colorScheme,
-            label: context.l10n.trackCoverResolution,
-            value: _coverMaxDimension == null
-                ? _originalCoverResolutionLabel(
-                    context.l10n.trackConvertOriginal,
-                  )
-                : '${_coverMaxDimension!} px',
-            enabled: !_saving,
-            onTap: _showCoverResolutionPicker,
-          ),
-          field(Text(context.l10n.trackCoverResolutionHint, style: note)),
-        ],
         const SizedBox(height: 8),
       ],
     );
@@ -376,19 +322,6 @@ extension _EditMetadataSheetCover on _EditMetadataSheetState {
             const SizedBox(height: 8),
             note(context.l10n.trackCoverReplaceNotice),
           ],
-          const SizedBox(height: 12),
-          MetadataEditorSelectionField(
-            colorScheme: widget.colorScheme,
-            label: context.l10n.trackCoverResolution,
-            value: _coverMaxDimension == null
-                ? _originalCoverResolutionLabel(
-                    context.l10n.trackConvertOriginal,
-                  )
-                : '${_coverMaxDimension!} px',
-            enabled: !_saving,
-            onTap: _showCoverResolutionPicker,
-          ),
-          note(context.l10n.trackCoverResolutionHint),
         ],
         const SizedBox(height: 8),
       ],

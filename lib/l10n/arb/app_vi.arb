@@ -6209,18 +6209,6 @@
   "@trackCoverReplaceNotice": {
     "description": "Notice shown when a new cover has been selected but not saved yet"
   },
-  "trackCoverResolution": "Độ phân giải ảnh bìa",
-  "@trackCoverResolution": {
-    "description": "Label for selecting the embedded cover art resolution"
-  },
-  "trackCoverResolutionHint": "Giới hạn cạnh dài nhất của ảnh bìa khi lưu. Việc phóng to ảnh nhỏ sẽ không làm tăng thêm độ chi tiết.",
-  "@trackCoverResolutionHint": {
-    "description": "Explanation below the embedded cover art resolution selector"
-  },
-  "trackCoverResizeFailed": "Không thể thay đổi kích thước ảnh bìa. Vui lòng thử kích thước khác hoặc chọn ảnh khác.",
-  "@trackCoverResizeFailed": {
-    "description": "Error shown when resizing cover art before saving metadata fails"
-  },
   "actionStop": "Dừng",
   "@actionStop": {
     "description": "Generic action - stop"

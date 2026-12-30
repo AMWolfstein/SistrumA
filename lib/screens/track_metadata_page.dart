@@ -943,7 +943,7 @@ class _SongPageState extends ConsumerState<_SongPage>
         if (song._embeddedCoverDimensions case final cover?)
           actions.cell(
             'cover',
-            l10n.trackCoverResolution,
+            l10n.editMetadataFieldCover,
             '${cover.width} × ${cover.height} px',
           ),
         if (!song._isLocalItem && service.isNotEmpty)

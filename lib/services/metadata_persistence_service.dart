@@ -7,14 +7,7 @@ import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/source_metadata_events.dart';
 import 'package:mornye/utils/artist_utils.dart';
 
-enum MetadataSaveFailure {
-  backend,
-  ffmpeg,
-  storage,
-  noCover,
-  resize,
-  unexpected,
-}
+enum MetadataSaveFailure { backend, ffmpeg, storage, unexpected }
 
 class MetadataSaveResult {
   final MetadataSaveFailure? failure;
@@ -33,7 +26,6 @@ class MetadataSaveRequest {
   final String artistTagMode;
   final String? selectedCoverPath;
   final String? currentCoverPath;
-  final int? coverMaxDimension;
   final bool preserveUnspecifiedTags;
 
   MetadataSaveRequest({
@@ -42,7 +34,6 @@ class MetadataSaveRequest {
     required this.artistTagMode,
     this.selectedCoverPath,
     this.currentCoverPath,
-    this.coverMaxDimension,
     this.preserveUnspecifiedTags = false,
   }) : metadata = Map.unmodifiable(metadata);
 }
@@ -95,8 +86,7 @@ class MetadataPersistenceService {
   Future<MetadataSaveResult> save(MetadataSaveRequest request) async {
     if (request.preserveUnspecifiedTags &&
         request.metadata.isEmpty &&
-        request.selectedCoverPath == null &&
-        request.coverMaxDimension == null) {
+        request.selectedCoverPath == null) {
       // A motion artwork change alone does not touch the audio file.
       return const MetadataSaveResult.saved();
     }
@@ -112,7 +102,6 @@ class MetadataPersistenceService {
               artistTagMode: request.artistTagMode,
               selectedCoverPath: request.selectedCoverPath,
               currentCoverPath: request.currentCoverPath,
-              coverMaxDimension: request.coverMaxDimension,
               preserveUnspecifiedTags: request.preserveUnspecifiedTags,
             ),
           ),
@@ -132,25 +121,10 @@ class MetadataPersistenceService {
   }
 
   Future<MetadataSaveResult> _saveLocal(MetadataSaveRequest request) async {
-    String? resizedCoverDir;
     String? extractedCoverDir;
     String? stagedPath;
     try {
-      var coverPath = request.selectedCoverPath;
-      if (request.coverMaxDimension case final dimension?) {
-        final source = coverPath ?? request.currentCoverPath;
-        if (source == null || source.trim().isEmpty) {
-          return const MetadataSaveResult.failed(MetadataSaveFailure.noCover);
-        }
-        try {
-          final resized = await covers.resize(source, dimension);
-          resizedCoverDir = resized.tempDir;
-          coverPath = resized.path;
-        } catch (error) {
-          return MetadataSaveResult.failed(MetadataSaveFailure.resize, error);
-        }
-      }
-
+      final coverPath = request.selectedCoverPath;
       final metadata = {
         ...request.metadata,
         'artist_tag_mode': request.artistTagMode,
@@ -244,7 +218,6 @@ class MetadataPersistenceService {
         } catch (_) {}
       }
       await covers.release(extractedCoverDir);
-      await covers.release(resizedCoverDir);
     }
   }
 

@@ -348,7 +348,7 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
     final file = <_MetadataItem>[
       if (_embeddedCoverDimensions case final dimensions?)
         _MetadataItem(
-          l10n.trackCoverResolution,
+          l10n.editMetadataFieldCover,
           '${dimensions.width} × ${dimensions.height} px',
         ),
       _MetadataItem(

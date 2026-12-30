@@ -502,7 +502,6 @@ void main() {
       expect(safRequest.preserveUnspecifiedTags, isTrue);
       expect(safRequest.artistTagMode, 'joined');
       expect(safRequest.selectedCoverPath, isNull);
-      expect(safRequest.coverMaxDimension, isNull);
       expect(requests[3].metadata, {'date': '2021'});
       expect(records.map((item) => item.id), ['saf', 'plain']);
       expect(records.first.trackName, 'New');

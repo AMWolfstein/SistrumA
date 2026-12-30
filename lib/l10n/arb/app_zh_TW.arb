@@ -6193,18 +6193,6 @@
   "@trackCoverReplaceNotice": {
     "description": "Notice shown when a new cover has been selected but not saved yet"
   },
-  "trackCoverResolution": "封面解析度",
-  "@trackCoverResolution": {
-    "description": "Label for selecting the embedded cover art resolution"
-  },
-  "trackCoverResolutionHint": "設定儲存時圖片的最長邊。放大圖片並不會增加影像細節。",
-  "@trackCoverResolutionHint": {
-    "description": "Explanation below the embedded cover art resolution selector"
-  },
-  "trackCoverResizeFailed": "無法調整封面圖片大小，請嘗試其他尺寸或圖片。",
-  "@trackCoverResizeFailed": {
-    "description": "Error shown when resizing cover art before saving metadata fails"
-  },
   "actionStop": "停止",
   "@actionStop": {
     "description": "Generic action - stop"

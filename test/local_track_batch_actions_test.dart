@@ -397,7 +397,6 @@ void main() {
         expect(request.selectedCoverPath, '/picked/cover.png');
         expect(request.metadata, {'genre': 'Jazz', 'album': 'Live'});
         expect(request.preserveUnspecifiedTags, isTrue);
-        expect(request.coverMaxDimension, isNull);
       }
     },
   );

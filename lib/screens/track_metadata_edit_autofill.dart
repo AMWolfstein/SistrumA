@@ -62,8 +62,6 @@ extension _EditMetadataSheetAutoFill on _EditMetadataSheetState {
                 ? Icons.auto_awesome_outlined
                 : Icons.extension_outlined,
           ),
-          ellipsizeLabels: true,
-          checkInSheetTheme: true,
         );
 
     if (!mounted || selectedId == null) return;

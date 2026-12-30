@@ -8,25 +8,73 @@ import 'package:mornye/services/metadata_persistence_service.dart';
 import 'package:mornye/utils/artist_utils.dart';
 
 class _Covers extends MetadataCoverResources {
-  bool failResize = false;
   bool extractCover = false;
-  MetadataCoverPreview? resized;
   MetadataCoverPreview? extracted;
 
   Future<MetadataCoverPreview> create() =>
       copyPicked(extension: 'png', bytes: Uint8List.fromList([1, 2, 3]));
 
   @override
-  Future<MetadataCoverPreview> resize(String source, int maxDimension) async {
-    expect(await File(source).exists(), isTrue);
-    expect(maxDimension, 500);
-    if (failResize) throw StateError('Resize failed');
-    return resized = await create();
-  }
-
-  @override
   Future<MetadataCoverPreview?> extract(String filePath) async =>
       extractCover ? extracted = await create() : null;
+}
+
+int _crc32(List<int> bytes) {
+  var crc = 0xffffffff;
+  for (final byte in bytes) {
+    crc ^= byte;
+    for (var i = 0; i < 8; i++) {
+      crc = (crc & 1) != 0 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+    }
+  }
+  return crc ^ 0xffffffff;
+}
+
+Uint8List _pngChunk(String type, List<int> data) {
+  final typeBytes = type.codeUnits;
+  final crcInput = Uint8List(typeBytes.length + data.length)
+    ..setRange(0, typeBytes.length, typeBytes)
+    ..setRange(typeBytes.length, typeBytes.length + data.length, data);
+  final length = data.length;
+  final crc = _crc32(crcInput);
+  final out = Uint8List(12 + data.length);
+  final view = ByteData.sublistView(out);
+  view.setUint32(0, length);
+  out.setRange(4, 8, typeBytes);
+  out.setRange(8, 8 + data.length, data);
+  view.setUint32(8 + data.length, crc);
+  return out;
+}
+
+Uint8List _largePng({required int width, required int height}) {
+  final ihdr = Uint8List(13);
+  final header = ByteData.sublistView(ihdr);
+  header
+    ..setUint32(0, width)
+    ..setUint32(4, height)
+    ..setUint8(8, 8)
+    ..setUint8(9, 2);
+  final raw = Uint8List(height * (1 + width * 3));
+  final idat = ZLibEncoder(level: 6).convert(raw);
+  final comment = Uint8List(1 << 20);
+  for (var i = 0; i < comment.length; i++) {
+    comment[i] = 65 + i % 26;
+  }
+  final text = Uint8List(8 + comment.length)
+    ..setRange(0, 8, 'Comment\x00'.codeUnits)
+    ..setRange(8, 8 + comment.length, comment);
+  final out = BytesBuilder(copy: false)
+    ..add(const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    ..add(_pngChunk('IHDR', ihdr))
+    ..add(_pngChunk('IDAT', idat))
+    ..add(_pngChunk('tEXt', text))
+    ..add(_pngChunk('IEND', const []));
+  return out.toBytes();
+}
+
+(int, int) _pngDimensions(List<int> bytes) {
+  final view = ByteData.sublistView(Uint8List.fromList(bytes));
+  return (view.getUint32(16), view.getUint32(20));
 }
 
 void main() {
@@ -39,14 +87,12 @@ void main() {
     Map<String, String> tags = const {},
     String? selectedCover,
     String? currentCover,
-    int? dimension,
   }) => MetadataSaveRequest(
     filePath: path,
     metadata: tags,
     artistTagMode: artistTagModeSplitVorbis,
     selectedCoverPath: selectedCover,
     currentCoverPath: currentCover,
-    coverMaxDimension: dimension,
   );
 
   test(
@@ -307,48 +353,61 @@ void main() {
   );
 
   test(
-    'resized artwork replaces the cover and is released after saving',
+    'a large chosen cover keeps its original bytes and dimensions without resizing',
     () async {
-      final original = await covers.create();
+      final root = await Directory.systemTemp.createTemp(
+        'metadata-large-cover-',
+      );
+      addTearDown(() => root.delete(recursive: true));
+      final bytes = _largePng(width: 4000, height: 3000);
+      final picked = File('${root.path}/picked.png');
+      await picked.writeAsBytes(bytes, flush: true);
+      expect(_pngDimensions(bytes), (4000, 3000));
+
+      final preview = await covers.copyPicked(
+        extension: 'png',
+        sourcePath: picked.path,
+      );
+      final copied = await File(preview.path).readAsBytes();
+      expect(copied, bytes);
+      expect(_pngDimensions(copied), (4000, 3000));
+
       final service = MetadataPersistenceService(
         covers: covers,
         edit: (_, metadata) async {
-          expect(metadata['cover_path'], covers.resized!.path);
-          expect(await File(covers.resized!.path).exists(), isTrue);
+          expect(metadata['cover_path'], preview.path);
+          final written = await File(metadata['cover_path']!).readAsBytes();
+          expect(written, bytes);
+          expect(_pngDimensions(written), (4000, 3000));
           return {'method': 'native'};
         },
       );
       expect(
-        (await service.save(
-          request(currentCover: original.path, dimension: 500),
-        )).failure,
+        (await service.save(request(selectedCover: preview.path))).failure,
         isNull,
       );
-      expect(await File(original.path).exists(), isTrue);
-      expect(await Directory(covers.resized!.tempDir).exists(), isFalse);
+      expect(await Directory(preview.tempDir).exists(), isTrue);
+      await covers.release(preview.tempDir);
+      expect(await Directory(preview.tempDir).exists(), isFalse);
     },
   );
 
   test(
-    'missing artwork and resize failures return typed failures before editing',
+    'a tags-only save sends no replacement cover and leaves current artwork alone',
     () async {
+      final current = await covers.create();
       final service = MetadataPersistenceService(
         covers: covers,
-        edit: (_, _) async => throw StateError('Must not edit'),
+        edit: (_, metadata) async {
+          expect(metadata['cover_path'], '');
+          return {'method': 'native'};
+        },
       );
       expect(
-        (await service.save(request(dimension: 500))).failure,
-        MetadataSaveFailure.noCover,
+        (await service.save(request(currentCover: current.path))).failure,
+        isNull,
       );
-      covers.failResize = true;
-      final original = await covers.create();
-      expect(
-        (await service.save(
-          request(selectedCover: original.path, dimension: 500),
-        )).failure,
-        MetadataSaveFailure.resize,
-      );
-      expect(await File(original.path).exists(), isTrue);
+      expect(await File(current.path).readAsBytes(), [1, 2, 3]);
     },
   );
 
