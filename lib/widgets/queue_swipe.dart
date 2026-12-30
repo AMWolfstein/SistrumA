@@ -51,8 +51,7 @@ bool get queueSwipeOffered => !isDesktopPlatform;
 final queueSwipeEnabledProvider = Provider<bool>(
   (ref) =>
       queueSwipeOffered &&
-      ref.watch(settingsProvider.select((s) => s.swipeToQueue)) &&
-      ref.watch(playerUiEnabledProvider),
+      ref.watch(settingsProvider.select((s) => s.swipeToQueue)),
 );
 
 /// Shared derived provider for whether play-queue rows accept the play-next

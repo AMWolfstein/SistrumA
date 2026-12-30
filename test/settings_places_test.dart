@@ -76,7 +76,6 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       initialSettingsProvider.overrideWithValue(settings),
-      settingsLinkInUseProvider.overrideWithValue(false),
       pictureSongsProvider.overrideWith((ref) => const []),
       pictureFilesProvider.overrideWith((ref) => const PictureFiles()),
     ],
@@ -168,7 +167,6 @@ SettingsSearchCatalog _catalog({bool computer = false}) =>
     SettingsSearchCatalog(
       _l10n,
       androidAudio: !computer,
-      builtInPlayer: true,
       showsRadioTab: true,
       holidaySeason: true,
       mornye: false,
@@ -1532,32 +1530,20 @@ void main() {
     expect(tile.part, SettingsPart.reading);
   });
 
-  testWidgets('changing players during a tab switch keeps Controls visible', (
+  testWidgets('switching playback tabs brings Up Next in fully drawn', (
     tester,
   ) async {
-    final container = await _pump(
-      tester,
-      still: false,
-      tier: MaterialMotionTier.mid,
-    );
+    await _pump(tester, still: false, tier: MaterialMotionTier.mid);
     await _open(tester, SettingsPlace.playback);
     await _tap(tester, _tab(SettingsPart.controls));
     await tester.tap(_tab(SettingsPart.upNext));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
-    // The outgoing controls can still change the player and remove Up Next.
-    container.read(settingsProvider.notifier).setPlayerMode('external');
-    await tester.pump();
     await _settle(tester);
-    expect(_tab(SettingsPart.upNext), findsNothing);
-    final fades = find.ancestor(
-      of: find.text(_l10n.libraryBuiltInPreviewPlayer).first,
-      matching: find.byType(SliverFadeTransition),
-    );
-    expect(fades, findsWidgets);
-    for (final fade in tester.widgetList<SliverFadeTransition>(fades)) {
-      expect(fade.opacity.value, 1);
-    }
+    expect(_tab(SettingsPart.upNext), findsOneWidget);
+    expect(find.text(_l10n.gaplessPlayback), findsWidgets);
+    expect(find.text(_l10n.playbackShuffleWhenEmpty), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('resizing during a tab switch reveals the new rows', (
@@ -1903,20 +1889,17 @@ void main() {
     expect(list.position.pixels, 0);
   });
 
-  testWidgets('an outside player leaves out what shapes the own one', (
+  testWidgets('the built-in player keeps its sound and queue settings', (
     tester,
   ) async {
-    const outside = AppSettings(playerMode: 'external');
-    final container = await _pump(tester, settings: outside);
-    expect(find.text(_l10n.libraryExternalPlayer), findsOneWidget);
-    // Nothing of the sound can be set for another app.
-    expect(_tile(SettingsPlace.sound), findsNothing);
+    await _pump(tester);
+    expect(find.text('External player'), findsNothing);
+    expect(_tile(SettingsPlace.sound), findsOneWidget);
     expect(_tile(SettingsPlace.lyrics), findsOneWidget);
     await _open(tester, SettingsPlace.playback);
-    expect(_tab(SettingsPart.upNext), findsNothing);
-    // The way back to the own player stays.
-    await _tap(tester, find.text(_l10n.libraryBuiltInPreviewPlayer).first);
-    expect(container.read(settingsProvider).usesBuiltInPlayer, isTrue);
+    expect(_tab(SettingsPart.upNext), findsOneWidget);
+    expect(_tab(SettingsPart.controls), findsOneWidget);
+    expect(find.text('Built-in player'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

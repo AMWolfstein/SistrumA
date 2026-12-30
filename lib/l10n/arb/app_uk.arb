@@ -7077,22 +7077,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "Зовнішній програвач",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "Відкривайте треки в інших музичних застосунках на вашому пристрої",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "Вбудований програвач",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Відтворюйте свою музику прямо в Mornye",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "Зараз відтворюється",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -7210,10 +7194,6 @@
   "nowPlayingSleepTimerUnitLeft": "лишилося",
   "nowPlayingSleepTimerGoodNight": "На добраніч",
   "nowPlayingSleepTimerPaused": "Пауза за таймером сну",
-  "nowPlayingOpenInExternalPlayer": "Відкрити в зовнішньому програвачі",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
-  },
   "nowPlayingHideVolume": "Сховати гучність",
   "@nowPlayingHideVolume": {
     "description": "Now Playing menu item that removes the volume slider from the player"
@@ -9047,7 +9027,7 @@
   "equalizerSaved": "Шаблон збережено",
   "equalizerResetTitle": "Скинути еквалайзер?",
   "equalizerResetDescription": "Повернення до плоскої кривої, стандартного тембру та динаміки. Збережені шаблони залишаться.",
-  "equalizerBypass": "Режими Bit-perfect, Direct USB та ексклюзивний вивід Hi-Res обходять еквалайзер. Вимкніть Bit-perfect, щоб увімкнути еквалайзер. Зовнішні програвачі керують власними ефектами.",
+  "equalizerBypass": "Режими Bit-perfect, Direct USB та ексклюзивний вивід Hi-Res обходять еквалайзер. Вимкніть Bit-perfect, щоб увімкнути еквалайзер.",
   "equalizerCurve": "Крива EQ (розрахункова)",
   "equalizerCurveDescription": "Крива зображає підсилення смуг; точний результат залежить від рушія відтворення.",
   "equalizerEffectivePreamp": "Вхідне підсилення після автозапасу",

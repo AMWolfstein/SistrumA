@@ -249,11 +249,9 @@ class _MornyeBottomBarState extends ConsumerState<MornyeBottomBar>
     final onSelected = widget.onSelected;
     final onHome = widget.onHome;
     final onSearch = widget.onSearch;
-    final hasPlayer =
-        ref.watch(playerUiEnabledProvider) &&
-        ref.watch(
-          currentMediaItemProvider.select((item) => item.value != null),
-        );
+    final hasPlayer = ref.watch(
+      currentMediaItemProvider.select((item) => item.value != null),
+    );
     final shaderFiltersSupported = MornyeGlass.shaderFiltersSupported;
     final phoneGlassLevel = MornyeGlass.phoneChromeLevel;
     final glassLevel = phoneGlassLevel ?? ref.watch(mornyeGlassLevelProvider);

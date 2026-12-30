@@ -44,9 +44,9 @@ extension _QueueTabNavigation on _QueueTabState {
       _songListFor('all', ref.read(settingsProvider).historySortMode);
 
   /// Plays [item] and queues the rest of the merged library (downloaded + local
-  /// in display order) so playback continues to the next track. Honors player
-  /// mode and shuffle. While a search narrows the list, the song plays on
-  /// into the whole list around it, as the same tap without the search does.
+  /// in display order) so playback continues to the next track. Honors shuffle.
+  /// While a search narrows the list, the song plays on into the whole list
+  /// around it, as the same tap without the search does.
   Future<void> _playLibraryItem(
     UnifiedLibraryItem item,
     List<UnifiedLibraryItem> libraryItems,
@@ -71,7 +71,6 @@ extension _QueueTabNavigation on _QueueTabState {
         playable,
         playableFromLibrary,
         startIndex: start < 0 ? 0 : start,
-        externalPath: item.filePath,
       );
     } catch (e) {
       if (mounted) showCannotOpenFileSnackBar(context, e);
@@ -80,16 +79,13 @@ extension _QueueTabNavigation on _QueueTabState {
 
   /// Plays the songs the Songs page lists, in its sort and filters, from a
   /// random one with shuffle on, as folder and album pages do. A list the
-  /// page has not [complete]ly loaded is read whole first; an external
-  /// player opens one file and needs no list.
+  /// page has not [complete]ly loaded is read whole first.
   Future<void> _shuffleLibrarySongs(
     List<UnifiedLibraryItem> loaded, {
     required bool complete,
   }) async {
     List<LibraryPlaybackSong>? songs;
-    if (!complete &&
-        _searchQuery.isEmpty &&
-        ref.read(settingsProvider).playerMode == 'internal') {
+    if (!complete && _searchQuery.isEmpty) {
       // A list that cannot be read leaves the loaded songs to play.
       songs = await readLibrarySongList(
         ProviderScope.containerOf(context, listen: false),
@@ -121,17 +117,11 @@ extension _QueueTabNavigation on _QueueTabState {
     }
   }
 
-  /// A song with a file; a CUE track only in the built-in player, as another
-  /// app would play the sheet's whole audio file.
-  List<UnifiedLibraryItem> _playableSongs(List<UnifiedLibraryItem> songs) {
-    final internal = ref.read(settingsProvider).playerMode == 'internal';
-    return [
-      for (final song in songs)
-        if (song.filePath.trim().isNotEmpty &&
-            (internal || !isCueVirtualPath(song.filePath)))
-          song,
-    ];
-  }
+  /// A song with a file.
+  List<UnifiedLibraryItem> _playableSongs(List<UnifiedLibraryItem> songs) => [
+    for (final song in songs)
+      if (song.filePath.trim().isNotEmpty) song,
+  ];
 
   Future<void> _navigateToMetadataScreen(DownloadItem item) async {
     final historyItem = ref

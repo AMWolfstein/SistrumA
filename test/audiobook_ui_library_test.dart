@@ -272,7 +272,6 @@ Future<_Harness> _pump(
         }),
         audiobookDevicePickerProvider.overrideWithValue((_) async => picked),
         audiobookNetworkStorageProvider.overrideWithValue(network),
-        playerUiEnabledProvider.overrideWithValue(true),
         currentMediaItemProvider.overrideWithBuild(
           (ref, notifier) => Stream.value(null),
         ),

@@ -150,7 +150,6 @@ Widget _home({
     homeOnRepeatProvider.overrideWith((ref) async => const []),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
     homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(true),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),

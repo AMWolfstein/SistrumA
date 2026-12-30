@@ -260,9 +260,6 @@ void main() {
     container.read(settingsProvider.notifier).setShowRadioTab(true);
     await tester.pumpAndSettle();
     expect(startup, findsOneWidget);
-    container.read(settingsProvider.notifier).setPlayerMode('external');
-    await tester.pumpAndSettle();
-    expect(startup, findsNothing);
   });
 
   testWidgets('network protocols are discoverable from Settings', (
@@ -294,13 +291,6 @@ void main() {
     ]) {
       expect(entry.matches(SettingsSearchQuery('lock screen $term')), isTrue);
     }
-    expect(
-      SettingsSearchCatalog(
-        l10n,
-        builtInPlayer: false,
-      ).lyrics.any((entry) => entry.title == title),
-      isFalse,
-    );
     debugDesktopPlatformOverride = true;
     addTearDown(() => debugDesktopPlatformOverride = null);
     expect(

@@ -223,7 +223,6 @@ class _HomeFirstState extends ConsumerState<_HomeFirst> {
     final playing = ref.watch(
       currentMediaItemProvider.select((s) => s.value != null),
     );
-    final player = ref.watch(playerUiEnabledProvider);
     final folder = !_folderCame
         ? null
         : HomeFirstFolder(
@@ -237,8 +236,7 @@ class _HomeFirstState extends ConsumerState<_HomeFirst> {
                 : null,
           );
 
-    final radio =
-        player && ref.watch(settingsProvider.select((s) => s.showsRadioTab));
+    final radio = ref.watch(settingsProvider.select((s) => s.showRadioTab));
     final searches = ref.watch(_searchExtensionProvider) != null;
     final desk = widget.desk;
     final addFolder = ExpressiveAction(
@@ -338,9 +336,7 @@ class _HomeFirstState extends ConsumerState<_HomeFirst> {
               server,
               if (radio) audiobooks,
             ],
-      hint: player
-          ? l10n.homeNothingYetMessage
-          : l10n.homeNothingYetMessageNoPlayer,
+      hint: l10n.homeNothingYetMessage,
       lead: searches
           ? ExpressiveAction(
               icon: Icons.search,
@@ -394,7 +390,7 @@ class _HomeFirstState extends ConsumerState<_HomeFirst> {
           ),
       asked: _asked,
       onDrop: () => _asked = true,
-      onListen: player && !playing && stored > 0
+      onListen: !playing && stored > 0
           ? () => unawaited(
               ref.read(musicPlayerControllerProvider).shuffleLibrary(),
             )

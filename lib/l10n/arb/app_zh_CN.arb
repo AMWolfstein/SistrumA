@@ -6944,22 +6944,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "外部播放器",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "在设备上的其他音乐应用中打开曲目",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "内置播放器",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "直接在 Mornye 中播放你的音乐",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "正在播放",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -7051,10 +7035,6 @@
   "nowPlayingSleepTimerCancelled": "睡眠定时器已关闭",
   "@nowPlayingSleepTimerCancelled": {
     "description": "Confirmation after cancelling the playback sleep timer"
-  },
-  "nowPlayingOpenInExternalPlayer": "在外部播放器中打开",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
   },
   "nowPlayingHideVolume": "隐藏音量",
   "@nowPlayingHideVolume": {
@@ -11167,14 +11147,6 @@
   "@networkSmbEncryptDescription": {
     "description": "Explains the SMB3 encryption switch: when to use it, that it needs SMB3, and that shared folders cannot be listed so the address needs the share name"
   },
-  "settingsPlaybackExternalSubtitle": "歌曲将在其他音乐应用中打开",
-  "@settingsPlaybackExternalSubtitle": {
-    "description": "Subtitle of the Playback settings entry while the External player option is chosen"
-  },
-  "playbackExternalHidden": "歌曲将在其他音乐应用中打开，因此播放器及其设置在整个应用中均已隐藏。选择“内置播放器”即可恢复显示。",
-  "@playbackExternalHidden": {
-    "description": "Note under the player choice in Playback settings while External player is chosen. Built-in player is the name of the other option"
-  },
   "newPlaybackEngine": "新播放引擎",
   "@newPlaybackEngine": {
     "description": "Android Playback setting, marked Beta, that plays music through the app's own audio engine instead of the system media player"
@@ -15116,40 +15088,9 @@
       }
     }
   },
-  "homeDownloadsNothing": "没有正在下载的歌曲",
-  "@homeDownloadsNothing": {
-    "description": "Home downloads section while the download queue is empty"
-  },
   "homeDownloadsPaused": "下载已暂停",
   "@homeDownloadsPaused": {
     "description": "Home downloads section while the download queue is paused"
-  },
-  "homeDownloadsWaiting": "{count, plural, other{{count} 首等待中}}",
-  "@homeDownloadsWaiting": {
-    "description": "Home downloads section: songs in the queue that have not started",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeDownloadsFinishedToday": "{count, plural, other{今天已完成 {count} 首}}",
-  "@homeDownloadsFinishedToday": {
-    "description": "Home downloads section: songs that finished downloading today",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeDownloadsFailed": "{count, plural, other{{count} 首下载失败}}",
-  "@homeDownloadsFailed": {
-    "description": "Home downloads section: songs in the queue whose download failed",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "homeRecommendedForYou": "为你推荐",
   "@homeRecommendedForYou": {
@@ -15779,10 +15720,6 @@
   "@homeSectionAboutShortcutsNoPins": {
     "description": "Edit Home: what the Shortcuts section shows where pins have their own Pinned section (Material on desktop)"
   },
-  "homeNothingYetMessageNoPlayer": "你添加到乐库的歌曲会显示在这里。",
-  "@homeNothingYetMessageNoPlayer": {
-    "description": "Message under homeNothingYetTitle on an empty Home while another app plays music, so plays are not recorded"
-  },
   "weeklyReleasesLoadErrorNoPull": "无法检查新发行作品。",
   "@weeklyReleasesLoadErrorNoPull": {
     "description": "Error on the New releases page on desktop, where the page cannot be pulled to refresh; a Retry button follows"
@@ -15790,10 +15727,6 @@
   "homeContinueListeningGone": "上次播放的歌曲已不可用。",
   "@homeContinueListeningGone": {
     "description": "Snack bar after tapping Continue listening on Home when none of the saved session's songs can be found any more; the card then leaves Home"
-  },
-  "homeSectionAboutDownloads": "今天正在下载、等待下载和已完成的内容",
-  "@homeSectionAboutDownloads": {
-    "description": "Edit Home: what the Downloads section shows"
   },
   "homeSectionAboutTopPicks": "以横幅形式展示的今日混音和播放列表",
   "@homeSectionAboutTopPicks": {

@@ -5,13 +5,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/music_player_provider.dart';
+import 'package:mornye/services/music_player_runtime.dart';
 
 PlaybackRowKey _row(String id, [String path = '']) => (id: id, path: path);
 
 MediaItem _item(String id, String source) =>
     MediaItem(id: id, title: 'Song', extras: {'source': source});
 
+class _Runtime extends MusicPlayerRuntime {
+  _Runtime(this.source);
+
+  final String source;
+
+  MediaItem get item =>
+      MediaItem(id: 'song', title: 'Song', extras: {'source': source});
+
+  @override
+  Stream<MediaItem?> mediaItemEvents() => Stream.value(item);
+
+  @override
+  Stream<PlaybackState> playbackStateEvents() =>
+      Stream.value(PlaybackState(playing: true, queueIndex: 0));
+
+  @override
+  Stream<List<MediaItem>> queueEvents() => Stream.value([item]);
+}
+
 void main() {
+  test('built-in playback exposes its item, playing state and queue', () async {
+    final runtime = _Runtime('/music/song.flac');
+    addTearDown(runtime.dispose);
+    final container = ProviderContainer(
+      overrides: [musicPlayerRuntimeProvider.overrideWithValue(runtime)],
+    );
+    addTearDown(container.dispose);
+    container.listen(currentMediaItemProvider, (_, _) {});
+    container.listen(playbackStateProvider, (_, _) {});
+    container.listen(playQueueProvider, (_, _) {});
+    expect((await container.read(currentMediaItemProvider.future))?.id, 'song');
+    expect(
+      (await container.read(playbackStateProvider.future)).playing,
+      isTrue,
+    );
+    expect(await container.read(playQueueProvider.future), hasLength(1));
+  });
+
   group('mediaItemPlaysRow', () {
     test('collection index follows row matching and list replacement', () {
       var reads = 0;

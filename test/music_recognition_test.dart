@@ -700,7 +700,6 @@ void main() {
       Future<(FakeMicrophone, FakeRecognizer, List<String?>)> open(
         WidgetTester tester, {
         RecognitionLibrary? library,
-        bool builtInPlayer = true,
         bool listens = false,
       }) async {
         SharedPreferences.setMockInitialValues({});
@@ -720,8 +719,6 @@ void main() {
               ),
               playbackPlayingProvider.overrideWith((ref) => false),
               extensionProvider.overrideWith(SearchExtension.new),
-              if (!builtInPlayer)
-                playerUiEnabledProvider.overrideWithValue(false),
             ],
             child: MaterialApp(
               theme: style == 'mornye'
@@ -966,13 +963,12 @@ void main() {
         expect(find.text('Search in Mornye'), findsNothing);
       });
 
-      testWidgets('with another player the button only says Play ($name)', (
+      testWidgets('keeps the Mornye play label after a match ($name)', (
         tester,
       ) async {
         final (mic, recognizer, _) = await open(
           tester,
           library: FakeLibrary(isrcs: {'USX1': '/music/song.flac'}),
-          builtInPlayer: false,
         );
         await tester.tap(find.bySemanticsLabel('Start listening'));
         await settle(tester);
@@ -980,8 +976,8 @@ void main() {
         await settle(tester);
         recognizer.reply(RecognitionMatched(song(isrc: 'USX1')));
         await settle(tester);
-        expect(find.text('Play'), findsOneWidget);
-        expect(find.text('Play in Mornye'), findsNothing);
+        expect(find.text('Play'), findsNothing);
+        expect(find.text('Play in Mornye'), findsOneWidget);
       });
 
       testWidgets('shows no match, then cancel returns to idle ($name)', (

@@ -109,18 +109,8 @@ class _Recent extends RecentAccessNotifier {
 /// Home with nothing else to show, its status and queue as given.
 Widget _home({
   required bool mornye,
-  bool player = true,
   HomeArrivals arrivals = (count: 0, sinceYesterday: false),
   int downloading = 0,
-  HomeQueueSummary queue = (
-    currentId: null,
-    active: 0,
-    waiting: 0,
-    failed: 0,
-    paused: false,
-  ),
-  List<DownloadItem> items = const [],
-  int finishedToday = 0,
 }) => ProviderScope(
   overrides: [
     homeRecommendationsProvider.overrideWith((ref) async => const <Track>[]),
@@ -145,18 +135,12 @@ Widget _home({
     homeOnRepeatProvider.overrideWith((ref) async => const []),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
     homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(player),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),
     playbackResumeProvider.overrideWith((ref) async => null),
     homeArrivalsProvider.overrideWithValue(arrivals),
     homeActiveDownloadsProvider.overrideWithValue(downloading),
-    homeQueueSummaryProvider.overrideWithValue(queue),
-    homeFinishedTodayProvider.overrideWithValue(finishedToday),
-    downloadQueueLookupProvider.overrideWithValue(
-      DownloadQueueLookup.fromItems(items),
-    ),
   ],
   child: MaterialApp(
     theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),
@@ -193,13 +177,21 @@ void main() {
       );
     });
 
-    test('finished today follows the local calendar day', () {
+    test('arrivals count only entries inside the visit window', () {
       final items = [
-        _entry('yesterday', DateTime(2026, 11, 22, 23, 59)),
-        _entry('morning', DateTime(2026, 11, 23, 0, 1)),
-        _entry('later', DateTime(2026, 11, 23, 8)),
+        _entry('before', DateTime(2026, 11, 22, 19, 59)),
+        _entry('start', DateTime(2026, 11, 22, 20)),
+        _entry('inside', DateTime(2026, 11, 22, 23, 30)),
+        _entry('after', DateTime(2026, 11, 23, 10)),
       ];
-      expect(countFinishedOnDay(items, now), 2);
+      expect(
+        countHomeArrivals(
+          items,
+          since: DateTime(2026, 11, 22, 20),
+          until: DateTime(2026, 11, 23, 9),
+        ),
+        1,
+      );
     });
 
     test('a visit the day before reads as yesterday', () {
@@ -212,47 +204,31 @@ void main() {
       );
     });
 
-    test('the queue summary leads with the song downloading now', () {
-      final summary = homeQueueSummary(
+    test('the active count covers every queued song', () {
+      final items = [
+        _item('done', DownloadStatus.completed),
+        _item('now', DownloadStatus.downloading, progress: 0.4),
+        _item('next', DownloadStatus.queued),
+        _item('later', DownloadStatus.queued),
+        _item('broken', DownloadStatus.failed),
+      ];
+      final queue = _Queue(
         DownloadQueueState(
-          items: [
-            _item('done', DownloadStatus.completed),
-            _item('now', DownloadStatus.downloading, progress: 0.4),
-            _item('next', DownloadStatus.queued),
-            _item('later', DownloadStatus.queued),
-            _item('broken', DownloadStatus.failed),
-          ],
-          lookup: DownloadQueueLookup.fromItems([
-            _item('done', DownloadStatus.completed),
-            _item('now', DownloadStatus.downloading, progress: 0.4),
-            _item('next', DownloadStatus.queued),
-            _item('later', DownloadStatus.queued),
-            _item('broken', DownloadStatus.failed),
-          ]),
+          items: items,
+          lookup: DownloadQueueLookup.fromItems(items),
         ),
       );
-      expect(summary, (
-        currentId: 'now',
-        active: 3,
-        waiting: 2,
-        failed: 1,
-        paused: false,
-      ));
+      final container = ProviderContainer(
+        overrides: [downloadQueueProvider.overrideWith(() => queue)],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(homeActiveDownloadsProvider), 3);
     });
 
-    test('a progress sample within a percent changes nothing', () {
-      final lookup = DownloadQueueLookup.fromItems([
-        _item('now', DownloadStatus.downloading, progress: 0.421),
-      ]);
-      final later = DownloadQueueLookup.fromItems([
-        _item('now', DownloadStatus.downloading, progress: 0.428),
-      ]);
-      expect(
-        homeDownloadingSong(lookup, 'now'),
-        homeDownloadingSong(later, 'now'),
-      );
-      expect(homeDownloadingSong(lookup, 'now')?.percent, 42);
-      expect(homeDownloadingSong(lookup, 'missing'), isNull);
+    test('the day before follows the local calendar', () {
+      final fivePast = DateTime(2026, 11, 23, 0, 5);
+      expect(isDayBefore(DateTime(2026, 11, 22, 23, 59), fivePast), isTrue);
+      expect(isDayBefore(DateTime(2026, 11, 23, 0, 1), fivePast), isFalse);
     });
 
     test('Home sections do not hear progress samples', () async {
@@ -268,23 +244,19 @@ void main() {
         overrides: [downloadQueueProvider.overrideWith(() => queue)],
       );
       addTearDown(container.dispose);
-      var summaries = 0;
       var counts = 0;
-      container.listen(homeQueueSummaryProvider, (_, _) => summaries++);
       container.listen(homeActiveDownloadsProvider, (_, _) => counts++);
       Future<void> settle() => Future<void>.delayed(Duration.zero);
       queue.put([_item('now', DownloadStatus.downloading, progress: 0.5)]);
       await settle();
       queue.put([_item('now', DownloadStatus.downloading, progress: 0.9)]);
       await settle();
-      expect(summaries, 0);
       expect(counts, 0);
       queue.put([
         _item('now', DownloadStatus.downloading, progress: 0.9),
         _item('next', DownloadStatus.queued),
       ]);
       await settle();
-      expect(summaries, 1);
       expect(counts, 1);
     });
 
@@ -361,12 +333,10 @@ void main() {
             ),
           ],
         );
-        container.listen(homeFinishedTodayProvider, (_, _) {});
         container.listen(homeTopPicksProvider, (_, _) {});
         String? pick() =>
             container.read(homeTopPicksProvider).value?.single.name;
         time.flushMicrotasks();
-        expect(container.read(homeFinishedTodayProvider), 1);
         expect(pick(), 'Monday album');
 
         SharedPreferences.getInstance().then(
@@ -376,9 +346,8 @@ void main() {
           ),
         );
         time.elapse(const Duration(minutes: 1));
-        expect(container.read(homeFinishedTodayProvider), 1);
+        expect(pick(), 'Monday album');
         time.elapse(const Duration(minutes: 2));
-        expect(container.read(homeFinishedTodayProvider), 0);
         time.flushMicrotasks();
         expect(pick(), 'Tuesday album');
         container.dispose();
@@ -511,105 +480,40 @@ void main() {
 
     testWidgets('Home with the built-in player has no downloads section '
         '($style)', (tester) async {
-      await _open(tester, _home(mornye: mornye, finishedToday: 4));
+      await _open(tester, _home(mornye: mornye));
       expect(tester.takeException(), isNull);
       expect(find.text('Downloads'), findsNothing);
       expect(find.text('Nothing downloading'), findsNothing);
     });
 
-    testWidgets('download focus leads Home with the song downloading now '
+    testWidgets('the queue stays a status line, never a Home section '
         '($style)', (tester) async {
-      final links = <String>[];
-      final owner = Object();
-      ShellNavigationService.registerTabSelectionHandler(
-        owner: owner,
-        handler: (_) {},
-        libraryLinkHandler: (id) {
-          links.add(id);
-          return true;
-        },
-      );
-      addTearDown(
-        () => ShellNavigationService.unregisterTabSelectionHandler(owner),
-      );
-      await _open(
-        tester,
-        _home(
-          mornye: mornye,
-          player: false,
-          downloading: 4,
-          queue: (
-            currentId: 'now',
-            active: 3,
-            waiting: 2,
-            failed: 1,
-            paused: false,
-          ),
-          items: [_item('now', DownloadStatus.downloading, progress: 0.42)],
-          finishedToday: 12,
-        ),
-      );
+      await _open(tester, _home(mornye: mornye, downloading: 4));
       expect(tester.takeException(), isNull);
 
-      expect(find.text('Downloads'), findsOneWidget);
-      expect(find.text('Song now'), findsOneWidget);
-      expect(find.text('Example artist · 42%'), findsOneWidget);
-      expect(
-        find.text('2 waiting · 12 finished today · 1 failed'),
-        findsOneWidget,
-      );
-      final progress = tester.widget<AppProgressIndicator>(
-        find.byType(AppProgressIndicator),
-      );
-      expect(progress.value, closeTo(0.42, 0.001));
-      // The section shows the queue, so the status line leaves it out.
-      expect(find.text('4 downloading'), findsNothing);
-      // It comes before the Material Shortcuts.
-      if (!mornye) {
-        expect(
-          tester.getRect(find.text('Downloads')).top,
-          lessThan(tester.getRect(find.text('Network storage')).top),
-        );
-      }
-
-      await tester.tap(find.text('Song now'));
-      expect(links, ['downloads']);
-    });
-
-    testWidgets('an idle download focus is one compact row ($style)', (
-      tester,
-    ) async {
-      await _open(
-        tester,
-        _home(mornye: mornye, player: false, finishedToday: 5),
-      );
-      expect(tester.takeException(), isNull);
-      expect(find.text('Downloads'), findsOneWidget);
-      expect(find.text('Nothing downloading'), findsOneWidget);
-      expect(find.text('5 finished today'), findsOneWidget);
+      expect(find.text('Downloads'), findsNothing);
+      expect(find.text('Song now'), findsNothing);
+      expect(find.text('4 downloading'), findsOneWidget);
       expect(find.byType(AppProgressIndicator), findsNothing);
     });
 
-    testWidgets('a queue that only waits leads with the wait ($style)', (
+    testWidgets('an idle queue leaves no download rows on Home ($style)', (
       tester,
     ) async {
-      await _open(
-        tester,
-        _home(
-          mornye: mornye,
-          player: false,
-          queue: (
-            currentId: null,
-            active: 2,
-            waiting: 2,
-            failed: 0,
-            paused: true,
-          ),
-        ),
-      );
+      await _open(tester, _home(mornye: mornye));
       expect(tester.takeException(), isNull);
-      expect(find.text('Downloads paused'), findsOneWidget);
-      expect(find.text('2 waiting'), findsOneWidget);
+      expect(find.text('Downloads'), findsNothing);
+      expect(find.text('Nothing downloading'), findsNothing);
+      expect(find.textContaining('finished today'), findsNothing);
+    });
+
+    testWidgets('a paused queue still counts as downloading ($style)', (
+      tester,
+    ) async {
+      await _open(tester, _home(mornye: mornye, downloading: 2));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Downloads paused'), findsNothing);
+      expect(find.text('2 downloading'), findsOneWidget);
       expect(find.text('Nothing downloading'), findsNothing);
     });
   }

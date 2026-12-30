@@ -11,7 +11,6 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/user_profile_provider.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts_provider.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/places/place_tile.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/screens/settings/places/settings_profile_card.dart';
@@ -66,7 +65,6 @@ Future<void> _pump(
   final container = ProviderContainer(
     overrides: [
       initialSettingsProvider.overrideWithValue(const AppSettings()),
-      settingsLinkInUseProvider.overrideWithValue(false),
       pictureSongsProvider.overrideWith((ref) => const []),
       pictureFilesProvider.overrideWith((ref) => const PictureFiles()),
       userProfileProvider.overrideWith(() => _Profile(name, shape)),

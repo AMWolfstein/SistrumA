@@ -15,12 +15,7 @@ import 'package:mornye/services/remote_playback.dart';
 
 class _Settings extends SettingsNotifier {
   @override
-  AppSettings build() => const AppSettings(playerMode: 'internal');
-}
-
-class _ExternalSettings extends SettingsNotifier {
-  @override
-  AppSettings build() => const AppSettings(playerMode: 'external');
+  AppSettings build() => const AppSettings();
 }
 
 class _Handler extends Fake implements MusicPlayerHandler {
@@ -236,33 +231,19 @@ void main() {
   );
 
   test(
-    'an external search opens only the selected file without a list read',
+    'a search without a list plays the selected song in the built-in player',
     () async {
-      final opened = <String>[];
-      var reads = 0;
       final session = ProviderContainer(
         overrides: [
-          settingsProvider.overrideWith(_ExternalSettings.new),
-          playbackProvider.overrideWith(
-            () => PlaybackController(
-              openExternal: (path) async => opened.add(path),
-            ),
-          ),
-          librarySongListProvider.overrideWith((ref, request) async {
-            reads++;
-            return [];
-          }),
+          settingsProvider.overrideWith(_Settings.new),
+          musicPlayerControllerProvider.overrideWithValue(player),
         ],
       );
       addTearDown(session.dispose);
-      final controller = session.read(playbackProvider.notifier);
-      await controller.playLibrarySong(song('c'), list: list);
-      await expectLater(
-        controller.playLibrarySong(song('cue'), list: list),
-        throwsException,
-      );
-      expect(opened, [_paths['c']]);
-      expect(reads, 0);
+      await session
+          .read(playbackProvider.notifier)
+          .playLibrarySong(song('c'), list: null);
+      expect(player.calls, [('c', 0)]);
     },
   );
 
@@ -389,32 +370,15 @@ void main() {
     expect(player.calls, [('cue', 0)]);
   });
 
-  test('another app is never handed a CUE track', () async {
-    final opened = <String>[];
-    final external = ProviderContainer(
-      overrides: [
-        settingsProvider.overrideWith(_ExternalSettings.new),
-        musicPlayerControllerProvider.overrideWithValue(player),
-        playbackProvider.overrideWith(
-          () => PlaybackController(
-            openExternal: (path) async => opened.add(path),
-          ),
-        ),
-      ],
-    );
-    addTearDown(external.dispose);
-    final notifier = external.read(playbackProvider.notifier);
+  test('a CUE track queues and plays in the built-in player', () async {
     final item = cueItem();
+    final notifier = container.read(playbackProvider.notifier);
     await notifier.playLocalLibraryQueue([item], startItem: item);
-    await expectLater(
-      notifier.playLocalPath(
-        path: _paths['cue']!,
-        title: 'cue',
-        artist: 'Artist',
-      ),
-      throwsA(isA<Exception>()),
+    await notifier.playLocalPath(
+      path: _paths['cue']!,
+      title: 'cue',
+      artist: 'Artist',
     );
-    expect(opened, isEmpty);
-    expect(player.calls, isEmpty);
+    expect(player.calls, [('cue', 0), (_paths['cue']!, 0)]);
   });
 }

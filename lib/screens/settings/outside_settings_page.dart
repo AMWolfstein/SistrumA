@@ -58,9 +58,6 @@ class OutsideSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final look = ref.watch(settingsProvider.select((s) => s.outsideLook));
-    final builtInPlayer = ref.watch(
-      settingsProvider.select((s) => s.usesBuiltInPlayer),
-    );
     final episodes = ref.watch(
       settingsProvider.select((s) => s.podcastNewEpisodeNotice),
     );
@@ -138,17 +135,16 @@ class OutsideSettingsPage extends ConsumerWidget {
               title: l10n.outsideNoticeLibrary,
               value: look.library,
               onChanged: (on) => set(look.copyWith(library: on)),
-              showDivider: builtInPlayer || hasVersionNotice,
+              showDivider: true,
             ),
-            if (builtInPlayer)
-              SettingsSwitchItem(
-                icon: Icons.podcasts,
-                title: l10n.settingsPodcastNotice,
-                subtitle: l10n.settingsPodcastNoticeSubtitle,
-                value: episodes,
-                onChanged: (on) => unawaited(_tellEpisodes(context, ref, on)),
-                showDivider: hasVersionNotice,
-              ),
+            SettingsSwitchItem(
+              icon: Icons.podcasts,
+              title: l10n.settingsPodcastNotice,
+              subtitle: l10n.settingsPodcastNoticeSubtitle,
+              value: episodes,
+              onChanged: (on) => unawaited(_tellEpisodes(context, ref, on)),
+              showDivider: hasVersionNotice,
+            ),
             if (hasVersionNotice)
               SettingsSwitchItem(
                 icon: Icons.new_releases_outlined,
@@ -167,14 +163,13 @@ class OutsideSettingsPage extends ConsumerWidget {
           ...settingsSectionSlivers(
             title: l10n.outsideWidgets,
             children: [
-              if (builtInPlayer)
-                SettingsItem(
-                  key: const ValueKey('player-widget-settings'),
-                  icon: Icons.widgets_outlined,
-                  title: l10n.appearancePlayerWidget,
-                  subtitle: l10n.appearancePlayerWidgetSubtitle,
-                  onTap: () => unawaited(_editWidget(context)),
-                ),
+              SettingsItem(
+                key: const ValueKey('player-widget-settings'),
+                icon: Icons.widgets_outlined,
+                title: l10n.appearancePlayerWidget,
+                subtitle: l10n.appearancePlayerWidgetSubtitle,
+                onTap: () => unawaited(_editWidget(context)),
+              ),
               SettingsItem(
                 key: const ValueKey('downloads-widget-settings'),
                 icon: Icons.downloading_outlined,

@@ -21,11 +21,6 @@ class _Settings extends SettingsNotifier {
   AppSettings build() => const AppSettings();
 }
 
-class _ExternalSettings extends SettingsNotifier {
-  @override
-  AppSettings build() => const AppSettings(playerMode: 'external');
-}
-
 void main() {
   test('Wayland suggestions use XDG modifiers and key names', () {
     expect(
@@ -186,13 +181,12 @@ void main() {
     });
   }
 
-  testWidgets('another app leaves out the keys of the player', (tester) async {
+  testWidgets('the page lists the keys of the player', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [settingsProvider.overrideWith(_ExternalSettings.new)],
         child: MaterialApp(
           theme: AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -206,10 +200,10 @@ void main() {
       tester.element(find.byType(KeyboardShortcutsPage)),
     );
 
-    expect(find.text(l10n.desktopMenuPlayPause), findsNothing);
-    expect(find.text(l10n.desktopMenuControls), findsNothing);
-    expect(find.text(l10n.nowPlayingUpNext), findsNothing);
-    expect(find.text(l10n.desktopMenuMiniPlayer), findsNothing);
+    expect(find.text(l10n.desktopMenuPlayPause), findsWidgets);
+    expect(find.text(l10n.desktopMenuControls), findsWidgets);
+    expect(find.text(l10n.nowPlayingUpNext), findsWidgets);
+    expect(find.text(l10n.desktopMenuMiniPlayer), findsOneWidget);
     expect(find.text(l10n.desktopShortcutToggleSidebar), findsOneWidget);
     expect(find.text(l10n.openAudioFiles), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -245,7 +239,7 @@ void main() {
             .join('\n');
         final destinations = desktopDestinationTabs(
           showStore: const AppSettings().showExtensionStore,
-          showRadio: const AppSettings().showsRadioTab,
+          showRadio: const AppSettings().showRadioTab,
         ).length;
         expect(find.text('Show or hide sidebar'), findsOneWidget);
         final bound = desktopShortcutBindings(platform).keys;

@@ -3,9 +3,6 @@ import 'package:flutter/foundation.dart';
 /// A part of Home the person can move or hide, in the order Home ships.
 /// Settings store the names, so renaming a value drops it from saved layouts.
 enum HomeSection {
-  /// The download queue at a glance, while another app is the player.
-  downloads,
-
   /// Mornye's banner shelf of the day's mixes and playlists.
   topPicks,
 
@@ -48,28 +45,24 @@ enum HomeSection {
   /// The most played songs, or Library albums without a listening record.
   onRepeat;
 
-  /// Whether the section exists at all in the style, with the built-in
-  /// [player] or with another app playing, and with the [radio] tab on.
+  /// Whether the section exists at all in the style, and with the [radio]
+  /// tab on.
   bool availableIn({
     required bool mornye,
-    bool player = true,
     bool radio = true,
     bool desktop = false,
     bool ios = false,
   }) => switch (this) {
-    // A DAC or exclusive output plays only through the app's own player,
-    // and iOS has neither.
-    hiRes => player && !ios,
-    downloads => !player,
+    // iOS has no DAC or exclusive output.
+    hiRes => !ios,
     topPicks => mornye,
-    recentlyPlayed => mornye && player,
-    continueListening || quickPlay => player,
+    recentlyPlayed => mornye,
     // They are the Radio tab's shelves: without the tab, Home has none.
-    spokenContinue || newEpisodes || stations => player && radio,
+    spokenContinue || newEpisodes || stations => radio,
     shortcuts => !mornye,
     // Material phones and tablets show the pins among the Shortcuts.
     pins => mornye || desktop,
-    mixes => !mornye && player,
+    mixes => !mornye,
     _ => true,
   };
 }

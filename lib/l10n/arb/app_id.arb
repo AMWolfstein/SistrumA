@@ -309,8 +309,6 @@
   "extensionAccountRequiredValue": "Harap diisi.",
   "extensionAccountInvalidNumber": "Beri angka yang valid.",
   "settingsPlaybackSubtitle": "Pemutar, volume, AutoMix, dan output audio",
-  "settingsPlaybackExternalSubtitle": "Lagu dibuka di aplikasi musik lain",
-  "playbackExternalHidden": "Lagu dibuka di aplikasi musik lain, jadi pemutar dan setelannya disembunyikan di seluruh aplikasi. Pilih Pemutar bawaan untuk menampilkannya lagi.",
   "sectionPlayer": "Pemutar",
   "sectionVolumeAndTransitions": "Volume dan transisi",
   "sectionAudioOutput": "Output audio",
@@ -7773,10 +7771,8 @@
   "weeklyReleasesNoFavoritesMessage": "Album dan single baru dari artis favoritmu muncul di sini. Ketuk hati di halaman artis untuk menambahkannya.",
   "homeResetMessageNoShortcuts": "Bagian Beranda kembali ke urutan semula dan tampil atau tersembunyi seperti awalnya. Yang kamu sematkan tetap ada.",
   "homeSectionAboutShortcutsNoPins": "Jalan cepat ke alat dan koleksi",
-  "homeNothingYetMessageNoPlayer": "Lagu yang Anda tambahkan ke Koleksi akan muncul di sini.",
   "weeklyReleasesLoadErrorNoPull": "Rilis baru tidak dapat diperiksa.",
   "homeContinueListeningGone": "Lagu dari sesi terakhirmu sudah tidak tersedia.",
-  "homeSectionAboutDownloads": "Yang sedang diunduh, menunggu, dan selesai hari ini",
   "homeSectionAboutTopPicks": "Mix dan playlist hari ini sebagai banner",
   "homeSectionAboutRecentlyPlayed": "Album yang baru kamu putar",
   "homeSectionAboutQuickPlay": "Lagu yang paling sering kamu putar dan pilihan hari ini dari Koleksimu, sekali ketuk langsung putar",
@@ -8708,22 +8704,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "Pemutar eksternal",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "Buka lagu di aplikasi musik lain di perangkatmu",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "Pemutar bawaan",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Putar musik langsung di Mornye",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "Sedang Memutar",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -9019,12 +8999,8 @@
   "nowPlayingSleepTimerUnitLeft": "tersisa",
   "nowPlayingSleepTimerGoodNight": "Selamat tidur",
   "nowPlayingSleepTimerPaused": "Dijeda oleh timer tidur",
-  "nowPlayingOpenInExternalPlayer": "Buka di pemutar eksternal",
   "nowPlayingHideVolume": "Sembunyikan volume",
   "nowPlayingShowVolume": "Tampilkan volume",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
-  },
   "nowPlayingTabPlayer": "Pemutar",
   "@nowPlayingTabPlayer": {
     "description": "Tab label for the player view"
@@ -10392,11 +10368,7 @@
   "homeStatusAddedSinceYesterday": "{count, plural, other{{count} lagu ditambahkan sejak kemarin}}",
   "homeStatusAddedSinceLastVisit": "{count, plural, other{{count} lagu ditambahkan sejak kunjungan terakhir}}",
   "homeStatusDownloading": "{count, plural, other{{count} sedang diunduh}}",
-  "homeDownloadsNothing": "Tidak ada yang diunduh",
   "homeDownloadsPaused": "Unduhan dijeda",
-  "homeDownloadsWaiting": "{count, plural, other{{count} menunggu}}",
-  "homeDownloadsFinishedToday": "{count, plural, other{{count} selesai hari ini}}",
-  "homeDownloadsFailed": "{count, plural, other{{count} gagal}}",
   "homeContinueListening": "Lanjutkan mendengarkan",
   "@homeContinueListening": {
     "description": "Home section header for the track currently loaded in the player"
@@ -11280,7 +11252,7 @@
   "equalizerSaved": "Preset disimpan",
   "equalizerResetTitle": "Atur ulang equalizer?",
   "equalizerResetDescription": "Kembalikan kurva datar serta pengaturan nada dan dinamika bawaan. Preset tersimpan tetap disimpan.",
-  "equalizerBypass": "Output bit-perfect, Direct USB, dan Hi-Res eksklusif melewati EQ. Nonaktifkan output bit-perfect untuk memakai EQ. Player eksternal mengatur efeknya sendiri.",
+  "equalizerBypass": "Output bit-perfect, Direct USB, dan Hi-Res eksklusif melewati EQ. Nonaktifkan output bit-perfect untuk memakai EQ.",
   "equalizerCurve": "Kurva EQ (perkiraan)",
   "equalizerCurveDescription": "Kurva menunjukkan gain tiap band; respons pastinya bergantung pada mesin output.",
   "equalizerEffectivePreamp": "Gain input setelah headroom",

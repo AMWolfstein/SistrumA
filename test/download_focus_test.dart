@@ -19,13 +19,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/settings_part_page.dart';
 
-const _external = AppSettings(playerMode: 'external');
 const _reading = SettingsPartPage(SettingsPart.reading);
 
 Future<void> _pump(
   WidgetTester tester,
   Widget page, {
-  required AppSettings settings,
+  AppSettings settings = const AppSettings(),
   bool mornye = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -66,152 +65,136 @@ Future<AppLocalizations> _l10n(WidgetTester tester) async {
 }
 
 void main() {
-  group('Home shortcuts while another app plays', () {
-    test('player tools are not offered', () {
+  group('Home shortcuts with the built-in player', () {
+    test('player tools are offered', () {
+      expect(HomeShortcut.resolve(const []), HomeShortcut.defaults);
       expect(
-        HomeShortcut.available(player: false),
-        isNot(containsAll(HomeShortcut.playerOnly)),
+        HomeShortcut.values,
+        containsAll([
+          HomeShortcut.shuffle,
+          HomeShortcut.equalizer,
+          HomeShortcut.listeningStats,
+        ]),
       );
-      expect(HomeShortcut.available(player: true), HomeShortcut.values);
     });
 
-    test('the defaults give way to the next usable shortcuts', () {
-      final shown = HomeShortcut.resolve(
-        const AppSettings().homeShortcuts,
-        player: false,
-      );
+    test('the defaults fill the next open slots', () {
+      final shown = HomeShortcut.resolve(['equalizer', 'networkStorage']);
       expect(shown, hasLength(HomeShortcut.slotCount));
-      expect(shown.toSet().intersection(HomeShortcut.playerOnly), isEmpty);
-      expect(shown.first, HomeShortcut.networkStorage);
+      expect(shown.take(2), [
+        HomeShortcut.equalizer,
+        HomeShortcut.networkStorage,
+      ]);
+      expect(shown.skip(2), [
+        HomeShortcut.shuffle,
+        HomeShortcut.listeningStats,
+      ]);
     });
 
-    test('a saved choice keeps its usable shortcuts in order', () {
-      expect(
-        HomeShortcut.resolve([
-          'loved',
-          'equalizer',
-          'link',
-          'shuffle',
-        ], player: false).take(2),
-        [HomeShortcut.loved, HomeShortcut.link],
-      );
+    test('a saved choice keeps its shortcuts in order', () {
+      expect(HomeShortcut.resolve(['loved', 'equalizer', 'link', 'shuffle']), [
+        HomeShortcut.loved,
+        HomeShortcut.equalizer,
+        HomeShortcut.link,
+        HomeShortcut.shuffle,
+      ]);
     });
   });
 
-  group('Settings search while another app plays', () {
-    testWidgets('lists the player choice and no player settings', (
+  group('Settings search with the built-in player', () {
+    testWidgets('lists the player settings across their groups', (
       tester,
     ) async {
       final l10n = await _l10n(tester);
-      final catalog = SettingsSearchCatalog(l10n, builtInPlayer: false);
-      final all = SettingsSearchCatalog(l10n);
+      final catalog = SettingsSearchCatalog(l10n);
       Set<String> titles(List<SettingsSearchEntry> entries) => {
         for (final entry in entries) entry.title,
       };
 
-      expect(titles(catalog.playback), {
-        l10n.libraryExternalPlayer,
-        l10n.libraryBuiltInPreviewPlayer,
-      });
-      expect(all.playback.length, greaterThan(catalog.playback.length));
+      expect(
+        titles(catalog.playback),
+        containsAll([
+          l10n.equalizerTitle,
+          l10n.gaplessPlayback,
+          l10n.listeningStats,
+        ]),
+      );
 
       final lyrics = titles(catalog.lyrics);
-      expect(lyrics, isNot(contains(l10n.lyricsKeepScreenOn)));
-      expect(lyrics, isNot(contains(l10n.lyricsPlayerPreview)));
-      expect(lyrics, isNot(contains(l10n.lyricsRomanize)));
+      expect(lyrics, contains(l10n.lyricsKeepScreenOn));
+      expect(lyrics, contains(l10n.lyricsPlayerPreview));
+      expect(lyrics, contains(l10n.lyricsRomanize));
       expect(lyrics, contains(l10n.optionsEmbedLyrics));
       expect(lyrics, contains(l10n.lyricsAiTranslation));
 
-      expect(
-        titles(catalog.appearance),
-        isNot(contains(l10n.homeContinueListening)),
-      );
-      expect(titles(all.appearance), contains(l10n.homeContinueListening));
+      expect(titles(catalog.appearance), contains(l10n.homeContinueListening));
       expect(titles(catalog.appearance), contains(l10n.homeRecommendedForYou));
     });
   });
 
   group('Playback settings', () {
     for (final mornye in [false, true]) {
-      testWidgets('another app leaves only the player choice '
-          '(Mornye=$mornye)', (tester) async {
-        await _pump(
-          tester,
-          const PlaybackSettingsPage(),
-          settings: _external,
-          mornye: mornye,
-        );
+      testWidgets('shown with its player rows (Mornye=$mornye)', (
+        tester,
+      ) async {
+        await _pump(tester, const PlaybackSettingsPage(), mornye: mornye);
         final l10n = AppLocalizations.of(
           tester.element(find.byType(PlaybackSettingsPage)),
         );
 
-        expect(find.text(l10n.libraryExternalPlayer), findsOneWidget);
-        expect(find.text(l10n.libraryBuiltInPreviewPlayer), findsOneWidget);
-        expect(find.text(l10n.playbackExternalHidden), findsOneWidget);
-        expect(find.text(l10n.equalizerTitle), findsNothing);
-        expect(find.text(l10n.gaplessPlayback), findsNothing);
-        expect(find.text(l10n.listeningStats), findsNothing);
+        expect(find.text('External player'), findsNothing);
+        expect(find.text('Built-in player'), findsNothing);
+        expect(find.text(l10n.equalizerTitle), findsOneWidget);
       });
     }
 
-    testWidgets('the built-in player keeps its settings and shows no note', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        const PlaybackSettingsPage(),
-        settings: const AppSettings(),
-      );
+    testWidgets('keeps its settings and shows no removed note', (tester) async {
+      await _pump(tester, const PlaybackSettingsPage());
       final l10n = AppLocalizations.of(
         tester.element(find.byType(PlaybackSettingsPage)),
       );
 
-      expect(find.text(l10n.playbackExternalHidden), findsNothing);
+      expect(
+        find.textContaining('Songs open in another music app'),
+        findsNothing,
+      );
       expect(find.text(l10n.equalizerTitle), findsOneWidget);
+      expect(find.text('Built-in player'), findsNothing);
     });
 
-    testWidgets('choosing the built-in player brings the settings back', (
-      tester,
-    ) async {
-      await _pump(tester, const PlaybackSettingsPage(), settings: _external);
+    testWidgets('keeps equalizer and queue controls together', (tester) async {
+      await _pump(tester, const PlaybackSettingsPage(), mornye: true);
       final l10n = AppLocalizations.of(
         tester.element(find.byType(PlaybackSettingsPage)),
       );
 
-      await tester.tap(find.text(l10n.libraryBuiltInPreviewPlayer));
-      await tester.pumpAndSettle();
-
-      expect(find.text(l10n.playbackExternalHidden), findsNothing);
       expect(find.text(l10n.equalizerTitle), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(l10n.queueNoDuplicates),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(l10n.queueNoDuplicates), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
   group('Lyrics settings', () {
-    testWidgets('another app keeps what is saved with a download', (
+    testWidgets('keeps translation, saved lyrics and view settings', (
       tester,
     ) async {
-      await _pump(
-        tester,
-        const SettingsPartPage(SettingsPart.language),
-        settings: _external,
-      );
+      await _pump(tester, const SettingsPartPage(SettingsPart.language));
       final l10n = AppLocalizations.of(
         tester.element(find.byType(LyricsSettingsPage)),
       );
       expect(find.text(l10n.lyricsAiTranslation), findsOneWidget);
-      expect(find.text(l10n.lyricsRomanize), findsNothing);
+      expect(find.text(l10n.lyricsRomanize), findsOneWidget);
 
-      await _pump(tester, _reading, settings: _external);
-      expect(find.text(l10n.lyricsKeepScreenOn), findsNothing);
-      expect(find.text(l10n.lyricsLockScreen), findsNothing);
-      expect(find.text(l10n.lyricsLockScreenPreference), findsNothing);
-      expect(find.text(l10n.lyricsPlayerPreview), findsNothing);
+      await _pump(tester, _reading);
+      expect(find.text(l10n.lyricsKeepScreenOn), findsOneWidget);
+      expect(find.text(l10n.lyricsPlayerPreview), findsOneWidget);
 
-      await _pump(
-        tester,
-        const SettingsPartPage(SettingsPart.sources),
-        settings: _external,
-      );
+      await _pump(tester, const SettingsPartPage(SettingsPart.sources));
       expect(find.text(l10n.optionsEmbedLyrics), findsOneWidget);
     });
 
@@ -223,7 +206,6 @@ void main() {
             tester,
             // Mornye shows every row on one page.
             mornye ? const LyricsSettingsPage() : _reading,
-            settings: const AppSettings(),
             mornye: mornye,
           );
           final l10n = tester.element(find.byType(LyricsSettingsPage)).l10n;
@@ -327,10 +309,10 @@ void main() {
       expect(find.text(l10n.lyricsLockScreenPreference), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-    testWidgets('the built-in player keeps its lyrics view settings', (
+    testWidgets('the reading page keeps its lyrics view settings', (
       tester,
     ) async {
-      await _pump(tester, _reading, settings: const AppSettings());
+      await _pump(tester, _reading);
       final l10n = AppLocalizations.of(
         tester.element(find.byType(LyricsSettingsPage)),
       );

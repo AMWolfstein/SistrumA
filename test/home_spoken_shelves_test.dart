@@ -163,7 +163,6 @@ Widget _home({
   required bool mornye,
   required _Played played,
   bool withData = true,
-  bool player = true,
   bool radio = true,
   HomeLayout layout = const HomeLayout(),
 }) => ProviderScope(
@@ -198,7 +197,6 @@ Widget _home({
     homeIncompleteAlbumCountProvider.overrideWith((ref) async => 0),
     homeRecognizedMissingProvider.overrideWith((ref) async => 0),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(player),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),
@@ -320,16 +318,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('they stay away with another app playing ($style)', (
-      tester,
-    ) async {
-      await _open(
-        tester,
-        _home(mornye: mornye, played: _Played(), player: false),
-      );
-      expect(find.text('Pick up where you left off'), findsNothing);
-      expect(find.text('New episodes'), findsNothing);
-      expect(find.text('Your stations'), findsNothing);
+    testWidgets('they show with the built-in player ($style)', (tester) async {
+      await _open(tester, _home(mornye: mornye, played: _Played()));
+      expect(find.text('Pick up where you left off'), findsOneWidget);
+      expect(find.text('New episodes'), findsOneWidget);
+      expect(find.text('Your stations'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -366,7 +359,7 @@ void main() {
     expect(AppSettings.fromJson(const {}).showRadioTab, isTrue);
   });
 
-  test('the sections need the built-in player and the Radio tab', () {
+  test('the sections follow the Radio tab', () {
     for (final section in [
       HomeSection.spokenContinue,
       HomeSection.newEpisodes,
@@ -375,7 +368,6 @@ void main() {
       expect(const HomeLayout().shows(section), isTrue);
       for (final mornye in [false, true]) {
         expect(section.availableIn(mornye: mornye), isTrue);
-        expect(section.availableIn(mornye: mornye, player: false), isFalse);
         expect(section.availableIn(mornye: mornye, radio: false), isFalse);
       }
     }

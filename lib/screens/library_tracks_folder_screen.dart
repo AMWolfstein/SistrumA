@@ -913,11 +913,7 @@ class _LibraryTracksFolderScreenState
       if (playNext == null) {
         await ref
             .read(playbackProvider.notifier)
-            .playMediaQueue(
-              media,
-              startIndex: 0,
-              externalPath: media.first.source,
-            );
+            .playMediaQueue(media, startIndex: 0);
       } else {
         await ref
             .read(musicPlayerControllerProvider)
@@ -980,7 +976,6 @@ class _LibraryTracksFolderScreenState
     final flacEligible = await flacCandidates;
     final canPlay = inHistory || await _hasFile(tracks[index]);
     if (!mounted || request != _selectedTrackFiles) return false;
-    final showPlayer = ref.read(playerUiEnabledProvider);
     final paths = _localPaths(media);
     // How many of the songs there are to download.
     final missing = switch (widget.mode) {
@@ -1019,7 +1014,7 @@ class _LibraryTracksFolderScreenState
             kind: MenuKind.tool,
             onSelected: () => _queueSelectedAsFlac(flacEligible),
           ),
-        if (showPlayer && media.isNotEmpty)
+        if (media.isNotEmpty)
           for (final next in [true, false])
             ContextMenuAction(
               icon: next ? Icons.playlist_play : Icons.queue_music,
@@ -1120,7 +1115,6 @@ class _LibraryTracksFolderScreenState
         ? const <LocalLibraryItem>[]
         : ref.watch(collectionTrackFlacCandidatesProvider(request)).value ??
               const <LocalLibraryItem>[];
-    final showPlayer = ref.watch(playerUiEnabledProvider);
     final paths = _localPaths(files);
     final localCount = paths.length;
     final canPlay = files.isNotEmpty && !_trackActionInProgress;
@@ -1150,21 +1144,20 @@ class _LibraryTracksFolderScreenState
               onPressed: canPlay ? () => _playSelectedFiles(files) : null,
               colorScheme: colorScheme,
             ),
-            if (showPlayer)
-              for (final next in [true, false])
-                SelectionActionButton(
-                  id: next
-                      ? SelectionActionId.playNext
-                      : SelectionActionId.addToQueue,
-                  icon: next ? Icons.playlist_play : Icons.queue_music,
-                  label: next
-                      ? context.l10n.trackPlayNext
-                      : context.l10n.trackAddToQueue,
-                  onPressed: canPlay
-                      ? () => _playSelectedFiles(files, playNext: next)
-                      : null,
-                  colorScheme: colorScheme,
-                ),
+            for (final next in [true, false])
+              SelectionActionButton(
+                id: next
+                    ? SelectionActionId.playNext
+                    : SelectionActionId.addToQueue,
+                icon: next ? Icons.playlist_play : Icons.queue_music,
+                label: next
+                    ? context.l10n.trackPlayNext
+                    : context.l10n.trackAddToQueue,
+                onPressed: canPlay
+                    ? () => _playSelectedFiles(files, playNext: next)
+                    : null,
+                colorScheme: colorScheme,
+              ),
             if (isWishlist)
               SelectionActionButton(
                 id: SelectionActionId.download,

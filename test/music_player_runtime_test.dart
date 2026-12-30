@@ -2710,28 +2710,19 @@ void main() {
     );
   });
 
-  test(
-    'switching to external stops playback and keeps the saved session',
-    () async {
-      final store = _ResumeSessionStore();
-      final decks = <_Deck>[];
-      final runtime = _runtime(sessionDatabase: store, decks: decks);
-      final handler = await runtime.initialize();
-      await handler.setQueueAndPlay([_track]);
-      decks.single.position = const Duration(seconds: 23);
-      final stopped = handler.mediaItem.firstWhere((item) => item == null);
-      runtime.configure(runtime.settings.copyWith(playerMode: 'external'));
-      await stopped;
-      expect(decks.single.state, PlaybackDeckState.stopped);
-      expect(store.archived?['positionMs'], 23000);
-      expect(handler.playbackState.value.playing, isFalse);
-      expect(
-        await MusicPlayerController(runtime: runtime).resumeSavedSession(),
-        isFalse,
-      );
-      expect(store.resumeReads, 0);
-    },
-  );
+  test('changing playback settings keeps the current song playing', () async {
+    final store = _ResumeSessionStore();
+    final decks = <_Deck>[];
+    final runtime = _runtime(sessionDatabase: store, decks: decks);
+    final handler = await runtime.initialize();
+    await handler.setQueueAndPlay([_track]);
+    decks.single.position = const Duration(seconds: 23);
+    runtime.configure(runtime.settings.copyWith(pauseOnMute: true));
+    await pumpEventQueue();
+    expect(decks.single.state, PlaybackDeckState.playing);
+    expect(handler.playbackState.value.playing, isTrue);
+    expect(handler.mediaItem.value?.id, _track.id);
+  });
 
   for (final dismissed in [false, true]) {
     test('a ${dismissed ? 'dismissed notification' : 'stop from the system'} '
@@ -2815,13 +2806,10 @@ void main() {
   });
 
   test(
-    'external startup does not initialize the internal player or restore a session',
+    'startup without a saved session leaves the player uninitialized',
     () async {
       final store = _ResumeSessionStore();
-      final runtime = _runtime(
-        settings: const AppSettings(playerMode: 'external'),
-        sessionDatabase: store,
-      );
+      final runtime = _runtime(sessionDatabase: store);
       await runtime.restoreSession();
       await runtime.recoverRestoredArtwork();
       expect(runtime.handler, isNull);
@@ -5098,7 +5086,7 @@ void main() {
       final volume = StreamController<double>.broadcast();
       addTearDown(volume.close);
       final runtime = _runtime(
-        settings: const AppSettings(playerMode: 'internal', pauseOnMute: true),
+        settings: const AppSettings(pauseOnMute: true),
         volumeChanges: volume.stream,
       );
       var warnings = 0;

@@ -2,18 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, visibleForTesting;
-import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/services/network_storage_service.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/source_deletion_events.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/ios_container_paths.dart';
-import 'package:mornye/utils/mime_utils.dart';
 
 /// Returns whether [path] is an absolute local filesystem path (POSIX `/...`
 /// or Windows drive/UNC path, excluding root-relative `\...` paths).
@@ -271,9 +268,6 @@ final _cueTrackSuffix = RegExp(r'#track(\d+)$');
 
 RegExpMatch? _cueSuffix(String path) =>
     path.contains('#') ? _cueTrackSuffix.firstMatch(path) : null;
-
-const cueVirtualTrackRequiresSplitMessage =
-    'This CUE track is virtual. Use Split into Tracks first.';
 
 bool isCueVirtualPath(String? path) => path != null && _cueSuffix(path) != null;
 
@@ -592,43 +586,4 @@ Future<FileAccessStat?> fileStat(String? path) async {
     }
   }
   return FileAccessStat(size: stat.size, modified: stat.modified);
-}
-
-Future<void> openFile(String path, {NetworkStorageService? storage}) async {
-  if (isCueVirtualPath(path)) {
-    throw Exception(cueVirtualTrackRequiresSplitMessage);
-  }
-
-  final realPath = path.startsWith('network://')
-      ? await (storage ?? NetworkStorageService.instance).resolve(path)
-      : path;
-  final uri = Uri.tryParse(realPath);
-  if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-    if (!isDesktopPlatform && !Platform.isIOS) {
-      await PlatformBridge.openContentUri(
-        realPath,
-        mimeType: audioMimeTypeForPath(uri.path),
-      );
-    } else if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw Exception('No application can open this audio stream');
-    }
-    return;
-  }
-  if (isContentUri(realPath)) {
-    await PlatformBridge.openContentUri(realPath, mimeType: '');
-    return;
-  }
-  if (isDesktopPlatform) {
-    // open_filex has no desktop implementation; the OS opens file URIs with
-    // the user's default application.
-    if (!await launchUrl(Uri.file(realPath))) {
-      throw Exception('No application can open $realPath');
-    }
-    return;
-  }
-  final mimeType = audioMimeTypeForPath(realPath);
-  final result = await OpenFilex.open(realPath, type: mimeType);
-  if (result.type != ResultType.done) {
-    throw Exception(result.message);
-  }
 }

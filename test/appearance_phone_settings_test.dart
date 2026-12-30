@@ -509,15 +509,12 @@ void main() {
     expect(loadBootstrapSettings(prefs).desktopPlayerExpanded, isTrue);
 
     // Search leads to it, and leaves it out where no such player shows.
-    bool listed({bool mornye = false, bool builtInPlayer = true}) =>
-        SettingsSearchCatalog(
-          _l10n,
-          mornye: mornye,
-          builtInPlayer: builtInPlayer,
-        ).appearance.any((e) => e.title == _l10n.desktopPlayerExpanded);
+    bool listed({bool mornye = false}) => SettingsSearchCatalog(
+      _l10n,
+      mornye: mornye,
+    ).appearance.any((e) => e.title == _l10n.desktopPlayerExpanded);
     expect(listed(), isTrue);
     expect(listed(mornye: true), isFalse);
-    expect(listed(builtInPlayer: false), isFalse);
     expect(
       appearanceSectionFor(_l10n, _l10n.desktopPlayerExpanded),
       AppearanceSettingsSection.layout,

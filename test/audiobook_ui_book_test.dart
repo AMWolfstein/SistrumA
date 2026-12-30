@@ -315,7 +315,6 @@ Future<_Harness> _pump(
             return byPart != 0 ? byPart : a.position.compareTo(b.position);
           });
         }),
-        playerUiEnabledProvider.overrideWithValue(true),
         currentMediaItemProvider.overrideWithBuild(
           (ref, notifier) => Stream.value(item),
         ),

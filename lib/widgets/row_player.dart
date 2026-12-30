@@ -744,7 +744,6 @@ class _RowPlayerScopeState extends ConsumerState<RowPlayerScope> {
     final on =
         widget.enabled &&
         holds &&
-        ref.watch(playerUiEnabledProvider) &&
         ref.watch(
           activeRemotePlaybackProvider.select((remote) => remote == null),
         );

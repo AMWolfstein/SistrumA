@@ -112,7 +112,6 @@ List<Override> _overrides({
   settingsProvider.overrideWith(
     () => FixedSettingsNotifier(const AppSettings(localLibraryEnabled: false)),
   ),
-  playerUiEnabledProvider.overrideWithValue(true),
   currentMediaItemProvider.overrideWithBuild(
     (ref, notifier) => Stream<MediaItem?>.value(null),
   ),

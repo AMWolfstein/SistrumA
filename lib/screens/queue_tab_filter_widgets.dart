@@ -546,12 +546,8 @@ extension _QueueTabFilterWidgets on _QueueTabState {
     // A hold that starts a selection keeps the tools and the banner, as
     // they were, until it lifts.
     final toolsUp = !_isSelectionMode || _foldWaitsForDrag;
-    // Songs, not Singles, offer Shuffle while the tools show. Another app
-    // takes one song at a time, so there is nothing to shuffle there.
-    final showShuffle =
-        filterMode == 'all' &&
-        toolsUp &&
-        pageRef.watch(playerUiEnabledProvider);
+    // Songs, not Singles, offer Shuffle while the tools show.
+    final showShuffle = filterMode == 'all' && toolsUp;
     void shuffleSongs() => _shuffleLibrarySongs(
       allFilteredUnifiedItems,
       complete: allFilteredUnifiedItems.length >= totalTrackCount,

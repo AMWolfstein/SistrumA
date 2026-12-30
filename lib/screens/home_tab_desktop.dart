@@ -12,28 +12,22 @@ const _homeDesktopRowsMaxWidth = 560.0;
 Color _homeDesktopRule(ColorScheme scheme) =>
     scheme.onSurface.withValues(alpha: 0.15);
 
-/// A flat row of a Mornye desktop list: a gray glyph, a 13 pt title, an
-/// optional 11 pt gray line and [trailing]. A press dims it.
+/// A flat row of a Mornye desktop list: a gray glyph, a 13 pt title and
+/// [trailing]. A press dims it.
 class _HomeDesktopRow extends StatelessWidget {
   const _HomeDesktopRow({
     super.key,
     required this.icon,
     required this.title,
-    this.subtitle,
     this.trailing,
-    this.footer,
     this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String? subtitle;
 
   /// A glyph button at the row's end; without one a chevron marks the way.
   final Widget? trailing;
-
-  /// Shown under the text, such as a progress track.
-  final Widget? footer;
   final VoidCallback? onTap;
 
   /// Where the text starts, so the hairline under it starts there too.
@@ -43,8 +37,6 @@ class _HomeDesktopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final type = Theme.of(context).textTheme;
-    final subtitle = this.subtitle;
-    final footer = this.footer;
     final row = Row(
       children: [
         SizedBox(
@@ -60,7 +52,7 @@ class _HomeDesktopRow extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: subtitle == null ? 9 : 7),
+            padding: const EdgeInsets.symmetric(vertical: 9),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -76,19 +68,6 @@ class _HomeDesktopRow extends StatelessWidget {
                     color: scheme.onSurface,
                   ),
                 ),
-                if (subtitle != null)
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.bodySmall?.copyWith(
-                      fontSize: 11,
-                      height: 14 / 11,
-                      letterSpacing: 0,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                if (footer != null) ...[const SizedBox(height: 6), footer],
               ],
             ),
           ),
@@ -218,10 +197,9 @@ class _HomeDesktopGlyphButton extends StatelessWidget {
 
 /// A thin progress track for Mornye desktop rows and cards.
 class _HomeDesktopProgress extends StatelessWidget {
-  const _HomeDesktopProgress({required this.value, this.semanticsLabel});
+  const _HomeDesktopProgress({required this.value});
 
   final double value;
-  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +211,6 @@ class _HomeDesktopProgress extends StatelessWidget {
       color: scheme.onSurfaceVariant,
       trackColor: scheme.onSurface.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(1.5),
-      semanticsLabel: semanticsLabel,
     );
   }
 }

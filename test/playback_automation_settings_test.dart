@@ -48,7 +48,6 @@ void main() {
         ),
       );
       final muted = find.text('Pause when muted');
-      final connected = find.text('Play when headphones or a car connect');
       // The connected button group lays a label out more than once.
       final always = find.text('Always').first;
       await tester.scrollUntilVisible(
@@ -89,20 +88,14 @@ void main() {
       expect(saved.shuffleLibraryWhenEmpty, isFalse);
       expect(saved.stopWhenClearedFromRecents, isTrue);
 
-      container.read(settingsProvider.notifier).setPlayerMode('external');
-      await tester.pumpAndSettle();
-      // Another app plays: the controls are hidden and keep their values.
       expect(
         find.byWidgetPredicate(
           (widget) =>
               widget is SettingsSwitchItem &&
               widget.title == 'Pause when muted',
         ),
-        findsNothing,
+        findsOneWidget,
       );
-      expect(connected, findsNothing);
-      expect(shuffle, findsNothing);
-      expect(cleared, findsNothing);
       expect(container.read(settingsProvider).pauseOnMute, isTrue);
       expect(container.read(settingsProvider).headphoneResume, 'always');
       expect(tester.takeException(), isNull);

@@ -90,7 +90,6 @@ class _Home {
     bool still = false,
     MaterialMotionTier tier = MaterialMotionTier.flagship,
     ValueNotifier<bool>? visible,
-    bool playerOn = true,
     List<RadioStation> favorites = const [],
     HomeFirstRun run = HomeFirstRun.none,
     double scale = 1,
@@ -153,7 +152,6 @@ class _Home {
           podcastLatestProvider.overrideWith((ref) async => const []),
           audiobooksInProgressProvider.overrideWith((ref) async => const []),
           radioProvider.overrideWith(() => _Radio(favorites)),
-          playerUiEnabledProvider.overrideWithValue(playerOn),
           musicPlayerControllerProvider.overrideWithValue(player),
           currentMediaItemProvider.overrideWithBuild(
             (ref, notifier) => Stream<MediaItem?>.value(ref.watch(_playing)),
@@ -366,13 +364,14 @@ void main() {
     expect(home.tabs, [ShellTab.search]);
   });
 
-  testWidgets('without the player there is no radio to play', (tester) async {
+  testWidgets('the built-in player offers live radio to play', (tester) async {
     final home = _Home(tester);
-    await home.open(playerOn: false);
+    await home.open();
     await home.run(4.3);
-    expect(find.text(_start), findsOneWidget);
-    expect(find.text('Play radio'), findsNothing);
-    expect(find.text('Live radio'), findsNothing);
+    expect(find.text('Live radio'), findsOneWidget);
+    expect(find.text('Play radio'), findsOneWidget);
+    await tester.tap(find.text('Play radio'));
+    expect(home.tabs, [ShellTab.radio]);
   });
 
   testWidgets('a large folder can be played before it is read', (tester) async {

@@ -476,14 +476,6 @@
   "extensionAccountRequiredValue": "Enter a value.",
   "extensionAccountInvalidNumber": "Enter a valid number.",
   "settingsPlaybackSubtitle": "Player, volume, AutoMix, and audio output",
-  "settingsPlaybackExternalSubtitle": "Songs open in another music app",
-  "@settingsPlaybackExternalSubtitle": {
-    "description": "Subtitle of the Playback settings entry while the External player option is chosen"
-  },
-  "playbackExternalHidden": "Songs open in another music app, so the player and its settings are hidden across the app. Choose Built-in player to bring them back.",
-  "@playbackExternalHidden": {
-    "description": "Note under the player choice in Playback settings while External player is chosen. Built-in player is the name of the other option"
-  },
   "sectionPlayer": "Player",
   "sectionVolumeAndTransitions": "Volume and transitions",
   "sectionAudioOutput": "Audio output",
@@ -10461,22 +10453,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "External player",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "Open tracks in another music app on your device",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "Built-in player",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Play your music right inside Mornye",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "Now Playing",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -10877,10 +10853,6 @@
   "nowPlayingSleepTimerPaused": "Paused by the sleep timer",
   "@nowPlayingSleepTimerPaused": {
     "description": "Shown on the player until playback goes on, after the sleep timer paused it"
-  },
-  "nowPlayingOpenInExternalPlayer": "Open in external player",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
   },
   "nowPlayingHideVolume": "Hide volume",
   "@nowPlayingHideVolume": {
@@ -13641,40 +13613,9 @@
       }
     }
   },
-  "homeDownloadsNothing": "Nothing downloading",
-  "@homeDownloadsNothing": {
-    "description": "Home downloads section while the download queue is empty"
-  },
   "homeDownloadsPaused": "Downloads paused",
   "@homeDownloadsPaused": {
     "description": "Home downloads section while the download queue is paused"
-  },
-  "homeDownloadsWaiting": "{count, plural, other{{count} waiting}}",
-  "@homeDownloadsWaiting": {
-    "description": "Home downloads section: songs in the queue that have not started",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeDownloadsFinishedToday": "{count, plural, other{{count} finished today}}",
-  "@homeDownloadsFinishedToday": {
-    "description": "Home downloads section: songs that finished downloading today",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeDownloadsFailed": "{count, plural, other{{count} failed}}",
-  "@homeDownloadsFailed": {
-    "description": "Home downloads section: songs in the queue whose download failed",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "homeContinueListening": "Continue listening",
   "@homeContinueListening": {
@@ -14535,10 +14476,6 @@
   "@homeSectionAboutShortcutsNoPins": {
     "description": "Edit Home: what the Shortcuts section shows where pins have their own Pinned section (Material on desktop)"
   },
-  "homeNothingYetMessageNoPlayer": "Songs you add to your Library show up here.",
-  "@homeNothingYetMessageNoPlayer": {
-    "description": "Message under homeNothingYetTitle on an empty Home while another app plays music, so plays are not recorded"
-  },
   "weeklyReleasesLoadErrorNoPull": "Could not check new releases.",
   "@weeklyReleasesLoadErrorNoPull": {
     "description": "Error on the New releases page on desktop, where the page cannot be pulled to refresh; a Retry button follows"
@@ -14546,10 +14483,6 @@
   "homeContinueListeningGone": "The songs from your last session are no longer available.",
   "@homeContinueListeningGone": {
     "description": "Snack bar after tapping Continue listening on Home when none of the saved session's songs can be found any more; the card then leaves Home"
-  },
-  "homeSectionAboutDownloads": "What is downloading, waiting and finished today",
-  "@homeSectionAboutDownloads": {
-    "description": "Edit Home: what the Downloads section shows"
   },
   "homeSectionAboutTopPicks": "Today's mixes and playlists as banners",
   "@homeSectionAboutTopPicks": {
@@ -14972,7 +14905,7 @@
   "equalizerSaved": "Preset saved",
   "equalizerResetTitle": "Reset equalizer?",
   "equalizerResetDescription": "Restore a flat curve, default tone and dynamics settings. Saved presets are kept.",
-  "equalizerBypass": "Bit-perfect, Direct USB and exclusive Hi-Res outputs bypass EQ. Disable bit-perfect output to use EQ. External players manage their own effects.",
+  "equalizerBypass": "Bit-perfect, Direct USB and exclusive Hi-Res outputs bypass EQ. Disable bit-perfect output to use EQ.",
   "equalizerCurve": "EQ curve (estimated)",
   "equalizerCurveDescription": "The curve shows band gains; the exact response depends on the output engine.",
   "equalizerEffectivePreamp": "Input gain after headroom",

@@ -6894,22 +6894,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "외부 플레이어",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "감상용으로 권장됩니다. 최고 음질, 갭리스 재생, EQ 및 다양한 오디오 형식을 지원합니다",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "내부 플레이어",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Mornye에서 바로 음악을 재생합니다",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "현재 재생 중",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -7027,10 +7011,6 @@
   "nowPlayingSleepTimerUnitLeft": "남음",
   "nowPlayingSleepTimerGoodNight": "안녕히 주무세요",
   "nowPlayingSleepTimerPaused": "취침 타이머로 일시정지됨",
-  "nowPlayingOpenInExternalPlayer": "외부 플레이어에서 열기",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
-  },
   "nowPlayingHideVolume": "볼륨 숨기기",
   "@nowPlayingHideVolume": {
     "description": "Now Playing menu item that removes the volume slider from the player"
@@ -8864,7 +8844,7 @@
   "equalizerSaved": "프리셋이 저장됨",
   "equalizerResetTitle": "이퀄라이저를 초기화하시겠습니까?",
   "equalizerResetDescription": "평탄한 이퀄라이저 곡선과 기본 음색 및 다이내믹 설정으로 복원합니다. 저장된 프리셋은 유지됩니다",
-  "equalizerBypass": "비트 퍼펙트, 다이렉트 USB 및 독점 Hi-Res 출력에서는 이퀄라이저가 적용되지 않습니다. 이퀄라이저를 사용하려면 비트 퍼펙트 출력을 비활성화하세요. 외부 플레이어는 자체 효과를 관리합니다",
+  "equalizerBypass": "비트 퍼펙트, 다이렉트 USB 및 독점 Hi-Res 출력에서는 이퀄라이저가 적용되지 않습니다. 이퀄라이저를 사용하려면 비트 퍼펙트 출력을 비활성화하세요.",
   "equalizerCurve": "EQ 곡선 (예상됨)",
   "equalizerCurveDescription": "곡선은 각 밴드의 게인 값을 나타냅니다. 실제 주파수 응답은 출력 엔진에 따라 달라집니다",
   "equalizerEffectivePreamp": "헤드룸 후 입력 게인",

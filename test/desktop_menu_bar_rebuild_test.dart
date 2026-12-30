@@ -29,15 +29,6 @@ class _Player implements MusicPlayerController {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _PlayerUi extends Notifier<bool> {
-  @override
-  bool build() => true;
-
-  void set(bool enabled) => state = enabled;
-}
-
-final _playerUi = NotifierProvider<_PlayerUi, bool>(_PlayerUi.new);
-
 const _window = MethodChannel('com.zarz.mornye/window');
 
 final _macOS = TargetPlatformVariant.only(TargetPlatform.macOS);
@@ -106,7 +97,6 @@ void main() {
 
   final overrides = [
     settingsProvider.overrideWith(FixedSettingsNotifier.new),
-    playerUiEnabledProvider.overrideWith((ref) => ref.watch(_playerUi)),
     musicPlayerControllerProvider.overrideWithValue(_Player()),
     playbackStateProvider.overrideWith((_) => Stream.value(PlaybackState())),
     systemVolumeProvider.overrideWith((_) => Stream.value(0.5)),
@@ -401,14 +391,10 @@ void main() {
       expect(_labels(sent.last), contains(id.desktopWindowed));
       expect(_labels(sent.last), isNot(contains(id.desktopWindowBorderless)));
 
-      before = sent.length;
-      ProviderScope.containerOf(
-        tester.element(find.byType(DesktopShortcuts)),
-      ).read(_playerUi.notifier).set(false);
-      await tester.pump();
-      expect(sent, hasLength(before + 1));
-      expect(_labels(sent.last), isNot(contains(id.desktopMenuControls)));
-      expect(_labels(sent.last), isNot(contains(id.nowPlayingTabLyrics)));
+      expect(
+        _labels(sent.last),
+        containsAll([id.desktopMenuControls, id.nowPlayingTabLyrics]),
+      );
 
       await resize(tester);
       await select(tester, id.desktopMenuSettings);

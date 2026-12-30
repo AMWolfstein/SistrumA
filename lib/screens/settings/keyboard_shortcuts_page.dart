@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/local_player_api.dart';
 import 'package:mornye/services/shell_navigation_service.dart';
@@ -40,11 +39,9 @@ class _KeyboardShortcutsPageState extends ConsumerState<KeyboardShortcutsPage> {
     );
     final tabs = desktopDestinationTabs(
       showStore: showStore,
-      showRadio: ref.watch(settingsProvider.select((s) => s.showsRadioTab)),
+      showRadio: ref.watch(settingsProvider.select((s) => s.showRadioTab)),
     );
-    // With an external player the player's keys do nothing; leave them out.
-    final player = ref.watch(playerUiEnabledProvider);
-    final global = _global && player;
+    final global = _global;
     return MornyeSettingsTheme(
       child: Scaffold(
         body: ListenableBuilder(
@@ -95,7 +92,7 @@ class _KeyboardShortcutsPageState extends ConsumerState<KeyboardShortcutsPage> {
                     row(l10n.openAudioFolder, DesktopCommand.openAudioFolder),
                   ],
                 ),
-                if (player) (l10n.desktopMenuControls, controls),
+                (l10n.desktopMenuControls, controls),
                 (
                   l10n.desktopShortcutsNavigation,
                   [
@@ -125,19 +122,13 @@ class _KeyboardShortcutsPageState extends ConsumerState<KeyboardShortcutsPage> {
                 (
                   l10n.desktopMenuView,
                   [
-                    if (player) ...[
-                      row(l10n.nowPlayingTabLyrics, DesktopCommand.lyrics),
-                      row(l10n.nowPlayingUpNext, DesktopCommand.upNext),
-                    ],
+                    row(l10n.nowPlayingTabLyrics, DesktopCommand.lyrics),
+                    row(l10n.nowPlayingUpNext, DesktopCommand.upNext),
                     row(
                       l10n.desktopShortcutToggleSidebar,
                       DesktopCommand.toggleSidebar,
                     ),
-                    if (player)
-                      row(
-                        l10n.desktopMenuMiniPlayer,
-                        DesktopCommand.miniPlayer,
-                      ),
+                    row(l10n.desktopMenuMiniPlayer, DesktopCommand.miniPlayer),
                     row(
                       l10n.desktopWindowFullscreen,
                       DesktopCommand.fullScreen,
@@ -154,45 +145,44 @@ class _KeyboardShortcutsPageState extends ConsumerState<KeyboardShortcutsPage> {
             return CustomScrollView(
               slivers: [
                 AppSliverHeader.page(title: l10n.settingsKeyboardShortcuts),
-                if (player)
-                  SliverLayoutInfoBuilder<double>(
-                    select: (constraints) => constraints.crossAxisExtent,
-                    builder: (context, width) => SliverPadding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: settingsHorizontalInset(context, width),
-                        vertical: 8,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          children: [
-                            SettingsSegmentedChoice<bool>(
-                              options: [
-                                SettingsSegmentOption(
-                                  value: false,
-                                  label: l10n.desktopLocalKeys,
-                                ),
-                                SettingsSegmentOption(
-                                  value: true,
-                                  label: l10n.desktopGlobalKeys,
-                                ),
-                              ],
-                              selected: global,
-                              onChanged: (value) =>
-                                  setState(() => _global = value),
-                            ),
-                            if (global)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: Text(
-                                  l10n.desktopGlobalHint,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
+                SliverLayoutInfoBuilder<double>(
+                  select: (constraints) => constraints.crossAxisExtent,
+                  builder: (context, width) => SliverPadding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: settingsHorizontalInset(context, width),
+                      vertical: 8,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          SettingsSegmentedChoice<bool>(
+                            options: [
+                              SettingsSegmentOption(
+                                value: false,
+                                label: l10n.desktopLocalKeys,
                               ),
-                          ],
-                        ),
+                              SettingsSegmentOption(
+                                value: true,
+                                label: l10n.desktopGlobalKeys,
+                              ),
+                            ],
+                            selected: global,
+                            onChanged: (value) =>
+                                setState(() => _global = value),
+                          ),
+                          if (global)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                l10n.desktopGlobalHint,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
+                ),
                 for (final (title, rows) in sections)
                   ...settingsSectionSlivers(
                     title: title,
@@ -230,7 +220,7 @@ class _KeyboardShortcutsPageState extends ConsumerState<KeyboardShortcutsPage> {
                         ),
                     ],
                   ),
-                if (player) ..._apiSection(context),
+                ..._apiSection(context),
                 const NavBarSliverSpacer(),
               ],
             );

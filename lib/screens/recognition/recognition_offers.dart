@@ -224,9 +224,8 @@ mixin RecognitionOffers<T extends RecognitionFlow> on ConsumerState<T> {
   ExpressiveAction playOf(
     RecognizedSong song,
     RecognitionLibraryMatch match,
-    MediaPlaybackUi playback, {
-    required bool hasPlayer,
-  }) {
+    MediaPlaybackUi playback,
+  ) {
     final l10n = context.l10n;
     void toggle(bool plays) => unawaited(
       ref.read(musicPlayerControllerProvider).togglePlayPause(plays),
@@ -239,8 +238,7 @@ mixin RecognitionOffers<T extends RecognitionFlow> on ConsumerState<T> {
           )
         : ExpressiveAction(
             icon: Icons.play_arrow,
-            // Without the built-in player another app plays it.
-            label: hasPlayer ? l10n.recognizePlay : l10n.trackMetadataPlay,
+            label: l10n.recognizePlay,
             onTap: () =>
                 playback.isCurrent ? toggle(false) : widget.onPlay(song, match),
           );
@@ -282,12 +280,7 @@ mixin RecognitionOffers<T extends RecognitionFlow> on ConsumerState<T> {
     return (
       standing: standing,
       lead: switch (standing) {
-        RecognitionStanding.inLibrary => playOf(
-          song,
-          match!,
-          playback!,
-          hasPlayer: ref.watch(playerUiEnabledProvider),
-        ),
+        RecognitionStanding.inLibrary => playOf(song, match!, playback!),
         RecognitionStanding.saved => shazam ?? extensions,
         _ => searchOf(song, ready: looked),
       },

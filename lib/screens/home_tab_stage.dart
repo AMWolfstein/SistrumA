@@ -465,8 +465,7 @@ Future<bool> _homeResumeSession(
   // A paired device or a newer song also refuses; only a session whose
   // songs are all gone is cleared.
   if (ref.read(activeRemotePlaybackProvider) != null ||
-      ref.read(currentMediaItemProvider).value != null ||
-      ref.read(settingsProvider).playerMode != 'internal') {
+      ref.read(currentMediaItemProvider).value != null) {
     return false;
   }
   final bool cleared;

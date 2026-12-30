@@ -25,9 +25,7 @@ class _Player extends MusicPlayerController {
 
 class _Settings extends SettingsNotifier {
   @override
-  AppSettings build() => const AppSettings(playerMode: 'external');
-  @override
-  void setPlayerMode(String mode) => state = state.copyWith(playerMode: mode);
+  AppSettings build() => const AppSettings();
 }
 
 class _LocalItem extends LocalMediaItemNotifier {
@@ -70,7 +68,6 @@ void main() {
       expect(media.id, 'opened:${file.path}');
       expect(media.title, '01. Song');
       expect(media.format, 'FLAC');
-      expect(container.read(settingsProvider).playerMode, 'internal');
       expect(container.read(openAudioControllerProvider), isFalse);
     },
   );
@@ -85,7 +82,6 @@ void main() {
         throwsA(isA<OpenAudioNoFilesException>()),
       );
       expect(player.queues, isEmpty);
-      expect(container.read(settingsProvider).playerMode, 'external');
       expect(container.read(openAudioControllerProvider), isFalse);
     },
   );

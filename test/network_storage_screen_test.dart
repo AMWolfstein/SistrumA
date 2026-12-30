@@ -621,29 +621,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('network browser honors external player mode', (tester) async {
-    final opened = <String>[];
+  testWidgets('network browser plays into the built-in player', (tester) async {
     final played = <PlayableMedia>[];
     final other = _CountedEntry(1);
     await openAlbum(tester, _CoverFolder([other]), [
-      settingsProvider.overrideWith(
-        () => FixedSettingsNotifier(const AppSettings(playerMode: 'external')),
-      ),
       musicPlayerControllerProvider.overrideWithValue(
         _PlayedController(played),
       ),
-      playbackProvider.overrideWith(
-        () => PlaybackController(
-          openExternal: (source) async => opened.add(source),
-        ),
-      ),
     ]);
-    final reads = other.paths;
     await tester.tap(find.text('Song.flac'));
-    expect(other.paths, reads);
     await tester.pumpAndSettle();
-    expect(opened, ['network://nas/Album/Song.flac']);
-    expect(played, isEmpty);
+    expect(played.first.source, 'network://nas/Album/Song.flac');
+    expect(played, hasLength(2));
     expect(tester.takeException(), isNull);
   });
 

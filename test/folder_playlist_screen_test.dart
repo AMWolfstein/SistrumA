@@ -193,7 +193,6 @@ void main() {
           ),
           playbackProvider.overrideWith(LibraryPlaybackRecorder.new),
           musicPlayerControllerProvider.overrideWithValue(queue),
-          playerUiEnabledProvider.overrideWithValue(true),
           libraryCollectionsProvider.overrideWith(() => collections),
         ],
         child: const MaterialApp(

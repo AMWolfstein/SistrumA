@@ -26,11 +26,10 @@ class _Controller extends MusicPlayerController {
 
 void main() {
   testWidgets(
-    'external playback keeps playlist actions without queue controls',
+    'a selection offers playlist and queue actions with the built-in player',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [playerUiEnabledProvider.overrideWithValue(false)],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -44,8 +43,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Play next'), findsNothing);
-      expect(find.text('Add to queue'), findsNothing);
+      expect(find.text('Play next'), findsOneWidget);
+      expect(find.text('Add to queue'), findsOneWidget);
       expect(find.text('Add to playlist'), findsOneWidget);
     },
   );
@@ -69,7 +68,6 @@ void main() {
     ];
     Widget bar(List<String> paths) => ProviderScope(
       overrides: [
-        playerUiEnabledProvider.overrideWithValue(false),
         missingSongFileCheckProvider.overrideWithValue((paths) async {
           asked.add(paths);
           return {

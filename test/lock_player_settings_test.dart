@@ -179,25 +179,19 @@ void main() {
 
   testWidgets('the search knows the page only where it is', (tester) async {
     final l10n = lookupAppLocalizations(const Locale('en'));
-    List<String> titles({bool player = true}) => [
-      for (final entry in SettingsSearchCatalog(
-        l10n,
-        builtInPlayer: player,
-      ).lockPlayer)
-        entry.title,
+    List<String> titles() => [
+      for (final entry in SettingsSearchCatalog(l10n).lockPlayer) entry.title,
     ];
     addTearDown(() => debugDesktopPlatformOverride = null);
     debugDesktopPlatformOverride = false;
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final phone = titles();
-    final external = titles(player: false);
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     final iphone = titles();
     debugDesktopPlatformOverride = true;
     final computer = titles();
     debugDefaultTargetPlatformOverride = null;
     expect(phone, contains('Skip by swiping'));
-    expect(external, isEmpty);
     expect(iphone, isEmpty);
     expect(computer, contains('Show after'));
     expect(computer, isNot(contains('Skip by swiping')));

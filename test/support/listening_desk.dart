@@ -99,7 +99,6 @@ class FakePlayback extends PlaybackController {
   Future<void> playMediaQueue(
     Iterable<PlayableMedia> queue, {
     required int startIndex,
-    required String externalPath,
   }) async => played.add((
     titles: [for (final song in queue) song.title],
     start: startIndex,

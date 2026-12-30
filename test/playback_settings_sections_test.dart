@@ -134,7 +134,6 @@ void main() {
       l10n.settingsSpokenSection,
       l10n.playbackVibration,
       l10n.listeningStats,
-      l10n.sectionPlayer,
     ]);
     await _pumpWhole(tester, SettingsPart.player);
     expect(headings().last, l10n.playbackOwnArtwork);
@@ -219,8 +218,6 @@ void main() {
             l10n.settingsResumeRewind,
             l10n.musicHaptics,
             l10n.listeningStats,
-            l10n.libraryExternalPlayer,
-            l10n.libraryBuiltInPreviewPlayer,
           ],
         ),
         (
@@ -273,18 +270,8 @@ void main() {
   ) async {
     debugDesktopPlatformOverride = false;
     addTearDown(() => debugDesktopPlatformOverride = null);
-    late WidgetRef widgetRef;
-    await _pump(
-      tester,
-      Consumer(
-        builder: (context, ref, _) {
-          widgetRef = ref;
-          return const SizedBox();
-        },
-      ),
-    );
-    List<SettingsPart> parts() =>
-        settingsPlaceParts(widgetRef, SettingsPlace.sound);
+    await _pump(tester, const SizedBox());
+    List<SettingsPart> parts() => settingsPlaceParts(SettingsPlace.sound);
     expect(parts(), contains(SettingsPart.output));
     debugAndroidAudioSettingsOverride = false;
     expect(parts(), [SettingsPart.sound]);
@@ -298,19 +285,14 @@ void main() {
     );
   });
 
-  testWidgets('another app playing leaves Controls with the player choice', (
+  testWidgets('Controls lists its playback rows for the built-in player', (
     tester,
   ) async {
-    await _pumpWhole(
-      tester,
-      SettingsPart.controls,
-      settings: const AppSettings(playerMode: 'external'),
-    );
-    expect(find.text(l10n.libraryExternalPlayer), findsOneWidget);
-    expect(find.text(l10n.libraryBuiltInPreviewPlayer), findsOneWidget);
-    expect(find.text(l10n.playbackExternalHidden), findsOneWidget);
-    expect(find.text(l10n.playbackShuffleWhenEmpty), findsNothing);
-    expect(find.text(l10n.listeningStats), findsNothing);
+    await _pumpWhole(tester, SettingsPart.controls);
+    expect(find.text('External player'), findsNothing);
+    expect(find.text('Built-in player'), findsNothing);
+    expect(find.text(l10n.playbackShuffleWhenEmpty), findsOneWidget);
+    expect(find.text(l10n.listeningStats), findsWidgets);
   });
 
   testWidgets('Mornye keeps the single Playback page on a phone', (

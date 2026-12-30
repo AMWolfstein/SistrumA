@@ -1335,7 +1335,6 @@ class AlbumPlayActions extends StatelessWidget {
     required this.shuffleTooltip,
     required this.onPlay,
     required this.onShuffle,
-    this.showShuffle = true,
     this.isPlaying = false,
     this.onAddToPlaylist,
     this.onDownload,
@@ -1349,9 +1348,6 @@ class AlbumPlayActions extends StatelessWidget {
   final String shuffleTooltip;
   final VoidCallback onPlay;
   final VoidCallback onShuffle;
-
-  /// Off while another app plays the music: it takes one song at a time.
-  final bool showShuffle;
   final bool isPlaying;
 
   /// Mornye and desktop: a round "+" after Play that adds the songs to a
@@ -1389,8 +1385,7 @@ class AlbumPlayActions extends StatelessWidget {
               context.l10n.offlineSave,
               onDownload!,
             ),
-          if (showShuffle)
-            round(CupertinoIcons.shuffle, shuffleTooltip, onShuffle),
+          round(CupertinoIcons.shuffle, shuffleTooltip, onShuffle),
           Flexible(
             child: SizedBox(
               width: 160,
@@ -1438,12 +1433,11 @@ class AlbumPlayActions extends StatelessWidget {
                 label: context.l10n.collectionAddToPlaylist,
                 onPressed: onAddToPlaylist,
               ),
-            if (showShuffle)
-              HeroRowButton(
-                icon: Icons.shuffle,
-                label: shuffleTooltip,
-                onPressed: onShuffle,
-              ),
+            HeroRowButton(
+              icon: Icons.shuffle,
+              label: shuffleTooltip,
+              onPressed: onShuffle,
+            ),
           ],
         );
       case _:
@@ -1478,12 +1472,11 @@ class AlbumPlayActions extends StatelessWidget {
           child: Text(playLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         // The same round fill as the header's other circles.
-        if (showShuffle)
-          HeaderCircleButton(
-            icon: Icons.shuffle,
-            tooltip: shuffleTooltip,
-            onPressed: onShuffle,
-          ),
+        HeaderCircleButton(
+          icon: Icons.shuffle,
+          tooltip: shuffleTooltip,
+          onPressed: onShuffle,
+        ),
       ],
     );
   }
@@ -1499,13 +1492,12 @@ class AlbumPlayActions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
         children: [
-          if (showShuffle)
-            HeaderCircleButton(
-              icon: CupertinoIcons.shuffle,
-              tooltip: shuffleTooltip,
-              tonal: true,
-              onPressed: onShuffle,
-            ),
+          HeaderCircleButton(
+            icon: CupertinoIcons.shuffle,
+            tooltip: shuffleTooltip,
+            tonal: true,
+            onPressed: onShuffle,
+          ),
           _MornyeHeaderButton(
             icon: isPlaying
                 ? CupertinoIcons.pause_fill
@@ -1553,12 +1545,11 @@ class AlbumPlayActions extends StatelessWidget {
             visualDensity: VisualDensity.standard,
           ),
         ),
-        if (showShuffle)
-          IconButton.filledTonal(
-            tooltip: shuffleTooltip,
-            onPressed: onShuffle,
-            icon: const AppIcon(Icons.shuffle),
-          ),
+        IconButton.filledTonal(
+          tooltip: shuffleTooltip,
+          onPressed: onShuffle,
+          icon: const AppIcon(Icons.shuffle),
+        ),
         if (onAddToPlaylist != null)
           IconButton.filledTonal(
             tooltip: addLabel,

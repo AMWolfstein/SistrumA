@@ -14,6 +14,7 @@ import 'package:mornye/widgets/song_details/song_pager.dart';
 import 'package:mornye/widgets/song_details/song_words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/library_widget.dart';
 import 'support/tooltip_finder.dart';
 
 const _tags = {
@@ -78,6 +79,7 @@ Finder _heading(String title) => find.descendant(
 );
 
 void main() {
+  setUpLibraryWidget();
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.zarz.mornye/backend');
   final messenger =
@@ -85,16 +87,31 @@ void main() {
   var tags = <String, Object>{};
   var exists = true;
   String? copied;
+  var writes = 0;
+  String? embeddedLyrics;
 
   setUp(() {
     tags = {..._tags};
     exists = true;
     copied = null;
+    writes = 0;
+    embeddedLyrics = null;
     SharedPreferences.setMockInitialValues({});
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'embedLyricsToFile') {
+        embeddedLyrics =
+            ((call.arguments as Map)['lyrics'] as String?) ?? embeddedLyrics;
+      }
+      if (call.method == 'writeTempToSaf') {
+        writes++;
+        if (embeddedLyrics != null) tags['lyrics'] = embeddedLyrics!;
+      }
       return switch (call.method) {
         'safStat' => jsonEncode({'exists': exists, 'size': 4096}),
+        'safCopyToTemp' => '/tmp/t007-test-lyrics.flac',
         'readAudioMetadata' || 'readFileMetadata' => jsonEncode(tags),
+        'embedLyricsToFile' ||
+        'writeTempToSaf' => jsonEncode({'success': true}),
         'extractCoverToFile' => jsonEncode({'error': 'No cover'}),
         'getLyricsLRCWithSource' => jsonEncode(
           (call.arguments as Map)['file_path'] == ''
@@ -172,6 +189,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SongWordsSheet), findsOneWidget);
     expect(find.text('Save to file'), findsOneWidget);
+    await tester.tap(find.text('Save to file'));
+    await tester.pumpAndSettle();
+    expect(writes, 1);
+    expect(
+      tester.widget<SongWordsSheet>(find.byType(SongWordsSheet)).tools.saved,
+      isTrue,
+    );
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(SongWordsSheet), findsNothing);

@@ -76,7 +76,6 @@ Widget _home({
   ),
   List<String>? reads,
   Future<List<LibraryBrowseEntry>> Function()? libraryAlbums,
-  bool player = true,
   List<Extension> extensions = const [],
 }) => ProviderScope(
   overrides: [
@@ -130,7 +129,6 @@ Widget _home({
     podcastLatestProvider.overrideWith((ref) async => const []),
     audiobooksInProgressProvider.overrideWith((ref) async => const []),
     radioProvider.overrideWith(_Radio.new),
-    playerUiEnabledProvider.overrideWithValue(player),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),
@@ -438,19 +436,19 @@ void main() {
       );
     });
 
-    testWidgets('an empty Home with another app playing does not promise '
-        'played songs ($style)', (tester) async {
+    testWidgets('an empty Home promises played songs in the built-in player '
+        '($style)', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
-      await _open(tester, _home(mornye: mornye, player: false));
+      await _open(tester, _home(mornye: mornye));
       expect(tester.takeException(), isNull);
 
       expect(find.text(mornye ? _title : _firstTitle), findsOneWidget);
       expect(
-        find.text('Songs you add to your Library show up here.'),
+        find.text('Songs you add to your Library or play show up here.'),
         findsOneWidget,
       );
     });

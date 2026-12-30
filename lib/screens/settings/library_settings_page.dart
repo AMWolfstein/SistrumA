@@ -529,7 +529,7 @@ class _LibrarySettingsPageState extends ConsumerState<LibrarySettingsPage> {
         ref.read(settingsProvider.notifier).setLibraryArtistPictures(value),
   );
 
-  bool get _swipeOffered => queueSwipeOffered && settings.usesBuiltInPlayer;
+  bool get _swipeOffered => queueSwipeOffered;
 
   Widget _swipeRow() => SettingsSwitchItem(
     icon: Icons.queue_music,

@@ -200,7 +200,6 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(playerUiEnabledProvider)) return const SizedBox.shrink();
     final floating = widget.floating && !context.isMornye;
     final body = Listener(
       onPointerDown: (_) => _warmAgain(),

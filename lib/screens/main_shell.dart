@@ -283,12 +283,12 @@ class _MainShellState extends ConsumerState<MainShell>
   /// tab requests also arrive outside a build.
   bool get _settingsTab => shellSettingsIsTab(
     mornye: _indexStyleMornye ?? false,
-    showRadio: ref.read(settingsProvider).showsRadioTab,
+    showRadio: ref.read(settingsProvider).showRadioTab,
   );
 
   /// The destinations of the bar, rail or sidebar, in order.
   List<ShellTab> _tabOrder(AppSettings settings) => shellTabOrder(
-    showRadio: settings.showsRadioTab,
+    showRadio: settings.showRadioTab,
     showStore: settings.showExtensionStore,
     settingsTab: _settingsTab,
   );
@@ -449,16 +449,14 @@ class _MainShellState extends ConsumerState<MainShell>
       unawaited(
         ref.read(extensionAutoUpdateProvider.notifier).checkAfterStartup(),
       );
-      if (ref.read(settingsProvider).usesBuiltInPlayer) {
-        unawaited(() async {
-          // Feeds wait behind the extensions, and refresh without them too.
-          try {
-            await ref.read(extensionProvider.notifier).ensureInitialized();
-          } catch (_) {}
-          if (!mounted) return;
-          await ref.read(podcastRefresherProvider).checkAfterStartup();
-        }());
-      }
+      unawaited(() async {
+        // Feeds wait behind the extensions, and refresh without them too.
+        try {
+          await ref.read(extensionProvider.notifier).ensureInitialized();
+        } catch (_) {}
+        if (!mounted) return;
+        await ref.read(podcastRefresherProvider).checkAfterStartup();
+      }());
       unawaited(_autoBackupAfterStartup());
       // Library menus are built synchronously and offer an upload only once
       // the writable connections are known.
@@ -591,9 +589,7 @@ class _MainShellState extends ConsumerState<MainShell>
     if (state == AppLifecycleState.resumed && _initialSafRepairComplete) {
       unawaited(_repairSafAccessIfNeeded());
       unawaited(ref.read(extensionAutoUpdateProvider.notifier).checkOnResume());
-      if (ref.read(settingsProvider).usesBuiltInPlayer) {
-        unawaited(ref.read(podcastRefresherProvider).checkOnResume());
-      }
+      unawaited(ref.read(podcastRefresherProvider).checkOnResume());
       unawaited(ref.read(autoBackupRunnerProvider).check());
     } else if (state == AppLifecycleState.paused) {
       unawaited(
@@ -650,9 +646,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
     // A podcast feed opens its show before any extension reads the link:
     // in Radio, or on the open tab while Radio is off.
-    final feedUrl = ref.read(settingsProvider).usesBuiltInPlayer
-        ? podcastFeedLink(url)
-        : null;
+    final feedUrl = podcastFeedLink(url);
     if (feedUrl != null) {
       Navigator.of(context).popUntil((route) => route.isFirst);
       radioTabPage.value = RadioTabPage.podcasts;
@@ -1401,9 +1395,7 @@ class _MainShellState extends ConsumerState<MainShell>
     final showStore = ref.watch(
       settingsProvider.select((s) => s.showExtensionStore),
     );
-    final showRadio = ref.watch(
-      settingsProvider.select((s) => s.showsRadioTab),
-    );
+    final showRadio = ref.watch(settingsProvider.select((s) => s.showRadioTab));
     final heroAnimationsEnabled = ref.watch(
       settingsProvider.select((s) => s.heroAnimationsEnabled),
     );

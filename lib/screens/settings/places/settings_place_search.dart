@@ -268,11 +268,9 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
   }
 
   Map<SettingsPart, List<SettingsSearchEntry>> _index(AppLocalizations l10n) {
-    final (builtInPlayer, radio) = ref.read(
-      settingsProvider.select((s) => (s.usesBuiltInPlayer, s.showsRadioTab)),
-    );
+    final radio = ref.read(settingsProvider.select((s) => s.showRadioTab));
     final season = ref.read(holidaySeasonProvider);
-    final of = (l10n, builtInPlayer, radio, season);
+    final of = (l10n, radio, season);
     if (_entries != null && _entriesOf == of) return _entries!;
     _entriesOf = of;
     return _entries = settingsPartEntries(
@@ -280,7 +278,6 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
       SettingsSearchCatalog(
         l10n,
         androidAudio: Platform.isAndroid,
-        builtInPlayer: builtInPlayer,
         showsRadioTab: radio,
         holidaySeason: season,
         performanceMode: ref.read(frameBoostSupportedProvider),
@@ -306,8 +303,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
   List<_Found> _find(AppLocalizations l10n) {
     final index = _index(l10n);
     final parts = [
-      for (final place in SettingsPlace.values)
-        ...settingsPlaceParts(ref, place),
+      for (final place in SettingsPlace.values) ...settingsPlaceParts(place),
     ];
     if (_query.isEmpty) return _mostChanged(l10n, index, parts);
     final query = SettingsSearchQuery(_query);
@@ -407,9 +403,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
       return ColoredBox(color: Theme.of(context).colorScheme.surface);
     }
     _left = false;
-    ref.watch(
-      settingsProvider.select((s) => (s.usesBuiltInPlayer, s.showsRadioTab)),
-    );
+    ref.watch(settingsProvider.select((s) => s.showRadioTab));
     final l10n = context.l10n;
     final surface = Theme.of(context).colorScheme.surface;
     final padding = MediaQuery.paddingOf(context);

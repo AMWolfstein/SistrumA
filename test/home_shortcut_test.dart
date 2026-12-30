@@ -55,15 +55,10 @@ void main() {
       ]);
     });
 
-    test('without the player a removed slot stays empty too', () {
+    test('a removed slot leaves room for the next default', () {
       expect(
-        HomeShortcut.resolve([
-          'shuffle',
-          'networkStorage',
-          'none',
-          'none',
-        ], player: false),
-        [HomeShortcut.networkStorage, HomeShortcut.loved],
+        HomeShortcut.resolve(['shuffle', 'networkStorage', 'none', 'none']),
+        [HomeShortcut.shuffle, HomeShortcut.networkStorage],
       );
     });
   });

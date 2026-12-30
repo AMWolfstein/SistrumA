@@ -51,11 +51,10 @@ class _HomeTopPicksPage extends ConsumerWidget {
     final inset =
         (context.isMornye ? mornyePageMargin() - 8 : 16) +
         homeContentInset(context);
-    // As on Home: mixes need the built-in player, releases a network.
-    final mixes = ref.watch(playerUiEnabledProvider)
-        ? ref.watch(libraryMixesProvider.select((s) => s.value)) ??
-              const <LibraryMixView>[]
-        : const <LibraryMixView>[];
+    // As on Home, mixes are local and releases need a network.
+    final mixes =
+        ref.watch(libraryMixesProvider.select((s) => s.value)) ??
+        const <LibraryMixView>[];
     final albums =
         ref.watch(homeLibraryAlbumsProvider.select((s) => s.value)) ??
         const <LibraryBrowseEntry>[];

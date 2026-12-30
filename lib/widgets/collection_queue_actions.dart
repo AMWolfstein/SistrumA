@@ -12,14 +12,13 @@ import 'package:mornye/widgets/desktop/context_menu.dart';
 /// Songs of a list that have a file, and how many have none.
 typedef ListQueueMedia = ({List<PlayableMedia> media, int skipped});
 
-/// Play next and Add to queue for a whole list; empty while another app plays
-/// the music. [load] runs when one is chosen.
+/// Play next and Add to queue for a whole list. [load] runs when one is
+/// chosen.
 List<ContextMenuAction> listQueueActions(
   BuildContext context,
   WidgetRef ref,
   Future<ListQueueMedia> Function() load,
 ) {
-  if (!ref.read(playerUiEnabledProvider)) return const [];
   final l10n = context.l10n;
   final root = Navigator.of(context, rootNavigator: true).context;
   final player = ref.read(musicPlayerControllerProvider);

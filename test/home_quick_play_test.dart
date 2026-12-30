@@ -72,11 +72,7 @@ class _PendingPlayer extends MusicPlayerController {
   Future<bool> shuffleLibrary({String? artist}) => result.future;
 }
 
-List<Override> _overrides(
-  AppSettings settings, {
-  required bool player,
-  required bool saved,
-}) => [
+List<Override> _overrides(AppSettings settings, {required bool saved}) => [
   homeRecommendationsProvider.overrideWith((ref) async => const <Track>[]),
   homeNewReleasesProvider.overrideWith(
     (ref) => Stream.value(const <WeeklyRelease>[]),
@@ -96,7 +92,6 @@ List<Override> _overrides(
   homeOnRepeatProvider.overrideWith((ref) async => const []),
   homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
   ...noSpokenShelves,
-  playerUiEnabledProvider.overrideWithValue(player),
   currentMediaItemProvider.overrideWithBuild(
     (ref, notifier) => Stream<MediaItem?>.value(null),
   ),
@@ -140,7 +135,6 @@ Future<void> _open(
   List<UnifiedLibraryItem>? songs,
   AppSettings settings = _noFeed,
   bool mornye = false,
-  bool player = true,
   bool saved = true,
   bool desktop = false,
   double width = 400,
@@ -159,7 +153,7 @@ Future<void> _open(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        ..._overrides(settings, player: player, saved: saved),
+        ..._overrides(settings, saved: saved),
         homeQuickSongsProvider.overrideWith((ref) async {
           reads?.add(1);
           return songs ?? _nine;
@@ -723,12 +717,14 @@ void main() {
       expect(reads, isEmpty);
     });
 
-    testWidgets('another app as the player leaves it out', (tester) async {
+    testWidgets('the built-in player reads and shows Quick play', (
+      tester,
+    ) async {
       final reads = <int>[];
-      await _open(tester, _home, player: false, reads: reads);
+      await _open(tester, _home, reads: reads);
       expect(tester.takeException(), isNull);
-      expect(find.text('Quick play'), findsNothing);
-      expect(reads, isEmpty);
+      expect(find.text('Quick play'), findsOneWidget);
+      expect(reads, isNotEmpty);
     });
 
     testWidgets('Mornye shows the grid too', (tester) async {
@@ -949,12 +945,12 @@ void main() {
       expect(_top(tester, 'Shortcuts'), lessThan(_top(tester, 'Quick play')));
     });
 
-    testWidgets('leaves it out while another app is the player', (
+    testWidgets('lists Quick play beside Shortcuts with the built-in player', (
       tester,
     ) async {
-      await _open(tester, const HomeLayoutPage(), player: false);
+      await _open(tester, const HomeLayoutPage());
       expect(tester.takeException(), isNull);
-      expect(find.text('Quick play'), findsNothing);
+      expect(find.text('Quick play'), findsOneWidget);
       expect(find.text('Shortcuts'), findsOneWidget);
     });
   });

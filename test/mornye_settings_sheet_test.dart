@@ -17,7 +17,6 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/models/theme_settings.dart';
 import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/settings_tab.dart';
 import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -47,10 +46,7 @@ Future<void> _openSheet(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final container = ProviderContainer(
-    overrides: [
-      initialSettingsProvider.overrideWithValue(const AppSettings()),
-      settingsLinkInUseProvider.overrideWithValue(false),
-    ],
+    overrides: [initialSettingsProvider.overrideWithValue(const AppSettings())],
   );
   addTearDown(container.dispose);
   final remoteConfig = AppRemoteConfigService(

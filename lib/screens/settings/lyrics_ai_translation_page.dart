@@ -233,11 +233,9 @@ class _LyricsAiTranslationPageState
       key: const ValueKey('lyrics-ai-romanize'),
       icon: Icons.record_voice_over_outlined,
       title: l10n.lyricsAiRomanize,
-      // The Romanize lyrics switch shows only with the built-in
-      // player, so only then is it worth pointing at.
       subtitle:
           notes(l10n.lyricsAiRomanizeShort, l10n.lyricsAiRomanizeSubtitle, [
-            if (!settings.lyricsRomanize && settings.usesBuiltInPlayer)
+            if (!settings.lyricsRomanize)
               l10n.lyricsAiRomanizeNeedsRomanize(l10n.lyricsRomanize),
           ]),
       value: settings.lyricsRomanize && settings.lyricsAiRomanize,

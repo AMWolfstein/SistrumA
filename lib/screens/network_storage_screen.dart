@@ -393,15 +393,7 @@ class _NetworkStorageScreenState extends ConsumerState<NetworkStorageScreen> {
 
       await ref
           .read(playbackProvider.notifier)
-          .playMappedQueue(
-            tracks,
-            media,
-            startIndex: tracks.indexOf(selected),
-            externalPath: NetworkStorageService.source(
-              connection.id,
-              selected.path,
-            ),
-          );
+          .playMappedQueue(tracks, media, startIndex: tracks.indexOf(selected));
     } catch (error) {
       if (mounted) {
         showAppSnackBar(

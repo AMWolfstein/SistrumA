@@ -300,7 +300,6 @@ Future<_Home> _open(
   double scale = 1,
   bool desktop = true,
   bool mornye = false,
-  bool player = true,
   ThemeData? theme,
   HomeLayout layout = const HomeLayout(),
   AppSettings? settings,
@@ -447,7 +446,6 @@ Future<_Home> _open(
               ),
           ]),
         ),
-        playerUiEnabledProvider.overrideWithValue(player),
         currentMediaItemProvider.overrideWithBuild((ref, notifier) async* {
           yield playing;
           yield* home.playing.stream;

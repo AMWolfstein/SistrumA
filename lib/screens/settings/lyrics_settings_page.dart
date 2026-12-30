@@ -135,34 +135,30 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
       title: context.l10n.sectionLyrics,
       connected: true,
       children: [
-        // How the built-in player shows lyrics; another app has its
-        // own lyrics view.
-        if (settings.usesBuiltInPlayer) ...[
-          SettingsSearchTarget(
-            label: context.l10n.lyricsTextSize,
-            child: const LyricsSizeSetting(),
-          ),
-          // Lyrics blur only where the player draws it.
-          if (context.isMornye && ref.watch(mornyeLiquidGlassProvider))
-            const LyricsBlurSetting(),
-          _timingRow(),
-          _keepScreenOnRow(),
-          if (android || ios) ...[
-            _lockScreenRow(),
-            _lockScreenPreference(context, ref, settings),
-            _keepTitleRow(),
-          ],
-          // iOS shows the line wherever Mornye is in the background.
-          if (android) _notificationRow(),
-          if (android || ios) _widgetRow(),
-          // The line sits under the phone player's cover only.
-          if (!isDesktopPlatform) ...[
-            _playerLineRow(),
-            _playerLineTranslationRow(),
-          ],
-          _romanizeRow(),
-          _romanizedMainLineRow(),
+        SettingsSearchTarget(
+          label: context.l10n.lyricsTextSize,
+          child: const LyricsSizeSetting(),
+        ),
+        // Lyrics blur only where the player draws it.
+        if (context.isMornye && ref.watch(mornyeLiquidGlassProvider))
+          const LyricsBlurSetting(),
+        _timingRow(),
+        _keepScreenOnRow(),
+        if (android || ios) ...[
+          _lockScreenRow(),
+          _lockScreenPreference(context, ref, settings),
+          _keepTitleRow(),
         ],
+        // iOS shows the line wherever Mornye is in the background.
+        if (android) _notificationRow(),
+        if (android || ios) _widgetRow(),
+        // The line sits under the phone player's cover only.
+        if (!isDesktopPlatform) ...[
+          _playerLineRow(),
+          _playerLineTranslationRow(),
+        ],
+        _romanizeRow(),
+        _romanizedMainLineRow(),
         _aiTranslationRow(),
         _embedLyricsRow(),
         if (savesLyrics) ...[
@@ -185,7 +181,7 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
   /// The outputs that keep their own lyrics timing, newest first.
   List<Widget> _outputSlivers() {
     final outputOffsets = ref.watch(lyricsOutputOffsetsProvider);
-    if (!settings.usesBuiltInPlayer || outputOffsets.isEmpty) return const [];
+    if (outputOffsets.isEmpty) return const [];
     return settingsSectionSlivers(
       title: context.l10n.lyricsOffsetOutputs,
       connected: true,
@@ -220,8 +216,6 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
 
   /// The view itself, then the lines the player and the lock screen show.
   List<Widget> _readingSlivers() {
-    // Another app playing has its own lyrics view.
-    if (!settings.usesBuiltInPlayer) return const [];
     final lockScreen = settings.lockScreenLyrics;
     return [
       SliverToBoxAdapter(
@@ -270,13 +264,12 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
   }
 
   List<Widget> _languageSlivers() => [
-    if (settings.usesBuiltInPlayer)
-      SliverToBoxAdapter(
-        child: SettingsGroup(
-          connected: true,
-          children: [_romanizeRow(), _romanizedMainLineRow()],
-        ),
+    SliverToBoxAdapter(
+      child: SettingsGroup(
+        connected: true,
+        children: [_romanizeRow(), _romanizedMainLineRow()],
       ),
+    ),
     SliverToBoxAdapter(
       child: SettingsGroup(connected: true, children: [_aiTranslationRow()]),
     ),

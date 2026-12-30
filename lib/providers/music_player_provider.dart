@@ -48,14 +48,6 @@ final sleepTimerAvailableProvider = Provider<bool>(
       ref.watch(soundsBesideRemoteProvider),
 );
 
-/// External apps own playback on this device. A remote Mornye player keeps
-/// its controls while this device is only controlling it.
-final playerUiEnabledProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(settingsProvider.select((s) => s.playerMode == 'internal')) ||
-      ref.watch(activeRemotePlaybackProvider) != null,
-);
-
 /// The active remote device's volume, 0 to 1; no value while this device
 /// plays.
 final activeRemoteVolumeProvider = StreamProvider<double>(
@@ -79,7 +71,6 @@ final currentMediaItemProvider =
 class CurrentMediaItemNotifier extends StreamNotifier<MediaItem?> {
   @override
   Stream<MediaItem?> build() {
-    if (!ref.watch(playerUiEnabledProvider)) return Stream.value(null);
     return ref.watch(activeRemotePlaybackProvider)?.mediaItems ??
         ref.watch(musicPlayerRuntimeProvider).mediaItemEvents();
   }
@@ -117,9 +108,6 @@ class LocalMediaItemNotifier extends CurrentMediaItemNotifier {
 final playbackResumeProvider = FutureProvider<PlaybackResumePreview?>((
   ref,
 ) async {
-  if (!ref.watch(settingsProvider.select((s) => s.playerMode == 'internal'))) {
-    return null;
-  }
   final localLibraryEnabled = ref.watch(
     settingsProvider.select((s) => s.localLibraryEnabled),
   );
@@ -205,7 +193,6 @@ final playerCollectionTrackProvider = FutureProvider.autoDispose
     });
 
 final playbackStateProvider = StreamProvider<PlaybackState>((ref) {
-  if (!ref.watch(playerUiEnabledProvider)) return Stream.value(PlaybackState());
   return ref.watch(activeRemotePlaybackProvider)?.playbackStates ??
       ref.watch(musicPlayerRuntimeProvider).playbackStateEvents();
 });
@@ -453,7 +440,6 @@ final catalogTrackPlaybackUiProvider = Provider.autoDispose
     });
 
 final playQueueProvider = StreamProvider<List<MediaItem>>((ref) {
-  if (!ref.watch(playerUiEnabledProvider)) return Stream.value(const []);
   return ref.watch(activeRemotePlaybackProvider)?.queues ??
       ref.watch(musicPlayerRuntimeProvider).queueEvents();
 });
@@ -694,9 +680,7 @@ class MusicPlayerController {
   }
 
   Future<bool> _resumeSavedSession() async {
-    if (remote != null || _runtime.settings.playerMode != 'internal') {
-      return false;
-    }
+    if (remote != null) return false;
     final handler = await ensureInitialized();
     if (handler == null) return false;
     final generation = handler.playbackRequestGeneration;

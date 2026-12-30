@@ -94,7 +94,6 @@ and "null" are typed channel values. Arguments are map keys unless noted.
 | `safCopyToTemp` | Copies `uri` to an app temp file | SAF | string path or null |
 | `safOpenPlaybackLease` | Opens a playback descriptor lease for `uri` | SAF | map `{token, path, display_name}` or null |
 | `safClosePlaybackLease` | Closes the lease `token` | SAF | null |
-| `openContentUri` | `ACTION_VIEW` for `uri`, `mime_type` (error `open_failed`) | SAF | null |
 | `shareContentUri` | `ACTION_SEND` chooser for `uri`, `title` (error `share_failed`) | SAF | bool |
 | `getSafFileModTimes` | URI to last-modified millis for `uris` | SAF | JSON text |
 | `safCreateFromPath` | Creates or reuses a document and copies `src_path` into it | SAF | string URI or null |

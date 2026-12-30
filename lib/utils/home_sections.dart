@@ -10,7 +10,6 @@ class HomeArrangement {
   const HomeArrangement({
     required this.mornye,
     required this.stage,
-    required this.player,
     required this.radio,
   });
 
@@ -19,13 +18,11 @@ class HomeArrangement {
   /// Home leads with the stage of Top Picks on the Material Home.
   final bool stage;
 
-  /// The built-in player is in use, and the Radio tab is on.
-  final bool player;
+  /// The Radio tab is on.
   final bool radio;
 
   bool available(HomeSection section) => section.availableIn(
     mornye: mornye,
-    player: player,
     radio: radio,
     desktop: isDesktopPlatform,
     ios: defaultTargetPlatform == TargetPlatform.iOS,
@@ -68,11 +65,10 @@ class HomeArrangement {
       other is HomeArrangement &&
       mornye == other.mornye &&
       stage == other.stage &&
-      player == other.player &&
       radio == other.radio;
 
   @override
-  int get hashCode => Object.hash(mornye, stage, player, radio);
+  int get hashCode => Object.hash(mornye, stage, radio);
 }
 
 /// [stage] as in [HomeArrangement.stage]: the mixes then are the Top Picks.
@@ -82,7 +78,6 @@ String homeSectionName(
   bool stage = false,
 }) => switch (section) {
   HomeSection.mixes when stage => l10n.homeTopPicks,
-  HomeSection.downloads => l10n.libraryDownloads,
   HomeSection.topPicks => l10n.homeTopPicks,
   HomeSection.recentlyPlayed => l10n.homeRecentlyPlayed,
   HomeSection.continueListening => l10n.homeContinueListening,
@@ -112,7 +107,6 @@ String homeSectionAbout(
   bool stage = false,
 }) => switch (section) {
   HomeSection.mixes when stage => l10n.homeSectionAboutComputerPicks,
-  HomeSection.downloads => l10n.homeSectionAboutDownloads,
   HomeSection.topPicks => l10n.homeSectionAboutTopPicks,
   HomeSection.recentlyPlayed => l10n.homeSectionAboutRecentlyPlayed,
   HomeSection.continueListening => l10n.appearanceContinueListeningSubtitle,
@@ -138,7 +132,6 @@ String homeSectionAbout(
 IconData homeSectionIcon(HomeSection section, {bool stage = false}) =>
     switch (section) {
       HomeSection.mixes when stage => homeSectionIcon(HomeSection.topPicks),
-      HomeSection.downloads => Icons.download_outlined,
       HomeSection.topPicks => Icons.auto_awesome_mosaic_outlined,
       HomeSection.recentlyPlayed => Icons.history,
       HomeSection.continueListening => Icons.play_circle_outline,

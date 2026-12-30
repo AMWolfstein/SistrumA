@@ -105,7 +105,6 @@ Widget _shell(
     downloadQueueProvider.overrideWith(_Queue.new),
     recentAccessProvider.overrideWith(_Recent.new),
     libraryMixesProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(true),
     playbackResumeProvider.overrideWith(
       (ref) async => (
         media: const PlayableMedia(
@@ -393,7 +392,6 @@ void main() {
         ),
         mornyeLiquidGlassProvider.overrideWithValue(false),
         backdropBlurEnabledProvider.overrideWithValue(false),
-        playerUiEnabledProvider.overrideWithValue(true),
       ],
       child: MaterialApp(
         theme: theme,

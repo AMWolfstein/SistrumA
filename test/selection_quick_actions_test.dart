@@ -51,14 +51,14 @@ SelectionActionButton _gain(_Id id) =>
 /// Library songs as the Library, Search, folders and album pages list
 /// them: the playback actions, then the file actions.
 List<SelectionActionButton> _librarySongs({
-  bool player = true,
+  bool queue = true,
   bool extras = false,
 }) => [
   if (extras) _action(_Id.saveOffline),
   if (extras) _action(_Id.upload),
   _action(_Id.addToPlaylist),
-  if (player) _action(_Id.playNext),
-  if (player) _action(_Id.addToQueue),
+  if (queue) _action(_Id.playNext),
+  if (queue) _action(_Id.addToQueue),
   if (extras) _action(_Id.linkSend),
   if (extras) _action(_Id.linkSave),
   if (extras) _file(_Id.hiResCheck),
@@ -72,15 +72,15 @@ List<SelectionActionButton> _librarySongs({
 
 /// A Library playlist, Loved or the Wishlist, as its page lists them.
 List<SelectionActionButton> _listPage({
-  bool player = true,
+  bool queue = true,
   bool wishlist = false,
   bool flac = false,
   bool files = true,
 }) => [
   if (flac) _action(_Id.flacUpgrade),
   _action(_Id.play),
-  if (player) _action(_Id.playNext),
-  if (player) _action(_Id.addToQueue),
+  if (queue) _action(_Id.playNext),
+  if (queue) _action(_Id.addToQueue),
   if (wishlist) _action(_Id.download),
   _action(_Id.addToPlaylist),
   _action(_Id.removeFromList),
@@ -91,16 +91,19 @@ List<SelectionActionButton> _listPage({
 final _collections = <String, List<SelectionActionButton>>{
   'Library songs': _librarySongs(),
   'Library songs with every extra': _librarySongs(extras: true),
-  'Library songs, another app plays': _librarySongs(player: false),
-  'Library songs, another app plays, extras': _librarySongs(
-    player: false,
+  'Library songs without queue actions': _librarySongs(queue: false),
+  'Library songs without queue actions, extras': _librarySongs(
+    queue: false,
     extras: true,
   ),
   'Library playlists': [_action(_Id.download), _action(_Id.delete)],
   'a Library playlist page': _listPage(),
   'the Wishlist page': _listPage(wishlist: true, flac: true, files: false),
-  'Loved, another app plays': _listPage(player: false),
-  'Loved, another app plays, no files': _listPage(player: false, files: false),
+  'Loved without queue actions': _listPage(queue: false),
+  'Loved without queue actions, no files': _listPage(
+    queue: false,
+    files: false,
+  ),
   'an album page': [_action(_Id.addToPlaylist), _action(_Id.download)],
   'a playlist page': [_action(_Id.download)],
   'a podcast': [_action(_Id.download), _action(_Id.removeDownload)],
@@ -233,14 +236,14 @@ void main() {
 
     test('fills three buttons where the shipped rule shows fewer', () {
       final split = splitSelectionActions(
-        _librarySongs(player: false),
+        _librarySongs(queue: false),
         order: [for (final id in _Id.values) id.name],
       );
       expect(_names(split.inBar), ['addToPlaylist', 'reEnrich', 'convert']);
       expect(
         _names(
           splitSelectionActions(
-            _librarySongs(player: false),
+            _librarySongs(queue: false),
             order: const [],
           ).inBar,
         ),

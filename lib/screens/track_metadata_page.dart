@@ -178,7 +178,6 @@ class _SongPageState extends ConsumerState<_SongPage>
     final playback = ref.watch(
       mediaItemPlaybackUiProvider((id: song._itemId, path: song.rawFilePath)),
     );
-    final showsPlayer = ref.watch(playerUiEnabledProvider);
     final again = _gone ? _watchDownload() : null;
     final layout = _layoutOf(context);
     final plays = playback.isCurrent && playback.isPlaying;
@@ -197,7 +196,7 @@ class _SongPageState extends ConsumerState<_SongPage>
               CustomScrollView(
                 controller: song.scrollController,
                 slivers: [
-                  _header(context, layout, playback, again, showsPlayer),
+                  _header(context, layout, playback, again),
                   CollectionSliver(
                     listMargin: _margin,
                     sliver: SliverToBoxAdapter(
@@ -210,7 +209,6 @@ class _SongPageState extends ConsumerState<_SongPage>
                           sung,
                           plays: plays,
                           again: again,
-                          showsPlayer: showsPlayer,
                         ),
                       ),
                     ),
@@ -224,7 +222,7 @@ class _SongPageState extends ConsumerState<_SongPage>
                 ],
               ),
               if (layout.facts case final facts?)
-                _wordsColumn(context, facts, sung, showsPlayer),
+                _wordsColumn(context, facts, sung),
             ],
           ),
         ),
@@ -257,7 +255,6 @@ class _SongPageState extends ConsumerState<_SongPage>
     _SongLayout layout,
     MediaPlaybackUi playback,
     DownloadItem? again,
-    bool showsPlayer,
   ) {
     final song = _song;
     final l10n = context.l10n;
@@ -326,7 +323,7 @@ class _SongPageState extends ConsumerState<_SongPage>
             ? _mainButton(context, playback, again)
             : HeroActionRow(
                 children: [
-                  if (hasFile && showsPlayer)
+                  if (hasFile)
                     HeroRowButton(
                       icon: Icons.playlist_add,
                       label: l10n.trackAddToQueue,
@@ -504,7 +501,6 @@ class _SongPageState extends ConsumerState<_SongPage>
     ValueListenable<SungLine?> sung, {
     required bool plays,
     required DownloadItem? again,
-    required bool showsPlayer,
   }) {
     final actions = _actions();
     final facts = _song._metadataFacts(context);
@@ -519,6 +515,7 @@ class _SongPageState extends ConsumerState<_SongPage>
     );
     final about = _about(context, layout, actions, facts, plays);
     final file = _file(context, layout, actions, facts);
+    _tellSheet();
     final words = SongWordsSection(
       lyrics: _lyrics,
       sung: sung,
@@ -528,7 +525,6 @@ class _SongPageState extends ConsumerState<_SongPage>
       // A computer's window has a pointer to scroll the open card with.
       onOpen: isDesktopPlatform ? null : (from) => _openWords(from, sung),
     );
-    _tellSheet(showsPlayer);
 
     Widget column(List<Widget> sections) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1139,16 +1135,13 @@ class _SongPageState extends ConsumerState<_SongPage>
     }
   }
 
-  ValueChanged<LyricLine>? _onLine(bool showsPlayer) =>
-      showsPlayer && (_song._fileExists || _song._fileAccess == null)
-      ? _playFrom
-      : null;
+  ValueChanged<LyricLine>? _onLine() =>
+      (_song._fileExists || _song._fileAccess == null) ? _playFrom : null;
 
   Widget _wordsColumn(
     BuildContext context,
     double facts,
     ValueListenable<SungLine?> sung,
-    bool showsPlayer,
   ) {
     final columns = CollectionColumns.of(context);
     return PositionedDirectional(
@@ -1166,35 +1159,35 @@ class _SongPageState extends ConsumerState<_SongPage>
           sung: sung,
           notice: _notice(context),
           tools: _wordsTools(),
-          onLine: _onLine(showsPlayer),
+          onLine: _onLine(),
           bottom: MediaQuery.viewPaddingOf(context).bottom,
         ),
       ),
     );
   }
 
-  _WordsView? _wordsView(bool showsPlayer) => switch (_lyrics) {
+  _WordsView? _wordsView() => switch (_lyrics) {
     final lyrics? => (
       lyrics: lyrics,
       source: _lyricsFrom(context),
       tools: _wordsTools(),
-      onLine: _onLine(showsPlayer),
+      onLine: _onLine(),
     ),
     null => null,
   };
 
-  /// Keeps the open sheet with the page: it lies on another route.
-  void _tellSheet(bool showsPlayer) {
+  /// Keeps the open sheet in sync with the page across routes.
+  void _tellSheet() {
     if (_sheet.value == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _sheet.value == null) return;
-      _sheet.value = _wordsView(showsPlayer) ?? _sheet.value;
+      _sheet.value = _wordsView() ?? _sheet.value;
     });
   }
 
   Future<void> _openWords(Rect from, ValueListenable<SungLine?> sung) async {
     final song = _song;
-    _sheet.value = _wordsView(ref.read(playerUiEnabledProvider));
+    _sheet.value = _wordsView();
     if (_sheet.value == null) return;
     final navigator = Navigator.of(context, rootNavigator: true);
     final themes = InheritedTheme.capture(

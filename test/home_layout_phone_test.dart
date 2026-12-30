@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/home_layout.dart';
 import 'package:mornye/models/settings.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/home_layout_page.dart';
 import 'package:mornye/theme/app_theme.dart';
@@ -29,7 +28,6 @@ Future<void> _open(
     ProviderScope(
       overrides: [
         settingsProvider.overrideWith(() => FixedSettingsNotifier(settings)),
-        playerUiEnabledProvider.overrideWithValue(true),
       ],
       child: MaterialApp(
         theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),

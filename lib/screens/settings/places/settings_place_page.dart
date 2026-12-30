@@ -235,7 +235,7 @@ class _SettingsPlacePageState extends ConsumerState<SettingsPlacePage>
     // A nested navigator can keep this route current on a parked tab.
     if (!TickerMode.getValuesNotifier(context).value.enabled) return false;
     if (!settingsPlaceBeside(context)) return false;
-    final place = placeForKey(event, settingsPlaces(ref));
+    final place = placeForKey(event, SettingsPlace.values);
     if (place == null) return false;
     _openPlace(place);
     return true;
@@ -593,12 +593,8 @@ class _SettingsPlacePageState extends ConsumerState<SettingsPlacePage>
   bool _isBroad(SettingsPlace place) =>
       _route.tiles?.isBroad(place) ?? place.leads;
 
-  /// The parts [place] has; one with nothing left to set stays as it was
-  /// until it is closed.
-  List<SettingsPart> _partsOf(SettingsPlace place, {bool watch = false}) {
-    final parts = settingsPlaceParts(ref, place, watch: watch);
-    return parts.isEmpty ? place.parts : parts;
-  }
+  /// The parts [place] has.
+  List<SettingsPart> _partsOf(SettingsPlace place) => settingsPlaceParts(place);
 
   @override
   Widget build(BuildContext context) {
@@ -609,8 +605,8 @@ class _SettingsPlacePageState extends ConsumerState<SettingsPlacePage>
     }
     _left = false;
     final beside = settingsPlaceBeside(context);
-    final places = settingsPlaces(ref, watch: true);
-    final parts = _partsOf(_place, watch: true);
+    final places = SettingsPlace.values;
+    final parts = _partsOf(_place);
     _visibleParts = parts;
     final facts = watchPlaceFacts(context, ref);
     // A part can go with the player that has it.

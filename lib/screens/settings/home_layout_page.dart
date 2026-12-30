@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
@@ -87,7 +86,6 @@ class HomeLayoutPage extends ConsumerWidget {
     final home = HomeArrangement(
       mornye: mornye,
       stage: materialRefreshedLayout(context),
-      player: ref.watch(playerUiEnabledProvider),
       radio: radio,
     );
     final computer = home.keepsShortcuts;

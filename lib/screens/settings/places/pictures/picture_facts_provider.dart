@@ -481,7 +481,7 @@ final pictureFactsProvider = Provider.autoDispose<PictureFacts>((ref) {
     tagCoverSize: settings.embeddedCoverMaxDimension,
     skippedTags: settings.excludedDownloadTags,
     startTab: settings.effectiveStartupTab,
-    radioTab: settings.showsRadioTab,
+    radioTab: settings.showRadioTab,
     extensionTab: settings.showExtensionStore,
     outside: settings.outsideLook,
     lockPlayer: settings.lockPlayer,

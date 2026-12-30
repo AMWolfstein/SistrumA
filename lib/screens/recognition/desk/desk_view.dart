@@ -257,7 +257,6 @@ class _RecognitionDeskState extends RecognitionFlowState<RecognitionDesk>
               ref.read(
                 mediaItemPlaybackUiProvider((id: match.path, path: match.path)),
               ),
-              hasPlayer: ref.read(playerUiEnabledProvider),
             ),
       search: match == null && searches ? searchOf(song) : null,
       shazam: shazamOf(song),

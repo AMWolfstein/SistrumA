@@ -7066,22 +7066,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "Reproductor externo",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "Open tracks in another music app on your device",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "Reproductor integrado",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Reproduce tu música directamente en Mornye",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "Reproduciendo ahora",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -7199,10 +7183,6 @@
   "nowPlayingSleepTimerUnitLeft": "restante",
   "nowPlayingSleepTimerGoodNight": "Buenas noches",
   "nowPlayingSleepTimerPaused": "En pausa por el temporizador",
-  "nowPlayingOpenInExternalPlayer": "Abrir en un reproductor externo",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
-  },
   "nowPlayingHideVolume": "Ocultar volumen",
   "@nowPlayingHideVolume": {
     "description": "Now Playing menu item that removes the volume slider from the player"
@@ -9057,7 +9037,7 @@
   "equalizerSaved": "Preajuste guardado",
   "equalizerResetTitle": "¿Restablecer el ecualizador?",
   "equalizerResetDescription": "Restablece una curva plana y la configuración predeterminada de tono y dinámica. Se conservan los preajustes guardados.",
-  "equalizerBypass": "Las salidas «bit-perfect», USB directo y las exclusivas de alta resolución omiten el ecualizador. Desactiva la salida «bit-perfect» para usar el ecualizador. Los reproductores externos administran sus propios efectos.",
+  "equalizerBypass": "Las salidas «bit-perfect», USB directo y las exclusivas de alta resolución omiten el ecualizador. Desactiva la salida «bit-perfect» para usar el ecualizador.",
   "equalizerCurve": "Curva de ecualización (estimada)",
   "equalizerCurveDescription": "La curva muestra las ganancias por banda; la respuesta exacta depende del motor de salida.",
   "equalizerEffectivePreamp": "Ganancia de entrada después del margen dinámico",
@@ -10746,7 +10726,6 @@
   "homeEdit": "Editar Inicio",
   "homeAllHiddenTitle": "Inicio está vacío",
   "homeAllHiddenMessage": "Las secciones con contenido para mostrar están desactivadas.",
-  "homeNothingYetMessageNoPlayer": "Aquí aparecerán las canciones que añadas a tu Biblioteca.",
   "homeContinueListeningGone": "Las canciones de tu última sesión ya no están disponibles.",
   "onboardingWelcomeTitle": "Mornye te da\nla bienvenida",
   "onboardingWelcomeMessage": "Vamos a preparar tu música.",

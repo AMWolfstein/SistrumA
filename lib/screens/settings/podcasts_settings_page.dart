@@ -105,7 +105,7 @@ class PodcastsSettingsPage extends ConsumerWidget {
     WidgetBuilder builder,
   ) {
     if (MornyeSettingsForm.of(context) &&
-        ref.read(settingsProvider).showsRadioTab) {
+        ref.read(settingsProvider).showRadioTab) {
       radioTabPage.value = page;
       if (ShellNavigationService.requestTab(ShellTab.radio)) {
         ShellNavigationService.radioTabNavigatorKey.currentState?.popUntil(

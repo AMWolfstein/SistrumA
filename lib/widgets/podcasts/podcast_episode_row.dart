@@ -705,7 +705,6 @@ Future<void> showPodcastEpisodeMenu(
   final l10n = context.l10n;
   final actions = ref.read(podcastActionsProvider);
   final controller = ref.read(musicPlayerControllerProvider);
-  final playerUi = ref.read(playerUiEnabledProvider);
   final state = canDownload
       ? ref.read(podcastDownloadStateProvider(view.id))
       : PodcastDownloadState.none;
@@ -751,21 +750,20 @@ Future<void> showPodcastEpisodeMenu(
       icon: Icons.podcasts,
     ),
     groups: [
-      if (playerUi)
-        [
-          ContextMenuAction(
-            icon: Icons.playlist_play,
-            label: l10n.trackPlayNext,
-            kind: MenuKind.playNext,
-            onSelected: () => queue(playNext: true),
-          ),
-          ContextMenuAction(
-            icon: Icons.queue_music,
-            label: l10n.trackAddToQueue,
-            kind: MenuKind.addToQueue,
-            onSelected: () => queue(playNext: false),
-          ),
-        ],
+      [
+        ContextMenuAction(
+          icon: Icons.playlist_play,
+          label: l10n.trackPlayNext,
+          kind: MenuKind.playNext,
+          onSelected: () => queue(playNext: true),
+        ),
+        ContextMenuAction(
+          icon: Icons.queue_music,
+          label: l10n.trackAddToQueue,
+          kind: MenuKind.addToQueue,
+          onSelected: () => queue(playNext: false),
+        ),
+      ],
       [
         ContextMenuAction(
           icon: view.isPlayed ? Icons.remove_done : Icons.done_all,

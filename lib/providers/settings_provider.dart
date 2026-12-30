@@ -1512,10 +1512,6 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setSaveDownloadHistory(bool enabled) =>
       _commit(state.copyWith(saveDownloadHistory: enabled));
 
-  void setPlayerMode(String mode) => _commit(
-    state.copyWith(playerMode: mode == 'internal' ? 'internal' : 'external'),
-  );
-
   void setPlayerShowPronunciation(bool visible) =>
       _commit(state.copyWith(playerShowPronunciation: visible));
 

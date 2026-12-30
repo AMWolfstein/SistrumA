@@ -69,7 +69,6 @@ class PlayedSongsList {
           songs,
           (song) => playableFromLibrary(song.item!),
           startIndex: index,
-          externalPath: songs[index].item!.filePath,
         );
   }
 

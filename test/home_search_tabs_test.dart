@@ -176,32 +176,35 @@ void main() {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final showPlayer = ValueNotifier(true);
-    addTearDown(showPlayer.dispose);
+    final resume = ValueNotifier<PlaybackResumePreview?>(const (
+      media: PlayableMedia(
+        id: 'saved-song',
+        source: '/saved.flac',
+        title: 'Last session',
+        artist: 'Saved artist',
+        duration: Duration(minutes: 3),
+      ),
+      position: Duration(seconds: 23),
+    ));
+    addTearDown(resume.dispose);
     await _pumpStartupHome(
       tester,
       _StartupExtensions(),
       _StartupExplore(),
       mornye: false,
       feedDisabled: true,
-      resume: const (
-        media: PlayableMedia(
-          id: 'saved-song',
-          source: '/saved.flac',
-          title: 'Last session',
-          artist: 'Saved artist',
-          duration: Duration(minutes: 3),
-        ),
-        position: Duration(seconds: 23),
-      ),
-      showPlayer: showPlayer,
+      resumeValue: resume,
     );
     // Home keeps looping animations, so time passes in fixed steps. Longer
     // ones count as a stall, and the card would still be opening.
     await pumpFrames(tester, 40);
     expect(find.text('Last session'), findsOneWidget);
 
-    showPlayer.value = false;
+    resume.value = null;
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeTab)),
+    ).invalidate(playbackResumeProvider);
+    await tester.pump();
     await tester.pump();
     final shown = tester.getTopLeft(find.text('Network storage')).dy;
     // As the card folds away the sections under it rise, never sinking.
@@ -2503,8 +2506,8 @@ Future<void> _pumpStartupHome(
   ValueNotifier<bool>? homeVisible,
   PageController? pages,
   PlaybackResumePreview? resume,
+  ValueNotifier<PlaybackResumePreview?>? resumeValue,
   MusicPlayerController? controller,
-  ValueNotifier<bool>? showPlayer,
   Future<List<HomeRepeatTrack>>? recentlyPlayed,
   RecentAccessNotifier Function()? recents,
 }) => tester.pumpWidget(
@@ -2526,13 +2529,12 @@ Future<void> _pumpStartupHome(
       ],
       if (controller != null)
         musicPlayerControllerProvider.overrideWithValue(controller),
-      if (showPlayer != null)
-        playerUiEnabledProvider.overrideWith((ref) {
-          void changed() => ref.invalidateSelf();
-          showPlayer.addListener(changed);
-          ref.onDispose(() => showPlayer.removeListener(changed));
-          return showPlayer.value;
-        }),
+      if (resumeValue != null) ...[
+        currentMediaItemProvider.overrideWithBuild(
+          (ref, notifier) => Stream.value(null),
+        ),
+        playbackResumeProvider.overrideWith((ref) async => resumeValue.value),
+      ],
     ],
     child: MaterialApp(
       theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.dark(),

@@ -212,7 +212,7 @@ void main() {
         mornye: mornye,
       );
       AppSettings settings() => container.read(settingsProvider);
-      expect(settings().showsRadioTab, isTrue);
+      expect(settings().showRadioTab, isTrue);
       // Mornye never lists Settings in the bar, so the tab moves nothing.
       expect(
         find.textContaining('profile button'),
@@ -220,14 +220,9 @@ void main() {
       );
 
       await _tap(tester, 'Radio tab');
-      expect(settings().showsRadioTab, isFalse);
+      expect(settings().showRadioTab, isFalse);
       await _tap(tester, 'Radio tab');
-      expect(settings().showsRadioTab, isTrue);
-      // Another app playing the music leaves nothing for the tab to play.
-      expect(
-        settings().copyWith(playerMode: 'external').showsRadioTab,
-        isFalse,
-      );
+      expect(settings().showRadioTab, isTrue);
       expect(tester.takeException(), isNull);
     });
   }
@@ -300,6 +295,40 @@ void main() {
       expect(find.byType(AudiobooksScreen), findsNothing);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'the desktop form opens $row in Settings when Radio is hidden',
+      (tester) async {
+        final owner = Object();
+        final tabs = <ShellTab>[];
+        ShellNavigationService.registerTabSelectionHandler(
+          owner: owner,
+          handler: tabs.add,
+        );
+        addTearDown(() {
+          ShellNavigationService.unregisterTabSelectionHandler(owner);
+          radioTabPage.value = RadioTabPage.stations;
+        });
+        await _pump(
+          tester,
+          const Scaffold(
+            body: MornyeSettingsForm(child: PodcastsSettingsPage()),
+          ),
+          mornye: true,
+          settings: const AppSettings(showRadioTab: false),
+        );
+        await _tap(tester, row);
+        expect(tabs, isEmpty);
+        expect(radioTabPage.value, RadioTabPage.stations);
+        expect(
+          find.byType(
+            page == RadioTabPage.podcasts ? PodcastsScreen : AudiobooksScreen,
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   for (final mornye in [false, true]) {
@@ -373,8 +402,6 @@ void main() {
     ]) {
       expect(playback[title], title);
     }
-    final external = SettingsSearchCatalog(l10n, builtInPlayer: false);
-    expect(targets(external.playback), isNot(contains('Skip back')));
     expect(
       find.byType(SettingsItem),
       findsNothing,

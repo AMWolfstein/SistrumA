@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/home_pin.dart';
 import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/collection_queue_actions.dart';
@@ -94,13 +93,12 @@ void showDesktopPlaylistMenu(
           kind: MenuKind.play,
           onSelected: () => play(shuffle: false),
         ),
-        if (ref.read(playerUiEnabledProvider))
-          ContextMenuAction(
-            icon: Icons.shuffle,
-            label: l10n.actionShuffle,
-            kind: MenuKind.shuffle,
-            onSelected: () => play(shuffle: true),
-          ),
+        ContextMenuAction(
+          icon: Icons.shuffle,
+          label: l10n.actionShuffle,
+          kind: MenuKind.shuffle,
+          onSelected: () => play(shuffle: true),
+        ),
         ...trackListQueueActions(
           root,
           ref,

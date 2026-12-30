@@ -1635,17 +1635,11 @@ class _HomeNoteRow extends StatefulWidget {
     required this.icon,
     required this.title,
     required this.onTap,
-    this.subtitle,
-    this.progress,
     this.trailing,
   });
 
   final IconData icon;
   final String title;
-  final String? subtitle;
-
-  /// A download's progress, from 0 to 1.
-  final double? progress;
 
   /// A button at the row's end, its own keyboard stop.
   final Widget? trailing;
@@ -1662,7 +1656,6 @@ class _HomeNoteRowState extends State<_HomeNoteRow> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final progress = widget.progress;
     final trailing = widget.trailing;
     return Semantics(
       button: true,
@@ -1694,23 +1687,6 @@ class _HomeNoteRowState extends State<_HomeNoteRow> {
               overflow: TextOverflow.ellipsis,
               style: _homeNameStyle(context, line: 19),
             ),
-            if (widget.subtitle case final subtitle?)
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _homeNoteStyle(context),
-              ),
-            if (progress != null) ...[
-              const SizedBox(height: 4),
-              AppProgressIndicator.linear(
-                wavy: false,
-                value: progress,
-                minHeight: 4,
-                borderRadius: BorderRadius.circular(2),
-                semanticsLabel: widget.title,
-              ),
-            ],
           ],
         ),
       ),

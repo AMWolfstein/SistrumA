@@ -100,8 +100,7 @@ Future<SleepTimerPlayer> _pump(
       overrides: [
         ...player.overrides,
         settingsProvider.overrideWith(
-          () =>
-              FixedSettingsNotifier(const AppSettings(playerMode: 'internal')),
+          () => FixedSettingsNotifier(const AppSettings()),
         ),
         currentMediaItemProvider.overrideWithBuild(
           (ref, notifier) => Stream.value(_song),

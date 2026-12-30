@@ -15,7 +15,6 @@ import 'package:mornye/providers/profile_overview_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/user_profile_provider.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/places/settings_places_root.dart';
 import 'package:mornye/screens/settings/places/settings_profile_card.dart';
 import 'package:mornye/screens/settings/profile/profile_figures.dart';
@@ -129,7 +128,6 @@ void main() {
           overrides: [
             settingsProvider.overrideWith(FixedSettingsNotifier.new),
             userProfileProvider.overrideWith(_Profile.new),
-            settingsLinkInUseProvider.overrideWithValue(false),
             pictureFactsProvider.overrideWithValue(const PictureFacts()),
             cacheOverviewProvider.overrideWith(_Cache.new),
             profileOverviewProvider.overrideWith(

@@ -378,9 +378,9 @@ void main() {
     }
   }
 
-  for (final externalPlayer in [false, true]) {
+  for (final showRadioTab in [false, true]) {
     testWidgets(
-      'a hidden Radio startup tab opens Home (external player: $externalPlayer)',
+      'a Radio startup tab follows Radio visibility (Radio: $showRadioTab)',
       (tester) async {
         await pumpShell(
           tester,
@@ -388,17 +388,20 @@ void main() {
           mornye: false,
           settings: AppSettings(
             startupTab: StartupTab.radio,
-            showRadioTab: externalPlayer,
-            playerMode: externalPlayer ? 'external' : 'internal',
+            showRadioTab: showRadioTab,
             searchProvider: 'example',
             hasSearchedBefore: true,
           ),
         );
-        expect(find.byKey(const ValueKey('tab-radio')), findsNothing);
-        expect(
-          find.byKey(const ValueKey('tab-home')).last.hitTestable(),
-          findsOneWidget,
-        );
+        if (showRadioTab) {
+          expect(find.byKey(const ValueKey('tab-radio')), findsWidgets);
+        } else {
+          expect(find.byKey(const ValueKey('tab-radio')), findsNothing);
+          expect(
+            find.byKey(const ValueKey('tab-home')).last.hitTestable(),
+            findsOneWidget,
+          );
+        }
         expect(ShellNavigationService.canNavigateBack, isFalse);
       },
     );

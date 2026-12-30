@@ -7057,22 +7057,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "Trình phát bên ngoài",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "Mở các bản nhạc trong một ứng dụng âm nhạc khác trên thiết bị của bạn",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "Trình phát tích hợp",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Phát nhạc của bạn trong Mornye",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "Đang phát",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -7190,10 +7174,6 @@
   "nowPlayingSleepTimerUnitLeft": "còn lại",
   "nowPlayingSleepTimerGoodNight": "Chúc ngủ ngon",
   "nowPlayingSleepTimerPaused": "Hẹn giờ đã tạm dừng nhạc",
-  "nowPlayingOpenInExternalPlayer": "Mở bằng trình phát bên ngoài",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
-  },
   "nowPlayingHideVolume": "Ẩn âm lượng",
   "@nowPlayingHideVolume": {
     "description": "Now Playing menu item that removes the volume slider from the player"
@@ -9027,7 +9007,7 @@
   "equalizerSaved": "Đã lưu cấu hình",
   "equalizerResetTitle": "Đặt lại Equalizer về mặc định?",
   "equalizerResetDescription": "Đặt lại đường cong Eq phẳng cùng cài đặt âm sắc và dải động mặc định. Các cấu hình bạn đã lưu vẫn được giữ nguyên.",
-  "equalizerBypass": "Đầu ra chuẩn bit, Kết nối USB trực tiếp và Âm thanh độ phân giải cao độc quyền sẽ bỏ qua bộ cân bằng âm (EQ). Tắt đầu ra âm thanh nguyên bản để sử dụng bộ cân bằng âm. Các trình phát bên ngoài sẽ tự quản lý hiệu ứng âm thanh riêng.",
+  "equalizerBypass": "Đầu ra chuẩn bit, Kết nối USB trực tiếp và Âm thanh độ phân giải cao độc quyền sẽ bỏ qua bộ cân bằng âm (EQ). Tắt đầu ra âm thanh nguyên bản để sử dụng bộ cân bằng âm.",
   "equalizerCurve": "Đường cong EQ (ước tính)",
   "equalizerCurveDescription": "Đường cong biểu thị mức tăng giảm của từng dải tần; đáp tuyến thực tế phụ thuộc vào bộ xử lý đầu ra.",
   "equalizerEffectivePreamp": "Mức khuếch đại đầu vào sau Headroom",

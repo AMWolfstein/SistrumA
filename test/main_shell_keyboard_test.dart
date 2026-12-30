@@ -18,7 +18,6 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/routes/now_playing_route.dart';
 import 'package:mornye/screens/home_tab.dart';
 import 'package:mornye/screens/main_shell.dart';
-import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/shell_navigation_service.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/app_theme.dart';
@@ -51,7 +50,6 @@ void main() {
   Future<ValueNotifier<Locale>> pumpShell(
     WidgetTester tester, {
     bool mornye = true,
-    bool externalPlayer = false,
     bool search = false,
     bool covers = false,
     Stream<MediaItem?>? media,
@@ -68,31 +66,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          settingsProvider.overrideWith(
-            () => _Settings(externalPlayer: externalPlayer, covers: covers),
-          ),
+          settingsProvider.overrideWith(() => _Settings(covers: covers)),
           if (media != null)
             currentMediaItemProvider.overrideWithBuild(
               (ref, notifier) => media,
             ),
-          if (externalPlayer) ...[
-            currentMediaItemProvider.overrideWithBuild(
-              (ref, notifier) => Stream.value(
-                const MediaItem(id: 'old', title: 'Old internal song'),
-              ),
-            ),
-            playbackResumeProvider.overrideWith(
-              (ref) async => (
-                media: const PlayableMedia(
-                  id: 'saved',
-                  source: '/music/saved.flac',
-                  title: 'Saved song',
-                  artist: 'Artist',
-                ),
-                position: const Duration(seconds: 23),
-              ),
-            ),
-          ],
           extensionProvider.overrideWith(() => _Extensions(search: search)),
           exploreProvider.overrideWith(_Explore.new),
           repoProvider.overrideWith(_Repo.new),
@@ -210,16 +188,23 @@ void main() {
   );
 
   for (final mornye in [false, true]) {
-    testWidgets('external mode hides Home playback and mini player ($mornye)', (
-      tester,
-    ) async {
-      await pumpShell(tester, mornye: mornye, externalPlayer: true);
+    testWidgets('Home playback and mini player stay in the built-in player '
+        '($mornye)', (tester) async {
+      await pumpShell(
+        tester,
+        mornye: mornye,
+        media: Stream.value(
+          const MediaItem(id: 'old', title: 'Old internal song'),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Continue Listening'), findsNothing);
-      expect(find.text('Old internal song'), findsNothing);
-      expect(find.text('Saved song'), findsNothing);
+      expect(find.text('Old internal song'), findsWidgets);
+      expect(find.byType(MiniPlayer), findsWidgets);
       for (final player in find.byType(MiniPlayer).evaluate()) {
-        expect(tester.getSize(find.byWidget(player.widget)).height, 0);
+        expect(
+          tester.getSize(find.byWidget(player.widget)).height,
+          greaterThan(0),
+        );
       }
       expect(tester.takeException(), isNull);
     });
@@ -386,9 +371,8 @@ class _Repo extends RepoNotifier {
 }
 
 class _Settings extends SettingsNotifier {
-  _Settings({this.externalPlayer = false, this.covers = false});
+  _Settings({this.covers = false});
 
-  final bool externalPlayer;
   final bool covers;
 
   @override
@@ -396,7 +380,6 @@ class _Settings extends SettingsNotifier {
     searchProvider: 'example',
     hasSearchedBefore: true,
     coverSearch: covers,
-    playerMode: externalPlayer ? 'external' : 'internal',
   );
 }
 

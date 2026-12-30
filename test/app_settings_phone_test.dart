@@ -179,22 +179,20 @@ void main() {
 
     await _tap(tester, find.text('Settings tab'));
     expect(on(), isTrue);
-    expect(settings().showsRadioTab, isFalse);
+    expect(settings().showRadioTab, isFalse);
     // The app cannot open on a tab that is gone.
     expect(settings().effectiveStartupTab, StartupTab.home);
 
     await _tap(tester, find.text('Settings tab'));
     expect(on(), isFalse);
-    expect(settings().showsRadioTab, isTrue);
+    expect(settings().showRadioTab, isTrue);
     expect(settings().effectiveStartupTab, StartupTab.radio);
     expect(tester.takeException(), isNull);
   });
 
-  for (final (where, mornye, player, desktop) in [
-    ('Mornye', true, 'internal', false),
-    // Another app plays, so Radio cannot take the place back.
-    ('another player', false, 'external', false),
-    ('a computer', false, 'internal', true),
+  for (final (where, mornye, desktop) in [
+    ('Mornye', true, false),
+    ('a computer', false, true),
   ]) {
     testWidgets('no Settings tab switch with $where', (tester) async {
       debugDesktopPlatformOverride = desktop;
@@ -202,7 +200,6 @@ void main() {
       await _open(
         tester,
         mornye: mornye,
-        settings: AppSettings(playerMode: player),
         size: desktop ? const Size(1280, 900) : const Size(400, 1000),
       );
       expect(_row('Extension Repo'), findsOneWidget);

@@ -26,7 +26,6 @@ class ProfileParts extends ConsumerWidget {
     required this.opening,
     required this.scrolled,
     required this.overview,
-    required this.player,
     required this.goals,
     required this.known,
     required this.beside,
@@ -38,9 +37,6 @@ class ProfileParts extends ConsumerWidget {
 
   /// Null while nothing was heard or the record is off.
   final ProfileOverview? overview;
-
-  /// Whether this app plays the songs.
-  final bool player;
 
   /// Whether there are goals: not while nothing is kept.
   final bool goals;
@@ -177,7 +173,6 @@ class ProfileParts extends ConsumerWidget {
               child: (_) => ProfileWays(
                 motion: motion,
                 wide: wide,
-                player: player,
                 months: overview?.habits.months ?? const [],
               ),
             ),

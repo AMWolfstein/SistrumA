@@ -41,60 +41,49 @@ class _Playback extends PlaybackController {
 }
 
 void main() {
-  for (final internal in [false, true]) {
-    testWidgets(
-      'a CUE row plays only in the internal player (internal: $internal)',
-      (tester) async {
-        SharedPreferences.setMockInitialValues({});
-        tester.view.physicalSize = const Size(430, 1200);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final playback = _Playback();
-        final song = LocalLibraryItem(
-          id: 'part',
-          trackName: 'Part two',
-          artistName: 'Artist',
-          albumName: 'Album',
-          filePath: '/missing/disc.cue#track02',
-          scannedAt: DateTime(2026),
-        );
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              libraryAlbumGapProvider.overrideWith((_, _) async => null),
-              playbackProvider.overrideWith(() => playback),
-              settingsProvider.overrideWith(
-                () => FixedSettingsNotifier(
-                  AppSettings(
-                    playerMode: internal ? 'internal' : 'external',
-                    librarySongTap: AppSettings.librarySongTapPlay,
-                  ),
-                ),
-              ),
-            ],
-            child: MaterialApp(
-              theme: AppTheme.light(),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: LocalAlbumScreen(
-                albumName: 'Album',
-                artistName: 'Artist',
-                tracks: [song],
-              ),
+  testWidgets('a CUE row plays in the built-in player', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(430, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final playback = _Playback();
+    final song = LocalLibraryItem(
+      id: 'part',
+      trackName: 'Part two',
+      artistName: 'Artist',
+      albumName: 'Album',
+      filePath: '/missing/disc.cue#track02',
+      scannedAt: DateTime(2026),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          libraryAlbumGapProvider.overrideWith((_, _) async => null),
+          playbackProvider.overrideWith(() => playback),
+          settingsProvider.overrideWith(
+            () => FixedSettingsNotifier(
+              const AppSettings(librarySongTap: AppSettings.librarySongTapPlay),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Part two'));
-        await tester.pump();
-        expect(playback.played, internal ? ['part'] : isEmpty);
-        expect(
-          find.textContaining('Split into Tracks'),
-          internal ? findsNothing : findsOneWidget,
-        );
-      },
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LocalAlbumScreen(
+            albumName: 'Album',
+            artistName: 'Artist',
+            tracks: [song],
+          ),
+        ),
+      ),
     );
-  }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Part two'));
+    await tester.pump();
+    expect(playback.played, ['part']);
+    expect(find.textContaining('Split into Tracks'), findsNothing);
+  });
 
   for (final mornye in [false, true]) {
     testWidgets('downloaded album order survives empty and reload ($mornye)', (

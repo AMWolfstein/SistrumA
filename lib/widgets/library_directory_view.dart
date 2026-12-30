@@ -26,7 +26,6 @@ import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/utils/file_access.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/utils/reveal_in_file_manager.dart';
 import 'package:mornye/utils/saf_display_path.dart' show readableFolderPath;
@@ -244,41 +243,16 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
   void refreshAfterTrackChanges() =>
       ref.invalidate(libraryDirectoryIndexProvider);
 
-  /// Plays [items] from [start], or from the top, or shuffled. Another app
-  /// would play a CUE track's whole audio file, so the external player
-  /// leaves CUE tracks out until they are split.
+  /// Plays [items] from [start], or from the top, or shuffled.
   Future<void> _play(
     List<UnifiedLibraryItem> items, {
     UnifiedLibraryItem? start,
     bool shuffle = false,
   }) async {
-    final external = ref.read(settingsProvider).playerMode != 'internal';
-    bool refused(UnifiedLibraryItem item) =>
-        external && isCueVirtualPath(item.filePath);
-    if (start != null && refused(start)) {
-      showAppSnackBar(
-        context,
-        content: Text(
-          context.l10n.trackCueSplitFirst(context.l10n.cueSplitButton),
-        ),
-      );
-      return;
-    }
     final playable = items
-        .where((item) => item.filePath.trim().isNotEmpty && !refused(item))
+        .where((item) => item.filePath.trim().isNotEmpty)
         .toList(growable: false);
-    if (playable.isEmpty) {
-      // A folder of CUE tracks alone would start nothing without a word.
-      if (items.any(refused)) {
-        showAppSnackBar(
-          context,
-          content: Text(
-            context.l10n.trackCueSplitFirst(context.l10n.cueSplitButton),
-          ),
-        );
-      }
-      return;
-    }
+    if (playable.isEmpty) return;
     final index = start != null
         ? max(0, playable.indexWhere((item) => item.id == start.id))
         : shuffle
@@ -290,12 +264,7 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
       }
       await ref
           .read(playbackProvider.notifier)
-          .playMappedQueue(
-            playable,
-            playableFromLibrary,
-            startIndex: index,
-            externalPath: playable[index].filePath,
-          );
+          .playMappedQueue(playable, playableFromLibrary, startIndex: index);
     } catch (error) {
       if (mounted) showCannotOpenFileSnackBar(context, error);
     }
@@ -451,7 +420,6 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
 
   @override
   Widget build(BuildContext context) {
-    _showShuffle = ref.watch(playerUiEnabledProvider);
     final indexValue = ref.watch(libraryDirectoryIndexProvider);
     final index = indexValue.value;
     final key = widget.folderKey;
@@ -657,9 +625,6 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     );
   }
 
-  /// Read in build: the header builds its actions in a layout callback.
-  bool _showShuffle = true;
-
   /// Play, Shuffle and, on desktop, Add to Playlist over every song under
   /// [folder].
   Widget _playActions(LibraryDirectory folder) => AlbumPlayActions(
@@ -667,7 +632,6 @@ class _LibraryDirectoryViewState extends ConsumerState<LibraryDirectoryView>
     shuffleTooltip: context.l10n.actionShuffle,
     onPlay: () => _playFolder(folder),
     onShuffle: () => _playFolder(folder, shuffle: true),
-    showShuffle: _showShuffle,
     onAddToPlaylist: () => _addFolderToPlaylist(folder),
     onDownload: !folder.key.startsWith('network://')
         ? null

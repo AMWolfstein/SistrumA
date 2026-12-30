@@ -324,7 +324,6 @@ void main() {
         'lyricsplus',
         'lrclib',
       ]);
-      expect(settings.playerMode, 'internal');
       expect(settings.lyricsMultiPersonWordByWord, isTrue);
       expect(settings.lyricsAppleElrcWordSync, isTrue);
       expect(settings.deduplicateDownloads, isTrue);

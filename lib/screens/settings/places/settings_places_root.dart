@@ -13,7 +13,6 @@ import 'package:mornye/screens/settings/places/place_facts.dart';
 import 'package:mornye/screens/settings/places/place_geometry.dart';
 import 'package:mornye/screens/settings/places/place_keys.dart';
 import 'package:mornye/screens/settings/places/place_motion.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/places/place_tile.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/screens/settings/places/settings_place_route.dart';
@@ -200,7 +199,7 @@ class _SettingsPlacesRootState extends ConsumerState<SettingsPlacesRoot>
 
   bool _onKey(KeyEvent event) {
     if (!_inFront || !settingsPlaceBeside(context)) return false;
-    final place = placeForKey(event, settingsPlaces(ref));
+    final place = placeForKey(event, SettingsPlace.values);
     if (place == null) return false;
     _open(place);
     return true;
@@ -381,7 +380,7 @@ class _SettingsPlacesRootState extends ConsumerState<SettingsPlacesRoot>
               SizedBox(width: aside),
             ],
           );
-    final places = settingsPlaces(ref, watch: true);
+    final places = SettingsPlace.values;
     return PlaceViewer(
       key: _inside,
       // The photo moves on the profile route. Let the grid rest through

@@ -212,7 +212,6 @@ class _DesktopPlayerBarState extends ConsumerState<DesktopPlayerBar> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(playerUiEnabledProvider)) return const SizedBox.shrink();
     final current = ref.watch(currentMediaItemProvider).value;
     if (current != null || !desktopPlayerDismissed.value) _last = current;
     final mediaItem = _last;

@@ -130,7 +130,6 @@ class _Recent extends RecentAccessNotifier {
 /// Home with only the given app-only blocks.
 Widget _home({
   bool mornye = true,
-  bool player = true,
   bool resume = false,
   bool linkDevice = false,
   bool downloading = false,
@@ -169,7 +168,6 @@ Widget _home({
     homeOnRepeatProvider.overrideWith((ref) async => const []),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
     homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(player),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),
@@ -199,20 +197,7 @@ Widget _home({
           : null,
     ),
     homeArrivalsProvider.overrideWithValue(arrivals),
-    homeActiveDownloadsProvider.overrideWithValue(0),
-    homeQueueSummaryProvider.overrideWithValue(
-      downloading
-          ? (currentId: 'now', active: 2, waiting: 1, failed: 0, paused: false)
-          : (currentId: null, active: 0, waiting: 0, failed: 0, paused: false),
-    ),
-    homeFinishedTodayProvider.overrideWithValue(0),
-    downloadQueueLookupProvider.overrideWithValue(
-      DownloadQueueLookup.fromItems(
-        downloading
-            ? [_item('now', DownloadStatus.downloading, progress: 0.42)]
-            : const [],
-      ),
-    ),
+    homeActiveDownloadsProvider.overrideWithValue(downloading ? 4 : 0),
     appCrashProvider.overrideWith(() => _Crash(_crash)),
   ],
   child: MaterialApp(
@@ -292,18 +277,14 @@ void main() {
       expect(_fontSize(tester, 'Connected to Example phone'), 13);
     });
 
-    testWidgets('shows the queue as flat rows with a thin track', (
+    testWidgets('shows the download count in the flat status line', (
       tester,
     ) async {
-      await _open(tester, _home(player: false, downloading: true));
+      await _open(tester, _home(downloading: true));
       expect(tester.takeException(), isNull);
       expect(find.byType(SettingsGroup), findsNothing);
-      expect(_fontSize(tester, 'Song now'), 13);
-      final progress = tester.widget<AppProgressIndicator>(
-        find.byType(AppProgressIndicator),
-      );
-      expect(progress.minHeight, 3);
-      expect(progress.value, closeTo(0.42, 0.001));
+      expect(find.text('4 downloading'), findsOneWidget);
+      expect(find.byType(AppProgressIndicator), findsNothing);
     });
 
     testWidgets('says Home is empty as every page does', (tester) async {

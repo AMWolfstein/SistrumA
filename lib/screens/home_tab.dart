@@ -1684,7 +1684,7 @@ class _HomeTabState extends ConsumerState<HomeTab>
                       !shellSettingsIsTab(
                         mornye: false,
                         showRadio: ref.watch(
-                          settingsProvider.select((s) => s.showsRadioTab),
+                          settingsProvider.select((s) => s.showRadioTab),
                         ),
                       )))
           ? const HomeProfileButton()

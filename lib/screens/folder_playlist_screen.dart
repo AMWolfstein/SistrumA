@@ -137,12 +137,7 @@ class _FolderPlaylistScreenState extends ConsumerState<FolderPlaylistScreen> {
         if (!mounted) return;
         await ref
             .read(playbackProvider.notifier)
-            .playMappedQueue(
-              tracks,
-              playableFromLibrary,
-              startIndex: index,
-              externalPath: tracks[index].filePath,
-            );
+            .playMappedQueue(tracks, playableFromLibrary, startIndex: index);
         if (shuffle == true) await player.setShuffle(true);
       } catch (error) {
         if (context.mounted) {
@@ -190,7 +185,7 @@ class _FolderPlaylistScreenState extends ConsumerState<FolderPlaylistScreen> {
       if (!reading) play(Random().nextInt(tracks.length), shuffle: true);
     }
 
-    final canShuffle = ready && ref.watch(playerUiEnabledProvider);
+    final canShuffle = ready;
     // A phone keeps two controls: Play, and More with the rest. A computer
     // has room for all but the queue and saving.
     final subject = tracks.isEmpty

@@ -113,7 +113,6 @@ class AppearanceSettingsPage extends ConsumerWidget {
           hideStatusBar: s.hideStatusBar,
           historyViewMode: s.historyViewMode,
           desktopSongsTable: s.desktopSongsTable,
-          usesBuiltInPlayer: s.usesBuiltInPlayer,
           homeContinueListening: s.homeContinueListening,
           homeRecommendations: s.homeRecommendations,
         ),
@@ -372,17 +371,16 @@ class AppearanceSettingsPage extends ConsumerWidget {
                         .read(settingsProvider.notifier)
                         .setDesktopSongsTable,
                   ),
-                if (settings.usesBuiltInPlayer)
-                  SettingsSwitchItem(
-                    key: const ValueKey('home-continue-listening'),
-                    icon: Icons.play_circle_outline,
-                    title: context.l10n.homeContinueListening,
-                    subtitle: context.l10n.appearanceContinueListeningSubtitle,
-                    value: settings.homeContinueListening,
-                    onChanged: ref
-                        .read(settingsProvider.notifier)
-                        .setHomeContinueListening,
-                  ),
+                SettingsSwitchItem(
+                  key: const ValueKey('home-continue-listening'),
+                  icon: Icons.play_circle_outline,
+                  title: context.l10n.homeContinueListening,
+                  subtitle: context.l10n.appearanceContinueListeningSubtitle,
+                  value: settings.homeContinueListening,
+                  onChanged: ref
+                      .read(settingsProvider.notifier)
+                      .setHomeContinueListening,
+                ),
                 SettingsSwitchItem(
                   key: const ValueKey('home-recommendations'),
                   icon: Icons.auto_awesome_outlined,
@@ -581,7 +579,6 @@ class _AppearancePhonePageState extends ConsumerState<_AppearancePhonePage> {
           seasonalDecoration: s.seasonalDecoration,
           desktopPlayerExpanded: s.desktopPlayerExpanded,
           historyViewMode: s.historyViewMode,
-          usesBuiltInPlayer: s.usesBuiltInPlayer,
           homeContinueListening: s.homeContinueListening,
           homeRecommendations: s.homeRecommendations,
           coverSearch: s.coverSearch,
@@ -597,15 +594,14 @@ class _AppearancePhonePageState extends ConsumerState<_AppearancePhonePage> {
               const DesktopWindowModeSetting(),
               const _BorderlessTitleBarSetting(),
               const _DesktopCloseSetting(),
-              if (settings.usesBuiltInPlayer)
-                SettingsSwitchItem(
-                  key: const ValueKey('desktop-player-expanded'),
-                  icon: Icons.width_full_outlined,
-                  title: l10n.desktopPlayerExpanded,
-                  subtitle: l10n.desktopPlayerExpandedHint,
-                  value: settings.desktopPlayerExpanded,
-                  onChanged: notifier.setDesktopPlayerExpanded,
-                ),
+              SettingsSwitchItem(
+                key: const ValueKey('desktop-player-expanded'),
+                icon: Icons.width_full_outlined,
+                title: l10n.desktopPlayerExpanded,
+                subtitle: l10n.desktopPlayerExpandedHint,
+                value: settings.desktopPlayerExpanded,
+                onChanged: notifier.setDesktopPlayerExpanded,
+              ),
             ],
             SettingsRowLabel(
               label: l10n.appearanceInterfaceSize,
@@ -674,15 +670,14 @@ class _AppearancePhonePageState extends ConsumerState<_AppearancePhonePage> {
       _box(
         SettingsRevealGroup(
           children: [
-            if (settings.usesBuiltInPlayer)
-              SettingsSwitchItem(
-                key: const ValueKey('home-continue-listening'),
-                icon: Icons.play_circle_outline,
-                title: l10n.homeContinueListening,
-                subtitle: l10n.appearanceContinueListeningSubtitle,
-                value: settings.homeContinueListening,
-                onChanged: notifier.setHomeContinueListening,
-              ),
+            SettingsSwitchItem(
+              key: const ValueKey('home-continue-listening'),
+              icon: Icons.play_circle_outline,
+              title: l10n.homeContinueListening,
+              subtitle: l10n.appearanceContinueListeningSubtitle,
+              value: settings.homeContinueListening,
+              onChanged: notifier.setHomeContinueListening,
+            ),
             SettingsSwitchItem(
               key: const ValueKey('home-recommendations'),
               icon: Icons.auto_awesome_outlined,

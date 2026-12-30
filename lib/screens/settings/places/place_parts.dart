@@ -1,12 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/controllers/clickable_metadata.dart' show pushPage;
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/lock_player_look.dart' show hasLockPlayer;
-import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/network_storage_screen.dart';
 import 'package:mornye/screens/settings/about_page.dart';
 import 'package:mornye/screens/settings/app_settings_page.dart';
@@ -27,62 +24,19 @@ import 'package:mornye/screens/settings/outside_settings_page.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/screens/settings/playback_settings_page.dart';
 import 'package:mornye/screens/settings/podcasts_settings_page.dart';
-import 'package:mornye/services/link/client/link_client_controller.dart';
-import 'package:mornye/services/link/desktop/link_desktop_host.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
 import 'package:mornye/widgets/settings_group.dart';
 
-/// Whether another device is paired or this device is shared.
-final settingsLinkInUseProvider = Provider.autoDispose<bool>((ref) {
-  final phone = ref.watch(linkClientSupportedProvider);
-  if (!phone && !isDesktopPlatform) return false;
-  if (ref.watch(linkDesktopHostProvider.select((host) => host.enabled))) {
-    return true;
-  }
-  return phone &&
-      ref.watch(
-        linkClientControllerProvider.select((s) => s.servers.isNotEmpty),
-      );
-});
-
-/// The parts [place] has on this device. An external player takes the parts
-/// that only shape the app's own player with it.
-List<SettingsPart> settingsPlaceParts(
-  WidgetRef ref,
-  SettingsPlace place, {
-  bool watch = false,
-}) {
-  final player = settingsProvider.select((s) => s.usesBuiltInPlayer);
-  final builtInPlayer = watch ? ref.watch(player) : ref.read(player);
-  // Android can share downloads with TVs even with an external player.
-  bool linked() =>
-      Platform.isAndroid ||
-      builtInPlayer ||
-      (watch
-          ? ref.watch(settingsLinkInUseProvider)
-          : ref.read(settingsLinkInUseProvider));
-  return [
-    for (final part in place.parts)
-      if (switch (part) {
-        SettingsPart.output => builtInPlayer && playbackHasOutput,
-        SettingsPart.devices => linked(),
-        SettingsPart.lock => builtInPlayer && hasLockPlayer,
-        SettingsPart.player ||
-        SettingsPart.sound ||
-        SettingsPart.upNext ||
-        SettingsPart.reading ||
-        SettingsPart.spoken => builtInPlayer,
-        _ => true,
-      })
-        part,
-  ];
-}
-
-/// The places that have something to set on this device, in their order.
-List<SettingsPlace> settingsPlaces(WidgetRef ref, {bool watch = false}) => [
-  for (final place in SettingsPlace.values)
-    if (settingsPlaceParts(ref, place, watch: watch).isNotEmpty) place,
+/// The parts [place] has on this device.
+List<SettingsPart> settingsPlaceParts(SettingsPlace place) => [
+  for (final part in place.parts)
+    if (switch (part) {
+      SettingsPart.output => playbackHasOutput,
+      SettingsPart.lock => hasLockPlayer,
+      _ => true,
+    })
+      part,
 ];
 
 /// The options of [part] as a sliver, for a list inside a place.

@@ -161,15 +161,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the external player hides the choice ($mornye)', (
+    testWidgets('the headphone choice stays on the page ($mornye)', (
       tester,
     ) async {
-      await _pumpPage(
-        tester,
-        mornye: mornye,
-        settings: const AppSettings(playerMode: 'external'),
-      );
-      expect(find.text(_title), findsNothing);
+      await _pumpPage(tester, mornye: mornye);
+      await _scrollToChoice(tester);
+      expect(find.text(_title), findsOneWidget);
     });
   }
 

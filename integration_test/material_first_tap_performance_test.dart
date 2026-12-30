@@ -10,7 +10,6 @@ import 'package:mornye/providers/download_history_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/routes/mornye_zoom_route.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/places/place_tile.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/screens/settings/settings_tab.dart';
@@ -181,7 +180,6 @@ void main() {
             ...fixedMotionProfile,
             if (pictures) downloadHistoryProvider.overrideWith(_History.new),
             settingsProvider.overrideWith(FixedSettingsNotifier.new),
-            settingsLinkInUseProvider.overrideWithValue(false),
             pictureFactsProvider.overrideWithValue(const PictureFacts()),
             cacheOverviewProvider.overrideWith(_Cache.new),
           ],

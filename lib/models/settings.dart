@@ -791,7 +791,6 @@ class AppSettings {
   final bool allowQualityVariants;
   final bool saveDownloadHistory;
 
-  final String playerMode;
   final bool playerShowPronunciation;
   final bool playerShowTranslation;
 
@@ -1028,7 +1027,6 @@ class AppSettings {
     this.deduplicateDownloads = true,
     this.allowQualityVariants = false,
     this.saveDownloadHistory = true,
-    this.playerMode = 'internal',
     this.playerShowPronunciation = true,
     this.playerShowTranslation = true,
     this.playerShowVolume = true,
@@ -1043,15 +1041,8 @@ class AppSettings {
     'prefer_best_timing': lyricsPreferBestTiming,
   };
 
-  /// Whether this app plays the music. With another app chosen, settings
-  /// that only shape the built-in player are hidden.
-  bool get usesBuiltInPlayer => playerMode == 'internal';
-
-  /// Whether Radio is a destination: switched on, and this app plays.
-  bool get showsRadioTab => showRadioTab && usesBuiltInPlayer;
-
   StartupTab get effectiveStartupTab =>
-      startupTab == StartupTab.radio && !showsRadioTab
+      startupTab == StartupTab.radio && !showRadioTab
       ? StartupTab.home
       : startupTab;
 
@@ -1282,7 +1273,6 @@ class AppSettings {
     bool? deduplicateDownloads,
     bool? allowQualityVariants,
     bool? saveDownloadHistory,
-    String? playerMode,
     bool? playerShowPronunciation,
     bool? playerShowTranslation,
     bool? playerShowVolume,
@@ -1573,7 +1563,6 @@ class AppSettings {
       deduplicateDownloads: deduplicateDownloads ?? this.deduplicateDownloads,
       allowQualityVariants: allowQualityVariants ?? this.allowQualityVariants,
       saveDownloadHistory: saveDownloadHistory ?? this.saveDownloadHistory,
-      playerMode: playerMode ?? this.playerMode,
       playerShowPronunciation:
           playerShowPronunciation ?? this.playerShowPronunciation,
       playerShowTranslation:

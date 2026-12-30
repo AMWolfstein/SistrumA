@@ -280,7 +280,6 @@ class QueueTab extends ConsumerStatefulWidget implements WideContentPage {
       songs,
       collections,
       ref.read(librarySourceProvider),
-      ref.read(playerUiEnabledProvider),
     );
   }
 
@@ -879,9 +878,7 @@ class _QueueTabState extends ConsumerState<QueueTab> {
   }) {
     final l10n = context.l10n;
     final filterCount = _activeFilterCount;
-    // As on the other Songs layouts: another app takes one song at a time.
-    final shuffle =
-        widget.librarySection == 'all' && ref.watch(playerUiEnabledProvider);
+    final shuffle = widget.librarySection == 'all';
     return [
       Builder(
         builder: (buttonContext) => CompactMenuPress(
@@ -1434,11 +1431,10 @@ class _QueueTabState extends ConsumerState<QueueTab> {
             ),
           )
         : const <String>[];
-    // Rewind replays what the built-in player recorded.
-    final playerUi = ref.watch(playerUiEnabledProvider);
-    final listeningStatisticsEnabled =
-        playerUi &&
-        ref.watch(settingsProvider.select((s) => s.listeningStatisticsEnabled));
+    // Rewind replays what the player recorded.
+    final listeningStatisticsEnabled = ref.watch(
+      settingsProvider.select((s) => s.listeningStatisticsEnabled),
+    );
     final historyTotalCount = ref.watch(
       downloadHistoryProvider.select((state) => state.totalCount),
     );
@@ -1725,7 +1721,6 @@ class _QueueTabState extends ConsumerState<QueueTab> {
           _albumsShowSingles;
       final shuffles =
           historyFilterMode == 'all' &&
-          playerUi &&
           (currentTotalCount > 0 ||
               // An unfiltered Library that has songs offers it before they
               // are counted.

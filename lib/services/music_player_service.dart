@@ -461,8 +461,7 @@ class MusicPlayerHandler extends BaseAudioHandler
         previous.usbBitPerfect != settings.usbBitPerfect ||
         _sawSongsUnchanged != _songsUnchanged;
     _sawSongsUnchanged = _songsUnchanged;
-    if (previous.autoplayPersonalization != settings.autoplayPersonalization ||
-        previous.playerMode != settings.playerMode) {
+    if (previous.autoplayPersonalization != settings.autoplayPersonalization) {
       _configurePersonalization();
     }
     if (!previous.playbackNormalization && settings.playbackNormalization) {
@@ -522,17 +521,14 @@ class MusicPlayerHandler extends BaseAudioHandler
         _usbRelease == null) {
       _usbRelease = _releaseDirectUsb();
     }
-    if ((previous.playerMode == 'internal') !=
-            (settings.playerMode == 'internal') ||
-        previous.pauseOnMute != settings.pauseOnMute ||
+    if (previous.pauseOnMute != settings.pauseOnMute ||
         previous.headphoneResume != settings.headphoneResume ||
         outputChanged) {
       _refreshPlaybackAutomation();
     }
     if (previous.musicHaptics != settings.musicHaptics ||
         previous.musicHapticsSensitivity != settings.musicHapticsSensitivity ||
-        previous.musicHapticsStrength != settings.musicHapticsStrength ||
-        previous.playerMode != settings.playerMode) {
+        previous.musicHapticsStrength != settings.musicHapticsStrength) {
       _updateHaptics();
     }
     if (previous.autoplay != settings.autoplay ||
@@ -859,8 +855,7 @@ class MusicPlayerHandler extends BaseAudioHandler
         path.isNotEmpty &&
         !isCueVirtualPath(path) &&
         (document || !path.contains('://')) &&
-        _settings.musicHaptics &&
-        _settings.playerMode == 'internal';
+        _settings.musicHaptics;
     _hapticsConfiguredActive = local;
     _haptics.configure(
       sensitivity: _settings.musicHapticsSensitivity,
@@ -870,8 +865,7 @@ class MusicPlayerHandler extends BaseAudioHandler
   }
 
   void _configurePersonalization() {
-    final enabled =
-        _settings.autoplayPersonalization && _settings.playerMode == 'internal';
+    final enabled = _settings.autoplayPersonalization;
     _runtime.personalization.setEnabled(enabled);
     if (enabled &&
         _index >= 0 &&
@@ -1302,15 +1296,11 @@ class MusicPlayerHandler extends BaseAudioHandler
     final pauseOnMute =
         !_cast.active &&
         !isDesktopPlatform &&
-        _settings.playerMode == 'internal' &&
         _settings.pauseOnMute &&
         !_songsUnchanged;
     // Android and iOS: phones and tablets pair Bluetooth or USB headphones
     // too.
-    final headphoneResume =
-        !_cast.active &&
-            !isDesktopPlatform &&
-            _settings.playerMode == 'internal'
+    final headphoneResume = !_cast.active && !isDesktopPlatform
         ? _settings.headphoneResume
         : 'off';
     final playOnHeadphonesConnected = headphoneResume == 'always';

@@ -1,0 +1,78 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T007/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "4533da6933fecf0cafb72d571cce0de028556fd7",
+    "changed_file_count": 204,
+    "check_exceptions": [],
+    "committed_at": "2026-12-30T23:25:30.713605+00:00",
+    "created": "2026-12-30T21:03:01.182090+00:00",
+    "delivery": {
+      "base": "4533da6933fecf0cafb72d571cce0de028556fd7",
+      "hash": "a6f9f7c4b7e58504da7fb8fb48d273daf0ac18bdcc05bc8bd1685d6dc2189b67"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "220b488a-2a4d-4628-ba5b-c6a951729ae0",
+      "summary": "All four preliminary findings are fixed. All nine approved verification checks and 266 focused reviewer tests passed. No open findings."
+    },
+    "id": "M001-T007",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R4",
+    "title": "feat(player)!: remove Open in External Player button and mode",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "8f4679e38929bec0cb72838574287b01f521294677cbec2bfe250cd9f2fd8c21",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "880fbf0e81a1df28b33afe2c951d125036678ebb0e531916cc68efae58cd7bd7",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "81593d3d8c11ff1b8f814f5e9566a4a543420a54a0e40a18af34aa6122e0b7be",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "ca4c8f17ce4e27a301de2d9768ed9d22f5e763da34a20505a944520b92e21ad8",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "9f558451cffa485708aae627309abd33692d5356530aa0db31ebf8976ed6bc22",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "46a14e8013a897f3aceb76a20c9b430bae8315500f5fe92f71c20254f7636a59"
+  }
+}

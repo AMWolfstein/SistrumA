@@ -360,8 +360,8 @@ still require SMB or WebDAV.
 
 Bit-perfect, Direct USB and exclusive Hi-Res outputs bypass the equalizer so
 the audio reaches your DAC untouched. Turn bit-perfect output off to use the
-equalizer. External players also apply their own effects instead. The
-equalizer lives in **Settings > Playback** and in the Now Playing menu.
+equalizer. The equalizer lives in **Settings > Playback** and in the Now
+Playing menu.
 
 </details>
 

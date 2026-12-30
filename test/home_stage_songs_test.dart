@@ -109,7 +109,6 @@ Future<void> _open(
         audiobooksInProgressProvider.overrideWith((ref) async => const []),
         playbackResumeKnownProvider.overrideWith((ref) async => true),
         playbackResumeProvider.overrideWith((ref) async => null),
-        playerUiEnabledProvider.overrideWithValue(true),
         musicPlayerControllerProvider.overrideWithValue(player),
         currentMediaItemProvider.overrideWithBuild(
           (ref, notifier) => Stream<MediaItem?>.value(null),

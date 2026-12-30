@@ -98,7 +98,6 @@ Future<void> _open(
           (ref) async => [for (var i = 1; i <= 6; i++) _song('Quick $i')],
         ),
         homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
-        playerUiEnabledProvider.overrideWithValue(true),
         currentMediaItemProvider.overrideWithBuild(
           (ref, notifier) => Stream<MediaItem?>.value(null),
         ),

@@ -11,7 +11,6 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
     AppLocalizations l10n,
   ) {
     final canEditFile = _fileExists && !_isNetworkItem;
-    final showPlayer = ref.read(playerUiEnabledProvider);
     final localItem = _localLibraryItem;
     final downloadItem = _downloadItem;
     final linkTransfers = linkTransfersAvailable(ref);
@@ -94,7 +93,7 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
               UnifiedLibraryItem.fromDownloadHistory(downloadItem),
           ]),
         ),
-      if (_fileExists && showPlayer)
+      if (_fileExists)
         _MetadataOption(
           icon: Icons.playlist_play,
           label: l10n.trackPlayNext,
@@ -102,7 +101,7 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
           kind: MenuKind.playNext,
           onTap: () => _enqueueThis(ref, playNext: true),
         ),
-      if (_fileExists && showPlayer)
+      if (_fileExists)
         _MetadataOption(
           icon: Icons.queue_music,
           label: l10n.trackAddToQueue,

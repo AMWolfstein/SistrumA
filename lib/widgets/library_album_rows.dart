@@ -456,7 +456,6 @@ mixin LibraryAlbumRows<W extends ConsumerStatefulWidget, T extends Object>
                       .togglePlayPause(playing)
                 : () => playAlbum(tracks),
             onShuffle: onShuffle ?? () => playAlbum(tracks, shuffle: true),
-            showShuffle: ref.watch(playerUiEnabledProvider),
             onAddToPlaylist: () => showAddTracksToPlaylistSheet(
               Navigator.of(context, rootNavigator: true).context,
               ref,

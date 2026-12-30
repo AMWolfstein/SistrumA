@@ -6,7 +6,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/app_tokens.dart';
@@ -156,30 +155,25 @@ class _SelectionButtonsPageState extends ConsumerState<SelectionButtonsPage>
   }
 
   /// The rows the list shows, in the saved order.
-  List<SelectionActionId> _rows(List<String> saved, {required bool player}) => [
+  List<SelectionActionId> _rows(List<String> saved) => [
     for (final id in selectionActionOrder(saved))
-      if (_listed(id, player: player)) id,
+      if (_listed(id)) id,
   ];
 
-  /// Without the built-in player there is no queue to add to.
-  static bool _listed(SelectionActionId id, {required bool player}) =>
+  static bool _listed(SelectionActionId id) =>
       id.placed &&
-      (id != SelectionActionId.transferToDevice || deviceTransferSupported) &&
-      (player ||
-          (id != SelectionActionId.playNext &&
-              id != SelectionActionId.addToQueue));
+      (id != SelectionActionId.transferToDevice || deviceTransferSupported);
 
   /// The saved order with [rows] where the listed rows stand; the rows the
   /// list hides keep their places.
   List<SelectionActionId> _fullOrder(
     List<SelectionActionId> rows,
-    List<String> saved, {
-    required bool player,
-  }) {
+    List<String> saved,
+  ) {
     var next = 0;
     return [
       for (final id in selectionActionOrder(saved))
-        _listed(id, player: player) ? rows[next++] : id,
+        _listed(id) ? rows[next++] : id,
     ];
   }
 
@@ -187,23 +181,16 @@ class _SelectionButtonsPageState extends ConsumerState<SelectionButtonsPage>
   /// nothing moved, so a bar that keeps its shipped buttons draws them.
   List<String> _orderOf(List<SelectionActionId> rows) {
     final saved = ref.read(settingsProvider).selectionBarOrder;
-    final player = ref.read(playerUiEnabledProvider);
-    if (listEquals(rows, _rows(saved, player: player))) return saved;
-    return [for (final id in _fullOrder(rows, saved, player: player)) id.name];
+    if (listEquals(rows, _rows(saved))) return saved;
+    return [for (final id in _fullOrder(rows, saved)) id.name];
   }
 
   /// The bar [order] makes: the one the page was opened from, through the
   /// bar's own rule, or else the list's first rows and More.
-  ({List<SelectionActionId> buttons, bool more}) _bar(
-    List<String> order, {
-    required bool player,
-  }) {
+  ({List<SelectionActionId> buttons, bool more}) _bar(List<String> order) {
     final offered = widget.offered;
     if (offered == null) {
-      return (
-        buttons: _rows(order, player: player).take(_barSlots).toList(),
-        more: true,
-      );
+      return (buttons: _rows(order).take(_barSlots).toList(), more: true);
     }
     final split = _barSlots == _slots
         ? splitSelectionActions(offered, order: order)
@@ -280,9 +267,9 @@ class _SelectionButtonsPageState extends ConsumerState<SelectionButtonsPage>
     if (!listEquals(order, _dragOrder)) setState(() => _dragOrder = order);
   }
 
-  void _reorder(List<String> saved, int from, int to, {required bool player}) {
+  void _reorder(List<String> saved, int from, int to) {
     final rows = _moved(from, to);
-    final before = _rows(saved, player: player);
+    final before = _rows(saved);
     _dragOrder = null;
     if (listEquals(rows, before)) {
       setState(() {});
@@ -308,7 +295,7 @@ class _SelectionButtonsPageState extends ConsumerState<SelectionButtonsPage>
     }
     ref
         .read(settingsProvider.notifier)
-        .setSelectionBarOrder(_fullOrder(rows, saved, player: player));
+        .setSelectionBarOrder(_fullOrder(rows, saved));
   }
 
   Future<void> _reset() async {
@@ -343,12 +330,11 @@ class _SelectionButtonsPageState extends ConsumerState<SelectionButtonsPage>
     final saved = ref.watch(
       settingsProvider.select((s) => s.selectionBarOrder),
     );
-    final player = ref.watch(playerUiEnabledProvider);
     final line = _lineBar(context);
     _barSlots = line ? desktopSelectionSlots : _slots;
-    final rows = _rows(saved, player: player);
+    final rows = _rows(saved);
     _items = _itemsOf(rows);
-    final bar = _bar(_dragOrder ?? saved, player: player);
+    final bar = _bar(_dragOrder ?? saved);
     final offered = widget.offered == null
         ? null
         : {for (final action in widget.offered!) ?action.id};
@@ -364,7 +350,7 @@ class _SelectionButtonsPageState extends ConsumerState<SelectionButtonsPage>
       itemCount: _items.length,
       onReorderStart: _onReorderStart,
       onReorderEnd: _onReorderEnd,
-      onReorderItem: (from, to) => _reorder(saved, from, to, player: player),
+      onReorderItem: (from, to) => _reorder(saved, from, to),
       itemBuilder: (context, index) {
         final id = _items[index];
         if (id == null) {

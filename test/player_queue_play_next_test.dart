@@ -91,7 +91,6 @@ void main() {
               AppSettings(queueLocked: locked, swipeToQueue: swipeToQueue),
             ),
           ),
-          playerUiEnabledProvider.overrideWith((ref) => true),
           if (remote) activeRemotePlaybackProvider.overrideWithValue(_Remote()),
           musicPlayerControllerProvider.overrideWithValue(player),
           currentMediaItemProvider.overrideWithBuild(

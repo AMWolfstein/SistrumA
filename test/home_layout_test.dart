@@ -27,6 +27,7 @@ import 'package:mornye/providers/weekly_releases_provider.dart';
 import 'package:mornye/screens/home_tab.dart';
 import 'package:mornye/screens/settings/home_layout_page.dart';
 import 'package:mornye/services/library_mixes.dart';
+import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/weekly_releases.dart';
 import 'package:mornye/theme/app_theme.dart';
@@ -75,7 +76,6 @@ List<Override> _overrides(
   homeOnRepeatProvider.overrideWith((ref) async => const []),
   homeQuickSongsProvider.overrideWith((ref) async => const []),
   homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
-  playerUiEnabledProvider.overrideWithValue(true),
   currentMediaItemProvider.overrideWithBuild(
     (ref, notifier) => Stream<MediaItem?>.value(null),
   ),
@@ -278,13 +278,9 @@ void main() {
       expect(settings.homeShows(HomeSection.shortcuts), isTrue);
     });
 
-    test('Hi-Res is offered only where a DAC or exclusive output plays', () {
+    test('Hi-Res is offered except where the platform cannot route it', () {
       for (final mornye in [false, true]) {
         expect(HomeSection.hiRes.availableIn(mornye: mornye), isTrue);
-        expect(
-          HomeSection.hiRes.availableIn(mornye: mornye, player: false),
-          isFalse,
-        );
         expect(
           HomeSection.hiRes.availableIn(mornye: mornye, ios: true),
           isFalse,
@@ -929,27 +925,18 @@ void main() {
     });
   });
 
-  testWidgets('with an external player a Recently added song opens in the '
-      'other app', (tester) async {
-    final opened = <String>[];
+  testWidgets('a Recently added song plays in the built-in player', (
+    tester,
+  ) async {
+    final played = <String>[];
     await _open(
       tester,
       _home,
-      settings: const AppSettings(
-        homeFeedProvider: AppSettings.homeFeedProviderOff,
-        playerMode: 'external',
-      ),
-      overrides: [
-        playbackProvider.overrideWith(
-          () => PlaybackController(
-            openExternal: (path) async => opened.add(path),
-          ),
-        ),
-      ],
+      overrides: [playbackProvider.overrideWith(() => _Playback(played))],
     );
     await tester.tap(find.text('Example song'));
     await _settle(tester);
-    expect(opened, ['/music/example.flac']);
+    expect(played, ['/music/example.flac']);
     expect(tester.takeException(), isNull);
   });
 }
@@ -965,6 +952,18 @@ class _Explore extends ExploreNotifier {
 
   @override
   Future<void> fetchHomeFeed({bool forceRefresh = false}) async {}
+}
+
+class _Playback extends PlaybackController {
+  _Playback(this.played);
+
+  final List<String> played;
+
+  @override
+  Future<void> playMediaQueue(
+    Iterable<PlayableMedia> queue, {
+    required int startIndex,
+  }) async => played.addAll(queue.map((item) => item.source));
 }
 
 class _History extends DownloadHistoryNotifier {

@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/profile_overview_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/user_profile_provider.dart';
@@ -271,11 +270,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
         ..wake();
     });
     final profile = ref.watch(userProfileProvider).value ?? widget.profile;
-    // The listening record belongs to the built-in player.
-    final player = ref.watch(playerUiEnabledProvider);
-    final records =
-        player &&
-        ref.watch(settingsProvider.select((s) => s.listeningStatisticsEnabled));
+    final records = ref.watch(
+      settingsProvider.select((s) => s.listeningStatisticsEnabled),
+    );
     final reads = records ? ref.watch(profileOverviewProvider) : null;
     final data = reads?.value;
     final heard = data != null && !data.allTime.isEmpty;
@@ -297,9 +294,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
         : null;
     final l10n = context.l10n;
     final ProfileLine? line;
-    if (!player) {
-      line = null;
-    } else if (!records) {
+    if (!records) {
       line = ProfileLine(
         Icons.insights_outlined,
         l10n.listeningStatsRecordingOffTitle,
@@ -319,7 +314,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
             );
     }
     // Whether the ring has faces, which keep their room while they are read.
-    final tells = heard || player && (!records || line == null);
+    final tells = heard || !records || line == null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return PopScope(
       canPop: !_editing,
@@ -365,7 +360,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                 known: data != null,
                 overview: heard ? data : null,
                 figures: figures,
-                player: player,
                 records: records,
                 lineOf: (sight) => switch ((words, sight.face)) {
                   (final words?, final face?) =>
@@ -405,9 +399,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 
   void _share() {
     // A pointer held across the exit fade still belongs to the old button.
-    if (_editing ||
-        !ref.read(playerUiEnabledProvider) ||
-        !ref.read(settingsProvider).listeningStatisticsEnabled) {
+    if (_editing || !ref.read(settingsProvider).listeningStatisticsEnabled) {
       return;
     }
     final overview = ref.read(profileOverviewProvider).value;
@@ -431,7 +423,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     required UserProfile profile,
     required ProfileOverview? overview,
     required ProfileFigures figures,
-    required bool player,
     required bool records,
     required ProfileLine? Function(RingSight sight) lineOf,
     required ProfileWords? words,
@@ -455,7 +446,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
         lineOf: lineOf,
         name: name,
         onAddName: asks ? () => _edit(name: true) : null,
-        action: player && !records
+        action: !records
             ? AppActionButton(
                 tonal: true,
                 icon: const AppIcon(Icons.fiber_manual_record),
@@ -477,7 +468,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       opening: _opening,
       scrolled: _scrolled,
       overview: overview,
-      player: player,
       goals: goals,
       known: known,
       beside: beside,

@@ -97,22 +97,13 @@ void main() {
         ),
         isTrue,
       );
-      container.read(settingsProvider.notifier).setPlayerMode('external');
-      await tester.pumpAndSettle();
-      // Another app plays: the switch is gone from the page and its search.
       expect(
         find.byWidgetPredicate(
           (widget) =>
               widget is SettingsSwitchItem &&
               widget.title == 'Personalized autoplay',
         ),
-        findsNothing,
-      );
-      expect(
-        SettingsSearchCatalog(l10n, builtInPlayer: false).playback.any(
-          (entry) => entry.matches(SettingsSearchQuery('machine learning')),
-        ),
-        isFalse,
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
     });

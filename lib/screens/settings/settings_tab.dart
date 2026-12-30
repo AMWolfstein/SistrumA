@@ -36,8 +36,6 @@ import 'package:mornye/screens/settings/lyrics_settings_page.dart';
 import 'package:mornye/screens/settings/podcasts_settings_page.dart';
 import 'package:mornye/screens/settings/metadata_settings_page.dart';
 import 'package:mornye/screens/settings/outside_settings_page.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart'
-    show settingsLinkInUseProvider;
 import 'package:mornye/screens/settings/places/settings_places_root.dart';
 import 'package:mornye/screens/settings/playback_settings_page.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
@@ -52,7 +50,6 @@ import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/utils/seasonal_decoration.dart';
 import 'package:mornye/widgets/animation_utils.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_search_field.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
@@ -183,9 +180,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   AppLocalizations? _cachedLocalizations;
-  bool? _cachedBuiltInPlayer;
   bool? _cachedShowsRadioTab;
-  bool? _cachedLinkListed;
   bool? _cachedMornye;
   bool? _cachedHolidaySeason;
   List<_Group>? _cachedGroups;
@@ -196,17 +191,11 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   /// Desktop list-detail: the selected category ([_profileSelection] for the
   /// profile), the setting a search result points at, and the detail pane's
   /// navigator. Each selection gets a fresh navigator, so the pages pushed
-  /// for the previous category close. Opens on the first page: Appearance,
-  /// or Download with an external player.
+  /// for the previous category close.
   int _selected = 0;
   String? _selectedTarget;
   var _detailNavigatorKey = GlobalKey<NavigatorState>();
   static const int _profileSelection = -1;
-
-  /// The open category after it left the list (Link turned off while another
-  /// app plays): its page stays open and no category is marked.
-  static const int _unlistedSelection = -2;
-  _Destination? _unlisted;
 
   /// Waits to read what the Storage and lyrics pages open with.
   Timer? _measuring;
@@ -261,19 +250,11 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   List<_Group> _groups(BuildContext context) {
     final l10n = context.l10n;
     final settings = ref.read(settingsProvider);
-    final builtInPlayer = settings.usesBuiltInPlayer;
-    // Android can share downloads with TVs even with an external player.
-    final linkListed =
-        Platform.isAndroid ||
-        builtInPlayer ||
-        ref.read(settingsLinkInUseProvider);
     // Search leaves out the rows only the other style shows.
     final mornye = context.isMornye;
     final holidaySeason = ref.read(holidaySeasonProvider);
     if (identical(_cachedLocalizations, l10n) &&
-        _cachedBuiltInPlayer == builtInPlayer &&
-        _cachedShowsRadioTab == settings.showsRadioTab &&
-        _cachedLinkListed == linkListed &&
+        _cachedShowsRadioTab == settings.showRadioTab &&
         _cachedMornye == mornye &&
         _cachedHolidaySeason == holidaySeason &&
         _cachedGroups != null) {
@@ -285,8 +266,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     late final searchCatalog = SettingsSearchCatalog(
       l10n,
       androidAudio: Platform.isAndroid,
-      builtInPlayer: builtInPlayer,
-      showsRadioTab: settings.showsRadioTab,
+      showsRadioTab: settings.showRadioTab,
       holidaySeason: holidaySeason,
       performanceMode: ref.read(frameBoostSupportedProvider),
       mornye: mornye,
@@ -325,9 +305,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       icon: Icons.play_circle_outline,
       iconColor: Colors.indigo,
       title: l10n.libraryPlayback,
-      subtitle: builtInPlayer
-          ? l10n.settingsPlaybackSubtitle
-          : l10n.settingsPlaybackExternalSubtitle,
+      subtitle: l10n.settingsPlaybackSubtitle,
       keywords: const ['player', 'audio', 'playback'],
       searchEntries: () => searchCatalog.playback,
       pageBuilder: () => const PlaybackSettingsPage(),
@@ -371,7 +349,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       keywords: const ['nas', 'server', 'network', 'smb', 'webdav', 'http'],
       pageBuilder: () => const NetworkStorageScreen(),
     );
-    final link = linkListed && (Platform.isAndroid || Platform.isIOS)
+    final link = Platform.isAndroid || Platform.isIOS
         ? _Destination(
             id: _Page.link,
             icon: Icons.devices,
@@ -401,7 +379,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
             beta: true,
           )
         : null;
-    final linkDesktop = linkListed && isDesktopPlatform
+    final linkDesktop = isDesktopPlatform
         ? _Destination(
             id: _Page.linkDesktop,
             icon: Icons.phone_android,
@@ -494,7 +472,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       searchEntries: () => searchCatalog.outside,
       pageBuilder: () => const OutsideSettingsPage(),
     );
-    final lockPlayer = builtInPlayer && hasLockPlayer
+    final lockPlayer = hasLockPlayer
         ? _Destination(
             id: _Page.lockPlayer,
             icon: isDesktopPlatform
@@ -565,80 +543,20 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     );
     final sources = _Group([library, networkStorage, ?link, ?linkDesktop]);
     final groups = [
-      if (builtInPlayer) ...[
-        _Group([appearance, playback, lyrics, spoken]),
-        sources,
-        _Group([download, extensions, files, metadata]),
-      ] else ...[
-        // Download focus: what shapes a download leads the list.
-        _Group([download, files, metadata, lyrics, extensions]),
-        sources,
-        _Group([appearance, playback]),
-      ],
+      _Group([appearance, playback, lyrics, spoken]),
+      sources,
+      _Group([download, extensions, files, metadata]),
       _Group([app, outside, ?lockPlayer, ?keyboard, cache, backup]),
       // Support sits with the pages about the app, after the settings.
       _Group([logs, donate, about]),
     ];
-    // The list changes with the player choice; the open category stays open.
-    final previous = _cachedGroups;
-    if (previous != null && _selected != _profileSelection) {
-      final open = _selected == _unlistedSelection
-          ? _unlisted
-          : [
-              for (final group in previous) ...group.destinations,
-            ].elementAtOrNull(_selected);
-      final index = [
-        for (final group in groups) ...group.destinations,
-      ].indexWhere((destination) => destination.id == open?.id);
-      if (index >= 0) {
-        _selected = index;
-        _unlisted = null;
-      } else if (open != null) {
-        _selected = _unlistedSelection;
-        _unlisted = open;
-      }
-    }
     _cachedLocalizations = l10n;
-    _cachedBuiltInPlayer = builtInPlayer;
-    _cachedShowsRadioTab = settings.showsRadioTab;
-    _cachedLinkListed = linkListed;
+    _cachedShowsRadioTab = settings.showRadioTab;
     _cachedMornye = mornye;
     _cachedHolidaySeason = holidaySeason;
     _cachedGroups = groups;
     return groups;
   }
-
-  /// With an external player the Playback page holds only this choice, so
-  /// the phone list offers it as a row.
-  void _choosePlayer() {
-    final l10n = context.l10n;
-    showAppChoiceSheet<String>(
-      context: context,
-      title: l10n.sectionPlayer,
-      subtitle: l10n.playbackExternalHidden,
-      selected: ref.read(settingsProvider).playerMode,
-      choices: [
-        AppChoice(
-          'external',
-          Icons.open_in_new,
-          l10n.libraryExternalPlayer,
-          subtitle: l10n.libraryExternalPlayerSubtitle,
-        ),
-        AppChoice(
-          'internal',
-          Icons.play_circle_outline,
-          l10n.libraryBuiltInPreviewPlayer,
-          subtitle: l10n.libraryBuiltInPreviewPlayerSubtitle,
-        ),
-      ],
-      onSelected: (mode) =>
-          ref.read(settingsProvider.notifier).setPlayerMode(mode),
-    );
-  }
-
-  bool _isPlayerChoice(_Destination destination) =>
-      destination.id == _Page.playback &&
-      !ref.read(settingsProvider).usesBuiltInPlayer;
 
   Future<void> _navigateTo(
     BuildContext context,
@@ -681,18 +599,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       : Theme.of(context).colorScheme.onSurfaceVariant;
 
   Widget _itemFor(_Destination destination, {required bool showDivider}) {
-    if (_isPlayerChoice(destination)) {
-      return SettingsItem(
-        key: const ValueKey('settings-player-choice'),
-        icon: destination.icon,
-        iconColor: _iconColorFor(destination),
-        showIconInMornye: true,
-        title: context.l10n.sectionPlayer,
-        subtitle: context.l10n.libraryExternalPlayer,
-        showDivider: showDivider,
-        onTap: _choosePlayer,
-      );
-    }
     return SettingsItem(
       icon: destination.icon,
       iconColor: _iconColorFor(destination),
@@ -722,13 +628,11 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       title: entry.title,
       subtitle: result.destination.title,
       showDivider: showDivider,
-      onTap: _isPlayerChoice(result.destination)
-          ? _choosePlayer
-          : () => _navigateTo(
-              context,
-              result.destination.pageBuilder(),
-              targetLabel: entry.targetLabel,
-            ),
+      onTap: () => _navigateTo(
+        context,
+        result.destination.pageBuilder(),
+        targetLabel: entry.targetLabel,
+      ),
     );
   }
 
@@ -738,16 +642,8 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     if (materialRefreshedLayout(context)) {
       return SettingsPlacesRoot(asPage: widget.asPage);
     }
-    // The list and its search leave out built-in player settings while
-    // another app plays the music.
-    final builtInPlayer = ref.watch(
-      settingsProvider.select((s) => s.usesBuiltInPlayer),
-    );
-    ref.watch(settingsProvider.select((s) => s.showsRadioTab));
+    ref.watch(settingsProvider.select((s) => s.showRadioTab));
     ref.watch(holidaySeasonProvider);
-    if (!Platform.isAndroid && !builtInPlayer) {
-      ref.watch(settingsLinkInUseProvider);
-    }
     // Settings keeps the desktop scrollbar: without a wheel, a mouse has no
     // other way to reach the lower categories and rows.
     if (!_supportsListDetail) return _buildList(context);
@@ -775,7 +671,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     setState(() {
       _selected = index;
       _selectedTarget = target;
-      _unlisted = null;
       _detailNavigatorKey = GlobalKey<NavigatorState>();
     });
   }
@@ -791,12 +686,8 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       final destinations = [
         for (final group in _groups(context)) ...group.destinations,
       ];
-      final unlisted = _unlisted;
-      page =
-          (_selected == _unlistedSelection && unlisted != null
-                  ? unlisted
-                  : destinations[_selected.clamp(0, destinations.length - 1)])
-              .pageBuilder();
+      page = destinations[_selected.clamp(0, destinations.length - 1)]
+          .pageBuilder();
     }
     final target = _selectedTarget;
     return MornyeSettingsTheme(

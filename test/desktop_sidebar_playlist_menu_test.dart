@@ -147,7 +147,6 @@ void main() {
           collectionTrackSortsProvider.overrideWith(() => _Sorts(sorts)),
           playbackProvider.overrideWith(() => playback),
           musicPlayerControllerProvider.overrideWithValue(player),
-          playerUiEnabledProvider.overrideWithValue(true),
         ],
         child: MaterialApp(
           theme: MornyeTheme.build(Brightness.dark),

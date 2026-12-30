@@ -32,7 +32,6 @@ import 'package:mornye/theme/cover_palette.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/player_artwork_theme.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/file_access.dart';
 import 'package:mornye/utils/logger.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
@@ -164,7 +163,6 @@ class _MoreRow {
     this.title, {
     this.subtitle,
     this.iconColor,
-    this.trailing,
     this.arrow = true,
   });
 
@@ -173,7 +171,6 @@ class _MoreRow {
   final String title;
   final String? subtitle;
   final Color? iconColor;
-  final Widget? trailing;
 
   /// Whether the larger screens' list shows a page arrow: not for a row that
   /// acts at once.
@@ -528,14 +525,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(playerUiEnabledProvider)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
-          Navigator.of(context).maybePop();
-        }
-      });
-      return const SizedBox.shrink();
-    }
     final mediaItem = ref.watch(currentMediaItemProvider).value;
     final mornye = context.isMornye;
     final fullScreenCover = ref.watch(
@@ -2030,16 +2019,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     if (!open) _scheduleLyricsControlsHide();
   }
 
-  Future<void> _openExternally(String source) async {
-    if (source.isEmpty) return;
-    try {
-      await openFile(source);
-    } catch (e) {
-      if (!mounted) return;
-      showCannotOpenFileSnackBar(context, e);
-    }
-  }
-
   Future<void> _showTrackNavigationMenu(
     BuildContext titleContext,
     MediaItem mediaItem,
@@ -2359,14 +2338,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             .read(settingsProvider.notifier)
             .setPlayerShowVolume(!ref.read(settingsProvider).playerShowVolume);
         break;
-      case 'external':
-        await _openExternally(source);
-        break;
     }
   }
 
   /// The Material player menu of a song, in runs by kind: the song, ways to
-  /// view it, moving it between devices, playback tools, another app.
+  /// view it, moving it between devices and playback tools.
   List<List<_MoreRow>> _songMoreRows(
     BuildContext sheetContext,
     MediaItem mediaItem, {
@@ -2440,18 +2416,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         tempo: (l10n.playbackTempoTitle, tempoSubtitle),
         volumeShown: volumeShown,
       ),
-      [
-        _MoreRow(
-          'external',
-          Icons.open_in_new,
-          l10n.nowPlayingOpenInExternalPlayer,
-          trailing: AppIcon(
-            Icons.open_in_new,
-            size: 18,
-            color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     ];
   }
 
@@ -2643,8 +2607,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             iconColor: row.iconColor,
             title: row.title,
             subtitle: row.subtitle,
-            trailing:
-                row.trailing ?? (row.arrow ? null : const SizedBox.shrink()),
+            trailing: row.arrow ? null : const SizedBox.shrink(),
             showDivider: index < rows.length - 1,
             onTap: () => pick(row.value),
           ),

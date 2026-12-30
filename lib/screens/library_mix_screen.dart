@@ -799,7 +799,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
                             .togglePlayPause(isPlaying)
                       : () => _play(0),
                   onShuffle: _shuffle,
-                  showShuffle: ref.watch(playerUiEnabledProvider),
                   onAddToPlaylist: () => _saveAsPlaylist(context),
                   heroAction: artist == null
                       ? null
@@ -1097,12 +1096,11 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
           tooltip: l10n.tooltipPlay,
           onPressed: empty || !loaded ? null : () => _play(0),
         ),
-        if (ref.watch(playerUiEnabledProvider))
-          DesktopArtistGlyphButton(
-            icon: Icons.shuffle,
-            tooltip: l10n.actionShuffle,
-            onPressed: empty || !loaded ? null : _shuffle,
-          ),
+        DesktopArtistGlyphButton(
+          icon: Icons.shuffle,
+          tooltip: l10n.actionShuffle,
+          onPressed: empty || !loaded ? null : _shuffle,
+        ),
         Builder(
           builder: (buttonContext) => DesktopArtistGlyphButton(
             icon: Icons.more_horiz,
@@ -1140,12 +1138,11 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
           tooltip: l10n.tooltipPlay,
           onPressed: () => _playGroup(group, shuffle: false),
         ),
-        if (ref.watch(playerUiEnabledProvider))
-          DesktopArtistGlyphButton(
-            icon: Icons.shuffle,
-            tooltip: l10n.actionShuffle,
-            onPressed: () => _playGroup(group, shuffle: true),
-          ),
+        DesktopArtistGlyphButton(
+          icon: Icons.shuffle,
+          tooltip: l10n.actionShuffle,
+          onPressed: () => _playGroup(group, shuffle: true),
+        ),
         if (onOpen != null)
           Builder(
             builder: (buttonContext) => DesktopArtistGlyphButton(

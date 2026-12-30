@@ -248,16 +248,12 @@ void main() {
     bool loading = false,
     bool linkAvailable = false,
     RemotePlayback? remote,
-    String playerMode = 'internal',
     bool playerExpanded = false,
     UserProfile profile = const UserProfile(name: 'Ada Lovelace'),
   }) => [
     settingsProvider.overrideWith(
       () => FixedSettingsNotifier(
-        AppSettings(
-          playerMode: playerMode,
-          desktopPlayerExpanded: playerExpanded,
-        ),
+        AppSettings(desktopPlayerExpanded: playerExpanded),
       ),
     ),
     currentMediaItemProvider.overrideWithBuild(
@@ -328,7 +324,6 @@ void main() {
     bool loading = false,
     bool linkAvailable = false,
     RemotePlayback? remote,
-    String playerMode = 'internal',
     bool playerExpanded = false,
     List<DesktopSidebarLink> libraryLinks = const [],
     List<UserPlaylistCollection>? playlists,
@@ -362,7 +357,6 @@ void main() {
             linkAvailable: linkAvailable,
             remote: remote,
             profile: profile,
-            playerMode: playerMode,
             playerExpanded: playerExpanded,
           ),
           if (airPlayPlayerId != null)
@@ -748,30 +742,23 @@ void main() {
       });
     }
 
-    testWidgets('external mode removes desktop player surfaces ($mornye)', (
+    testWidgets('built-in player keeps desktop player surfaces ($mornye)', (
       tester,
     ) async {
-      desktopNowPlayingOpen.value = true;
-      desktopInspectorPanel.value = DesktopInspectorPanel.lyrics;
+      await pumpShell(tester, mornye: mornye, width: 1400);
       addTearDown(() {
         desktopNowPlayingOpen.value = false;
         desktopInspectorPanel.value = null;
       });
-      await pumpShell(
-        tester,
-        mornye: mornye,
-        width: 1400,
-        playerMode: 'external',
-      );
-      expect(find.byType(DesktopPlayerBar), findsNothing);
-      expect(find.byKey(const ValueKey('desktop-now-playing')), findsNothing);
-      expect(find.byType(DesktopInspector), findsNothing);
-      expect(find.text('A song'), findsNothing);
-      expect(tester.getSize(contentPage()).height, 800);
-      expect(
-        MediaQuery.paddingOf(tester.element(find.text('content'))).bottom,
-        0,
-      );
+      expect(find.byType(DesktopPlayerBar), findsOneWidget);
+
+      desktopInspectorPanel.value = DesktopInspectorPanel.lyrics;
+      await tester.pump();
+      expect(find.byType(DesktopInspector), findsOneWidget);
+
+      desktopNowPlayingOpen.value = true;
+      await tester.pump();
+      expect(find.byKey(const ValueKey('desktop-now-playing')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -4287,11 +4274,10 @@ void main() {
       WidgetTester tester, {
       bool playing = false,
       bool mornye = false,
-      String playerMode = 'internal',
     }) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: overrides(playing: playing, playerMode: playerMode),
+          overrides: overrides(playing: playing),
           child: MaterialApp(
             navigatorKey: navigatorKey,
             theme: mornye
@@ -4497,32 +4483,35 @@ void main() {
       expect(volumeWrites, [closeTo(0.55, 1e-9), closeTo(0.45, 1e-9)]);
     });
 
-    testWidgets(
-      'external mode ignores player shortcuts while navigation still works',
-      (tester) async {
-        await pumpApp(tester, playerMode: 'external');
-        await press(tester, LogicalKeyboardKey.space);
-        await press(tester, LogicalKeyboardKey.keyS, control: true);
-        await press(tester, LogicalKeyboardKey.arrowRight, control: true);
-        await press(tester, LogicalKeyboardKey.arrowUp, control: true);
-        final context = tester.element(find.text('home'));
-        for (final command in [
-          DesktopCommand.lyrics,
-          DesktopCommand.upNext,
-          DesktopCommand.miniPlayer,
-        ]) {
-          Actions.maybeInvoke(context, DesktopCommandIntent(command));
-        }
-        await tester.pump();
-        expect(controller.calls, isEmpty);
-        expect(volumeWrites, isEmpty);
-        expect(desktopNowPlayingOpen.value, isFalse);
-        expect(desktopInspectorPanel.value, isNull);
-        expect(desktopMiniPlayerOpen.value, isFalse);
-        await press(tester, LogicalKeyboardKey.comma, control: true);
-        expect(requested, [ShellTab.settings]);
-      },
-    );
+    testWidgets('player shortcuts stay active with the built-in player', (
+      tester,
+    ) async {
+      addTearDown(() {
+        desktopNowPlayingOpen.value = false;
+        desktopInspectorPanel.value = null;
+        desktopMiniPlayerOpen.value = false;
+      });
+      await pumpApp(tester);
+      final context = tester.element(find.text('home'));
+      Actions.maybeInvoke(
+        context,
+        const DesktopCommandIntent(DesktopCommand.lyrics),
+      );
+      expect(desktopInspectorPanel.value, DesktopInspectorPanel.lyrics);
+      Actions.maybeInvoke(
+        context,
+        const DesktopCommandIntent(DesktopCommand.upNext),
+      );
+      expect(desktopInspectorPanel.value, DesktopInspectorPanel.upNext);
+      Actions.maybeInvoke(
+        context,
+        const DesktopCommandIntent(DesktopCommand.miniPlayer),
+      );
+      await tester.pump();
+      expect(desktopMiniPlayerOpen.value, isTrue);
+      await press(tester, LogicalKeyboardKey.comma, control: true);
+      expect(requested, [ShellTab.settings]);
+    });
 
     testWidgets('leave player shortcuts to a focused text field', (
       tester,

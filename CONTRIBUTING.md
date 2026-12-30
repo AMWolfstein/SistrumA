@@ -269,9 +269,8 @@ in `handleDownloadByStrategy`.
 ### Playback
 
 1. A screen calls `PlaybackController` (`lib/providers/playback_provider.dart`),
-   for example `playTrackList` from `library_tracks_folder_screen.dart`. When
-   `playerMode` is not `internal` and the source is not `network://`, it opens
-   the file in an external app instead.
+   for example `playTrackList` from `library_tracks_folder_screen.dart`. It
+   resolves playable files and plays them in the built-in player.
 2. `MusicPlayerController.playAll` (`lib/providers/music_player_provider.dart`)
    calls `ensureInitialized`, which runs `MusicPlayerRuntime.initialize`
    (`lib/services/music_player_runtime.dart`),

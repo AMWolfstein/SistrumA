@@ -38,7 +38,6 @@ class LibrarySelectionPlaybackActions extends ConsumerWidget
     WidgetRef ref,
   ) {
     final colors = Theme.of(context).colorScheme;
-    final showPlayer = ref.watch(playerUiEnabledProvider);
     final gone = ref.watch(missingSongFilesProvider);
     ref
         .read(missingSongFilesProvider.notifier)
@@ -94,7 +93,7 @@ class LibrarySelectionPlaybackActions extends ConsumerWidget
                 showAddTracksToPlaylistSheet(navigatorContext, ref, tracks);
               },
       ),
-      for (final next in showPlayer ? [true, false] : const <bool>[])
+      for (final next in [true, false])
         SelectionActionButton(
           id: next ? SelectionActionId.playNext : SelectionActionId.addToQueue,
           icon: next ? Icons.playlist_play : Icons.queue_music,

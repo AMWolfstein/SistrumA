@@ -930,10 +930,7 @@ class _ResultStageState extends ConsumerState<_ResultStage> {
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final l10n = context.l10n;
-    // Without the built-in player the song opens in another app.
-    final playLabel = ref.watch(playerUiEnabledProvider)
-        ? l10n.recognizePlay
-        : l10n.trackMetadataPlay;
+    final playLabel = l10n.recognizePlay;
     final webUrl =
         song.webUrl ??
         (song.key.isEmpty ? null : 'https://www.shazam.com/track/${song.key}');

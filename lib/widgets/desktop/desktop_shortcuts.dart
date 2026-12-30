@@ -64,16 +64,14 @@ class _DesktopShortcutsState extends ConsumerState<DesktopShortcuts> {
       final command = DesktopCommand.values[id];
       if (desktopBindings.acceptsGlobal(command)) _run(command);
     };
-    ref.listenManual(playerUiEnabledProvider, (_, enabled) {
-      unawaited(desktopBindings.activate(enabled));
-      localPlayerApi.attach(enabled ? _localRequest : null);
-    }, fireImmediately: true);
+    unawaited(desktopBindings.activate(true));
+    localPlayerApi.attach(_localRequest);
   }
 
   void _bindingsChanged() => setState(() {});
 
   Future<Object?> _localRequest(String op) async {
-    if (!mounted || !ref.read(playerUiEnabledProvider)) return null;
+    if (!mounted) return null;
     final lyrics = desktopPanelOnScreen() == DesktopInspectorPanel.lyrics;
     switch (op) {
       case 'status':
@@ -144,17 +142,9 @@ class _DesktopShortcutsState extends ConsumerState<DesktopShortcuts> {
     return focus == null || focus is FocusScopeNode || focus == _idleFocus;
   }
 
-  bool _playerCommand(DesktopCommand command) =>
-      desktopPlayerCommands.contains(command) ||
-      command == DesktopCommand.upNext ||
-      command == DesktopCommand.miniPlayer;
-
   bool _canRun(DesktopCommand command) {
     if (desktopBindings.recording) return false;
     if (desktopBindings.customized(command) && _editingText) return false;
-    if (_playerCommand(command) && !ref.read(playerUiEnabledProvider)) {
-      return false;
-    }
     return switch (command) {
       DesktopCommand.openAudioFiles ||
       DesktopCommand.openAudioFolder => !ref.read(openAudioControllerProvider),
@@ -182,7 +172,6 @@ class _DesktopShortcutsState extends ConsumerState<DesktopShortcuts> {
   }
 
   void _run(DesktopCommand command) {
-    if (_playerCommand(command) && !ref.read(playerUiEnabledProvider)) return;
     if (DesktopFirstRun.onCommand case final firstRun?) {
       firstRun(command);
       if (!DesktopFirstRun.keepsForWindow(command)) return;
@@ -281,7 +270,7 @@ class _DesktopShortcutsState extends ConsumerState<DesktopShortcuts> {
     final settings = ref.read(settingsProvider);
     final tabs = desktopDestinationTabs(
       showStore: settings.showExtensionStore,
-      showRadio: settings.showsRadioTab,
+      showRadio: settings.showRadioTab,
     );
     if (position < 1 || position > tabs.length) return;
     final tab = tabs[position - 1];
@@ -388,14 +377,6 @@ class _DesktopShortcutsState extends ConsumerState<DesktopShortcuts> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(playerUiEnabledProvider, (_, enabled) {
-      if (enabled) return;
-      desktopNowPlayingOpen.value = false;
-      desktopInspectorPanel.value = null;
-      if (desktopMiniPlayerOpen.value) {
-        unawaited(setDesktopMiniPlayer(open: false));
-      }
-    });
     // Keeps the playback and volume streams alive so the shortcuts read
     // current values even while no player surface is visible.
     ref.listen(playbackPlayingProvider, (_, _) {});
@@ -526,13 +507,10 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
     final l10n = context.l10n;
     final material = MaterialLocalizations.of(context);
     final mornye = context.isMornye;
-    final showPlayer = ref.watch(playerUiEnabledProvider);
     final showStore = ref.watch(
       settingsProvider.select((s) => s.showExtensionStore),
     );
-    final showRadio = ref.watch(
-      settingsProvider.select((s) => s.showsRadioTab),
-    );
+    final showRadio = ref.watch(settingsProvider.select((s) => s.showRadioTab));
     final fullScreen = desktopWindowFullScreen.value;
     final mode = desktopWindowMode.value;
     final shown = (
@@ -542,7 +520,6 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
       l10n,
       material,
       mornye,
-      showPlayer,
       showStore,
       showRadio,
       fullScreen,
@@ -558,7 +535,6 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
           showStore: showStore,
           showRadio: showRadio,
         ),
-        showPlayer: showPlayer,
         fullScreen: fullScreen,
         mode: mode,
       );
@@ -570,7 +546,6 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
     required AppLocalizations l10n,
     required MaterialLocalizations material,
     required List<ShellTab> tabs,
-    required bool showPlayer,
     required bool fullScreen,
     required DesktopWindowMode mode,
   }) {
@@ -665,10 +640,8 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
               _command(material.backButtonTooltip, DesktopCommand.back),
               _command(l10n.desktopShortcutForward, DesktopCommand.forward),
               _command(l10n.desktopMenuRefresh, DesktopCommand.refresh),
-              if (showPlayer)
-                _command(l10n.nowPlayingTabLyrics, DesktopCommand.lyrics),
-              if (showPlayer)
-                _command(l10n.nowPlayingUpNext, DesktopCommand.upNext),
+              _command(l10n.nowPlayingTabLyrics, DesktopCommand.lyrics),
+              _command(l10n.nowPlayingUpNext, DesktopCommand.upNext),
             ],
           ),
           PlatformMenuItemGroup(
@@ -689,27 +662,26 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
           ),
         ],
       ),
-      if (showPlayer)
-        PlatformMenu(
-          label: l10n.desktopMenuControls,
-          menus: [
-            PlatformMenuItemGroup(
-              members: [
-                _command(l10n.desktopMenuPlayPause, DesktopCommand.playPause),
-                _command(l10n.nowPlayingNextTrack, DesktopCommand.next),
-                _command(l10n.nowPlayingPreviousTrack, DesktopCommand.previous),
-                _command(l10n.actionShuffle, DesktopCommand.shuffle),
-                _command(l10n.desktopRepeat, DesktopCommand.repeat),
-              ],
-            ),
-            PlatformMenuItemGroup(
-              members: [
-                _command(l10n.desktopVolumeUp, DesktopCommand.volumeUp),
-                _command(l10n.desktopVolumeDown, DesktopCommand.volumeDown),
-              ],
-            ),
-          ],
-        ),
+      PlatformMenu(
+        label: l10n.desktopMenuControls,
+        menus: [
+          PlatformMenuItemGroup(
+            members: [
+              _command(l10n.desktopMenuPlayPause, DesktopCommand.playPause),
+              _command(l10n.nowPlayingNextTrack, DesktopCommand.next),
+              _command(l10n.nowPlayingPreviousTrack, DesktopCommand.previous),
+              _command(l10n.actionShuffle, DesktopCommand.shuffle),
+              _command(l10n.desktopRepeat, DesktopCommand.repeat),
+            ],
+          ),
+          PlatformMenuItemGroup(
+            members: [
+              _command(l10n.desktopVolumeUp, DesktopCommand.volumeUp),
+              _command(l10n.desktopVolumeDown, DesktopCommand.volumeDown),
+            ],
+          ),
+        ],
+      ),
       PlatformMenu(
         label: l10n.desktopMenuWindow,
         menus: [
@@ -717,7 +689,7 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
             PlatformProvidedMenuItemType.minimizeWindow,
             PlatformProvidedMenuItemType.zoomWindow,
           ]),
-          if (showPlayer && desktopMiniPlayerSupported)
+          if (desktopMiniPlayerSupported)
             PlatformMenuItemGroup(
               members: [
                 _command(l10n.desktopMenuMiniPlayer, DesktopCommand.miniPlayer),

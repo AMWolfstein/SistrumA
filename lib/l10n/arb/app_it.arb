@@ -7045,22 +7045,6 @@
   "@libraryPlayback": {
     "description": "Section header for playback settings in library settings"
   },
-  "libraryExternalPlayer": "Player esterno",
-  "@libraryExternalPlayer": {
-    "description": "Setting option to use an external music player"
-  },
-  "libraryExternalPlayerSubtitle": "Apri tracce in un'altra app musicale sul tuo dispositivo",
-  "@libraryExternalPlayerSubtitle": {
-    "description": "Subtitle for external player option"
-  },
-  "libraryBuiltInPreviewPlayer": "Player integrato",
-  "@libraryBuiltInPreviewPlayer": {
-    "description": "Setting option to use the built-in preview player"
-  },
-  "libraryBuiltInPreviewPlayerSubtitle": "Riproduci la tua musica direttamente dentro Mornye",
-  "@libraryBuiltInPreviewPlayerSubtitle": {
-    "description": "Subtitle for built-in preview player option"
-  },
   "nowPlayingTitle": "In riproduzione",
   "@nowPlayingTitle": {
     "description": "Title for the now playing screen"
@@ -7178,10 +7162,6 @@
   "nowPlayingSleepTimerUnitLeft": "rimanenti",
   "nowPlayingSleepTimerGoodNight": "Buonanotte",
   "nowPlayingSleepTimerPaused": "In pausa per il timer",
-  "nowPlayingOpenInExternalPlayer": "Apri nel player esterno",
-  "@nowPlayingOpenInExternalPlayer": {
-    "description": "Menu item to open the current track in an external player"
-  },
   "nowPlayingHideVolume": "Nascondi volume",
   "@nowPlayingHideVolume": {
     "description": "Now Playing menu item that removes the volume slider from the player"
@@ -9015,7 +8995,7 @@
   "equalizerSaved": "Preset salvato",
   "equalizerResetTitle": "Ripristinare l'equalizzatore?",
   "equalizerResetDescription": "Ripristina una curva piatta e le impostazioni predefinite di tono e dinamiche. I preset salvati vengono mantenuti.",
-  "equalizerBypass": "L'output bit-perfect, USB diretta e le uscite esclusive Hi-Res bypassano l'EQ. Disabilita l'output bit-perfect per usare l'EQ. I player esterni gestiscono i propri effetti.",
+  "equalizerBypass": "L'output bit-perfect, USB diretta e le uscite esclusive Hi-Res bypassano l'EQ. Disabilita l'output bit-perfect per usare l'EQ.",
   "equalizerCurve": "Curva EQ (stimata)",
   "equalizerCurveDescription": "La curva mostra i guadagni delle bande; la risposta esatta dipende dal motore di output.",
   "equalizerEffectivePreamp": "Guadagno in ingresso dopo l'headroom",

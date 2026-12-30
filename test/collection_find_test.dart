@@ -121,7 +121,6 @@ class _Playback extends PlaybackController {
   Future<void> playMediaQueue(
     Iterable<PlayableMedia> queue, {
     required int startIndex,
-    required String externalPath,
   }) async => started.add(([for (final item in queue) item.id], startIndex));
 
   @override

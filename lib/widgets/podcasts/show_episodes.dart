@@ -336,21 +336,19 @@ class ShowEpisodeRow extends ConsumerWidget {
                 text: _notesOf(view.episode),
                 started: view.isInProgress,
                 onPlay: play,
-                onNext: ref.watch(playerUiEnabledProvider)
-                    ? () => unawaited(
-                        ref
-                            .read(musicPlayerControllerProvider)
-                            .playNext(playable)
-                            .then((_) {
-                              if (context.mounted) {
-                                showPodcastMessage(
-                                  context,
-                                  context.l10n.snackbarPlayingNext,
-                                );
-                              }
-                            }),
-                      )
-                    : null,
+                onNext: () => unawaited(
+                  ref
+                      .read(musicPlayerControllerProvider)
+                      .playNext(playable)
+                      .then((_) {
+                        if (context.mounted) {
+                          showPodcastMessage(
+                            context,
+                            context.l10n.snackbarPlayingNext,
+                          );
+                        }
+                      }),
+                ),
                 onDetails: () =>
                     unawaited(showPodcastEpisodeDetails(context, view)),
               ),

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/places/place_tile.dart';
 import 'package:mornye/screens/settings/places/settings_places_root.dart';
 import 'package:mornye/services/cache_overview.dart';
@@ -51,7 +50,6 @@ void main() {
           overrides: [
             ...fixedMotionProfile,
             settingsProvider.overrideWith(FixedSettingsNotifier.new),
-            settingsLinkInUseProvider.overrideWithValue(false),
             pictureFactsProvider.overrideWithValue(const PictureFacts()),
             cacheOverviewProvider.overrideWith(_FixedCache.new),
             holidayDecorationProvider.overrideWithValue(true),

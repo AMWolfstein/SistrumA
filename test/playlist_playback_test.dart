@@ -61,11 +61,7 @@ class _Settings extends SettingsNotifier {
   final bool includeLocal;
 
   @override
-  AppSettings build() =>
-      AppSettings(playerMode: 'internal', localLibraryEnabled: includeLocal);
-
-  @override
-  void setPlayerMode(String mode) => state = state.copyWith(playerMode: mode);
+  AppSettings build() => AppSettings(localLibraryEnabled: includeLocal);
 }
 
 /// Starts the song on its own, then queues its neighbours, as the player
@@ -124,7 +120,7 @@ class _Player extends MusicPlayerController {
 }
 
 class _Playback extends PlaybackController {
-  _Playback({super.openExternal});
+  _Playback();
 
   final List<List<String>> resolvedRequests = [];
 
@@ -422,12 +418,10 @@ Widget _selectionApp({
   _Collections? collections,
   _Library? library,
   _History? history,
-  bool internalPlayer = true,
   bool includeLocal = false,
 }) => ProviderScope(
   overrides: [
     settingsProvider.overrideWith(() => _Settings(includeLocal: includeLocal)),
-    playerUiEnabledProvider.overrideWithValue(internalPlayer),
     musicPlayerControllerProvider.overrideWithValue(player),
     playbackProvider.overrideWith(() => playback),
     libraryCollectionsProvider.overrideWith(
@@ -905,26 +899,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('external player hides collection queue controls ($mornye)', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        _selectionApp(
-          mornye: mornye,
-          player: _Player(),
-          playback: _Playback(),
-          internalPlayer: false,
-        ),
-      );
-      await _selectAllTracks(tester);
-      expect(find.text('Play next'), findsNothing);
-      expect(find.text('Add to queue'), findsNothing);
-      expect(find.textContaining('Add to playlist'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'the built-in player keeps collection queue controls ($mornye)',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _selectionApp(
+            mornye: mornye,
+            player: _Player(),
+            playback: _Playback(),
+          ),
+        );
+        await _selectAllTracks(tester);
+        expect(find.text('Play next'), findsWidgets);
+        expect(find.text('Add to queue'), findsWidgets);
+        if (find.textContaining('Add to playlist').evaluate().isEmpty) {
+          await tester.tap(find.byIcon(Icons.more_horiz).last);
+          await tester.pumpAndSettle();
+        }
+        expect(find.textContaining('Add to playlist'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   for (final mornye in [false, true]) {
@@ -989,10 +987,7 @@ void main() {
           overrides: [
             settingsProvider.overrideWith(
               () => FixedSettingsNotifier(
-                const AppSettings(
-                  playerMode: 'internal',
-                  askQualityBeforeDownload: false,
-                ),
+                const AppSettings(askQualityBeforeDownload: false),
               ),
             ),
             musicPlayerControllerProvider.overrideWithValue(_Player()),
@@ -1622,75 +1617,52 @@ void main() {
     },
   );
 
-  test('external mode opens only the selected available file', () async {
-    container.read(settingsProvider.notifier).setPlayerMode('external');
-    final calls = <MethodCall>[];
-    const channel = MethodChannel('com.zarz.mornye/backend');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return null;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-
+  test('starting at the selected content URI plays its queue', () async {
     await container
         .read(playbackProvider.notifier)
         .playTrackList(_tracks, startIndex: 2);
-    expect(calls.single.method, 'openContentUri');
-    expect(
-      calls.single.arguments,
-      containsPair('uri', 'content://library/selected'),
-    );
-    expect(player.index, isNull);
-    expect(playback.resolvedRequests, [
-      ['Selected'],
+    expect(player.queue.map((item) => item.title), [
+      'First',
+      'Selected',
+      'Last',
     ]);
-  });
-
-  test('external mode skips unavailable and CUE candidates lazily', () async {
-    container.read(settingsProvider.notifier).setPlayerMode('external');
-    playback.paths['Selected'] = '/album.cue#track02';
-    const channel = MethodChannel('com.zarz.mornye/backend');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    final calls = <MethodCall>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return null;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    await container
-        .read(playbackProvider.notifier)
-        .playTrackList(_tracks, startIndex: 1);
-    expect(playback.resolvedRequests, [
-      ['Unavailable'],
-      ['Selected'],
-      ['Last'],
-    ]);
-    expect(
-      calls.single.arguments,
-      containsPair('uri', 'content://library/last'),
-    );
+    expect(player.queue[player.index!].title, 'Selected');
+    expect(player.queue[player.index!].source, 'content://library/selected');
   });
 
   test(
-    'external mode opens the selected network fallback without an internal queue',
+    'a CUE virtual track in a content selection plays in the queue',
     () async {
-      container.read(settingsProvider.notifier).setPlayerMode('external');
-      final opened = <String>[];
-      playback = _Playback(openExternal: (source) async => opened.add(source))
-        ..paths['Selected'] = 'network://storage/track.flac';
+      playback.paths['Selected'] = '/album.cue#track02';
       await container
           .read(playbackProvider.notifier)
-          .playTrackList(_tracks, startIndex: 1);
-      expect(opened, ['network://storage/track.flac']);
-      expect(player.queue, isEmpty);
-      expect(player.initializations, 0);
-      expect(playback.resolvedRequests, [
-        ['Unavailable'],
-        ['Selected'],
+          .playTrackList(_tracks, startIndex: 2);
+      expect(player.queue.map((item) => item.title), [
+        'First',
+        'Selected',
+        'Last',
       ]);
+      expect(player.queue[player.index!].source, '/album.cue#track02');
+    },
+  );
+
+  test(
+    'a selected network fallback plays through the internal queue',
+    () async {
+      playback.paths['Selected'] = 'network://storage/track.flac';
+      await container
+          .read(playbackProvider.notifier)
+          .playTrackList(_tracks, startIndex: 2);
+      expect(player.queue.map((item) => item.title), [
+        'First',
+        'Selected',
+        'Last',
+      ]);
+      expect(
+        player.queue[player.index!].source,
+        'network://storage/track.flac',
+      );
+      expect(player.initializations, greaterThan(0));
     },
   );
 
@@ -1699,55 +1671,38 @@ void main() {
     'network://paired-computer/track.m4a',
   ]) {
     test(
-      'external mode respects single and queued playback of $source',
+      'single and queued playback of $source use the built-in player',
       () async {
-        final opened = <String>[];
-        playback = _Playback(openExternal: (path) async => opened.add(path));
-        container.read(settingsProvider.notifier).setPlayerMode('external');
         final controller = container.read(playbackProvider.notifier);
         await controller.playLocalPath(
           path: source,
           title: 'Song',
           artist: 'Artist',
         );
-        await controller.playMediaQueue(
-          [
-            PlayableMedia(
-              id: source,
-              source: source,
-              title: 'Song',
-              artist: 'Artist',
-            ),
-          ],
-          startIndex: 0,
-          externalPath: source,
-        );
-        expect(opened, [source, source]);
-        expect(player.queue, isEmpty);
-        expect(player.initializations, 0);
+        expect(player.queue.single.source, source);
+        await controller.playMediaQueue([
+          PlayableMedia(
+            id: source,
+            source: source,
+            title: 'Song',
+            artist: 'Artist',
+          ),
+        ], startIndex: 0);
+        expect(player.queue.single.source, source);
+        expect(player.initializations, 2);
       },
     );
   }
 
-  test(
-    'external launch failure never falls back to the internal player',
-    () async {
-      playback = _Playback(
-        openExternal: (_) async => throw StateError('no player'),
-      );
-      container.read(settingsProvider.notifier).setPlayerMode('external');
-      await expectLater(
-        container
-            .read(playbackProvider.notifier)
-            .playLocalPath(
-              path: 'network://storage/track.flac',
-              title: 'Song',
-              artist: 'Artist',
-            ),
-        throwsStateError,
-      );
-      expect(player.initializations, 0);
-      expect(player.queue, isEmpty);
-    },
-  );
+  test('a single network path starts the built-in player', () async {
+    await container
+        .read(playbackProvider.notifier)
+        .playLocalPath(
+          path: 'network://storage/track.flac',
+          title: 'Song',
+          artist: 'Artist',
+        );
+    expect(player.queue.single.source, 'network://storage/track.flac');
+    expect(player.initializations, 1);
+  });
 }

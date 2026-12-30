@@ -134,7 +134,6 @@ class DeskFirstHome {
     int stored = 0,
     bool searches = false,
     bool still = false,
-    bool playerOn = true,
     bool mornye = false,
     bool desktop = true,
     ValueNotifier<bool>? visible,
@@ -245,7 +244,6 @@ class DeskFirstHome {
           podcastLatestProvider.overrideWith((ref) async => const []),
           audiobooksInProgressProvider.overrideWith((ref) async => const []),
           radioProvider.overrideWith(_Radio.new),
-          playerUiEnabledProvider.overrideWithValue(playerOn),
           musicPlayerControllerProvider.overrideWithValue(player),
           currentMediaItemProvider.overrideWithBuild(
             (ref, notifier) => Stream<MediaItem?>.value(ref.watch(_nowPlaying)),

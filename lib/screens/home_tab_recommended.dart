@@ -347,12 +347,10 @@ class _HomeRecommendedFeedState extends ConsumerState<_HomeRecommendedFeed> {
   );
 }
 
-/// The genres the Library holds most, as its mixes name them. Like the
-/// mixes, they need the built-in player.
+/// The genres the Library holds most, as its mixes name them.
 List<LibraryMix> _watchRecommendedGenres(WidgetRef ref) => [
-  if (ref.watch(playerUiEnabledProvider))
-    for (final view
-        in ref.watch(libraryMixesProvider.select((s) => s.value)) ??
-            const <LibraryMixView>[])
-      if (view.mix.kind == LibraryMixKind.genre) view.mix,
+  for (final view
+      in ref.watch(libraryMixesProvider.select((s) => s.value)) ??
+          const <LibraryMixView>[])
+    if (view.mix.kind == LibraryMixKind.genre) view.mix,
 ];

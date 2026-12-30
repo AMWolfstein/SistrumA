@@ -192,7 +192,6 @@ class _World {
       () =>
           FixedSettingsNotifier(const AppSettings(localLibraryEnabled: false)),
     ),
-    playerUiEnabledProvider.overrideWithValue(true),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),

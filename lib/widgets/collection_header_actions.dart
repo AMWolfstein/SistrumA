@@ -67,7 +67,7 @@ class CollectionHeaderActions extends StatelessWidget {
   }) async {
     final page = ref.context;
     final enabled = tracks.isNotEmpty;
-    final media = enabled && ref.read(playerUiEnabledProvider)
+    final media = enabled
         ? await resolveCollectionTrackFiles(
             ref.read(playbackProvider.notifier),
             tracks,

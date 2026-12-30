@@ -51,7 +51,6 @@ class ProfileWays extends ConsumerWidget {
     required this.motion,
     required this.wide,
     required this.months,
-    required this.player,
   });
 
   final ProfileMotion motion;
@@ -62,15 +61,11 @@ class ProfileWays extends ConsumerWidget {
   /// The listening of the last months, oldest first; empty before the first.
   final List<int> months;
 
-  /// Whether this app plays the songs, and so knows what was heard.
-  final bool player;
-
   static const double _gap = 8;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = _LibraryWay(motion: motion);
-    if (!player) return library;
     final statistics = _StatisticsWay(motion: motion, months: months);
     final stories = months.isEmpty
         ? null

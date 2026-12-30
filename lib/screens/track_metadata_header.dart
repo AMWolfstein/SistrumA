@@ -195,8 +195,6 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
             );
     }
 
-    // Watched here: the header builds its actions outside this build.
-    final showPlayer = ref.watch(playerUiEnabledProvider);
     final info = desktopInfoLayout(context);
     _centeredCover = context.isMornye && !isDesktopPlatform;
     // An info page keeps the album pages' toolbar: a 36pt back button and a
@@ -254,9 +252,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
       // Built inside the header, so it reads the header's artwork scheme.
       subtitle: Builder(builder: _buildHeaderSubtitle),
       meta: HeaderMetaRow(items: _headerMetadataItems(context)),
-      actions: Builder(
-        builder: (header) => _buildHeaderActions(header, showPlayer),
-      ),
+      actions: Builder(builder: _buildHeaderActions),
       appBarActions: [
         if (!info)
           Builder(
@@ -337,7 +333,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
   /// row has its buttons from the first frame of the page's entrance instead
   /// of gaining them a moment later. Edit on a network song still waits to
   /// learn whether its connection accepts writes.
-  Widget _buildHeaderActions(BuildContext header, bool showPlayer) {
+  Widget _buildHeaderActions(BuildContext header) {
     final tokens = header.tokens;
     final l10n = header.l10n;
     final unchecked = _fileAccess == null;
@@ -359,7 +355,7 @@ extension _TrackMetadataHeader on _TrackMetadataScreenState {
             ),
           )
         : null;
-    final queue = hasFile && showPlayer
+    final queue = hasFile
         ? HeaderCircleButton(
             icon: Icons.playlist_add,
             tooltip: l10n.trackAddToQueue,

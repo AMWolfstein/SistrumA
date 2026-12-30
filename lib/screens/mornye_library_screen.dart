@@ -1497,7 +1497,6 @@ class _MornyeLibraryScreenState extends ConsumerState<MornyeLibraryScreen>
                     if (_overview &&
                         !restHidden &&
                         _query.isEmpty &&
-                        ref.watch(playerUiEnabledProvider) &&
                         ref.watch(
                           settingsProvider.select(
                             (s) => s.listeningStatisticsEnabled,
@@ -2006,7 +2005,7 @@ class _MornyeLibraryScreenState extends ConsumerState<MornyeLibraryScreen>
     if (!mounted) return;
     final l10n = context.l10n;
     final root = Navigator.of(context, rootNavigator: true).context;
-    final player = ref.read(playerUiEnabledProvider) && items.isNotEmpty;
+    final player = items.isNotEmpty;
     Future<void> enqueue({required bool playNext}) =>
         enqueueLibraryItemsWithFeedback(
           root,

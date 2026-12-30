@@ -5,13 +5,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/download_item.dart';
-import 'package:mornye/models/settings.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/providers/download_queue_provider.dart';
-import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/track_provider.dart';
 import 'package:mornye/screens/artist_screen.dart';
+import 'package:mornye/services/music_player_service.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -20,14 +19,30 @@ import 'package:mornye/widgets/in_library_badge.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'support/fixed_settings.dart';
-
 class _Queue extends DownloadQueueNotifier {
   @override
   DownloadQueueState build() => const DownloadQueueState();
 
   void publish(DownloadItem? item) => state = state.copyWith(items: [?item]);
 }
+
+class _PlayedController extends MusicPlayerController {
+  _PlayedController(this.played);
+
+  final List<String> played;
+
+  @override
+  Future<MusicPlayerHandler?> ensureInitialized() async => _ReadyHandler();
+
+  @override
+  Future<void> playAll(
+    List<PlayableMedia> items, {
+    int initialIndex = 0,
+    Duration? initialPosition,
+  }) async => played.addAll(items.map((item) => item.source));
+}
+
+class _ReadyHandler extends Fake implements MusicPlayerHandler {}
 
 class _History extends DownloadHistoryNotifier {
   @override
@@ -131,20 +146,13 @@ void main() {
           tester,
           desktop: desktop,
           overrides: [
-            settingsProvider.overrideWith(
-              () => FixedSettingsNotifier(
-                const AppSettings(playerMode: 'external'),
-              ),
-            ),
             downloadQueueProvider.overrideWith(() => queue),
             downloadHistoryProvider.overrideWith(() => history),
             downloadHistoryBatchExistsProvider.overrideWith(
               (ref, request) async => const <String>{},
             ),
-            playbackProvider.overrideWith(
-              () => PlaybackController(
-                openExternal: (path) async => played.add(path),
-              ),
+            musicPlayerControllerProvider.overrideWithValue(
+              _PlayedController(played),
             ),
           ],
         );

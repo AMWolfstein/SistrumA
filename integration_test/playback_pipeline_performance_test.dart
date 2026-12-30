@@ -467,7 +467,6 @@ void main() {
       );
       runtime = MusicPlayerRuntime(
         settings: const AppSettings(
-          playerMode: 'internal',
           playbackNormalization: true,
           pauseOnMute: false,
           gaplessPlayback: false,

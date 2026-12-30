@@ -109,15 +109,6 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
   /// Songs deleted from this page; the songs it was given still hold them.
   final Set<String> _deletedIds = {};
 
-  void _showCueVirtualTrackSnackBar() {
-    showAppSnackBar(
-      context,
-      content: Text(
-        context.l10n.trackCueSplitFirst(context.l10n.cueSplitButton),
-      ),
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -275,17 +266,9 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
     }
   }
 
-  /// Another app would play a CUE track's whole audio file.
-  bool get _refusesCueTracks =>
-      ref.read(settingsProvider).playerMode != 'internal';
-
   @override
   Future<void> playAlbumRow(List<LocalLibraryItem> tracks, int index) async {
     final track = tracks[index];
-    if (_refusesCueTracks && isCueVirtualPath(track.filePath)) {
-      _showCueVirtualTrackSnackBar();
-      return;
-    }
     try {
       await ref
           .read(playbackProvider.notifier)
@@ -642,14 +625,7 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
 
   Future<void> _playAll() => playAlbum(_sortedTracksCache);
 
-  Future<void> _shuffleAll() => playAlbum(
-    _refusesCueTracks
-        ? _sortedTracksCache
-              .where((t) => !isCueVirtualPath(t.filePath))
-              .toList()
-        : _sortedTracksCache,
-    shuffle: true,
-  );
+  Future<void> _shuffleAll() => playAlbum(_sortedTracksCache, shuffle: true);
 
   Iterable<LocalLibraryItem> _selectedFlacEligibleItems(
     List<LocalLibraryItem> allTracks,

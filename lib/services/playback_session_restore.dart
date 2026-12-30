@@ -262,9 +262,7 @@ _prepareStoredQueue(
 /// its songs can be found any more, which also drops it.
 Future<bool> playPreviousQueue(MusicPlayerRuntime runtime) async {
   final handler = runtime.handler;
-  if (handler == null || runtime.settings.playerMode != 'internal') {
-    return false;
-  }
+  if (handler == null) return false;
   try {
     final session = await handler.storedPreviousQueue();
     final generation = handler.queueGeneration;
@@ -298,7 +296,6 @@ Future<bool> restorePlaybackSession(
   bool fromResume = false,
   int? expectedPlaybackGeneration,
 }) async {
-  if (runtime.settings.playerMode != 'internal') return false;
   try {
     final database = runtime.dependencies.sessionDatabase;
     final session = fromResume
@@ -314,11 +311,9 @@ Future<bool> restorePlaybackSession(
       return false;
     }
 
-    if (runtime.settings.playerMode != 'internal') return false;
     final handler = await runtime.initialize();
-    if (runtime.settings.playerMode != 'internal' ||
-        expectedPlaybackGeneration != null &&
-            handler.playbackRequestGeneration != expectedPlaybackGeneration) {
+    if (expectedPlaybackGeneration != null &&
+        handler.playbackRequestGeneration != expectedPlaybackGeneration) {
       return false;
     }
     await handler.restoreSession(

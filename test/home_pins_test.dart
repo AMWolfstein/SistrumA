@@ -112,7 +112,6 @@ Widget _home({
     homeOnRepeatProvider.overrideWith((ref) async => const []),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
     homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(true),
     playbackResumeProvider.overrideWith((ref) async => null),
     ...noSpokenShelves,
   ],
@@ -564,7 +563,6 @@ void main() {
         ProviderScope(
           overrides: [
             ..._libraryOverrides(),
-            playerUiEnabledProvider.overrideWithValue(true),
             settingsProvider.overrideWith(
               () => FixedSettingsNotifier(
                 const AppSettings(homeLayout: HomeLayout(hidden: {'pins'})),

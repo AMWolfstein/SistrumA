@@ -152,7 +152,6 @@ Future<void> _pump(
           (source) async => !missing.contains(source),
         ),
         audiobookBookmarksProvider.overrideWith((ref, id) async => const []),
-        playerUiEnabledProvider.overrideWithValue(true),
         currentMediaItemProvider.overrideWithBuild(
           (ref, notifier) => Stream.value(
             playingPart == null

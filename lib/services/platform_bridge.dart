@@ -1504,9 +1504,6 @@ class PlatformBridge {
     });
   }
 
-  static Future<void> openContentUri(String uri, {String mimeType = ''}) =>
-      _invokeVoid('openContentUri', {'uri': uri, 'mime_type': mimeType});
-
   static Future<bool> shareContentUri(String uri, {String title = ''}) async =>
       await _invokeAs<bool?>('shareContentUri', {'uri': uri, 'title': title}) ??
       false;

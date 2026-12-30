@@ -70,7 +70,6 @@ Widget _home({
     downloadQueueProvider.overrideWith(_Queue.new),
     recentAccessProvider.overrideWith(_Recent.new),
     libraryMixesProvider.overrideWith((ref) async => const []),
-    playerUiEnabledProvider.overrideWithValue(true),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => items ?? Stream<MediaItem?>.value(playing),
     ),

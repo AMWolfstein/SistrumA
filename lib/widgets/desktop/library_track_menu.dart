@@ -61,7 +61,6 @@ List<List<ContextMenuAction>> libraryTrackMenuGroups(
   final l10n = context.l10n;
   final root = Navigator.of(context, rootNavigator: true).context;
   final count = items.length;
-  final showPlayer = ref.read(playerUiEnabledProvider);
   final trackInfo = count == 1 && onDone != null
       ? libraryTrackInfoText(l10n, items.single)
       : '';
@@ -102,20 +101,18 @@ List<List<ContextMenuAction>> libraryTrackMenuGroups(
             onPlay();
           },
         ),
-      if (showPlayer)
-        ContextMenuAction(
-          icon: Icons.playlist_play,
-          label: l10n.trackPlayNext,
-          kind: MenuKind.playNext,
-          onSelected: () => enqueue(playNext: true),
-        ),
-      if (showPlayer)
-        ContextMenuAction(
-          icon: Icons.queue_music,
-          label: l10n.trackAddToQueue,
-          kind: MenuKind.addToQueue,
-          onSelected: () => enqueue(playNext: false),
-        ),
+      ContextMenuAction(
+        icon: Icons.playlist_play,
+        label: l10n.trackPlayNext,
+        kind: MenuKind.playNext,
+        onSelected: () => enqueue(playNext: true),
+      ),
+      ContextMenuAction(
+        icon: Icons.queue_music,
+        label: l10n.trackAddToQueue,
+        kind: MenuKind.addToQueue,
+        onSelected: () => enqueue(playNext: false),
+      ),
     ],
     [
       ContextMenuAction(

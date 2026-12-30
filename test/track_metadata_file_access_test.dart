@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/download_history_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/screens/track_metadata_screen.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/source_deletion_events.dart';
@@ -227,7 +226,6 @@ void main() {
       );
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [playerUiEnabledProvider.overrideWithValue(true)],
           child: MaterialApp(
             theme: mornye
                 ? MornyeTheme.build(Brightness.dark)

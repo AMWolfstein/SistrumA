@@ -21,7 +21,6 @@ typedef _Id = SelectionActionId;
 Future<ProviderContainer> _open(
   WidgetTester tester, {
   List<String> order = const [],
-  bool player = true,
   bool reduceMotion = false,
   List<SelectionActionButton>? offered,
   bool desktop = false,
@@ -38,10 +37,7 @@ Future<ProviderContainer> _open(
     ProviderScope(
       overrides: [
         initialSettingsProvider.overrideWithValue(
-          AppSettings(
-            selectionBarOrder: order,
-            playerMode: player ? 'internal' : 'external',
-          ),
+          AppSettings(selectionBarOrder: order),
         ),
       ],
       child: MaterialApp(
@@ -433,13 +429,14 @@ void main() {
     expect(_drawn(tester), [Icons.playlist_add, Icons.delete_outline]);
   });
 
-  testWidgets('without the built-in player the queue actions are not listed '
-      'and keep their places', (tester) async {
-    final container = await _open(tester, player: false);
+  testWidgets('the queue actions stay listed and drag in order', (
+    tester,
+  ) async {
+    final container = await _open(tester);
     for (final id in [_Id.playNext, _Id.addToQueue]) {
-      expect(find.text(_name(id)), findsNothing);
+      expect(find.text(_name(id)), findsWidgets);
     }
-    expect(_barOf(tester), [_Id.play, _Id.addToPlaylist, _Id.download]);
+    expect(_barOf(tester), [_Id.play, _Id.playNext, _Id.addToQueue]);
     final from = tester.getCenter(_handleOf(_Id.convert)).dy;
     final to = tester.getCenter(_handleOf(_Id.play)).dy;
     final gesture = await _drag(tester, _Id.convert, to - from - 12);
@@ -450,9 +447,9 @@ void main() {
     );
     expect(order.take(5), [
       _Id.convert,
+      _Id.play,
       _Id.playNext,
       _Id.addToQueue,
-      _Id.play,
       _Id.addToPlaylist,
     ]);
   });

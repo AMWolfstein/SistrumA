@@ -31,10 +31,12 @@ class LibraryPlaybackRecorder extends PlaybackController {
   Future<void> playMediaQueue(
     Iterable<PlayableMedia> queue, {
     required int startIndex,
-    required String externalPath,
   }) async {
-    paths.add(externalPath);
-    queues.add([for (final media in queue) media.source]);
+    final items = queue.toList(growable: false);
+    if (items.isNotEmpty) {
+      paths.add(items[startIndex.clamp(0, items.length - 1)].source);
+    }
+    queues.add([for (final media in items) media.source]);
     starts.add(startIndex);
     if (pending != null) await pending;
   }

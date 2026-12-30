@@ -178,22 +178,18 @@ void main() {
     expect(find.text('New versions of Mornye'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('without the own player its rows are gone', (tester) async {
-    await _pump(tester, settings: const AppSettings(playerMode: 'external'));
-    expect(find.text('New episodes'), findsNothing);
-    expect(find.text('Customize player widget'), findsNothing);
+  testWidgets('the player rows and their search entries stay', (tester) async {
+    await _pump(tester);
+    expect(find.text('New episodes'), findsOneWidget);
+    expect(find.text('Customize player widget'), findsOneWidget);
     expect(find.text('Customize downloads widget'), findsOneWidget);
     final l10n = AppLocalizations.of(
       tester.element(find.byType(OutsideSettingsPage)),
     );
     final titles = [
-      for (final entry in SettingsSearchCatalog(
-        l10n,
-        builtInPlayer: false,
-      ).outside)
-        entry.title,
+      for (final entry in SettingsSearchCatalog(l10n).outside) entry.title,
     ];
-    expect(titles, isNot(contains('New episodes')));
+    expect(titles, contains('New episodes'));
     for (final title in titles) {
       expect(find.text(title), findsOneWidget, reason: title);
     }

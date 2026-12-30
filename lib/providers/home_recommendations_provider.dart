@@ -141,9 +141,7 @@ final homeRecommendationsProvider = FutureProvider<List<Track>>((ref) async {
       .read(_shownRecommendationsProvider)
       .keep(songs.take(homeRecommendationCount).toList(growable: false));
   final learning = ref.watch(
-    settingsProvider.select(
-      (s) => s.autoplayPersonalization && s.usesBuiltInPlayer,
-    ),
+    settingsProvider.select((s) => s.autoplayPersonalization),
   );
   if (tracks.isEmpty || !learning) return first(tracks);
 

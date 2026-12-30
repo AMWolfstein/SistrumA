@@ -104,12 +104,8 @@ class _HomeFoldHostState extends ConsumerState<_HomeFoldHost>
     super.dispose();
   }
 
-  HomeArrangement _arrangement(bool radio) => HomeArrangement(
-    mornye: false,
-    stage: true,
-    player: ref.read(playerUiEnabledProvider),
-    radio: radio,
-  );
+  HomeArrangement _arrangement(bool radio) =>
+      HomeArrangement(mornye: false, stage: true, radio: radio);
 
   List<HomeSection> get _listed {
     final settings = ref.read(settingsProvider);

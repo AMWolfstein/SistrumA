@@ -41,9 +41,6 @@ Map<SettingsPlace, String> watchPlaceFacts(
 ) {
   final l10n = context.l10n;
   final facts = ref.watch(placedFactsProvider);
-  final builtInPlayer = ref.watch(
-    settingsProvider.select((s) => s.usesBuiltInPlayer),
-  );
   final extensions = ref.watch(
     extensionProvider.select((s) => s.extensions.length),
   );
@@ -56,7 +53,6 @@ Map<SettingsPlace, String> watchPlaceFacts(
         l10n,
         facts,
         place,
-        builtInPlayer: builtInPlayer,
         extensions: extensions,
         animatedCovers: animatedCovers,
       ),
@@ -67,7 +63,6 @@ String _factOf(
   AppLocalizations l10n,
   PictureFacts facts,
   SettingsPlace place, {
-  required bool builtInPlayer,
   required int extensions,
   required bool animatedCovers,
 }) => switch (place) {
@@ -94,18 +89,15 @@ String _factOf(
         : facts.fullScreenCover
         ? l10n.playerCoverStyleFullScreen
         : l10n.playerCoverStyleCard,
-  SettingsPlace.playback =>
-    !builtInPlayer
-        ? l10n.libraryExternalPlayer
-        : [
-            if (facts.mix > 0)
-              l10n.queueAutoMix
-            else if (facts.gapless)
-              l10n.settingsFactGapless
-            else
-              l10n.settingsFactPause,
-            if (facts.autoplay) l10n.queueAutoplay,
-          ].join(', '),
+  SettingsPlace.playback => [
+    if (facts.mix > 0)
+      l10n.queueAutoMix
+    else if (facts.gapless)
+      l10n.settingsFactGapless
+    else
+      l10n.settingsFactPause,
+    if (facts.autoplay) l10n.queueAutoplay,
+  ].join(', '),
   SettingsPlace.sound => _listed([
     ?switch (facts.output) {
       PlaybackOutput.automatic => null,

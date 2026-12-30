@@ -125,7 +125,6 @@ Widget _home({
     homeLibraryAlbumsProvider.overrideWith(
       (ref) async => [for (var index = 0; index < 5; index++) _album(index)],
     ),
-    playerUiEnabledProvider.overrideWithValue(true),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),
     ),

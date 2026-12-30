@@ -522,7 +522,7 @@ void _homeSection(
     case HomeSection.stations:
       title();
       tiles(2, icon: true);
-    case HomeSection.unfinished || HomeSection.downloads:
+    case HomeSection.unfinished:
       title();
       final height = (r.bottom - top - 2 * f) / 2;
       for (var index = 0; index < 2; index++) {
@@ -543,8 +543,8 @@ void _homeSection(
         _line(
           canvas,
           Offset(row.left + side + 34, row.center.dy),
-          section == HomeSection.downloads ? 180 : 140,
-          section == HomeSection.downloads ? ink.accent : ink.text,
+          140,
+          ink.text,
           width: 12 * f,
         );
       }
@@ -598,7 +598,7 @@ class HomePreview extends StatelessWidget with SettingsMockup {
     HomeSection.shortcuts => 48,
     HomeSection.continueListening || HomeSection.link => 120,
     HomeSection.quickPlay => 206,
-    HomeSection.unfinished || HomeSection.downloads => 164,
+    HomeSection.unfinished => 164,
     HomeSection.stations => 162,
     _ => 213,
   };

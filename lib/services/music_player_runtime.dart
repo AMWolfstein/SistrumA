@@ -449,8 +449,7 @@ class MusicPlayerRuntime {
 
   /// Whether learning is on, as the player configures it, before the
   /// player has started too.
-  static bool _learns(AppSettings settings) =>
-      settings.autoplayPersonalization && settings.playerMode == 'internal';
+  static bool _learns(AppSettings settings) => settings.autoplayPersonalization;
   SongAnalysis? _songAnalysis;
 
   /// How the Library's songs sound, analyzed in the background for Autoplay.
@@ -503,7 +502,7 @@ class MusicPlayerRuntime {
     collections: dependencies.collectionsDatabase,
     includeLocal: () => _settings.localLibraryEnabled,
     strings: () => appLocalizationsFor(_settings.locale),
-    showsSpoken: () => _settings.showsRadioTab,
+    showsSpoken: () => _settings.showRadioTab,
     covers: dependencies.coverStore,
   );
 
@@ -669,21 +668,6 @@ class MusicPlayerRuntime {
     _songAnalysis?.configure(settings);
     _suggestionOutcomes?.enabled = _learns(settings);
     _handler?.applySettings(previous);
-    if (previous.playerMode == 'internal' &&
-        settings.playerMode != 'internal') {
-      _restoreFuture = null;
-      final handler = _handler;
-      if (handler != null) {
-        unawaited(
-          handler.stop(keepResume: true).catchError((
-            Object error,
-            StackTrace stack,
-          ) {
-            _log.e('Failed to stop the internal player', error, stack);
-          }),
-        );
-      }
-    }
   }
 
   /// Starts analyzing Library songs in the background, and the song playing
@@ -895,10 +879,6 @@ class MusicPlayerRuntime {
   }
 
   Future<void> restoreSession() {
-    if (_settings.playerMode != 'internal') {
-      _settleRestore();
-      return Future.value();
-    }
     return _restoreFuture ??= restorePlaybackSession(
       this,
     ).then<void>((_) => _settleRestore());

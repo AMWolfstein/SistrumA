@@ -561,11 +561,10 @@ List<ProfileTraitFact> profileTraits(
 /// and the share card. Empty while it is off or says nothing yet.
 final profileTraitsProvider =
     FutureProvider.autoDispose<List<ProfileTraitFact>>((ref) async {
-      final player = ref.watch(playerUiEnabledProvider);
       final recording = ref.watch(
         settingsProvider.select((s) => s.listeningStatisticsEnabled),
       );
-      if (!player || !recording) return const [];
+      if (!recording) return const [];
       final overview = await ref.watch(profileOverviewProvider.future);
       if (overview.allTime.isEmpty) return const [];
       final rhythm = await ref.watch(profileRhythmProvider.future);

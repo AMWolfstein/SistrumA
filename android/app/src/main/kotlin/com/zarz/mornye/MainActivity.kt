@@ -180,7 +180,6 @@ open class MainActivity: FlutterFragmentActivity() {
         "safCopyToTemp",
         "safOpenPlaybackLease",
         "safClosePlaybackLease",
-        "openContentUri",
         "shareContentUri",
         "getSafFileModTimes",
         "safCreateFromPath",
@@ -761,7 +760,6 @@ open class MainActivity: FlutterFragmentActivity() {
                         "safTransferFile" -> handleSafTransferFile(call, result)
                         "safCreateUniqueFromPath" -> handleSafCreateUniqueFromPath(call, result)
                         "safCreateCollisionAwareFromPath" -> handleSafCreateCollisionAwareFromPath(call, result)
-                        "openContentUri" -> handleOpenContentUri(call, result)
                         "shareContentUri" -> handleShareContentUri(call, result)
                         "rewriteSplitArtistTags" -> handleRewriteSplitArtistTags(call, result)
                         "readFileMetadata" -> handleReadFileMetadata(call, result, selectedBackend)
