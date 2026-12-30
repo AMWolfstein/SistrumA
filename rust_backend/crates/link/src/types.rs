@@ -65,9 +65,7 @@ impl HostError {
     }
 }
 
-/// The app side of the bridge. On desktop it is implemented by
-/// `mornye-desktop` over the FFI callback (`linkRequest` inbound calls answered
-/// by `linkReply`); tests use an in-memory fake.
+/// The app side of the bridge. Tests use an in-memory fake.
 pub trait Host: Send + Sync + 'static {
     /// Forwards `op` for `device_id` and resolves with the app's JSON reply.
     fn request(

@@ -72,7 +72,7 @@ dependencies:
 
   # Permissions
   permission_handler: ^13.1.1
-  # Microphone PCM stream for song recognition on all five platforms.
+  # Microphone PCM stream for song recognition.
   record: ^7.1.2
 
   # File Picker
@@ -182,28 +182,16 @@ dev_dependencies:
   standard_message_codec: 0.0.1+5
   video_player_platform_interface: 6.9.0
 
-# Only for a new brand icon, by hand: it also overwrites the icon choices in
-# AndroidManifest.xml and project.pbxproj, so restore those two files after it.
+# Only for a new brand icon, by hand: it also overwrites the launcher entries in
+# AndroidManifest.xml, so restore that file after it.
 flutter_launcher_icons:
   android: true
-  ios: true
-  image_path: "icon.png"
+  ios: false
   image_path_android: "icon_android.png"
   adaptive_icon_background: "#1E4E4F"
   adaptive_icon_foreground: "icon_foreground_android.png"
   adaptive_icon_foreground_inset: 0
   adaptive_icon_monochrome: "icon_monochrome_android.png"
-  ios_content_mode: scaleAspectFill
-  remove_alpha_ios: true
-  background_color_ios: "#1E4E4F"
-  # The macOS source places the badge on Apple's 824 pt icon grid.
-  macos:
-    generate: true
-    image_path: "icon_macos.png"
-  windows:
-    generate: true
-    image_path: "assets/brand/logo/png/mornye-badge@1x.png"
-    icon_size: 256
 
 flutter:
   uses-material-design: true

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -208,57 +207,6 @@ void main() {
           '#${AppIconVariant.brand.background.toHex()}</color>',
         ),
       );
-    });
-
-    testWidgets('iOS has one icon set per colour, drawn in its colours', (
-      tester,
-    ) async {
-      final project = File(
-        'ios/Runner.xcodeproj/project.pbxproj',
-      ).readAsStringSync();
-      final names = AppIconVariant.values
-          .where((icon) => icon != AppIconVariant.brand)
-          .map((icon) => 'AppIcon${_capitalized(icon.id)}')
-          .join(' ');
-      expect(
-        'ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "$names";'.allMatches(
-          project,
-        ),
-        hasLength(3),
-      );
-      for (final icon in AppIconVariant.values) {
-        if (icon == AppIconVariant.brand) continue;
-        final name = 'AppIcon${_capitalized(icon.id)}';
-        final bytes = File(
-          'ios/Runner/Assets.xcassets/$name.appiconset/$name.png',
-        ).readAsBytesSync();
-        final pixels = await tester.runAsync(() async {
-          final codec = await ui.instantiateImageCodec(bytes);
-          final image = (await codec.getNextFrame()).image;
-          final data = await image.toByteData();
-          final width = image.width;
-          image.dispose();
-          return (data!, width);
-        });
-        final (data, width) = pixels!;
-        Color at(int x, int y) {
-          final i = (y * width + x) * 4;
-          return Color.fromARGB(
-            255,
-            data.getUint8(i),
-            data.getUint8(i + 1),
-            data.getUint8(i + 2),
-          );
-        }
-
-        expect(at(8, 8), icon.background, reason: name);
-        expect(width, 1024, reason: name);
-        // The mark sits in the middle; its centre line crosses it.
-        final marked = [
-          for (var y = 0; y < width; y += 4) at(width ~/ 2, y),
-        ].where((color) => color == icon.mark);
-        expect(marked, isNotEmpty, reason: name);
-      }
     });
   });
 
@@ -519,8 +467,6 @@ void main() {
     );
   });
 }
-
-String _capitalized(String id) => id[0].toUpperCase() + id.substring(1);
 
 extension on Color {
   String toHex() =>

@@ -27,77 +27,11 @@ Future<String> _request(String route, String token) async {
   }
 }
 
-// A local stand-in for the Stream Deck host. The plugin runs as a separate
-// process with real WebSocket messages and connects to the Rust listener.
-Future<void> _exercisePlugin(String token, List<String> ops) async {
-  final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-  final process = await Process.start('node', [
-    'tools/streamdeck/com.zarz.mornye.sdPlugin/plugin.js',
-    '-port',
-    host.port.toString(),
-    '-pluginUUID',
-    'test-plugin',
-    '-registerEvent',
-    'registerPlugin',
-  ]);
-  try {
-    const timeout = Duration(seconds: 6);
-    final request = await host.first.timeout(timeout);
-    final socket = await WebSocketTransformer.upgrade(request);
-    void send(String event, Map<String, Object> payload) => socket.add(
-      jsonEncode({
-        'event': event,
-        'context': 'test-button',
-        'payload': payload,
-      }),
-    );
-    var registered = false;
-    var pressed = false;
-    const settings = {
-      'settings': {'command': 'shuffle'},
-    };
-    await for (final raw in socket.timeout(timeout)) {
-      final message = jsonDecode(raw as String) as Map<String, dynamic>;
-      switch (message['event']) {
-        case 'registerPlugin':
-          expect(message['uuid'], 'test-plugin');
-          registered = true;
-        case 'getGlobalSettings':
-          expect(registered, isTrue);
-          send('didReceiveGlobalSettings', {
-            'settings': {'token': token},
-          });
-          send('willAppear', settings);
-        case 'setTitle':
-          final payload = message['payload'] as Map<String, dynamic>;
-          if (!pressed) {
-            expect(payload['title'], 'Shuffle\nOff');
-            pressed = true;
-            send('keyDown', settings);
-          } else {
-            expect(payload['title'], 'Shuffle\nOn');
-            expect(ops, containsAllInOrder(['status', 'shuffle', 'status']));
-            await socket.close();
-            return;
-          }
-        case 'showAlert':
-          fail('The plugin could not send the command');
-      }
-    }
-    fail('Stream Deck disconnected before reporting the new state');
-  } finally {
-    process.kill();
-    await host.close(force: true);
-  }
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('returns only a thumbnail of the selected image', () async {
-    final cover = File(
-      'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png',
-    );
+    final cover = File('icon_android.png');
     final image = await LocalPlayerArtwork().read(cover.absolute.uri);
     expect(image, startsWith('data:image/png;base64,'));
     final bytes = base64Decode(image!.split(',').last);
@@ -201,10 +135,6 @@ void main() {
         await _request('GET /v1/player', rotated),
         contains('"result":"status"'),
       );
-      if (Platform.environment['MORNYE_TEST_STREAM_DECK'] == '1') {
-        ops.clear();
-        await _exercisePlugin(rotated, ops);
-      }
       expect((await SharedPreferences.getInstance()).getKeys(), {
         'local_player_api_enabled',
       });

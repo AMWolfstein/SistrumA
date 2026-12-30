@@ -1,0 +1,93 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T001/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "b8ebf325e1bb489dc8a7b500935b7c1c7f2c98db",
+    "changed_file_count": 285,
+    "check_exceptions": [],
+    "committed_at": "2026-12-30T13:33:19.008291+00:00",
+    "created": "2026-12-30T08:21:33.585664+00:00",
+    "delivery": {
+      "base": "b8ebf325e1bb489dc8a7b500935b7c1c7f2c98db",
+      "hash": "07d0607da1ce113b9362f4f18f43bdb9ff97585fe4404107ebcedcf50be3ff4a"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "d3d6b1eb-2697-4b10-8439-c34b73172c23",
+      "summary": "PASS on the updated ignore rules. All 12 required checks executed and passed on 07d0607d. No changed acceptance obligations or open findings."
+    },
+    "id": "M001-T001",
+    "phase": "implementation",
+    "review_rounds": 2,
+    "status": "COMMITTED",
+    "ticket": "P1",
+    "title": "chore(platform)!: remove iOS, macOS, Windows and Linux projects, CI and tooling",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "691c3a67280e24cdebcdd20150316ce78b365c7d6f9f98a8a8826f7cb609926a",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "2526237db9514b9eae6cee7d0896ba8cd63f67fd165edb630babf1bf3dd0e161",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "53a76d6a97df20206233dbdd7858b75fe080b7f0cc0ddd5e547407a5136fc6d9",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-fmt",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-clippy",
+        "sha256": "fe0156f6706c3509d60b562299a8a67cd97ade9a3aef4cd631ce9dab4fea3a75",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-test-skipping-baseline-failure",
+        "sha256": "4eeaaca36e0ab660341669448ab830fe840b40e92b4b8137f28ce67c819639c3",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "21401c578296c63b85bf55adf91a08fb5d72692749e1fc4e759ce03f7aacc360",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "d4b9889327ad41bbf30f40f2e8f80589b1c597504d591d21be34b0099721866a",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "ad15922c59ce93523231cfcfcc35155008ee983d8f974a36b9ace61d7da6c068"
+  }
+}

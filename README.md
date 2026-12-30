@@ -71,7 +71,7 @@
       <p>
         Full-screen cover art, a detailed audio quality label, queue
         controls and a sleep timer. AutoMix blends tracks with its own beat
-        detection, and home screen widgets on Android and iOS follow your
+        detection, and home screen widgets on Android follow your
         wallpaper colors.
       </p>
       <p></p>
@@ -213,8 +213,7 @@
       </p>
       <p>
         Back up and restore settings, history and playlists. The app is open
-        source, available in 20 languages, and offers an AltStore / SideStore
-        source on iOS.
+        source and available in 20 languages.
       </p>
       <p></p>
     </td>
@@ -226,9 +225,9 @@
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-development-dark.svg"><img src="assets/readme/sections/section-development-light.svg" height="32" align="top" alt=""></picture> Development
 
 Mornye combines a Flutter/Dart UI, a Rust backend from
-[`rust_backend/`](rust_backend/), and thin Android/iOS platform bridges.
+[`rust_backend/`](rust_backend/), and a thin Android platform bridge.
 
-See the [Contributing Guide](CONTRIBUTING.md) for setup, Android and iOS builds,
+See the [Contributing Guide](CONTRIBUTING.md) for setup, Android builds,
 Full/Lite variants, crash symbols, validation, and pull request guidelines.
 
 ---
@@ -296,8 +295,8 @@ in the built-in player. It can also point out duplicates.
 <summary><b>Can I copy music to a portable player or an SD card?</b></summary>
 <br>
 
-On desktop, mount the player or card. On Android, connect it over USB OTG
-or insert the card. Select local songs in Library or open an album or
+On Android, connect it over USB OTG or insert the card. Select local songs
+in Library or open an album or
 playlist, choose **Transfer to device**, then pick a writable folder on the
 player. You can pick its existing `Music` folder directly.
 
@@ -347,8 +346,8 @@ player and select **Other TVs and speakers**.
 Yes. Open **Settings > Network storage** and connect to an SMB, WebDAV,
 HTTP / HTTPS or Subsonic / OpenSubsonic server. Sign-in details are stored
 securely on your device. Subsonic supports browsing artists and albums,
-searching, streaming and syncing the server catalogue to Library on mobile
-and desktop. Choose salted-token, password or API-key authentication to match
+searching, streaming and syncing the server catalogue to Library on Android.
+Choose salted-token, password or API-key authentication to match
 your server, and approve its certificate fingerprint if it uses a private
 HTTPS certificate. Subsonic is a read-only source; network download folders
 still require SMB or WebDAV.
@@ -450,20 +449,6 @@ another country's recommendations without a VPN.
 
 </details>
 
-<details>
-<summary><b>Can I add Mornye to AltStore or SideStore?</b></summary>
-<br>
-
-Yes! Add the official source to receive updates directly within the app. Copy this link:
-
-```
-https://raw.githubusercontent.com/mornyeapp/Mornye/refs/heads/main/apps.json
-```
-
-In AltStore/SideStore, go to **Browse > Sources**, tap **+**, and paste the link.
-
-</details>
-
 > [!NOTE]
 > If Mornye is useful to you, consider supporting development:
 >
@@ -503,11 +488,7 @@ Interested in contributing? Check out the [Contributing Guide](CONTRIBUTING.md) 
 
 ---
 
-## Code signing policy
-
-See the [Windows code signing policy and release setup](.github/signpath/README.md#code-signing-policy).
-
-### APK signature verification
+## APK signature verification
 
 The ARM64 and ARM32 APKs from [Mornye releases](https://github.com/mornyeapp/Mornye/releases)
 share the same package name and signing certificate SHA-256 fingerprint.
@@ -532,15 +513,6 @@ above. Ignore differences in capitalization and colons. If verification fails
 or either value differs, do not install the APK.
 
 The hashes in `SHA256SUMS.txt` verify individual files and change with each build.
-
-### macOS keychain prompt
-
-After you rebuild Mornye locally or update an ad hoc signed build, macOS may
-ask again for access to `flutter_secure_storage_service` in your login keychain.
-Check that the request comes from the copy of Mornye you trust. Choose
-**Allow Once** for this request or **Always Allow** to remember your choice.
-If you did not expect the request, choose **Deny**.
-See [Apple's guide to keychain access](https://support.apple.com/guide/mac-help/kychn002/mac).
 
 ---
 

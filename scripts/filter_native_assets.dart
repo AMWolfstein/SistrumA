@@ -12,21 +12,12 @@ const _unused = {
   'packages/whisper_ggml_plus/assets/models/ggml-silero-v6.2.0.bin',
 };
 
-// The Android-only libraries registered by main.dart.
-const _androidOnly = {
-  'assets/licenses/usb.txt',
-  'assets/licenses/oboe.txt',
-  'assets/licenses/wavpack.txt',
-  'assets/licenses/flac.txt',
-};
+// Unused assets are omitted from the staged Android bundle only.
 
 /// Prune only a staged copy, never the Flutter build input or package cache.
 void main(List<String> args) {
-  if (args.length != 2 ||
-      !const {'android', 'ios', 'desktop'}.contains(args[0])) {
-    throw ArgumentError(
-      'Expected android, ios or desktop and a flutter_assets directory',
-    );
+  if (args.length != 2 || args[0] != 'android') {
+    throw ArgumentError('Expected android and a flutter_assets directory');
   }
   final uri = Directory(args[1]).uri;
   final manifest = File.fromUri(uri.resolve('AssetManifest.bin'));
@@ -37,7 +28,7 @@ void main(List<String> args) {
       FileSystemEntity.isLinkSync(root.path)) {
     throw ArgumentError('Expected the staged flutter_assets directory');
   }
-  final omitted = {..._unused, if (args[0] != 'android') ..._androidOnly};
+  final omitted = _unused;
   // Check all parents before changing anything in the staged bundle.
   final files = <File>[];
   for (final name in omitted) {
