@@ -453,20 +453,11 @@ class _SettingsMovingRowsState extends State<_AnimatedRows>
     for (final child in widget.group.rows) _MovingRow(child),
   ];
 
-  /// Whether two rows are one: by title, or by mark where the title tells
-  /// the state, as an account's name does.
+  /// Whether two rows are one: by type, key and title.
   static bool _same(Widget a, Widget b) =>
       a.runtimeType == b.runtimeType &&
       a.key == b.key &&
-      (settingsRowLabel(a) == settingsRowLabel(b) || _sameMark(a, b));
-
-  static bool _sameMark(Widget a, Widget b) => switch ((a, b)) {
-    (final SettingsItem a, final SettingsItem b) =>
-      (a.icon != null || a.leading != null) &&
-          a.icon == b.icon &&
-          a.leading.runtimeType == b.leading.runtimeType,
-    _ => false,
-  };
+      settingsRowLabel(a) == settingsRowLabel(b);
 
   @override
   void didChangeDependencies() {

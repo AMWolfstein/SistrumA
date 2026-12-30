@@ -180,31 +180,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "Dinlediklerinizi takip edin ve o anda çalan parçayı Last.fm'de gösterin.",
-  "lastfmConnect": "Last.fm'e Bağlan",
-  "lastfmConnecting": "Last.fm'e bağlanılıyor...",
-  "lastfmFinishConnection": "Bağlantıyı tamamla",
-  "lastfmScrobbling": "Dinleme kaydı gönderimi",
-  "lastfmScrobblingDescription": "Yerleşik oynatıcıda dinlediğiniz şarkıları Last.fm'e gönderin.",
-  "lastfmNowPlaying": "Şu An Çalanı Göster",
-  "lastfmNowPlayingDescription": "Çalan şarkıyı Last.fm profilinizde gösterin.",
-  "lastfmDisconnect": "Last.fm Bağlantısını Kes",
-  "lastfmConnectionError": "Last.fm'e ulaşılamadı. Kaydedilen dinleme kayıtları otomatik olarak yeniden gönderilecek.",
-  "lastfmStorageError": "Last.fm ayarları kaydedilemedi. Bu cihazın güvenli depolamasına erişimi kontrol edip yeniden deneyin.",
-  "lastfmAuthorizationPending": "Erişim henüz onaylanmadı. Tarayıcınızda Mornye'ye yetki vermeyi tamamlayın.",
-  "lastfmAuthorizationExpired": "Bu bağlantı isteğinin süresi doldu. Devam etmek için yeniden bağlanın.",
-  "lastfmReauthenticate": "Last.fm bağlantınızın süresi doldu. Dinleme kaydı göndermeye devam etmek için yeniden bağlanın.",
-  "lastfmUnavailable": "Last.fm bu sürümde kullanılamıyor.",
-  "lastfmRejected": "Last.fm dinleme kaydını reddetti. Şarkının adını ve sanatçı etiketlerini kontrol edin.",
-  "lastfmPending": "{count, plural, =1{Eşzamanlanmayı bekleyen 1 dinleme kaydı} other{Eşzamanlanmayı bekleyen {count} dinleme kaydı}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "Bu cihaz ve Bluetooth",
   "audioOutputCast": "Televizyona yayınla",
   "audioOutputStopCasting": "Yayınlamayı durdur",
@@ -8194,7 +8169,6 @@
   "settingsPartStorage": "Depolama",
   "settingsPartGeneral": "Genel",
   "settingsPartBackup": "Yedek",
-  "settingsPartAccounts": "Hesaplar",
   "settingsFactThemeSystem": "Cihazla aynı",
   "settingsFactWallpaper": "Duvar kâğıdı renkleri",
   "settingsFactGapless": "Boşluksuz",

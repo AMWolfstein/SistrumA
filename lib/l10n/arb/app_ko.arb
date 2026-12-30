@@ -118,7 +118,6 @@
   "audioInfoBitPerfectProcessed": "아님, 오디오 처리가 활성화됨",
   "audioInfoBluetoothUnavailable": "이 앱에서 사용할 수 없음",
   "audioAnalysisFileBitrate": "평균 파일 비트레이트",
-  "lastfmAuthorizationPending": "액세스가 아직 승인되지 않았습니다. 브라우저에서 Mornye 승인을 완료하세요",
   "lyricsEditNoTime": "시간 없음",
   "@lyricsEditNoTime": {
     "description": "Shown for a lyric line that has no time yet"
@@ -8016,7 +8015,6 @@
   "settingsPartStorage": "저장 공간",
   "settingsPartGeneral": "일반",
   "settingsPartBackup": "백업",
-  "settingsPartAccounts": "계정",
   "settingsFactThemeSystem": "기기 설정에 맞춤",
   "settingsFactWallpaper": "배경화면 색상",
   "settingsFactGapless": "끊김 없음",

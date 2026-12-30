@@ -180,31 +180,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "Registra lo que escuchas y muestra lo que está sonando en Last.fm.",
-  "lastfmConnect": "Conectar Last.fm",
-  "lastfmConnecting": "Conectando con Last.fm...",
-  "lastfmFinishConnection": "Finalizar conexión",
-  "lastfmScrobbling": "Registro de escuchas",
-  "lastfmScrobblingDescription": "Envía las canciones que escuchas en el reproductor integrado a Last.fm.",
-  "lastfmNowPlaying": "Mostrar reproducción actual",
-  "lastfmNowPlayingDescription": "Muestra la canción actual en tu perfil de Last.fm.",
-  "lastfmDisconnect": "Desconectar Last.fm",
-  "lastfmConnectionError": "No se ha podido conectar con Last.fm. Los registros de escucha guardados se volverán a enviar automáticamente.",
-  "lastfmStorageError": "No se han podido guardar los ajustes de Last.fm. Comprueba el acceso al almacenamiento seguro de este dispositivo y vuelve a intentarlo.",
-  "lastfmAuthorizationPending": "El acceso aún no se ha autorizado. Termina de autorizar Mornye en el navegador.",
-  "lastfmAuthorizationExpired": "Esta solicitud de conexión ha caducado. Conecta de nuevo para continuar.",
-  "lastfmReauthenticate": "Tu conexión con Last.fm ha caducado. Conecta de nuevo para reanudar el registro de escuchas.",
-  "lastfmUnavailable": "Last.fm no está disponible en esta versión.",
-  "lastfmRejected": "Last.fm ha rechazado un registro de escucha. Comprueba el título de la canción y las etiquetas de artista.",
-  "lastfmPending": "{count, plural, =1{1 escucha pendiente de sincronizar} other{{count} escuchas pendientes de sincronizar}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "Este dispositivo y Bluetooth",
   "audioOutputCast": "Enviar a la TV",
   "audioOutputStopCasting": "Dejar de enviar",
@@ -8233,7 +8208,6 @@
   "settingsPartStorage": "Almacenamiento",
   "settingsPartGeneral": "General",
   "settingsPartBackup": "Copia de seguridad",
-  "settingsPartAccounts": "Cuentas",
   "settingsFactThemeSystem": "Como el dispositivo",
   "settingsFactWallpaper": "Colores del fondo",
   "settingsFactGapless": "Sin pausas",

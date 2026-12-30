@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -18,7 +17,6 @@ import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/library_counts_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
 import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/network_offline_provider.dart';
 import 'package:mornye/providers/network_upload_provider.dart';
 import 'package:mornye/providers/podcast_provider.dart';
@@ -35,7 +33,6 @@ import 'package:mornye/services/link/link_source_names.dart';
 import 'package:mornye/services/music_playback_deck.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/playback_deck.dart';
-import 'package:mornye/services/scrobbling/scrobbler.dart';
 import 'package:mornye/services/spatial_audio.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -187,29 +184,6 @@ final _serversProvider = FutureProvider.autoDispose<int>((ref) async {
   final storage = ref.watch(networkOfflineStorageProvider);
   final connections = await storage.connections();
   return connections.where((server) => !linked.containsKey(server.id)).length;
-});
-
-final _accountsProvider = Provider.autoDispose<PictureAccounts>((ref) {
-  final runtime = ref.watch(musicPlayerRuntimeProvider);
-  final services = <Scrobbler>[
-    runtime.lastfm,
-    runtime.librefm,
-    runtime.listenBrainz,
-  ];
-  void changed() => ref.invalidateSelf();
-  for (final service in services) {
-    service.addListener(changed);
-    unawaited(service.initialize());
-  }
-  ref.onDispose(() {
-    for (final service in services) {
-      service.removeListener(changed);
-    }
-  });
-  final on = [
-    for (final service in services) service.connected && service.enabled,
-  ];
-  return (lastfm: on[0], librefm: on[1], listenBrainz: on[2]);
 });
 
 typedef _Devices = ({int count, bool connected, bool isPhone});
@@ -515,7 +489,6 @@ final pictureFactsProvider = Provider.autoDispose<PictureFacts>((ref) {
     backupRunning: backup.running,
     backupFailed: backup.failed,
     lastBackup: backup.last,
-    accounts: ref.watch(_accountsProvider),
     version: AppInfo.version,
   );
 });

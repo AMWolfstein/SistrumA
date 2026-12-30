@@ -181,31 +181,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "Theo dõi những gì bạn nghe và hiển thị bài hát đang phát trên Last.fm.",
-  "lastfmConnect": "Kết nối Last.fm",
-  "lastfmConnecting": "Đang kết nối với Last.fm...",
-  "lastfmFinishConnection": "Hoàn tất kết nối",
-  "lastfmScrobbling": "Ghi nhận lượt nghe",
-  "lastfmScrobblingDescription": "Gửi những bài hát bạn nghe bằng trình phát tích hợp lên Last.fm.",
-  "lastfmNowPlaying": "Hiển thị bài hát đang phát",
-  "lastfmNowPlayingDescription": "Hiển thị bài hát hiện tại trên hồ sơ Last.fm của bạn.",
-  "lastfmDisconnect": "Ngắt kết nối Last.fm",
-  "lastfmConnectionError": "Không thể kết nối với Last.fm. Các lượt nghe đã lưu sẽ tự động được gửi lại.",
-  "lastfmStorageError": "Không thể lưu cài đặt Last.fm. Hãy kiểm tra quyền truy cập bộ nhớ bảo mật của thiết bị rồi thử lại.",
-  "lastfmAuthorizationPending": "Quyền truy cập chưa được chấp thuận. Hãy hoàn tất cấp quyền cho Mornye trong trình duyệt.",
-  "lastfmAuthorizationExpired": "Yêu cầu kết nối này đã hết hạn. Hãy kết nối lại để tiếp tục.",
-  "lastfmReauthenticate": "Kết nối Last.fm đã hết hạn. Hãy kết nối lại để tiếp tục ghi nhận lượt nghe.",
-  "lastfmUnavailable": "Last.fm không khả dụng trong bản dựng này.",
-  "lastfmRejected": "Last.fm đã từ chối một lượt nghe. Hãy kiểm tra tên bài hát và thẻ nghệ sĩ.",
-  "lastfmPending": "{count, plural, =1{1 lượt nghe đang chờ đồng bộ} other{{count} lượt nghe đang chờ đồng bộ}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "Thiết bị này và Bluetooth",
   "audioOutputCast": "Truyền lên TV",
   "audioOutputStopCasting": "Dừng truyền",
@@ -8203,7 +8178,6 @@
   "settingsPartStorage": "Bộ nhớ",
   "settingsPartGeneral": "Chung",
   "settingsPartBackup": "Sao lưu",
-  "settingsPartAccounts": "Tài khoản",
   "settingsFactThemeSystem": "Theo thiết bị",
   "settingsFactWallpaper": "Màu theo hình nền",
   "settingsFactGapless": "Không ngắt quãng",

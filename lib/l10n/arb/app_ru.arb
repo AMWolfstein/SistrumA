@@ -160,31 +160,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "Отслеживание прослушиваний и показ текущей песни в Last.fm.",
-  "lastfmConnect": "Подключить Last.fm",
-  "lastfmConnecting": "Подключение к Last.fm...",
-  "lastfmFinishConnection": "Завершить подключение",
-  "lastfmScrobbling": "Скробблинг",
-  "lastfmScrobblingDescription": "Отправлять песни, которые вы слушаете во встроенном плеере, в Last.fm.",
-  "lastfmNowPlaying": "Показывать «Сейчас играет»",
-  "lastfmNowPlayingDescription": "Показывать текущую песню в вашем профиле Last.fm.",
-  "lastfmDisconnect": "Отключить Last.fm",
-  "lastfmConnectionError": "Не удалось связаться с Last.fm. Сохраненные скробблы будут отправлены повторно автоматически.",
-  "lastfmStorageError": "Не удалось сохранить настройки Last.fm. Проверьте доступ к защищенному хранилищу этого устройства и повторите попытку.",
-  "lastfmAuthorizationPending": "Доступ еще не подтвержден. Завершите авторизацию Mornye в браузере.",
-  "lastfmAuthorizationExpired": "Запрос на подключение истёк. Подключитесь снова, чтобы продолжить.",
-  "lastfmReauthenticate": "Подключение к Last.fm истекло. Подключитесь снова, чтобы возобновить скробблинг.",
-  "lastfmUnavailable": "Last.fm недоступен в этой сборке.",
-  "lastfmRejected": "Last.fm отклонил скроббл. Проверьте теги названия и исполнителя песни.",
-  "lastfmPending": "{count, plural, one{{count} скроббл ждет синхронизации} few{{count} скроббла ждут синхронизации} many{{count} скробблов ждут синхронизации} other{{count} скроббла ждут синхронизации}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "Это устройство и Bluetooth",
   "audioOutputCast": "Трансляция на ТВ",
   "audioOutputStopCasting": "Остановить трансляцию",
@@ -8157,7 +8132,6 @@
   "settingsPartStorage": "Память",
   "settingsPartGeneral": "Общие",
   "settingsPartBackup": "Резервная копия",
-  "settingsPartAccounts": "Аккаунты",
   "settingsFactThemeSystem": "Как на устройстве",
   "settingsFactWallpaper": "Цвета обоев",
   "settingsFactGapless": "Без пауз",

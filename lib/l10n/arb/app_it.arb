@@ -180,30 +180,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "Tieni traccia degli ascolti e mostra cosa stai riproducendo su Last.fm.",
-  "lastfmConnect": "Connetti Last.fm",
-  "lastfmConnecting": "Connessione a Last.fm...",
-  "lastfmFinishConnection": "Completa la connessione",
-  "lastfmScrobblingDescription": "Invia a Last.fm i brani che ascolti con il player integrato.",
-  "lastfmNowPlaying": "Mostra riproduzione attuale",
-  "lastfmNowPlayingDescription": "Mostra il brano corrente sul tuo profilo Last.fm.",
-  "lastfmDisconnect": "Disconnetti Last.fm",
-  "lastfmConnectionError": "Impossibile raggiungere Last.fm. Gli scrobble salvati verranno riprovati automaticamente.",
-  "lastfmStorageError": "Impossibile salvare le impostazioni di Last.fm. Verifica l'accesso all'archivio sicuro del dispositivo e riprova.",
-  "lastfmAuthorizationPending": "L'accesso non è stato ancora approvato. Completa l'autorizzazione di Mornye nel tuo browser.",
-  "lastfmAuthorizationExpired": "Questa richiesta di connessione è scaduta. Connetti di nuovo per continuare.",
-  "lastfmReauthenticate": "La connessione a Last.fm è scaduta. Connettiti di nuovo per riprendere lo scrobbling.",
-  "lastfmUnavailable": "Last.fm non è disponibile in questa build.",
-  "lastfmRejected": "Last.fm ha rifiutato uno scrobble. Controlla i tag di titolo e artista del brano.",
-  "lastfmPending": "{count, plural, =1{1 scrobble in attesa di sincronizzazione} other{{count} scrobble in attesa di sincronizzazione}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "Questo dispositivo e Bluetooth",
   "audioOutputCast": "Trasmetti alla TV",
   "audioOutputStopCasting": "Interrompi la trasmissione",
@@ -8190,7 +8166,6 @@
   "settingsPartStorage": "Spazio",
   "settingsPartGeneral": "Generali",
   "settingsPartBackup": "Backup",
-  "settingsPartAccounts": "Account",
   "settingsFactThemeSystem": "Come il dispositivo",
   "settingsFactWallpaper": "Colori dello sfondo",
   "settingsFactGapless": "Senza pause",

@@ -1,7 +1,7 @@
 import 'package:audio_service/audio_service.dart' show MediaItem;
 
 /// What a queue item is. Only a [song] takes part in music features:
-/// listening statistics, scrobbling, AutoMix, Autoplay and lyrics search.
+/// listening statistics, AutoMix, Autoplay and lyrics search.
 enum MediaKind {
   song,
 

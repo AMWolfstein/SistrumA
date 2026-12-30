@@ -509,7 +509,6 @@ class _MusicAutoMix {
       handler._failures.started(next, _nextPath);
       rate = plan.rate;
       handler._runtime.personalization.begin(_learningTrack(next));
-      handler._playbackInstance++;
       handler._covers.publish(
         handler
             ._toMediaItem(

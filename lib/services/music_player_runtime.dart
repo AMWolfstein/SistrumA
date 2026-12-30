@@ -25,8 +25,6 @@ import 'package:mornye/services/download_file_recovery.dart';
 import 'package:mornye/services/library_collections_database.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/listening_statistics.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
-import 'package:mornye/services/listenbrainz/listenbrainz_service.dart';
 import 'package:mornye/services/lock_player_service.dart';
 import 'package:mornye/services/lock_screen_lyrics.dart';
 import 'package:mornye/services/lyrics_output.dart';
@@ -56,7 +54,6 @@ import 'package:mornye/services/player_lyrics_persistence.dart';
 import 'package:mornye/services/player_widget_service.dart';
 import 'package:mornye/services/remote_media_session.dart';
 import 'package:mornye/services/remote_playback.dart';
-import 'package:mornye/services/scrobbling/scrobbler.dart';
 import 'package:mornye/services/song_analysis.dart';
 import 'package:mornye/services/song_gain_store.dart';
 import 'package:mornye/services/song_tempo_store.dart';
@@ -427,13 +424,6 @@ class MusicPlayerRuntime {
   }) : _settings = settings;
 
   final PlaybackDependencies dependencies;
-  LastfmService? _lastfm, _librefm;
-  ListenBrainzService? _listenBrainz;
-  LastfmService get lastfm => _lastfm ??= LastfmService();
-  LastfmService get librefm => _librefm ??= LastfmService.librefm();
-  ListenBrainzService get listenBrainz =>
-      _listenBrainz ??= ListenBrainzService();
-  List<Scrobbler?> get _createdScrobblers => [_lastfm, _librefm, _listenBrainz];
   AutoplayPersonalization? _personalization;
   // What learning observes also teaches [taste] what plays together and
   // [ranker] how much each part of a score counts, and tells
@@ -824,9 +814,6 @@ class MusicPlayerRuntime {
 
   void detach(MusicPlayerHandler handler) {
     if (!identical(_handler, handler)) return;
-    for (final scrobbler in _createdScrobblers) {
-      scrobbler?.bind(null);
-    }
     _unsubscribeSourceDeletion?.call();
     _unsubscribeSourceDeletion = null;
     _unsubscribeSourceMetadata?.call();
@@ -896,14 +883,6 @@ class MusicPlayerRuntime {
         handler,
         isLoved: (item) => _notification.isLoved(item),
       );
-      // Every service counts the same listen and keeps its own queue.
-      for (final scrobbler in <Scrobbler>[lastfm, librefm, listenBrainz]) {
-        scrobbler.bind(
-          handler,
-          unknownTitle: () => unknownTitle,
-          unknownArtist: () => unknownArtist,
-        );
-      }
       return handler;
     } catch (error, stack) {
       _log.e('Failed to initialize playback', error, stack);
@@ -1021,10 +1000,6 @@ class MusicPlayerRuntime {
     _remoteSession?.dispose();
     _remoteSession = null;
     await _handler?.dispose();
-    await Future.wait([
-      for (final scrobbler in _createdScrobblers)
-        if (scrobbler != null) scrobbler.close(),
-    ]);
     try {
       await _initFuture;
     } catch (_) {

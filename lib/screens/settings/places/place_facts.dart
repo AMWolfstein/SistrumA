@@ -167,11 +167,6 @@ String _factOf(
     null => l10n.settingsPictureNoBackup,
     final time => DateFormat.yMMMd(l10n.localeName).format(time.toLocal()),
   },
-  SettingsPlace.accounts => _listed([
-    if (facts.accounts.lastfm) 'Last.fm',
-    if (facts.accounts.librefm) 'Libre.fm',
-    if (facts.accounts.listenBrainz) 'ListenBrainz',
-  ], l10n.linkStateDisconnected),
   SettingsPlace.about => l10n.extensionsVersion(facts.version),
 };
 

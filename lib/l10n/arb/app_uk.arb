@@ -181,31 +181,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "Відстежуйте прослуховування та показуйте, що зараз грає, у Last.fm.",
-  "lastfmConnect": "Під’єднати Last.fm",
-  "lastfmConnecting": "Під’єднання до Last.fm…",
-  "lastfmFinishConnection": "Завершити під’єднання",
-  "lastfmScrobbling": "Запис прослуховувань",
-  "lastfmScrobblingDescription": "Надсилати до Last.fm пісні, які ви слухаєте у вбудованому програвачі.",
-  "lastfmNowPlaying": "Показувати, що зараз грає",
-  "lastfmNowPlayingDescription": "Показувати поточну пісню у вашому профілі Last.fm.",
-  "lastfmDisconnect": "Від’єднати Last.fm",
-  "lastfmConnectionError": "Не вдалося зв’язатися з Last.fm. Збережені прослуховування будуть надіслані повторно автоматично.",
-  "lastfmStorageError": "Не вдалося зберегти налаштування Last.fm. Перевірте доступ до захищеного сховища цього пристрою та спробуйте ще раз.",
-  "lastfmAuthorizationPending": "Доступ іще не підтверджено. Завершіть авторизацію Mornye у браузері.",
-  "lastfmAuthorizationExpired": "Термін дії цього запиту на під’єднання минув. Під’єднайтеся знову, щоб продовжити.",
-  "lastfmReauthenticate": "Термін дії вашого під’єднання до Last.fm минув. Під’єднайтеся знову, щоб відновити відстеження прослуховувань.",
-  "lastfmUnavailable": "Сервіс Last.fm недоступний у цій збірці.",
-  "lastfmRejected": "Last.fm відхилив запис прослуховування. Перевірте теги назви пісні та виконавця.",
-  "lastfmPending": "{count, plural, one{{count} прослуховування очікує на синхронізацію} few{{count} прослуховування очікують на синхронізацію} many{{count} прослуховувань очікують на синхронізацію} other{{count} прослуховування очікують на синхронізацію}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "Цей пристрій і Bluetooth",
   "audioOutputCast": "Транслювати на ТВ",
   "audioOutputStopCasting": "Зупинити трансляцію",
@@ -8223,7 +8198,6 @@
   "settingsPartStorage": "Памʼять",
   "settingsPartGeneral": "Загальні",
   "settingsPartBackup": "Резервна копія",
-  "settingsPartAccounts": "Облікові записи",
   "settingsFactThemeSystem": "Як на пристрої",
   "settingsFactWallpaper": "Кольори шпалер",
   "settingsFactGapless": "Без пауз",

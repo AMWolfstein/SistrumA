@@ -180,31 +180,6 @@
   "@desktopShortcutForward": {
     "description": "Keyboard Shortcuts row and View menu item that returns to the destination left with Back"
   },
-  "lastfmDescription": "記錄聆聽活動，並在 Last.fm 顯示目前播放的歌曲。",
-  "lastfmConnect": "連線至 Last.fm",
-  "lastfmConnecting": "正在連線至 Last.fm…",
-  "lastfmFinishConnection": "完成連線",
-  "lastfmScrobbling": "播放紀錄同步",
-  "lastfmScrobblingDescription": "將內建播放器的聆聽紀錄傳送至 Last.fm。",
-  "lastfmNowPlaying": "顯示正在播放的歌曲",
-  "lastfmNowPlayingDescription": "在 Last.fm 個人檔案上顯示目前播放的歌曲。",
-  "lastfmDisconnect": "中斷 Last.fm 連線",
-  "lastfmConnectionError": "無法連線至 Last.fm。已儲存的播放紀錄將自動重試同步。",
-  "lastfmStorageError": "無法儲存 Last.fm 設定。請檢查裝置安全儲存空間的存取權限後重試。",
-  "lastfmAuthorizationPending": "尚未核准存取權限。請先在瀏覽器中完成 Mornye 授權。",
-  "lastfmAuthorizationExpired": "連線請求已過期。請重新連線。",
-  "lastfmReauthenticate": "Last.fm 連線已過期。請重新連線，以繼續同步播放紀錄。",
-  "lastfmUnavailable": "此版本不支援 Last.fm。",
-  "lastfmRejected": "Last.fm 拒絕接收這筆播放紀錄。請檢查歌曲標題與演唱者標籤。",
-  "lastfmPending": "{count, plural, =1{1 筆播放紀錄等待同步} other{{count} 筆播放紀錄等待同步}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "audioOutputSystem": "此裝置與藍牙",
   "audioOutputCast": "投放至電視",
   "audioOutputStopCasting": "停止投放",
@@ -8187,7 +8162,6 @@
   "settingsPartStorage": "儲存空間",
   "settingsPartGeneral": "一般",
   "settingsPartBackup": "備份",
-  "settingsPartAccounts": "帳號",
   "settingsFactThemeSystem": "跟隨裝置",
   "settingsFactWallpaper": "桌布配色",
   "settingsFactGapless": "無縫銜接",

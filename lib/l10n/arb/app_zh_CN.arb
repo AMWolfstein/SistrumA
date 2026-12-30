@@ -8060,7 +8060,6 @@
   "settingsPartStorage": "存储",
   "settingsPartGeneral": "通用",
   "settingsPartBackup": "备份",
-  "settingsPartAccounts": "账号",
   "settingsFactThemeSystem": "跟随设备",
   "settingsFactWallpaper": "壁纸配色",
   "settingsFactGapless": "无缝衔接",
@@ -15102,10 +15101,6 @@
   "profileShareText": "我的听歌画像",
   "profileShareSaved": "画像卡片已保存",
   "profileShareError": "无法创建画像图片",
-  "scrobbleNeedsScrobbling": "请先开启 Scrobbling。",
-  "@scrobbleNeedsScrobbling": {
-    "description": "Scrobbling settings subtitle line: why Show Now Playing is greyed out, or why waiting scrobbles do not sync, while the Scrobbling switch is off"
-  },
   "homeStatusAddedSinceYesterday": "{count, plural, =1{自昨天以来新增了 1 首歌曲} other{自昨天以来新增了 {count} 首歌曲}}",
   "@homeStatusAddedSinceYesterday": {
     "description": "Home status line under the greeting: songs that finished downloading since the previous visit, which was yesterday",
@@ -16312,160 +16307,6 @@
   "@albumYouMightAlsoLike": {
     "description": "Heading of the shelf of other artists' Library albums in the album's genre, at the end of an album page"
   },
-  "lastfmDescription": "在 Last.fm 上记录你的聆听情况并显示正在播放的内容。",
-  "lastfmConnect": "连接 Last.fm",
-  "lastfmConnecting": "正在连接 Last.fm...",
-  "lastfmFinishConnection": "完成连接",
-  "lastfmAuthorizeHelp": "请在浏览器中批准访问，然后返回 Mornye。如果未自动连接，请选择“完成连接”。",
-  "lastfmScrobbling": "同步聆听记录",
-  "lastfmScrobblingDescription": "将你在内置播放器中聆听的歌曲发送至 Last.fm。",
-  "lastfmNowPlaying": "显示正在播放",
-  "lastfmNowPlayingDescription": "在你的 Last.fm 个人资料上显示当前歌曲。",
-  "lastfmDisconnect": "断开 Last.fm 连接",
-  "lastfmConnectionError": "无法连接 Last.fm。已保存的聆听记录将自动重试。",
-  "lastfmStorageError": "无法保存 Last.fm 设置。请检查此设备安全存储的访问权限后重试。",
-  "lastfmAuthorizationPending": "尚未批准访问。请在浏览器中完成对 Mornye 的授权。",
-  "lastfmAuthorizationExpired": "此连接请求已过期。请重新连接以继续。",
-  "lastfmReauthenticate": "你的 Last.fm 连接已过期。请重新连接以恢复聆听记录同步。",
-  "lastfmUnavailable": "此版本中无法使用 Last.fm。",
-  "lastfmRejected": "Last.fm 拒绝了一条聆听记录。请检查歌曲的标题和艺人标签。",
-  "lastfmPending": "{count, plural, =1{1 条聆听记录等待同步} other{{count} 条聆听记录等待同步}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scrobbleServiceDescription": "在 {service} 上记录你的聆听情况并显示正在播放的内容。",
-  "@scrobbleServiceDescription": {
-    "description": "Settings row subtitle of a scrobbling service such as Libre.fm or ListenBrainz",
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceConnect": "连接 {service}",
-  "@scrobbleServiceConnect": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceConnecting": "正在连接 {service}...",
-  "@scrobbleServiceConnecting": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceScrobblingDescription": "将你在内置播放器中聆听的歌曲发送至 {service}。",
-  "@scrobbleServiceScrobblingDescription": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceNowPlayingDescription": "在你的 {service} 个人资料上显示当前歌曲。",
-  "@scrobbleServiceNowPlayingDescription": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceDisconnect": "断开 {service} 连接",
-  "@scrobbleServiceDisconnect": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceConnectionError": "无法连接 {service}。已保存的聆听记录将自动重试。",
-  "@scrobbleServiceConnectionError": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceStorageError": "无法保存 {service} 设置。请检查此设备安全存储的访问权限后重试。",
-  "@scrobbleServiceStorageError": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceReauthenticate": "你的 {service} 连接已过期。请重新连接以恢复聆听记录同步。",
-  "@scrobbleServiceReauthenticate": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceUnavailable": "{service} 目前不接受来自 Mornye 的聆听记录。",
-  "@scrobbleServiceUnavailable": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "scrobbleServiceRejected": "{service} 拒绝了一条聆听记录。请检查歌曲的标题和艺人标签。",
-  "@scrobbleServiceRejected": {
-    "placeholders": {
-      "service": {
-        "type": "String",
-        "example": "Libre.fm"
-      }
-    }
-  },
-  "listenBrainzConnectHelp": "粘贴 ListenBrainz 设置页面中的用户令牌。",
-  "@listenBrainzConnectHelp": {
-    "description": "Subtitle of the sheet that signs in to ListenBrainz"
-  },
-  "listenBrainzToken": "用户令牌",
-  "listenBrainzOpenSettings": "打开 ListenBrainz 设置",
-  "@listenBrainzOpenSettings": {
-    "description": "Button in the sign-in sheet that opens the ListenBrainz web page showing the user token"
-  },
-  "listenBrainzServer": "服务器地址（可选）",
-  "listenBrainzServerHelp": "留空以使用 ListenBrainz，或输入兼容服务器的地址。",
-  "listenBrainzServerInvalid": "请输入以 http:// 或 https:// 开头的地址。",
-  "listenBrainzServerInsecure": "请使用 https:// 地址。纯 http:// 仅适用于此设备或本地网络上的服务器。",
-  "@listenBrainzServerInsecure": {
-    "description": "Shown when a custom ListenBrainz server uses http:// outside the local network, since the user token would travel unencrypted"
-  },
-  "listenBrainzServerSubtitle": "服务器：{server}",
-  "@listenBrainzServerSubtitle": {
-    "description": "Subtitle of the connected ListenBrainz account when it uses a self-hosted server",
-    "placeholders": {
-      "server": {
-        "type": "String",
-        "example": "https://music.example.com"
-      }
-    }
-  },
-  "listenBrainzInvalidToken": "此令牌未被接受。请检查后重试。",
-  "listenBrainzReauthenticate": "你的 ListenBrainz 令牌已失效。请使用新令牌重新连接，以恢复聆听记录同步。",
   "audioOutputSystem": "此设备和蓝牙",
   "audioOutputCast": "投屏到电视",
   "audioOutputCastDescription": "同一 Wi-Fi 网络上的 {kinds} 设备",

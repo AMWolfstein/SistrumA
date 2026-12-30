@@ -291,7 +291,6 @@ class MusicPlayerHandler extends BaseAudioHandler
   // True when commands can use the loaded list, false when it was replaced.
   Completer<bool>? _pendingQueue;
   PlaybackQueueLoader? _deferredQueue;
-  int _playbackInstance = 0;
   final _metadataChanges = <String, Object>{};
   String? _activeResolvedPath;
   bool _disposed = false;
@@ -695,7 +694,6 @@ class MusicPlayerHandler extends BaseAudioHandler
       unknownTitle: _runtime.unknownTitle,
       unknownArtist: _runtime.unknownArtist,
       covers: _dependencies.coverStore,
-      playbackInstance: _playbackInstance,
     );
     // A station has no length, whatever its entry says.
     return media.kind.isLive && item.duration != null
@@ -3566,7 +3564,6 @@ class MusicPlayerHandler extends BaseAudioHandler
       // Nothing learns from a station, an episode or an audiobook file.
       _runtime.personalization.finish();
     }
-    _playbackInstance++;
     _covers.publish(_toMediaItem(media));
     _becameCurrent(media);
     _lastBroadcastPosition = Duration.zero;

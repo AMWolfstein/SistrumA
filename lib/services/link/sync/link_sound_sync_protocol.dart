@@ -107,10 +107,10 @@ final _shapePattern = RegExp(r'^[A-Za-z0-9]{1,24}$');
 
 /// The app settings that travel, by their [AppSettings] field names.
 ///
-/// Not synced, on purpose: anything about this device's screen, storage,
-/// output or accounts (layout, theme, folders, download and tagging rules,
-/// extensions, lyric and scrobbling services, notifications), and whatever
-/// the sound settings already carry.
+/// Not synced, on purpose: anything about this device's screen, storage or
+/// output (layout, theme, folders, download and tagging rules, extensions,
+/// lyric services, notifications), and whatever the sound settings already
+/// carry.
 abstract final class LinkAppSettingKeys {
   static const locale = 'locale';
   static const lyricsTranslationLanguage = 'lyricsTranslationLanguage';

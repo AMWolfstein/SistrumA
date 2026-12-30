@@ -32,6 +32,7 @@ import 'package:mornye/services/library_collections_database.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/library_mixes.dart' show LibraryMixKind;
 import 'package:mornye/services/library_search.dart';
+import 'package:mornye/services/listening_rewind.dart';
 import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/link/desktop/link_player.dart';
 import 'package:mornye/services/link/features/link_desktop_remote.dart';
@@ -2049,25 +2050,6 @@ void main() {
     output.dispose();
     await events.close();
   });
-
-  test(
-    'playback instances survive pause and seek but change for repeated songs',
-    () async {
-      final handler = await _runtime().initialize();
-      await handler.setQueueAndPlay([_track, _track]);
-      final first = handler.mediaItem.value!.extras!['playbackInstance'];
-      await handler.pause();
-      await handler.play();
-      await handler.seek(Duration.zero);
-      expect(handler.mediaItem.value!.extras!['playbackInstance'], first);
-      await handler.skipToQueueItem(1);
-      expect(handler.mediaItem.value!.id, _track.id);
-      expect(
-        handler.mediaItem.value!.extras!['playbackInstance'],
-        isNot(first),
-      );
-    },
-  );
 
   test(
     'Android updates every queued copy before playing a moved download',
@@ -5158,6 +5140,79 @@ void main() {
       volume.add(0.5);
       await _settle();
       expect(handler.playbackState.value.playing, isFalse);
+    },
+  );
+
+  test(
+    'a played song feeds statistics, Rewind and autoplay taste through the shared hook',
+    () async {
+      sqfliteFfiInit();
+      final directory = await Directory.systemTemp.createTemp('play-hook-');
+      addTearDown(() => directory.delete(recursive: true));
+      final listening = await ListeningStatisticsStore.openWithFactory(
+        databaseFactoryFfi,
+        '${directory.path}/listening.db',
+      );
+      addTearDown(listening.close);
+      final tasteDb = await AutoplayTaste.openWithFactory(
+        databaseFactoryFfi,
+        '${directory.path}/taste.db',
+      );
+      addTearDown(tasteDb.close);
+      final taste = AutoplayTaste(
+        open: () async => tasteDb,
+        train: (plays) async => trainAutoplayTaste(plays),
+      );
+      var elapsed = Duration.zero;
+      final start = DateTime(2026, 10, 14, 12);
+      final learning = AutoplayPersonalization(
+        load: () async => null,
+        save: (_) async {},
+        elapsed: () => elapsed,
+        now: () => start.add(elapsed),
+      );
+      final recorder = ListeningRecorder(
+        write: (batch) => writeListeningDeltas(listening, batch),
+        elapsed: () => elapsed,
+        now: () => start.add(elapsed),
+      );
+      final runtime = _runtime(
+        settings: const AppSettings(
+          pauseOnMute: false,
+          autoplayPersonalization: true,
+        ),
+        recorder: recorder,
+        createPersonalization: () => learning,
+        createTaste: () => taste,
+      );
+      final handler = await runtime.initialize();
+      await learning.ensureLoaded();
+      await handler.setQueueAndPlay([_track]);
+      await _settle();
+      elapsed += const Duration(seconds: 90);
+      await handler.stop();
+      await _settle();
+      await recorder.flush();
+      await learning.flush();
+      await pumpEventQueue();
+      await taste.flush();
+
+      final summary = await readListeningSummary(
+        listening,
+        DateTime(2026, 10, 14),
+        DateTime(2026, 10, 15),
+      );
+      expect(summary.tracks.single.track.title, 'One');
+      expect(summary.milliseconds, 90000);
+      expect(summary.plays, 1);
+      final range = ListeningRewindRange.of(ListeningRewindPeriod.weeks, start);
+      expect(await listeningRewindHasStory(listening, range), isTrue);
+      final rewind = await readListeningRewind(listening, range);
+      expect(rewind.isEmpty, isFalse);
+      expect(rewind.summary.plays, 1);
+      final plays = await taste.readLog();
+      expect(plays.single.song, 'artist|one');
+      expect(plays.single.kind, AutoplayFeedbackKind.listened);
     },
   );
 

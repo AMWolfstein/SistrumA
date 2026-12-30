@@ -1,10 +1,6 @@
-import 'package:audio_service/audio_service.dart';
-// ignore: depend_on_referenced_packages
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/services/lastfm/lastfm_service.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/lyrics_translation_alignment.dart';
 import 'package:mornye/services/lyrics_translation_sharing.dart';
@@ -13,8 +9,6 @@ import 'package:mornye/services/romanization/text_romanizer.dart';
 import 'package:mornye/services/weekly_releases.dart';
 import 'package:mornye/widgets/mornye_squircle_border.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'support/lastfm_fakes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,69 +77,6 @@ void main() {
       );
     },
   );
-
-  test('Scrobbler ignores steady 2 Hz position-only PlaybackState ticks', () {
-    fakeAsync((async) {
-      final start = DateTime.utc(2026, 11, 1, 12);
-      final api = FakeLastfmApi();
-      final store = MemoryLastfmStore();
-      final service = LastfmService(
-        api: api,
-        store: store,
-        now: () => start.add(async.elapsed),
-        elapsed: () => async.elapsed,
-      );
-      service.initialize();
-      async.flushMicrotasks();
-
-      final handler = BaseAudioHandler();
-      service.bind(handler);
-      handler.mediaItem.add(
-        const MediaItem(
-          id: 'file:///music/example.flac',
-          title: 'Example Song',
-          artist: 'Example Artist',
-          duration: Duration(minutes: 4),
-          extras: {'playbackInstance': 1},
-        ),
-      );
-      handler.playbackState.add(
-        PlaybackState(
-          playing: true,
-          speed: 1,
-          processingState: AudioProcessingState.ready,
-          updatePosition: Duration.zero,
-        ),
-      );
-      async.flushMicrotasks();
-      expect(api.announcements, hasLength(1));
-      expect(async.pendingTimers, hasLength(1));
-      final originalTimer = async.pendingTimers.single;
-
-      // Emit 20 position-only 2 Hz ticks while playing steadily.
-      for (var i = 1; i <= 20; i++) {
-        async.elapse(const Duration(milliseconds: 500));
-        handler.playbackState.add(
-          PlaybackState(
-            playing: true,
-            speed: 1,
-            processingState: AudioProcessingState.ready,
-            updatePosition: Duration(milliseconds: i * 500),
-          ),
-        );
-        async.flushMicrotasks();
-      }
-      expect(api.announcements, hasLength(1));
-      expect(async.pendingTimers.single, same(originalTimer));
-
-      // Advance the remaining 110 s to reach half of the 4-minute song.
-      async.elapse(const Duration(seconds: 110));
-      expect(api.batches, hasLength(1));
-
-      service.close();
-      async.flushMicrotasks();
-    });
-  });
 
   test('TextRomanizer.canRomanize fast path preserves script boundaries', () {
     final romanizer = TextRomanizer.forTexts(const [

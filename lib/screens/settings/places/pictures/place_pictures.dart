@@ -125,7 +125,6 @@ class PlacePictures {
     SettingsPart.general => _app.general(room, t),
     SettingsPart.outside => _outside.outside(room, t),
     SettingsPart.backup => _app.backup(room, t),
-    SettingsPart.accounts => _app.accounts(room, t),
     SettingsPart.about => _app.about(room, t),
   };
 

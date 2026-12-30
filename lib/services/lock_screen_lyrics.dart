@@ -408,7 +408,7 @@ typedef LyricVersionFiller =
 ///
 /// It sits right before the system media session, under
 /// `MediaSessionFilter`, so only the system sees the line. The app's own
-/// listeners (Last.fm, Link) keep the real title. The widget gets
+/// Link listener keeps the real title. The widget gets
 /// the line through [widgetLine] when the listener asks for it. CarPlay
 /// shares the lock screen session, so keep its track metadata stable while
 /// the car is the audio output. Lyrics come from the song and its `.mlrc`

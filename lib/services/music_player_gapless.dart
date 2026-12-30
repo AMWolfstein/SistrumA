@@ -418,7 +418,6 @@ class _MusicGapless {
     } else {
       handler._runtime.personalization.finish();
     }
-    handler._playbackInstance++;
     handler._covers.publish(
       handler
           ._toMediaItem(next, resolvedSource: _nextIsCopy ? path : null)

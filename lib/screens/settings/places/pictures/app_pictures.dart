@@ -7,7 +7,6 @@ import 'package:mornye/screens/onboarding/onboarding_motion.dart';
 import 'package:mornye/screens/onboarding/onboarding_shapes.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_canvas.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts.dart';
-import 'package:mornye/widgets/account_logo.dart';
 
 enum _Tab { home, library, radio, extensions, search, settings }
 
@@ -23,7 +22,7 @@ class _Burst {
   double time = 0;
 }
 
-/// The app itself: its bar, storage, backups, accounts and version.
+/// The app itself: its bar, storage, backups and version.
 class AppPictures {
   AppPictures(this.kit);
 
@@ -480,72 +479,6 @@ class AppPictures {
     }
     _dated = (time: time, locale: locale, text: text);
     return text;
-  }
-
-  // ---- accounts
-
-  static const _accounts = [
-    (logo: AccountLogo.lastfm, shape: SoftShape.hexagon),
-    (logo: AccountLogo.librefm, shape: SoftShape.sun),
-    (logo: AccountLogo.listenBrainz, shape: SoftShape.clover),
-  ];
-
-  /// The song that plays, and the accounts that hear about it.
-  void accounts(Rect room, double open) {
-    final scheme = kit.scheme;
-    final facts = _facts.accounts;
-    final connected = [facts.lastfm, facts.librefm, facts.listenBrainz];
-    final size = math.min(
-      math.min(room.height * mix(.35, .23, open), room.width * .2),
-      66.0,
-    );
-    final x = room.left + room.width * mix(.28, .3, open);
-    final y = room.center.dy + room.height * .03 * (1 - open);
-    final radius = math.min(
-      math.min(room.height * mix(.17, .105, open), room.width * .09),
-      32.0,
-    );
-    final step = math.min(room.height * .225, 76.0);
-    for (var i = 0; i < _accounts.length; i++) {
-      final account = _accounts[i];
-      final on = clamped(kit.flag(('account', i), connected[i]));
-      // Two above one on a tile, under each other on the page.
-      final other =
-          room.left + room.width * mix(i.isEven ? .62 : .83, .74, open);
-      final row =
-          y +
-          mix(
-            (i < 2 ? -1 : 1) * radius * 1.22,
-            (i - (_accounts.length - 1) / 2) * step,
-            open,
-          );
-      for (var j = 0; j < 4 && on > .01; j++) {
-        final along = (j / 4 + kit.now * .3 + i * .13) % 1;
-        kit.dot(
-          mix(x + size, other - radius, along),
-          mix(y, row, smooth(along)),
-          3.4 * math.sin(along * math.pi) * on,
-          scheme.primary,
-        );
-      }
-      kit
-        ..shape(
-          account.shape,
-          other,
-          row,
-          radius * mix(.86, 1, on),
-          Color.lerp(scheme.surface, scheme.primary, on)!,
-          kit.now * .2 * on,
-        )
-        ..logo(
-          account.logo,
-          other,
-          row,
-          radius * .98,
-          Color.lerp(scheme.onSurfaceVariant, scheme.onPrimary, on)!,
-        );
-    }
-    kit.cover(0, x, y, size, round: 1, turn: kit.now * .3);
   }
 
   // ---- about

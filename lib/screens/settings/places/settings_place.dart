@@ -39,7 +39,6 @@ enum SettingsPlace {
   ], leads: true),
   storage(Icons.storage_outlined, [SettingsPart.storage]),
   backup(Icons.settings_backup_restore, [SettingsPart.backup]),
-  accounts(Icons.person_outline, [SettingsPart.accounts]),
   about(Icons.info_outline, [SettingsPart.about]);
 
   const SettingsPlace(this.icon, this.parts, {this.leads = false});
@@ -86,7 +85,6 @@ enum SettingsPart {
   general,
   outside,
   backup,
-  accounts,
   about;
 
   SettingsPlace get place =>
@@ -117,7 +115,6 @@ enum SettingsPart {
     general => l10n.settingsPartGeneral,
     outside => l10n.outsideTitle,
     backup => l10n.settingsPartBackup,
-    accounts => l10n.settingsPartAccounts,
     about => l10n.settingsAbout,
   };
 }

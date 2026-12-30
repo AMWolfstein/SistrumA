@@ -25,7 +25,6 @@ const _parts = {
   SettingsPart.upNext,
   SettingsPart.controls,
   SettingsPart.output,
-  SettingsPart.accounts,
 };
 
 Future<void> _pump(
@@ -69,10 +68,7 @@ Future<void> _pumpWhole(
 
 /// The page a search opened shows [label] on screen.
 void _expectLanded(WidgetTester tester, String label) {
-  // An account card has no row of the service's bare name; its glow shows.
-  final found = find.text(label).evaluate().isNotEmpty
-      ? find.text(label)
-      : find.byKey(ValueKey('settings-highlight:$label'));
+  final found = find.text(label);
   expect(found, findsWidgets);
   final rect = tester.getRect(found.first);
   expect(rect.top, greaterThanOrEqualTo(0));
@@ -300,29 +296,6 @@ void main() {
       )[SettingsPart.output],
       isNull,
     );
-  });
-
-  testWidgets('the accounts read as one connected group', (tester) async {
-    await _pumpWhole(tester, SettingsPart.accounts);
-    for (final service in ['Last.fm', 'Libre.fm', 'ListenBrainz']) {
-      expect(find.textContaining(service), findsWidgets, reason: service);
-    }
-    // 2dp between every row.
-    final rows = [
-      for (final row in find.byType(ConnectedGroupRow).evaluate())
-        tester.getRect(
-          find
-              .descendant(
-                of: find.byWidget(row.widget),
-                matching: find.byType(Material),
-              )
-              .first,
-        ),
-    ]..sort((a, b) => a.top.compareTo(b.top));
-    expect(rows.length, greaterThanOrEqualTo(3));
-    for (var i = 1; i < rows.length; i++) {
-      expect(rows[i].top - rows[i - 1].bottom, 2, reason: 'row $i');
-    }
   });
 
   testWidgets('another app playing leaves Controls with the player choice', (

@@ -47,7 +47,6 @@ import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/exclusive_output_labels.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/utils/usb_output_status_label.dart';
-import 'package:mornye/widgets/account_logo.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
@@ -64,9 +63,7 @@ import 'package:mornye/widgets/settings_part_scope.dart';
 import 'package:mornye/widgets/settings_percent_slider.dart';
 import 'package:mornye/widgets/settings_reveal_group.dart';
 import 'package:mornye/widgets/dither_type_choice.dart';
-import 'package:mornye/widgets/lastfm_settings.dart';
 import 'package:mornye/widgets/lyrics_accessibility.dart';
-import 'package:mornye/widgets/scrobble_settings.dart';
 import 'package:mornye/widgets/automix_settings.dart';
 import 'package:mornye/widgets/autoplay_randomness_slider.dart';
 import 'package:mornye/widgets/music_haptics_settings.dart';
@@ -85,16 +82,9 @@ bool? debugAndroidAudioSettingsOverride;
 bool get _androidAudio =>
     debugAndroidAudioSettingsOverride ?? Platform.isAndroid;
 
-/// A part of the playback settings that Material shows by itself, the player
-/// screen under Appearance and the accounts under App and storage.
-enum PlaybackSettingsSection {
-  sound,
-  upNext,
-  controls,
-  output,
-  playerScreen,
-  accounts,
-}
+/// A part of the playback settings that Material shows by itself, such as the
+/// player screen under Appearance.
+enum PlaybackSettingsSection { sound, upNext, controls, output, playerScreen }
 
 /// The part holding the row a Settings search result names by [label].
 PlaybackSettingsSection playbackSectionFor(
@@ -105,7 +95,6 @@ PlaybackSettingsSection playbackSectionFor(
   const upNext = PlaybackSettingsSection.upNext;
   const playerScreen = PlaybackSettingsSection.playerScreen;
   const controls = PlaybackSettingsSection.controls;
-  const accounts = PlaybackSettingsSection.accounts;
   return <String, PlaybackSettingsSection>{
         l10n.playbackSongChanges: upNext,
         l10n.gaplessPlayback: upNext,
@@ -159,9 +148,6 @@ PlaybackSettingsSection playbackSectionFor(
         l10n.sectionPlayer: controls,
         l10n.libraryExternalPlayer: controls,
         l10n.libraryBuiltInPreviewPlayer: controls,
-        'Last.fm': accounts,
-        'Libre.fm': accounts,
-        'ListenBrainz': accounts,
       }[label] ??
       PlaybackSettingsSection.sound;
 }
@@ -582,7 +568,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
           ],
         ],
       ),
-      ..._accountSlivers(),
       ..._otherOutputSlivers(),
       if (androidAudio)
         ...settingsSectionSlivers(
@@ -636,7 +621,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
       PlaybackSettingsSection.controls => l10n.playbackControlsComputer,
       PlaybackSettingsSection.output => l10n.sectionAudioOutput,
       PlaybackSettingsSection.playerScreen => l10n.playbackPlayerScreen,
-      PlaybackSettingsSection.accounts => l10n.playbackAccounts,
     };
   }
 
@@ -653,7 +637,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
         ],
         PlaybackSettingsSection.output => _outputSlivers(),
         PlaybackSettingsSection.playerScreen => _playerScreenSlivers(),
-        PlaybackSettingsSection.accounts => _accountRunSlivers(),
       };
 
   List<Widget> _playerChoiceSlivers() => settingsSectionSlivers(
@@ -661,40 +644,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
     connected: true,
     children: [_externalPlayerRow(), _builtInPlayerRow()],
   );
-
-  /// The accounts as one connected group; a search for a service lands on
-  /// its card.
-  List<Widget> _accountRunSlivers() {
-    final runtime = ref.read(musicPlayerRuntimeProvider);
-    final accounts = <(String, Widget Function(AccountRun run))>[
-      ('Last.fm', (run) => LastfmSettings(service: runtime.lastfm, run: run)),
-      (
-        'Libre.fm',
-        (run) => LastfmSettings(
-          service: runtime.librefm,
-          serviceName: 'Libre.fm',
-          logo: AccountLogo.librefm,
-          run: run,
-        ),
-      ),
-      (
-        'ListenBrainz',
-        (run) => ListenBrainzSettings(service: runtime.listenBrainz, run: run),
-      ),
-    ];
-    return [
-      for (final (index, (label, account)) in accounts.indexed)
-        SliverToBoxAdapter(
-          child: SettingsSearchTarget(
-            label: label,
-            child: account((
-              first: index == 0,
-              last: index == accounts.length - 1,
-            )),
-          ),
-        ),
-    ];
-  }
 
   Widget _heading(String title) =>
       SliverToBoxAdapter(child: SettingsSectionHeader(title: title));
@@ -1526,32 +1475,6 @@ class _PlaybackSettingsPageState extends ConsumerState<PlaybackSettingsPage>
         .setHideStatusBarInFullScreenMotion(value),
     showDivider: false,
   );
-
-  /// Last.fm, Libre.fm and ListenBrainz, each under its header.
-  List<Widget> _accountSlivers() => [
-    const SliverToBoxAdapter(child: SettingsSectionHeader(title: 'Last.fm')),
-    SliverToBoxAdapter(
-      child: LastfmSettings(
-        service: ref.read(musicPlayerRuntimeProvider).lastfm,
-      ),
-    ),
-    const SliverToBoxAdapter(child: SettingsSectionHeader(title: 'Libre.fm')),
-    SliverToBoxAdapter(
-      child: LastfmSettings(
-        service: ref.read(musicPlayerRuntimeProvider).librefm,
-        serviceName: 'Libre.fm',
-        logo: AccountLogo.librefm,
-      ),
-    ),
-    const SliverToBoxAdapter(
-      child: SettingsSectionHeader(title: 'ListenBrainz'),
-    ),
-    SliverToBoxAdapter(
-      child: ListenBrainzSettings(
-        service: ref.read(musicPlayerRuntimeProvider).listenBrainz,
-      ),
-    ),
-  ];
 
   /// The desktop and iOS output sections; Android's is built from rows.
   Widget _dolbyLoudnessChoice() => _WindowsDolbyLoudnessChoice(

@@ -1143,7 +1143,7 @@ class SettingsItem extends StatelessWidget {
   final IconData? icon;
   final Color? iconColor;
 
-  /// A picture in place of [icon], such as a service's mark.
+  /// A picture in place of [icon], such as a device's mark.
   final Widget? leading;
 
   /// Show category icons in Mornye's top-level settings and search results.
@@ -1398,9 +1398,6 @@ class SettingsItem extends StatelessWidget {
 
 class SettingsSwitchItem extends StatelessWidget {
   final IconData? icon;
-
-  /// A picture in place of [icon], such as a service's mark.
-  final Widget? leading;
   final String title;
   final Widget? titleTrailing;
   final String? subtitle;
@@ -1412,7 +1409,6 @@ class SettingsSwitchItem extends StatelessWidget {
   const SettingsSwitchItem({
     super.key,
     this.icon,
-    this.leading,
     required this.title,
     this.titleTrailing,
     this.subtitle,
@@ -1438,7 +1434,7 @@ class SettingsSwitchItem extends StatelessWidget {
         ),
       );
     }
-    final showIcon = (icon != null || leading != null) && !context.isMornye;
+    final showIcon = icon != null && !context.isMornye;
 
     // A search shows the switch itself, and the words lead to its place.
     final lead = SettingsPartScope.maybeOf(context)?.onRow;
@@ -1467,25 +1463,20 @@ class SettingsSwitchItem extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: context.tokens.rowPaddingH,
-              // A picture is as tall as the switch: it needs the room of
-              // the other rows with one.
-              vertical: showIcon && leading != null
-                  ? context.tokens.rowPaddingV
-                  : context.tokens.rowPaddingVCompact,
+              vertical: context.tokens.rowPaddingVCompact,
             ),
             child: Row(
               children: [
                 if (showIcon) ...[
                   _rowLead(
                     context,
-                    leading ??
-                        AppIcon(
-                          icon,
-                          color: isDisabled
-                              ? colorScheme.outline
-                              : colorScheme.onSurfaceVariant,
-                          size: 24,
-                        ),
+                    AppIcon(
+                      icon,
+                      color: isDisabled
+                          ? colorScheme.outline
+                          : colorScheme.onSurfaceVariant,
+                      size: 24,
+                    ),
                   ),
                   SizedBox(width: context.tokens.rowIconGap),
                 ],

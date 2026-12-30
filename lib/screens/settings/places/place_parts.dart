@@ -72,8 +72,7 @@ List<SettingsPart> settingsPlaceParts(
         SettingsPart.sound ||
         SettingsPart.upNext ||
         SettingsPart.reading ||
-        SettingsPart.spoken ||
-        SettingsPart.accounts => builtInPlayer,
+        SettingsPart.spoken => builtInPlayer,
         _ => true,
       })
         part,
@@ -140,9 +139,6 @@ Widget settingsPartSliver(SettingsPart part) => switch (part) {
         : const AppSettingsPage(),
   SettingsPart.outside => const OutsideSettingsPage(),
   SettingsPart.backup => const BackupRestorePage(),
-  SettingsPart.accounts => const PlaybackSettingsPage(
-    section: PlaybackSettingsSection.accounts,
-  ),
   SettingsPart.about => const AboutPage(),
 };
 
@@ -206,7 +202,6 @@ Map<SettingsPart, List<SettingsSearchEntry>> settingsPartEntries(
       PlaybackSettingsSection.controls => SettingsPart.controls,
       PlaybackSettingsSection.output => SettingsPart.output,
       PlaybackSettingsSection.playerScreen => SettingsPart.player,
-      PlaybackSettingsSection.accounts => SettingsPart.accounts,
     }, entry);
   }
   for (final entry in catalog.lyrics) {
@@ -295,7 +290,6 @@ List<String> settingsPartKeywords(SettingsPart part) => switch (part) {
   SettingsPart.general => const ['update', 'channel', 'language'],
   SettingsPart.outside => const ['notification', 'widget', 'alert', 'badge'],
   SettingsPart.backup => const ['export', 'import', 'restore', 'json'],
-  SettingsPart.accounts => const ['scrobble', 'last.fm'],
   SettingsPart.about => const [
     'version',
     'license',

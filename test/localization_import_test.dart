@@ -64,7 +64,6 @@ void main() {
         uk.playlistsCount(count),
         uk.queuePlaylistCount(count),
         uk.timeMinutesAgo(count),
-        uk.lastfmPending(count),
         uk.libraryFindMovedDownloadsResult(count, 0),
       ]) {
         expect(label, contains('$count'), reason: label);

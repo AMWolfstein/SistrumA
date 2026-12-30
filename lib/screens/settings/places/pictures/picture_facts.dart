@@ -123,9 +123,6 @@ class PictureStorage {
 /// How good a download is, told apart as the quality picture draws it.
 enum PictureQuality { small, cd, hiRes }
 
-/// The accounts that hear about what is playing.
-typedef PictureAccounts = ({bool lastfm, bool librefm, bool listenBrainz});
-
 /// Everything the pictures of Settings read: how things are set now.
 @immutable
 class PictureFacts {
@@ -205,7 +202,6 @@ class PictureFacts {
     this.backupRunning = false,
     this.backupFailed = false,
     this.lastBackup,
-    this.accounts = (lastfm: false, librefm: false, listenBrainz: false),
     this.version = '',
   });
 
@@ -349,7 +345,6 @@ class PictureFacts {
   final bool backupRunning;
   final bool backupFailed;
   final DateTime? lastBackup;
-  final PictureAccounts accounts;
   final String version;
 
   /// These facts with what only a page knows.
@@ -430,7 +425,6 @@ class PictureFacts {
         backupRunning: backupRunning,
         backupFailed: backupFailed,
         lastBackup: lastBackup,
-        accounts: accounts,
         version: version,
       );
 
@@ -505,7 +499,6 @@ class PictureFacts {
     backupRunning,
     backupFailed,
     lastBackup,
-    accounts,
     version,
   ];
 

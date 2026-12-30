@@ -12592,10 +12592,6 @@
   "@settingsPartBackup": {
     "description": "A part of the App and storage settings: backup and restore"
   },
-  "settingsPartAccounts": "Accounts",
-  "@settingsPartAccounts": {
-    "description": "A part of the App and storage settings: services that hear what is playing"
-  },
   "settingsFactThemeSystem": "Follows the device",
   "@settingsFactThemeSystem": {
     "description": "Line under Appearance in Settings: light or dark follows the system"
@@ -13606,10 +13602,6 @@
   "profileShareText": "My listening profile",
   "profileShareSaved": "Profile card saved",
   "profileShareError": "Couldn't create the profile image",
-  "scrobbleNeedsScrobbling": "Turn on Scrobbling first.",
-  "@scrobbleNeedsScrobbling": {
-    "description": "Scrobbling settings subtitle line: why Show Now Playing is greyed out, or why waiting scrobbles do not sync, while the Scrobbling switch is off"
-  },
   "homeGreetingMorning1": "Good morning",
   "homeGreetingMorning2": "Rise and shine",
   "homeGreetingMorning3": "Fresh start",
@@ -18167,122 +18159,6 @@
   "@albumYouMightAlsoLike": {
     "description": "Heading of the shelf of other artists' Library albums in the album's genre, at the end of an album page"
   },
-  "lastfmDescription": "Track your listening and show what is playing on Last.fm.",
-  "lastfmConnect": "Connect Last.fm",
-  "lastfmConnecting": "Connecting to Last.fm...",
-  "lastfmFinishConnection": "Finish connecting",
-  "lastfmAuthorizeHelp": "Approve access in your browser, then come back to Mornye. If it does not connect on its own, choose Finish connecting.",
-  "lastfmScrobbling": "Scrobbling",
-  "lastfmScrobblingDescription": "Send songs you listen to in the built-in player to Last.fm.",
-  "lastfmNowPlaying": "Show Now Playing",
-  "lastfmNowPlayingDescription": "Show the current song on your Last.fm profile.",
-  "lastfmDisconnect": "Disconnect Last.fm",
-  "lastfmConnectionError": "Last.fm could not be reached. Saved scrobbles will be retried automatically.",
-  "lastfmStorageError": "Last.fm settings could not be saved. Check access to this device's secure storage and try again.",
-  "lastfmAuthorizationPending": "Access has not been approved yet. Finish authorizing Mornye in your browser.",
-  "lastfmAuthorizationExpired": "This connection request expired. Connect again to continue.",
-  "lastfmReauthenticate": "Your Last.fm connection expired. Connect again to resume scrobbling.",
-  "lastfmUnavailable": "Last.fm is unavailable in this build.",
-  "lastfmRejected": "Last.fm rejected a scrobble. Check the song's title and artist tags.",
-  "lastfmPending": "{count, plural, =1{1 scrobble waiting to sync} other{{count} scrobbles waiting to sync}}",
-  "@lastfmPending": {
-    "description": "Number of saved Last.fm scrobbles awaiting submission",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "scrobbleServiceDescription": "Track your listening and show what is playing on {service}.",
-  "@scrobbleServiceDescription": {
-    "description": "Settings row subtitle of a scrobbling service such as Libre.fm or ListenBrainz",
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceConnect": "Connect {service}",
-  "@scrobbleServiceConnect": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceConnecting": "Connecting to {service}...",
-  "@scrobbleServiceConnecting": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceScrobblingDescription": "Send songs you listen to in the built-in player to {service}.",
-  "@scrobbleServiceScrobblingDescription": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceNowPlayingDescription": "Show the current song on your {service} profile.",
-  "@scrobbleServiceNowPlayingDescription": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceDisconnect": "Disconnect {service}",
-  "@scrobbleServiceDisconnect": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceConnectionError": "{service} could not be reached. Saved scrobbles will be retried automatically.",
-  "@scrobbleServiceConnectionError": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceStorageError": "{service} settings could not be saved. Check access to this device's secure storage and try again.",
-  "@scrobbleServiceStorageError": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceReauthenticate": "Your {service} connection expired. Connect again to resume scrobbling.",
-  "@scrobbleServiceReauthenticate": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceUnavailable": "{service} is not accepting scrobbles from Mornye right now.",
-  "@scrobbleServiceUnavailable": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "scrobbleServiceRejected": "{service} rejected a scrobble. Check the song's title and artist tags.",
-  "@scrobbleServiceRejected": {
-    "placeholders": {
-      "service": { "type": "String", "example": "Libre.fm" }
-    }
-  },
-  "listenBrainzConnectHelp": "Paste the user token from your ListenBrainz settings page.",
-  "@listenBrainzConnectHelp": {
-    "description": "Subtitle of the sheet that signs in to ListenBrainz"
-  },
-  "listenBrainzToken": "User token",
-  "listenBrainzOpenSettings": "Open ListenBrainz settings",
-  "@listenBrainzOpenSettings": {
-    "description": "Button in the sign-in sheet that opens the ListenBrainz web page showing the user token"
-  },
-  "listenBrainzServer": "Server address (optional)",
-  "listenBrainzServerHelp": "Leave empty to use ListenBrainz, or enter the address of a compatible server.",
-  "listenBrainzServerInvalid": "Enter an address that starts with http:// or https://.",
-  "listenBrainzServerInsecure": "Use an https:// address. Plain http:// works only for a server on this device or your local network.",
-  "@listenBrainzServerInsecure": {
-    "description": "Shown when a custom ListenBrainz server uses http:// outside the local network, since the user token would travel unencrypted"
-  },
-  "listenBrainzServerSubtitle": "Server: {server}",
-  "@listenBrainzServerSubtitle": {
-    "description": "Subtitle of the connected ListenBrainz account when it uses a self-hosted server",
-    "placeholders": {
-      "server": { "type": "String", "example": "https://music.example.com" }
-    }
-  },
-  "listenBrainzInvalidToken": "This token was not accepted. Check it and try again.",
-  "listenBrainzReauthenticate": "Your ListenBrainz token no longer works. Connect again with a new token to resume scrobbling.",
   "audioOutputSystem": "This device and Bluetooth",
   "audioOutputCast": "Cast to TV",
   "audioOutputCastDescription": "{kinds} devices on the same Wi-Fi network",
@@ -19115,10 +18991,6 @@
   "playbackControlsComputer": "Controls",
   "@playbackControlsComputer": {
     "description": "Title of the computer settings page for skip buttons and what plays when nothing is queued; a computer has no headphone or vibration settings"
-  },
-  "playbackAccounts": "Connected accounts",
-  "@playbackAccounts": {
-    "description": "Heading over Last.fm, Libre.fm and ListenBrainz on the phone Playback page"
   },
   "playbackVibration": "Vibration",
   "@playbackVibration": {
