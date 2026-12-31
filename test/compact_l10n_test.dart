@@ -19,7 +19,7 @@ void main() {
     );
   });
 
-  test('Crowdin source has no duplicate ARB metadata keys', () {
+  test('ARB source has no duplicate metadata keys', () {
     // Inspect each entry before the decoded map discards repeated keys.
     final seen = <String>{};
     final duplicates = <String>{};

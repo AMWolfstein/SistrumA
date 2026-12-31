@@ -1,0 +1,83 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T010/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "8c5875267d43ce8ed8841633333ac3f7ca6a3e7e",
+    "changed_file_count": 14,
+    "check_exceptions": [],
+    "committed_at": "2026-12-31T11:31:03.577089+00:00",
+    "created": "2026-12-31T11:07:20.970431+00:00",
+    "delivery": {
+      "base": "8c5875267d43ce8ed8841633333ac3f7ca6a3e7e",
+      "hash": "ae661d43200897383f3f3f14e05384daa8e4e250d1acdb71a74414d843db1c90"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "aa57d0dd-0302-40a1-a83f-9fdd39fdf636",
+      "summary": "Crowdin and About translators are removed. Both About layouts retain contributors, lyrics links, credits, license and copyright. The retained ARB entries are byte-identical to HEAD. All required checks passed."
+    },
+    "id": "M001-T010",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R10",
+    "title": "chore(l10n)!: remove Crowdin and the About translators section",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "519c291d2dd4aa6e4ca79da53dbcda2db36b71fa9ea23ae485cb30a913062eba",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "a4e14c30b2beef6959a36bf4dd8c2e195b160961dab8125b8dcd0cae8d6105fa",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "e6fa1b36b117a503e1aec650a33927a27e4f4d79370f3dcdad221952f0b88a69",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "d732e6b5a6deb9f3140d1c3b0914ebf855381dbe32ca2a70fc3dfcfc3b19cb11",
+        "status": "PASS"
+      },
+      {
+        "name": "removed-identifiers-absent",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "8a7f3ffaa4e019a16ef86ba542f54e85020901ffd4c122eb6e921b49902217a6",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "0d84ae6a15b0d547a8a097f9186f040b2bfd5e6c781d744eca73a50bb5e04024"
+  }
+}

@@ -15,9 +15,9 @@ the project.
 - Never commit credentials, signing files, downloaded media, or generated build
   artifacts.
 
-Translations are managed through the
-[Mornye Crowdin project](https://crowdin.com/project/mornye).
-The English source strings live in `lib/l10n/arb/app_en.arb`.
+Translations are kept as plain ARB files in this repository. The English
+source strings live in `lib/l10n/arb/app_en.arb`, with Arabic and French in
+`lib/l10n/arb/app_ar.arb` and `lib/l10n/arb/app_fr.arb`.
 
 ## Toolchain
 

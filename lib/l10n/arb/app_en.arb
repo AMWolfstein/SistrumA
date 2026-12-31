@@ -1843,10 +1843,6 @@
   "@aboutBackendContributor": {
     "description": "Role description for the contributor who provided many of the app's APIs and backend resources"
   },
-  "aboutTranslators": "Translators",
-  "@aboutTranslators": {
-    "description": "Section for translators"
-  },
   "aboutSpecialThanks": "Special Thanks",
   "@aboutSpecialThanks": {
     "description": "Section for special thanks"
