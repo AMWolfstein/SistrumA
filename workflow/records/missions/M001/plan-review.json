@@ -1,26 +1,26 @@
 {
   "adaptive_review": true,
-  "at": "2026-12-30T13:33:52.411485+00:00",
+  "at": "2026-12-31T08:07:16.351465+00:00",
   "coverage": {
-    "architecture": "The shared embedded source matches .work/M001-device-check-rev9.py. The only script differences are the exclusion entries, constants, album function and mode dispatch. The required profile aggregates are unchanged.",
-    "budget": "Album uses a 600-second Flutter limit and an 1800-second outer limit with bounded SDK and adb calls. Each required shard retains 10800 seconds.",
-    "dependencies": "Of 75 previously sharded files, exactly 13 call PerformanceTestBinding.ensureInitialized and one is the album test. All 61 others remain required across five shards of 13, 12, 12, 12 and 12 files.",
-    "granularity": "The amendment adds one optional check and no implementation ticket.",
-    "integration": "The existing release, instrumentation, host, Rust, JVM and profile commands retain their behavior. Separate profile aggregate execution is distinct from standalone probe coverage.",
-    "policy": "Hash verified by workflow plan-hash. Independent amendment review only. No repository edits, device use, mission amendment, commits or push.",
-    "requirements": "Compared the proposed amendment with the stored mission status. D21 records the 13 probes as NOT RUN in the shards and the separate recorded album result.",
-    "risk": "Simulated success, failure, incomplete output, timeout and an existing package. The album check returned zero only on success. Each simulated run that installed packages stopped and removed both simulated debug packages and checked absence. Preflight refused an existing package.",
-    "scope": "Only decisions and final.checks changed. All 43 tickets, existing decisions, specification, plan text, acceptance and steps match the stored plan.",
-    "simplicity": "The new mode reuses SDK validation, preflight, classifier and finally cleanup. No workflow changes or new permanent runner.",
-    "steps": "Non-blocking lifecycle note. The album suite imports download_queue_provider, history_database and extension_provider. If D3 retires the suite under the test guard, record its final disposition as removed with the feature and reconcile the optional command then. A missing file is not a ReplayGain regression.",
-    "testability": "The shard 0 log confirms failed loading for download_pipeline_performance, logs_performance and material_motion_performance. The other ten were identified by the same binding call in source. The album log shows timeout and unfinished native-2.",
-    "verification_cost": "Plan-check passed with 459 invocations and 67 unique commands. Compared the stored checks after isolating the source delta. Used in-memory simulation only. No live baseline rerun."
+    "architecture": "R9 covers the independent onboarding gear catalog, System Default preview, and the same locale resolution matrix across UI and service entry points. R11 explicitly moves core, mobile, FFT and palette assertions before deleting legacy paths. R12 separates model jobs from ready subtitle flows.",
+    "budget": "Static review only. Schema validation reports 47 implementation tickets, 3 required finishing tasks, 506 check invocations and 77 unique commands.",
+    "dependencies": "R6 now owns and runs the conversion-label test cleanup. R8 omits already-removed Crowdin scope. R11 preserves FLAC verification and shared FFT consumers; R12 retains publisher HTTP, preferences and standalone import.",
+    "granularity": "Round 3 is limited to the R9 targeted verification delta. The four added tickets retain their previously reviewed scope.",
+    "integration": "Verified the later R6 test-removal split and final release APK audit. Negative source scans include tracked and new working-tree files, fail on command/read errors and test exact retired paths.",
+    "policy": "Reviewed beta1 at 81eadfb in a clean tree. Only the local review record was edited. No builds, long suites or device work.",
+    "requirements": "R9 preserves retained Arabic/French values and metadata, routes rejected keys to the owner, and requires English fallback. R10, R11 and R12 match the four owner-approved removals and their preserved counterparts.",
+    "risk": "Preserved behavior is named for RTL navigation, FLAC integrity and SAF, profile palettes, spectrogram, Android Hi-Res output, ready transcripts and retained asset-filter invariants.",
+    "scope": "Compared rev 10 with the approved plan loaded from the registry. The eight committed ticket definitions remain unchanged. R6 and R8 are the only existing ticket deltas. The four new scope entries cover the cited source, tests and documents.",
+    "simplicity": "The targeted entry point uses the final Flutter validator with the R9 suite selection.",
+    "steps": "Reviewed the targeted entry point and confirmed that it retains the R9 file selection and reruns files missing from batch reports. A mock of the actual entry point passed when the per-file run restored coverage and failed when the report still omitted the suite.",
+    "testability": "Round 3 diff confirms that SDK validation, execution, reporter classification, suite coverage and baseline comparison match the final Flutter validator. The R9 command is required and is bounded by its 3600-second check timeout.",
+    "verification_cost": "Independently ran plan-hash, plan-check and five synthetic reporter replays. Clean and approved baseline failure passed. New skip, late error and unfinished test failed. Also exercised both per-file rerun outcomes in memory. The reported 265-second HEAD run was not repeated."
   },
   "findings": [],
   "owner_approved": true,
-  "plan_hash": "4c3384e6d0e488748861c1ad065da5db096782fd2089daad2ae692cd309abd9e",
+  "plan_hash": "e44a48bcb45c3f321f3fa3b5f00b8d032823f7e51beb8025f507f62d170120d3",
   "result": "PASS",
   "reviewer": "Anubis",
-  "session": "d41d223b-0183-4e4b-9a73-67a6705c8f34",
-  "summary": "No blocker in the amendment. The 13 added performance exclusions exactly match the previously sharded PerformanceTestBinding callers. Only album ReplayGain becomes a separate non-required check. All existing check flags, timeouts and other execution paths are unchanged. Album behavior was simulated without a device."
+  "session": "f4e189ed-5797-4257-80bb-24f3f845b2b9",
+  "summary": "The R9 verification blocker is resolved. The targeted command uses the final Flutter baseline validator and checks the selected suites after batch and per-file execution. The prior scope and acceptance findings were resolved in round 2."
 }

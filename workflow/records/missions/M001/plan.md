@@ -9,41 +9,45 @@ Strictly sequential, one commit per task, each independently verifiable.
 6. R3 — feat(metadata)!: remove the cover resolution selector
 7. R4 — feat(player)!: remove Open in External Player button and mode
 8. R5 — feat(lyrics)!: remove AI lyrics and transcript translation
-9. R6 — feat(convert)!: remove Convert Format
-10. R7 — feat(recognition)!: remove Music Recognition
-11. R8 — feat(app)!: remove Mornye remote services and links, move update checks to Sistrum
-12. P4 — refactor(desktop)!: remove desktop branches from home, search and library
-13. P5 — refactor(desktop)!: remove desktop branches from player, lyrics and queue
-14. P6 — refactor(desktop)!: remove desktop branches from settings, onboarding and dialogs
-15. P7 — refactor(desktop)!: delete the desktop UI
-16. P8 — chore(desktop)!: remove desktop services and dependencies
-17. P9 — refactor(platform)!: remove iOS branches from Dart
-18. L1 — refactor(link)!: decouple retained features from Mornye on Other Devices
-19. L2 — feat(link)!: remove Mornye on Other Devices and the DLNA server
-20. N1 — feat(network)!: remove Network Storage UI and consumers
-21. N2 — feat(network)!: remove network storage services and SMB support
-22. B1 — refactor(backend): move local library, tags, cover and lyrics code into a neutral local crate
-23. B2 — refactor(backend): neutral local backend owner and FFmpeg/SAF helpers
-24. B3 — refactor(backend): neutral Dart backend provider
-25. E1 — feat(metadata)!: remove Re-enrich, metadata autofill and Embedded Cover Size
-26. E2 — feat(artwork)!: remove remote artist, album and animated artwork fetching
-27. E3 — feat(home)!: remove weekly releases and online recommendations
-28. E4 — feat(search)!: remove Explore and streaming previews
-29. E5 — feat(search)!: remove online search, collections, online pages and concerts
-30. E6 — feat(library)!: remove the wishlist, redownload, gap fill, CSV import and open elsewhere
-31. E7 — feat(sharing)!: remove extension links, auth and cross-extension sharing
-32. D2 — feat(downloads)!: remove music download UI, actions, settings screens and widget
-33. D3 — refactor(downloads)!: delete the download engine and the history database
-34. X1 — feat(extensions)!: remove store, extension settings and onboarding step
-35. X2 — feat(lyrics)!: remove extension lyrics providers
-36. X3 — refactor(extensions)!: delete the extension runtime and QuickJS
-37. I1 — feat(icon)!: remove App Icon customization, keep the brand launcher icon
-38. M1 — feat(theme)!: make Mornye the only theme
-39. M2 — refactor(theme)!: remove Material Home and Now Playing layouts
-40. M3 — refactor(theme)!: remove the Material settings shell and appearance page
-41. M4 — refactor(theme)!: remove Material shell, navigation and transitions
-42. M5 — refactor(theme)!: remove Material 3 Expressive, Material Symbols and remaining Material branches
-43. Z1 — refactor(data)!: remove legacy migrations and old-format compatibility
+9. R9 — feat(l10n)!: keep English, Arabic and French and offer every kept language
+10. R10 — chore(l10n)!: remove Crowdin and the About translators section
+11. R11 — feat(analysis)!: remove the Hi-Res Authenticity check
+12. R12 — feat(transcripts)!: remove on-device Whisper transcription
+13. R6 — feat(convert)!: remove Convert Format
+14. R7 — feat(recognition)!: remove Music Recognition
+15. R8 — feat(app)!: remove Mornye remote services and links, move update checks to Sistrum
+16. P4 — refactor(desktop)!: remove desktop branches from home, search and library
+17. P5 — refactor(desktop)!: remove desktop branches from player, lyrics and queue
+18. P6 — refactor(desktop)!: remove desktop branches from settings, onboarding and dialogs
+19. P7 — refactor(desktop)!: delete the desktop UI
+20. P8 — chore(desktop)!: remove desktop services and dependencies
+21. P9 — refactor(platform)!: remove iOS branches from Dart
+22. L1 — refactor(link)!: decouple retained features from Mornye on Other Devices
+23. L2 — feat(link)!: remove Mornye on Other Devices and the DLNA server
+24. N1 — feat(network)!: remove Network Storage UI and consumers
+25. N2 — feat(network)!: remove network storage services and SMB support
+26. B1 — refactor(backend): move local library, tags, cover and lyrics code into a neutral local crate
+27. B2 — refactor(backend): neutral local backend owner and FFmpeg/SAF helpers
+28. B3 — refactor(backend): neutral Dart backend provider
+29. E1 — feat(metadata)!: remove Re-enrich, metadata autofill and Embedded Cover Size
+30. E2 — feat(artwork)!: remove remote artist, album and animated artwork fetching
+31. E3 — feat(home)!: remove weekly releases and online recommendations
+32. E4 — feat(search)!: remove Explore and streaming previews
+33. E5 — feat(search)!: remove online search, collections, online pages and concerts
+34. E6 — feat(library)!: remove the wishlist, redownload, gap fill, CSV import and open elsewhere
+35. E7 — feat(sharing)!: remove extension links, auth and cross-extension sharing
+36. D2 — feat(downloads)!: remove music download UI, actions, settings screens and widget
+37. D3 — refactor(downloads)!: delete the download engine and the history database
+38. X1 — feat(extensions)!: remove store, extension settings and onboarding step
+39. X2 — feat(lyrics)!: remove extension lyrics providers
+40. X3 — refactor(extensions)!: delete the extension runtime and QuickJS
+41. I1 — feat(icon)!: remove App Icon customization, keep the brand launcher icon
+42. M1 — feat(theme)!: make Mornye the only theme
+43. M2 — refactor(theme)!: remove Material Home and Now Playing layouts
+44. M3 — refactor(theme)!: remove the Material settings shell and appearance page
+45. M4 — refactor(theme)!: remove Material shell, navigation and transitions
+46. M5 — refactor(theme)!: remove Material 3 Expressive, Material Symbols and remaining Material branches
+47. Z1 — refactor(data)!: remove legacy migrations and old-format compatibility
 
 Then the mandatory closing phases: Findings Cleanup ("Fix All Review Findings and Non-blockers"), Dead Code Cleanup ("Dead-code Sweep and Documentation Audit") and Final Integration (the final verification).
 
@@ -92,6 +96,10 @@ Platform projects, ABI and TV first; standalone features next; desktop branches 
 | R-STD-09 Cast sender (kept) | L1 |
 | R-STD-10 DLNA server | L2 |
 | R-STD-11 Music Recognition | R7 |
+| R-STD-12 Hi-Res Authenticity check | R11 |
+| R-STD-13 on-device Whisper transcription | R12 |
+| R-L10N-01 app languages limited to English, Arabic and French | R9 |
+| R-L10N-02 Crowdin and translators section | R10 |
 | R-UP-01/02 upstream Mornye remote services and links; update check moved | R8 |
 | R-CLEAN-01 legacy migrations and old formats | Z1 |
 | Dead code left by all of the above | mandatory Dead Code Cleanup phase |
@@ -104,6 +112,9 @@ Platform projects, ABI and TV first; standalone features next; desktop branches 
 | Playlists, artists, albums, favorites, M3U | E5, L2, D3, Z1 | library_collections_* and m3u tests; device: open artist, album and playlist from local data |
 | Manual metadata edit, manual artwork, CUE, ReplayGain, reorganize files | R3, R6, E1, B1, B2, D2 | tag writer tests; Rust tag tests; device: edit tags and cover on a SAF file, split CUE, reorganize |
 | Local and embedded lyrics, built-in online lyrics, manual translation editor, romanization | R5, B1, E5, X2 | player_lyrics_* tests; Rust lyrics tests |
+| English, Arabic and French UI, language selection, English fallback | R9 | localization tests; device: Arabic right-to-left pass |
+| Audio Quality Analysis, Hi-Res output, duplicate cleanup verification | R11 | analysis and duplicate_audio_verification tests; Rust tests |
+| Ready podcast and audiobook transcripts | R12 | spoken_transcript and player_media_kinds tests |
 | Animated artwork renderer (cover.mp4) and embedded/local art | E2, L2, M2 | artwork tests; device visual check |
 | Audio engine: EQ, gapless, crossfade, normalization, AutoMix | P2, P8 | equalizer and music_player tests; automix and replaygain integration suites |
 | Podcasts, Audiobooks, Radio | L1, N1, N2, E5, E7, D2 | podcast_*, audiobook_*, radio_* tests; device smoke of each |

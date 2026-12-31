@@ -13,3 +13,7 @@
 - "D19 the wishlist feature and its database table are removed (owner, msg 45e76f22)."
 - "D20 every retained database starts at schema version 1 (owner, msg 45e76f22)."
 - "D21 device baseline correction: 13 performance probe suites cannot load under flutter test and are excluded from the device suite shards (recorded NOT RUN); the intermittently hanging album replaygain completion suite runs as a separate non-required check whose result is recorded."
+- "D22 app languages are English, Arabic and French only; all three are offered with no coverage threshold; missing strings show English; M001 adds or edits no Arabic or French translation (owner)."
+- "D23 Crowdin configuration, links and mentions and the About translators section are removed (owner)."
+- "D24 the Hi-Res Authenticity check is removed, including the fake Hi-Res re-download option that depends on it (owner)."
+- "D25 on-device Whisper transcription is removed; ready transcripts stay (owner)."
