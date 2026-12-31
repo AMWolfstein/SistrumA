@@ -204,14 +204,14 @@ void main() {
   testWidgets('fits every window, language and size of text', (tester) async {
     for (final (size, locale, rtl, text, zoom) in [
       (const Size(1600, 1000), null, false, 1.0, 1.0),
-      (const Size(1280, 800), const Locale('de'), true, 1.0, 1.0),
-      (const Size(1280, 800), const Locale('ru'), false, 1.0, 1.5),
-      (const Size(900, 640), const Locale('de'), false, 1.15, 1.0),
+      (const Size(1280, 800), const Locale('fr'), true, 1.0, 1.0),
+      (const Size(1280, 800), const Locale('ar'), false, 1.0, 1.5),
+      (const Size(900, 640), const Locale('fr'), false, 1.15, 1.0),
       (const Size(420, 720), const Locale('fr'), false, 1.0, 1.0),
-      (const Size(1000, 420), const Locale('de'), true, 1.0, 1.0),
-      (const Size(1280, 800), const Locale('de'), false, 1.5, 1.0),
+      (const Size(1000, 420), const Locale('ar'), true, 1.0, 1.0),
+      (const Size(1280, 800), const Locale('fr'), false, 1.5, 1.0),
       (const Size(420, 720), null, true, 1.5, 1.0),
-      (const Size(1000, 420), const Locale('de'), false, 1.5, 1.0),
+      (const Size(1000, 420), const Locale('fr'), false, 1.5, 1.0),
     ]) {
       final shell = await pair(
         tester,

@@ -39,9 +39,9 @@ void main() {
       }
     });
 
-    test('English and Indonesian describe the current feature set', () {
+    test('English and French describe the current feature set', () {
       final english = lookupAppLocalizations(const Locale('en'));
-      final indonesian = lookupAppLocalizations(const Locale('id'));
+      final french = lookupAppLocalizations(const Locale('fr'));
 
       expect(
         english.onboardingExtensionsMessage('Store'),
@@ -51,15 +51,15 @@ void main() {
       expect(english.onboardingSaveMessage, contains('without internet'));
       expect(english.onboardingLibraryMessage, contains('playlists'));
       expect(
-        indonesian.onboardingExtensionsMessage('Setelan'),
-        contains('Ekstensi'),
+        french.onboardingExtensionsMessage('Réglages'),
+        contains('Les extensions'),
       );
-      expect(indonesian.onboardingFindMessage, contains('tempel tautan'));
-      expect(indonesian.onboardingSaveMessage, contains('tanpa internet'));
-      expect(indonesian.onboardingLibraryMessage, contains('playlist'));
+      expect(french.onboardingFindMessage, contains('collez un lien'));
+      expect(french.onboardingSaveMessage, contains('hors ligne'));
+      expect(french.onboardingLibraryMessage, contains('playlists'));
     });
 
-    test('English and Indonesian present a music app, not a downloader', () {
+    test('English and French present a music app, not a downloader', () {
       final strings = <String Function(AppLocalizations)>[
         (l) => l.onboardingWelcomeTitle,
         (l) => l.onboardingWelcomeMessage,
@@ -127,20 +127,32 @@ void main() {
         source.keys.where((key) => key.startsWith('tutorial')).toList(),
         equals(['tutorialLibraryTitle']),
       );
-      for (final code in ['en', 'id']) {
+      for (final code in ['en', 'fr']) {
         final l10n = lookupAppLocalizations(Locale(code));
         for (final read in strings) {
           final text = read(l10n).toLowerCase();
           expect(
             text,
-            isNot(anyOf(contains('download'), contains('unduh'))),
+            isNot(
+              anyOf(
+                contains('download'),
+                contains('unduh'),
+                contains('télécharg'),
+              ),
+            ),
             reason: '$code: ${read(l10n)}',
           );
         }
         expect(l10n.tutorialLibraryTitle, isNotEmpty, reason: code);
         expect(
           l10n.tutorialLibraryTitle.toLowerCase(),
-          isNot(anyOf(contains('download'), contains('unduh'))),
+          isNot(
+            anyOf(
+              contains('download'),
+              contains('unduh'),
+              contains('télécharg'),
+            ),
+          ),
           reason: '$code: ${l10n.tutorialLibraryTitle}',
         );
       }

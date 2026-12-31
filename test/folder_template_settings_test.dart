@@ -364,14 +364,14 @@ void main() {
       ),
       'Moved 10 of 10 files',
     );
-    final id = lookupAppLocalizations(const Locale('id'));
+    final fr = lookupAppLocalizations(const Locale('fr'));
     expect(
       reorganizeLibraryResultMessage(
-        id,
+        fr,
         const LibraryReorganizationResult(moved: 2, failed: 1, cancelled: true),
         5,
       ),
-      'Dihentikan setelah memindahkan 2 dari 5 file · 1 gagal',
+      'Stopped after moving 2 of 5 files · 1 failed',
     );
   });
 
@@ -390,7 +390,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: AppTheme.light(),
-          locale: const Locale('id'),
+          locale: const Locale('fr'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: _files,
@@ -399,7 +399,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     // The group and its row share the title.
-    final row = find.widgetWithText(SettingsItem, 'Atur Folder');
+    final row = find.widgetWithText(SettingsItem, 'Organisation du dossier');
     await tester.scrollUntilVisible(
       row,
       200,
@@ -408,9 +408,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('Mornye/Nama Artis/Lagu.flac'), findsOneWidget);
-    expect(find.text('Mornye/Artis/Album/Lagu.flac'), findsOneWidget);
-    expect(find.textContaining('Artist Name'), findsNothing);
+    expect(find.text('Mornye/Artist Name/Track.flac'), findsOneWidget);
+    expect(find.text('Mornye/Artiste/Album/Track.flac'), findsOneWidget);
+    expect(find.textContaining('Artist Name'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });

@@ -76,11 +76,11 @@ class DeskLanguageStep extends LanguageStep with DeskStep {
   @override
   void update() {
     if (!_touched && !stage.still && !stage.isRead && leaving == 0) {
-      // A look at three other languages and back, until a click.
+      // A look at the other languages and back, until a click.
       final at = ((time - 1.5) / 1.35).floor();
       if (at >= 0 && at < 4 && at != _walked) {
         _walked = at;
-        final way = [1, 3, 11, 0][at];
+        final way = [1, 2, 3, 0][at];
         _show((_picked + way) % _languages.length);
       }
     }
@@ -119,10 +119,19 @@ class DeskLanguageStep extends LanguageStep with DeskStep {
   }
 
   /// Two greetings for the small gears, never the one in the middle.
-  List<int> get _others => [
-    for (final i in const [1, 2, 3])
-      if (i != _shown && i < _languages.length) i,
-  ];
+  List<int> get _others {
+    final shownHello = _languages[_shown].hello;
+    final others = <int>[];
+    for (
+      var offset = 1;
+      offset < _languages.length && others.length < _gears.length;
+      offset++
+    ) {
+      final index = (_shown + offset) % _languages.length;
+      if (_languages[index].hello != shownHello) others.add(index);
+    }
+    return others;
+  }
 
   @override
   void paintShapes(ShapeBrush brush) {

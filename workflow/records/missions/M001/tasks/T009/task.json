@@ -1,0 +1,83 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T009/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "cb228dd6f106f9c2e6232f886e7d18bae065b0f6",
+    "changed_file_count": 103,
+    "check_exceptions": [],
+    "committed_at": "2026-12-31T11:03:58.032243+00:00",
+    "created": "2026-12-31T08:21:07.311167+00:00",
+    "delivery": {
+      "base": "cb228dd6f106f9c2e6232f886e7d18bae065b0f6",
+      "hash": "301553e41987435125c5e29ec0d6a6b2a7ff2d18ebe67f74cc87fe03e8f7f802"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "657b1b15-40f4-4129-a3e6-d6beaa1f3df3",
+      "summary": "English, Arabic and French are selectable in Settings and onboarding, including a selectable System Default and English fallback. Retained ARBs and CHANGELOG are unchanged. All ten approved checks passed on this exact candidate."
+    },
+    "id": "M001-T009",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R9",
+    "title": "feat(l10n)!: keep English, Arabic and French and offer every kept language",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "0b93c5b1e094f688d4ccc989a8bc5423927f0d9251c8895c93ee2cf71ee0754f",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "3ecf09201011701f67b90cb0d403e26e057833d47081e255dbe1901c157d2630",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "567152842cffca76e643a9d7a8a761d7ec113f157abef2d7b361d0febd1d6b42",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "07284f2d7515612e14d48176fe1d924e253644dea4e181d522e2b15038059657",
+        "status": "PASS"
+      },
+      {
+        "name": "kept-locales-exact",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "dae7b7b54eeb0a08adaf467b741dd46585136e11430d4cdd88f159ef634c991c"
+  }
+}

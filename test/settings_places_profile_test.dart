@@ -510,9 +510,9 @@ void main() {
   for (final size in const [Size(320, 640), Size(600, 960), Size(640, 360)]) {
     testWidgets('long names in large text fit $size', (tester) async {
       for (final (locale, text) in const [
-        (Locale('de'), 2.0),
-        (Locale('ru'), 1.3),
-        (Locale('ja'), 1.0),
+        (Locale('fr'), 2.0),
+        (Locale('ar'), 1.3),
+        (Locale('en'), 1.0),
       ]) {
         await _pump(
           tester,

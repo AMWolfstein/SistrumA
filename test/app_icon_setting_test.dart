@@ -165,11 +165,11 @@ void main() {
       )..addFont(rootBundle.load('assets/fonts/GoogleSansFlex.ttf'))).load(),
     );
 
-    testWidgets('the match switch title takes one line in Indonesian at 393', (
+    testWidgets('the match switch title takes one line in French at 393', (
       tester,
     ) async {
       _platform();
-      await _open(tester, locale: const Locale('id'));
+      await _open(tester, locale: const Locale('fr'));
       final title = tester.renderObject<RenderParagraph>(
         find.text(_l10n.appIconMatchColor),
       );

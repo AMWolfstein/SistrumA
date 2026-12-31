@@ -276,7 +276,7 @@ void main() {
     });
 
     // Its controls once cut a Mornye Library's title to 'Lib...' at 1.3.
-    for (final locale in ['en', 'id']) {
+    for (final locale in ['en', 'ar']) {
       for (final scale in [0.8, 1.0, 1.3]) {
         testWidgets('a 360 dp Mornye Library root at $scale in $locale shows '
             'its whole title beside its controls', (tester) async {

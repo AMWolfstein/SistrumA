@@ -5,7 +5,6 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/l10n/app_localizations_en.dart';
-import 'package:mornye/l10n/supported_locales.dart';
 
 import '../scripts/gen_l10n.dart';
 
@@ -36,42 +35,58 @@ void main() {
     expect(duplicates, isEmpty);
   });
 
-  test('Ukrainian settings and channel labels survive compact generation', () {
-    final uk = lookupAppLocalizations(const Locale('uk'));
+  test('French settings labels and counts survive compact generation', () {
+    final fr = lookupAppLocalizations(const Locale('fr'));
     final en = lookupAppLocalizations(const Locale('en'));
     for (final (localized, english) in [
-      (uk.linkDesktopSettingsTitle, en.linkDesktopSettingsTitle),
-      (uk.linkDesktopSettingsSubtitle, en.linkDesktopSettingsSubtitle),
-      (uk.settingsSpokenSection, en.settingsSpokenSection),
-      (uk.settingsSpokenSubtitle, en.settingsSpokenSubtitle),
-      (uk.audioAnalysisChannelNumber(2), en.audioAnalysisChannelNumber(2)),
+      (fr.linkDesktopSettingsTitle, en.linkDesktopSettingsTitle),
+      (fr.linkDesktopSettingsSubtitle, en.linkDesktopSettingsSubtitle),
     ]) {
       expect(localized, isNotEmpty);
       expect(localized, isNot(english));
     }
-    expect(uk.audioAnalysisChannelNumber(2), contains('2'));
-    expect(uk.settingsPodcastDownloadsSize('12 MB'), contains('12 MB'));
+    expect(fr.audioAnalysisChannelNumber(2), 'Ch 2');
+    expect(fr.settingsPodcastDownloadsSize('12 MB'), contains('12 MB'));
     for (final count in [1, 2, 5, 21, 22]) {
-      expect(uk.linkDesktopStatusRunning(count), contains('$count'));
-      expect(uk.linkDesktopCatalogSongs(count), contains('$count'));
+      expect(fr.linkDesktopStatusRunning(count), contains('$count'));
+      expect(fr.linkDesktopCatalogSongs(count), contains('$count'));
     }
   });
 
   test(
     'album and artist counts preserve the actual totals in every locale',
     () {
-      for (final locale in filteredSupportedLocales) {
+      for (final locale in AppLocalizations.supportedLocales) {
         final l10n = lookupAppLocalizations(locale);
         for (final count in [0, 1, 2, 11, 21, 51, 111, 121]) {
-          for (final (text, expected) in [
-            (l10n.tracksCount(count), [count]),
-            (l10n.queueTrackCount(count), [count]),
-            (l10n.albumFooterLength(count, 121), [count, 121]),
-            (l10n.libraryArtistAlbumsAndSongs(count, 121), [count, 121]),
+          for (final (kind, text, expected) in [
+            ('tracks', l10n.tracksCount(count), [count]),
+            ('queue', l10n.queueTrackCount(count), [count]),
+            ('footer', l10n.albumFooterLength(count, 121), [count, 121]),
+            (
+              'artist',
+              l10n.libraryArtistAlbumsAndSongs(count, 121),
+              [count, 121],
+            ),
           ]) {
             final numbers = RegExp(
               r'\d+',
             ).allMatches(text).map((m) => int.parse(m[0]!));
+            // Arabic grammar spells out zero, one and two without a digit.
+            if (locale.languageCode == 'ar' &&
+                (kind == 'tracks' || kind == 'queue') &&
+                count <= 2) {
+              expect(
+                text,
+                const {
+                  0: 'لا توجد أغاني محددة',
+                  1: 'أغنية واحدة',
+                  2: 'أغنيتين',
+                }[count],
+                reason: '$locale: $text',
+              );
+              continue;
+            }
             expect(numbers, expected, reason: '$locale: $text');
           }
         }
@@ -79,15 +94,21 @@ void main() {
     },
   );
 
-  test('generated supportedLocales matches filteredSupportedLocales', () {
-    expect(
-      AppLocalizations.supportedLocales.toSet(),
-      equals(filteredSupportedLocales.toSet()),
-    );
-    expect(
-      AppLocalizations.supportedLocales.map((locale) => locale.toString()),
-      unorderedEquals(filteredLocaleCodes),
-    );
+  test('generated supportedLocales contains every ARB with English first', () {
+    final codes = AppLocalizations.supportedLocales
+        .map((locale) => locale.toString())
+        .toList();
+    expect(codes, ['en', 'ar', 'fr']);
+    final files =
+        Directory('lib/l10n/arb')
+            .listSync()
+            .whereType<File>()
+            .map((file) => file.uri.pathSegments.last)
+            .where((name) => name.startsWith('app_') && name.endsWith('.arb'))
+            .map((name) => name.substring(4, name.length - 4))
+            .toList()
+          ..sort();
+    expect(codes.toSet(), files.toSet());
   });
 
   test('translations keep escapes, word order and English fallbacks', () {
@@ -95,7 +116,7 @@ void main() {
         jsonDecode(File('lib/l10n/arb/app_$code.arb').readAsStringSync())
             as Map<String, dynamic>;
     final en = arb('en');
-    for (final locale in filteredSupportedLocales) {
+    for (final locale in AppLocalizations.supportedLocales) {
       final strings = lookupAppLocalizations(locale);
       final values = cleanTranslation(en, arb(locale.toString()));
       for (final (key, value) in [
@@ -130,14 +151,9 @@ void main() {
     expect(english.linkFileActionOn('Move', 'A'), 'Move on A');
   });
 
-  test('all active locales and language fallbacks resolve and inherit en', () {
+  test('active locales resolve and inherit en', () {
     final en = lookupAppLocalizations(const Locale('en'));
-    for (final locale in [
-      ...filteredSupportedLocales,
-      const Locale('es'),
-      const Locale('pt'),
-      const Locale('zh'),
-    ]) {
+    for (final locale in AppLocalizations.supportedLocales) {
       final l10n = lookupAppLocalizations(locale);
       expect(l10n, isA<AppLocalizationsEn>(), reason: '$locale');
       expect(l10n.settingsTitle, isNotEmpty, reason: '$locale');
@@ -149,34 +165,13 @@ void main() {
       expect(l10n.libraryLyricsIndexing(3), isNotEmpty, reason: '$locale');
     }
 
-    // Spot-check that translated locales still emit their localized strings
-    // while untranslated keys inherit cleanly from English.
-    final id = lookupAppLocalizations(const Locale('id'));
-    expect(id.appearanceInterfaceSize, isNot(en.appearanceInterfaceSize));
-    final zh = lookupAppLocalizations(const Locale('zh', 'CN'));
-    expect(zh.settingsTitle, isNot(en.settingsTitle));
-    expect(lookupAppLocalizations(const Locale('zh')).localeName, 'zh_CN');
-    expect(
-      lookupAppLocalizations(const Locale('zh', 'TW')).localeName,
-      'zh_TW',
-    );
-    final es = lookupAppLocalizations(const Locale('es', 'ES'));
-    expect(es.settingsTitle, isNot(en.settingsTitle));
-    final pt = lookupAppLocalizations(const Locale('pt', 'PT'));
-    expect(pt.settingsTitle, isNot(en.settingsTitle));
-  });
-
-  test('Indonesian names a reset in its own words', () {
-    final id = lookupAppLocalizations(const Locale('id'));
-    for (final text in [
-      id.libraryFilterReset,
-      id.playbackTempoReset,
-      id.autoplayResetLearning,
-      id.autoplayResetLearningConfirmTitle,
-      id.autoplayResetLearningConfirm,
-      id.equalizerResetTitle,
-    ]) {
-      expect(text, startsWith('Atur ulang'), reason: text);
-    }
+    // Translated locales emit their localized strings while untranslated
+    // keys inherit cleanly from English.
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    expect(fr.settingsTitle, isNot(en.settingsTitle));
+    expect(fr.appIconMatchColor, en.appIconMatchColor);
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    expect(ar.settingsTitle, isNot(en.settingsTitle));
+    expect(ar.appIconMatchColor, en.appIconMatchColor);
   });
 }

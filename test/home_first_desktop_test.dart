@@ -387,7 +387,7 @@ void main() {
     for (final size in _windows) {
       for (final (name, locale, text, scale, direction) in [
         ('plain', 'en', 1.0, 1.0, null),
-        ('German, large text', 'de', 1.5, 1.0, null),
+        ('French, large text', 'fr', 1.5, 1.0, null),
         ('large interface', 'en', 1.0, 1.5, null),
         ('right to left', 'en', 1.0, 1.0, TextDirection.rtl),
       ]) {

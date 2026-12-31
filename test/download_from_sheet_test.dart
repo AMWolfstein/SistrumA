@@ -479,7 +479,7 @@ void main() {
 
   for (final (name, size, computer, text, locale) in [
     ('small phone, large text', const Size(320, 568), false, 2.0, 'en'),
-    ('phone on its side', const Size(844, 390), false, 1.0, 'de'),
+    ('phone on its side', const Size(844, 390), false, 1.0, 'fr'),
     ('phone, right to left', shelfPhone, false, 1.0, 'ar'),
     ('upright tablet', shelfUpright, false, 1.3, 'fr'),
     ('tablet', shelfTablet, false, 1.0, 'en'),

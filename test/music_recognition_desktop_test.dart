@@ -123,7 +123,7 @@ void main() {
     ]) {
       for (final (language, rtl) in [
         ('en', false),
-        ('de', false),
+        ('fr', false),
         ('en', true),
       ]) {
         final name =

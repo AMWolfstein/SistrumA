@@ -1057,7 +1057,7 @@ class _LanguageSelector extends StatelessWidget {
         title: context.l10n.appearanceLanguage,
         selected: currentLocale,
         choices: [
-          for (final lang in supportedLanguageChoices)
+          for (final lang in appLanguageChoices)
             AppChoice(lang.$1, lang.$3, lang.$2),
         ],
         onSelected: onChanged,
@@ -1082,13 +1082,13 @@ class _LanguageSelector extends StatelessWidget {
         controller: controller,
         shrinkWrap: true,
         padding: const EdgeInsets.only(bottom: 16),
-        itemCount: supportedLanguageChoices.length,
+        itemCount: appLanguageChoices.length,
         itemBuilder: (context, index) {
-          final lang = supportedLanguageChoices[index];
+          final lang = appLanguageChoices[index];
           final isSelected = currentLocale == lang.$1;
           return ConnectedGroupRow(
             index: index,
-            count: supportedLanguageChoices.length,
+            count: appLanguageChoices.length,
             child: AppSheetOption(
               leading: AppIcon(
                 lang.$3,

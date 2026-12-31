@@ -52,7 +52,7 @@ void main() {
       expect(
         AppSettings.fromJson(
           settings.toJson(),
-        ).copyWith(locale: 'id').startupTab,
+        ).copyWith(locale: 'fr').startupTab,
         tab,
       );
     }
@@ -65,7 +65,7 @@ void main() {
       final settings = const AppSettings().copyWith(autoplayRandomness: value);
       final restored = AppSettings.fromJson(settings.toJson());
       expect(restored.autoplayRandomness, value);
-      expect(restored.copyWith(locale: 'id').autoplayRandomness, value);
+      expect(restored.copyWith(locale: 'fr').autoplayRandomness, value);
     }
     for (final invalid in [null, '', double.nan, double.infinity]) {
       expect(
@@ -92,7 +92,7 @@ void main() {
       final settings = const AppSettings().copyWith(interfaceScale: value);
       final restored = AppSettings.fromJson(settings.toJson());
       expect(restored.interfaceScale, value);
-      expect(restored.copyWith(locale: 'id').interfaceScale, value);
+      expect(restored.copyWith(locale: 'fr').interfaceScale, value);
     }
     for (final invalid in ['', double.nan, double.infinity]) {
       expect(
@@ -111,7 +111,7 @@ void main() {
       final settings = const AppSettings().copyWith(animationSpeed: value);
       final restored = AppSettings.fromJson(settings.toJson());
       expect(restored.animationSpeed, value);
-      expect(restored.copyWith(locale: 'id').animationSpeed, value);
+      expect(restored.copyWith(locale: 'fr').animationSpeed, value);
     }
     for (final invalid in ['', double.nan, double.infinity]) {
       expect(
@@ -145,7 +145,7 @@ void main() {
     // Half semitones from earlier builds restore as whole ones.
     expect(AppSettings.fromJson({'playbackPitch': 2.5}).playbackPitch, 3);
     expect(AppSettings.fromJson({'playbackPitch': -1.4}).playbackPitch, -1);
-    expect(restored.copyWith(locale: 'id').playbackSpeed, 1.25);
+    expect(restored.copyWith(locale: 'fr').playbackSpeed, 1.25);
 
     for (final invalid in ['', double.nan, double.infinity]) {
       final settings = AppSettings.fromJson({
@@ -168,7 +168,7 @@ void main() {
     expect(AppSettings.fromJson({}).linkHideDisconnectedSongs, isTrue);
     final off = const AppSettings().copyWith(linkHideDisconnectedSongs: false);
     expect(AppSettings.fromJson(off.toJson()).linkHideDisconnectedSongs, false);
-    expect(off.copyWith(locale: 'id').linkHideDisconnectedSongs, isFalse);
+    expect(off.copyWith(locale: 'fr').linkHideDisconnectedSongs, isFalse);
   });
 
   test('Dolby Atmos through Windows is on by default and remembers off', () {
@@ -176,7 +176,7 @@ void main() {
     expect(AppSettings.fromJson({}).windowsDolbyEngine, isTrue);
     final off = const AppSettings().copyWith(windowsDolbyEngine: false);
     expect(AppSettings.fromJson(off.toJson()).windowsDolbyEngine, isFalse);
-    expect(off.copyWith(locale: 'id').windowsDolbyEngine, isFalse);
+    expect(off.copyWith(locale: 'fr').windowsDolbyEngine, isFalse);
   });
 
   test('Swipe to queue is on by default and remembers off', () {
@@ -184,7 +184,7 @@ void main() {
     expect(AppSettings.fromJson({}).swipeToQueue, isTrue);
     final off = const AppSettings().copyWith(swipeToQueue: false);
     expect(AppSettings.fromJson(off.toJson()).swipeToQueue, isFalse);
-    expect(off.copyWith(locale: 'id').swipeToQueue, isFalse);
+    expect(off.copyWith(locale: 'fr').swipeToQueue, isFalse);
   });
 
   test('Shuffle with nothing queued is on by default and remembers off', () {
@@ -192,7 +192,7 @@ void main() {
     expect(AppSettings.fromJson({}).shuffleLibraryWhenEmpty, isTrue);
     final off = const AppSettings().copyWith(shuffleLibraryWhenEmpty: false);
     expect(AppSettings.fromJson(off.toJson()).shuffleLibraryWhenEmpty, isFalse);
-    expect(off.copyWith(locale: 'id').shuffleLibraryWhenEmpty, isFalse);
+    expect(off.copyWith(locale: 'fr').shuffleLibraryWhenEmpty, isFalse);
   });
 
   test('Stop when cleared from recent apps is off by default and '
@@ -204,7 +204,7 @@ void main() {
       AppSettings.fromJson(on.toJson()).stopWhenClearedFromRecents,
       isTrue,
     );
-    expect(on.copyWith(locale: 'id').stopWhenClearedFromRecents, isTrue);
+    expect(on.copyWith(locale: 'fr').stopWhenClearedFromRecents, isTrue);
   });
 
   test('Artist pictures are not looked up by default and remember on', () {
@@ -212,7 +212,7 @@ void main() {
     expect(AppSettings.fromJson({}).libraryArtistPictures, isFalse);
     final on = const AppSettings().copyWith(libraryArtistPictures: true);
     expect(AppSettings.fromJson(on.toJson()).libraryArtistPictures, isTrue);
-    expect(on.copyWith(locale: 'id').libraryArtistPictures, isTrue);
+    expect(on.copyWith(locale: 'fr').libraryArtistPictures, isTrue);
   });
 
   test('A Library song tap opens details by default and remembers play', () {
@@ -233,7 +233,7 @@ void main() {
       AppSettings.librarySongTapPlay,
     );
     expect(
-      play.copyWith(locale: 'id').librarySongTap,
+      play.copyWith(locale: 'fr').librarySongTap,
       AppSettings.librarySongTapPlay,
     );
   });
@@ -258,7 +258,7 @@ void main() {
         );
         final restored = AppSettings.fromJson(settings.toJson());
         expect(restored.lyricsTranslationSaveTo, target);
-        expect(restored.copyWith(locale: 'id').lyricsTranslationSaveTo, target);
+        expect(restored.copyWith(locale: 'fr').lyricsTranslationSaveTo, target);
       }
     },
   );
@@ -491,7 +491,7 @@ void main() {
       expect(decoded.autoConvertMaxSampleRate, 96000);
       expect(decoded.autoConvertSmartDither, isFalse);
       expect(decoded.autoConvertSmartDitherHighPass, isTrue);
-      expect(decoded.copyWith(locale: 'id').autoConvertSmartDither, isFalse);
+      expect(decoded.copyWith(locale: 'fr').autoConvertSmartDither, isFalse);
       expect(
         decoded.copyWith(autoConvertSmartDither: true).autoConvertSmartDither,
         isTrue,

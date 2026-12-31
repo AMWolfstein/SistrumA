@@ -5,7 +5,7 @@ import 'package:mornye/services/music_playback_deck.dart';
 import 'package:mornye/utils/usb_output_status_label.dart';
 
 void main() {
-  for (final language in ['en', 'id']) {
+  for (final language in ['en', 'fr']) {
     test('USB states remain distinct in $language', () async {
       final l10n = await AppLocalizations.delegate.load(Locale(language));
       final labels = [

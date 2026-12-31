@@ -45,7 +45,7 @@ void main() {
     messenger.setMockMethodCallHandler(_permissions, (_) async => 0);
     final original = FilePickerPlatform.instance;
     FilePickerPlatform.instance = BackupBytesPicker({
-      'settings': const AppSettings(locale: 'de').toJson(),
+      'settings': const AppSettings(locale: 'fr').toJson(),
       'choices': {
         themeBackupKey: jsonEncode({kUseAmoledKey: true}),
       },
@@ -105,7 +105,7 @@ void main() {
         final container = ProviderScope.containerOf(
           tester.element(find.byType(SetupScreen)),
         );
-        expect(container.read(settingsProvider).locale, 'de');
+        expect(container.read(settingsProvider).locale, 'fr');
         expect(container.read(themeProvider).useAmoled, isTrue);
         expect(find.textContaining('Your backup is restored.'), findsOneWidget);
         expect(find.text('Restore a backup'), findsNothing);
@@ -116,7 +116,7 @@ void main() {
         await settle();
         // The step speaks the language that came with the backup.
         expect(
-          find.bySemanticsLabel(RegExp('^Sprache auswählen')),
+          find.bySemanticsLabel(RegExp('^Choisissez votre langue')),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);

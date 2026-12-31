@@ -436,7 +436,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: mornye ? MornyeTheme.build(Brightness.light) : null,
-            locale: const Locale('id'),
+            locale: const Locale('fr'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const ExtensionDetailPage(extensionId: 'example.account'),
@@ -447,25 +447,23 @@ void main() {
       expect(
         find.text(
           mornye
-              ? 'Akses jaringan ke semua domain'
-              : 'Boleh mengakses semua alamat',
+              ? 'Network access to all domains'
+              : 'Peut joindre toutes les adresses',
         ),
         findsOneWidget,
       );
-      expect(
-        find.text('Koneksi HTTP tanpa enkripsi diizinkan'),
-        findsOneWidget,
-      );
+      expect(find.text('Unencrypted HTTP connections allowed'), findsOneWidget);
       expect(
         find.text(
-          mornye
-              ? 'Akses jaringan ke example.com'
-              : 'Boleh mengakses example.com',
+          mornye ? 'Network access to example.com' : 'Peut joindre example.com',
         ),
         findsOneWidget,
       );
-      expect(find.text('Akses penyimpanan: cache'), findsOneWidget);
-      expect(find.textContaining('Network access'), findsNothing);
+      expect(find.text('Storage access: cache'), findsOneWidget);
+      expect(
+        find.textContaining('Network access'),
+        mornye ? findsNWidgets(2) : findsNothing,
+      );
       expect(tester.takeException(), isNull);
     });
   }

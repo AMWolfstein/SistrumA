@@ -92,6 +92,18 @@ Future<void> _until(bool Function() done) async {
   }
 }
 
+void _mockDeviceLocale(Locale locale) {
+  final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
+  dispatcher
+    ..localeTestValue = locale
+    ..localesTestValue = [locale];
+  addTearDown(() {
+    dispatcher
+      ..clearLocaleTestValue()
+      ..clearLocalesTestValue();
+  });
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -586,6 +598,7 @@ void main() {
   test(
     'shown replaces a translated romanization in the reader script',
     () async {
+      _mockDeviceLocale(const Locale('ja'));
       final cache = _MemoryCache();
       const lyrics = ParsedLyrics(
         synced: true,
@@ -602,7 +615,10 @@ void main() {
       );
       final container = containerFor(
         cache: cache,
-        settings: _settings.copyWith(locale: 'ja'),
+        settings: _settings.copyWith(
+          locale: 'system',
+          lyricsTranslationLanguage: 'es',
+        ),
       );
       final controller = container.read(lyricsTranslationProvider.notifier);
       controller.display(lyrics);
@@ -734,16 +750,20 @@ void main() {
 
   test('the target follows the app language by default', () {
     expect(
-      lyricsTranslationTargetFor(const AppSettings(locale: 'pt_PT')).code,
-      'pt-PT',
+      lyricsTranslationTargetFor(const AppSettings(locale: 'fr')).code,
+      'fr',
     );
     expect(
-      lyricsTranslationTargetFor(const AppSettings(locale: 'zh_TW')).code,
-      'zh-Hant',
+      lyricsTranslationTargetFor(const AppSettings(locale: 'ar')).code,
+      'ar',
+    );
+    expect(
+      lyricsTranslationTargetFor(const AppSettings(locale: 'en')).code,
+      'en',
     );
     expect(
       lyricsTranslationTargetFor(
-        const AppSettings(locale: 'id', lyricsTranslationLanguage: 'ko'),
+        const AppSettings(locale: 'fr', lyricsTranslationLanguage: 'ko'),
       ).code,
       'ko',
     );
@@ -954,10 +974,11 @@ void main() {
     ]);
   });
 
-  test('the app language keeps its script unromanized', () async {
+  test('System Default keeps the device language script unromanized', () async {
+    _mockDeviceLocale(const Locale('ja'));
     final container = containerFor(
       cache: _MemoryCache(),
-      settings: _settings.copyWith(locale: 'ja'),
+      settings: _settings.copyWith(locale: 'system'),
     );
     final controller = container.read(lyricsTranslationProvider.notifier);
     const lyrics = ParsedLyrics(
@@ -973,7 +994,9 @@ void main() {
       'saranghae',
       null,
     ]);
-    container.read(settingsProvider.notifier).setLocale('ko');
+    TestWidgetsFlutterBinding.instance.platformDispatcher
+      ..localeTestValue = const Locale('ko')
+      ..localesTestValue = const [Locale('ko')];
     expect(controller.shown(lyrics).lines.map((line) => line.romanization), [
       null,
       'kimino',

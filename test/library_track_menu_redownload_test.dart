@@ -60,8 +60,8 @@ void main() {
       ),
     );
     expect(
-      libraryTrackInfoText(lookupAppLocalizations(const Locale('id')), item),
-      'Judul: Title\nArtis: Artist\nDurasi: 1:02:03\nBerkas: Song.flac',
+      libraryTrackInfoText(lookupAppLocalizations(const Locale('fr')), item),
+      'Titre: Title\nArtiste: Artist\nDurée: 1:02:03\nFile: Song.flac',
     );
   });
 

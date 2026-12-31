@@ -2,7 +2,7 @@
   "files": {
     "workflow/records/missions/M001/decisions.md": "a64021bd6ffbfc3c22c5aafc1bcf4b36c065f283f462dd8392ca592048e8df27",
     "workflow/records/missions/M001/findings.json": "41c1b2f27cb6714bf18dc06a9554f45e8448e740e191d58a3ffebcc445c31801",
-    "workflow/records/missions/M001/mission.json": "169bf55ffc3c6554f25ab490de7ab45092dab2c026d9e8c8e3baaafac5402b32",
+    "workflow/records/missions/M001/mission.json": "4be0a5a03f5586e88b361333117d225800e4974b97fdb5dee9c317397d6f5a54",
     "workflow/records/missions/M001/plan-amendments.json": "c209e88246167ae06f42923fc208180d4b8aace55b2a91ddc157c82683eb8815",
     "workflow/records/missions/M001/plan-review.json": "e4ffda327b6fe7b3c85b75e0841142670a6cc6f12f7bac007d1c03a8e938b38a",
     "workflow/records/missions/M001/plan.md": "a16e24ea7661ef6a53df3184483c19ace2431979dd0c8c77c9f09a0f6a7e130a",
@@ -23,6 +23,8 @@
     "workflow/records/missions/M001/tasks/T007/task.json": "26cb38d90b83226372da94ff78c35eaa3b82d399ca4f3ab0dd86dd89cc99bb9a",
     "workflow/records/missions/M001/tasks/T008/audit.json.gz": "d6d2c942e80b348c068a2382549bf76aae78a714310b0a8bab3a21f787886cda",
     "workflow/records/missions/M001/tasks/T008/task.json": "31fc730ef73e4beb92ef2ac6b9a270f199925c24b8e450b2fe2aeba0f5e99b85",
+    "workflow/records/missions/M001/tasks/T009/audit.json.gz": "42044efb2489e0ca31aca2308993b18384c49fc5c1c692100952fa1488f0fc04",
+    "workflow/records/missions/M001/tasks/T009/task.json": "264caf74032aff3374e7fd42976182a0bb7e8552522fac3923cef444f2c2a75f",
     "workflow/records/missions/M001/tickets/T001.md": "7a0163e6258be4271a3b8e5dc936cb96215a23242a78c79abddb8265f43d9d73",
     "workflow/records/missions/M001/tickets/T002.md": "568ff3f1314678c479b7d6f36b11bcabdccb643d1143de2d58a1cccd653ca0ab",
     "workflow/records/missions/M001/tickets/T003.md": "b1de1d7154f24ea490247385ed86279394a7ac913d613db53b8334f9a6677f92",
@@ -84,6 +86,7 @@
     "M001-T005": "workflow/records/missions/M001/tasks/T005/task.json",
     "M001-T006": "workflow/records/missions/M001/tasks/T006/task.json",
     "M001-T007": "workflow/records/missions/M001/tasks/T007/task.json",
-    "M001-T008": "workflow/records/missions/M001/tasks/T008/task.json"
+    "M001-T008": "workflow/records/missions/M001/tasks/T008/task.json",
+    "M001-T009": "workflow/records/missions/M001/tasks/T009/task.json"
   }
 }

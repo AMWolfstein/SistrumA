@@ -6,7 +6,7 @@ import 'package:mornye/screens/queue_tab.dart';
 void main() {
   for (final (locale, month) in [
     (const Locale('en'), 'May'),
-    (const Locale('id'), 'Mei'),
+    (const Locale('fr'), 'mai'),
   ]) {
     testWidgets('a Library row date follows the app language ($locale)', (
       tester,
@@ -35,6 +35,7 @@ void main() {
       expect(day, isNot(contains('30')));
 
       if (locale.languageCode == 'en') expect(text, 'May 5, 14:30');
+      if (locale.languageCode == 'fr') expect(text, '5 mai, 14:30');
       expect(tester.takeException(), isNull);
     });
   }

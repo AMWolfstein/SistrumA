@@ -761,9 +761,9 @@ void main() {
 
   for (final (name, size, locale, direction, text, interface) in const [
     ('a large window', Size(1600, 1000), Locale('en'), null, 1.0, 1.0),
-    ('a small window', Size(900, 640), Locale('de'), null, 1.5, 1.0),
-    ('a narrow window', Size(420, 720), Locale('de'), null, 1.5, 1.0),
-    ('a low window', Size(1000, 420), Locale('de'), null, 1.5, 1.0),
+    ('a small window', Size(900, 640), Locale('fr'), null, 1.5, 1.0),
+    ('a narrow window', Size(420, 720), Locale('fr'), null, 1.5, 1.0),
+    ('a low window', Size(1000, 420), Locale('fr'), null, 1.5, 1.0),
     ('a larger interface', Size(1280, 800), Locale('en'), null, 1.0, 1.5),
     (
       'right to left',

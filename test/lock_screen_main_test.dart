@@ -56,7 +56,7 @@ void main() {
           enabled: true,
           style: LockPlayerStyle.cover,
         ).toJson(),
-        'locale': 'de',
+        'locale': 'fr',
         'theme': 'light',
         'calm': true,
       },
@@ -69,7 +69,7 @@ void main() {
     expect(page.awake, isTrue);
     expect(page.calm, isTrue);
     // The app's language, not the phone's.
-    expect(find.bySemanticsLabel('Nächster Titel'), findsOneWidget);
+    expect(find.bySemanticsLabel('Piste suivante'), findsOneWidget);
     expect(find.bySemanticsLabel('Paper Moons, Artist'), findsOneWidget);
 
     // Only what changed comes, and the rest stays.
@@ -79,6 +79,37 @@ void main() {
       tester.widget<LockPlayerView>(find.byType(LockPlayerView)).style,
       LockPlayerStyle.cover,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('its strings follow Arabic and fall back to English', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tell(tester, 'show', {
+      'look': {
+        ...const LockPlayerLook(
+          enabled: true,
+          style: LockPlayerStyle.cover,
+        ).toJson(),
+        'locale': 'ar',
+      },
+      'state': _song('Paper Moons').toMap(),
+      'awake': true,
+    });
+    expect(find.bySemanticsLabel('إيقاف مؤقت'), findsOneWidget);
+
+    await tell(tester, 'show', {
+      'look': {
+        ...const LockPlayerLook(
+          enabled: true,
+          style: LockPlayerStyle.cover,
+        ).toJson(),
+        'locale': 'de',
+      },
+    });
+    expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+    expect(find.bySemanticsLabel('Next track'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -41,7 +41,7 @@ class LinkAppSettingsAccess implements LinkSoundSettingsAccess {
         // A language this build lacks stays as it is here.
         case LinkAppSettingKeys.locale
             when value is String &&
-                supportedLanguageChoices.any((choice) => choice.$1 == value):
+                appLanguageChoices.any((choice) => choice.$1 == value):
           notifier.setLocale(value);
         case LinkAppSettingKeys.lyricsTranslationLanguage when value is String:
           notifier.setLyricsTranslationLanguage(value);

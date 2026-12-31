@@ -426,7 +426,7 @@ void main() {
   ]) {
     for (final (locale, text, rtl) in const [
       ('en', 1.0, false),
-      ('de', 1.5, false),
+      ('ar', 1.5, false),
       ('en', 1.5, true),
     ]) {
       testWidgets('fits ${size.width.round()}x${size.height.round()} in $locale'

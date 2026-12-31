@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:mornye/providers/theme_provider.dart';
 import 'package:mornye/screens/onboarding/onboarding_flow.dart';
 import 'package:mornye/screens/onboarding/onboarding_step.dart';
 import 'package:mornye/screens/onboarding/stage_step.dart';
+import 'package:mornye/screens/onboarding/steps/language_step.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -522,5 +525,143 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       if (page != OnboardingPage.ready) await next(tester);
     }
+  });
+
+  testWidgets('the language wheel offers System Default, English, Arabic and '
+      'French', (tester) async {
+    tester.platformDispatcher
+      ..localeTestValue = const Locale('en', 'US')
+      ..localesTestValue = const [Locale('en', 'US')];
+    addTearDown(() {
+      tester.platformDispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    expect(
+      LanguageStep.languages
+          .map((language) => (language.code, language.name, language.hello))
+          .toList(),
+      [
+        ('system', 'System Default', 'Hello'),
+        ('en', 'English', 'Hello'),
+        ('ar', 'العربية', 'مرحبا'),
+        ('fr', 'Français', 'Bonjour'),
+      ],
+    );
+  });
+
+  testWidgets('system default preview resolves the device language', (
+    tester,
+  ) async {
+    tester.platformDispatcher
+      ..localeTestValue = const Locale('fr', 'CA')
+      ..localesTestValue = const [Locale('fr', 'CA')];
+    addTearDown(() {
+      tester.platformDispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    final setup = FakeOnboardingSetup()..locale = 'system';
+    final handle = tester.ensureSemantics();
+    await open(tester, setup: setup, page: OnboardingPage.language);
+    final wheel = find.bySemanticsLabel('Choose Language');
+    expect(tester.getSemantics(wheel).value, 'System Default');
+    expect(LanguageStep.languages.first.hello, 'Bonjour');
+    expect(find.text('Suivant'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Choisissez votre langue')),
+      findsOneWidget,
+    );
+    expect(setup.locale, 'system');
+    handle.dispose();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 7));
+  });
+
+  testWidgets('choosing Arabic and French then System Default persists each '
+      'choice and previews the supported device language', (tester) async {
+    tester.platformDispatcher
+      ..localeTestValue = const Locale('fr', 'CA')
+      ..localesTestValue = const [Locale('fr', 'CA')];
+    addTearDown(() {
+      tester.platformDispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    final setup = FakeOnboardingSetup()..locale = 'en';
+    final handle = tester.ensureSemantics();
+    await open(tester, setup: setup, page: OnboardingPage.language);
+    final wheel = find.bySemanticsLabel('Choose Language');
+    expect(tester.getSemantics(wheel).value, 'English');
+
+    var node = tester.getSemantics(wheel);
+    node.owner!.performAction(node.id, SemanticsAction.increase);
+    await pumpFrames(tester, 80);
+    expect(setup.locale, 'ar');
+    expect(tester.getSemantics(wheel).value, 'العربية');
+
+    node = tester.getSemantics(wheel);
+    node.owner!.performAction(node.id, SemanticsAction.increase);
+    await pumpFrames(tester, 80);
+    expect(setup.locale, 'fr');
+    expect(tester.getSemantics(wheel).value, 'Français');
+
+    for (var i = 0; i < 3; i++) {
+      node = tester.getSemantics(wheel);
+      node.owner!.performAction(node.id, SemanticsAction.decrease);
+      await pumpFrames(tester, 80);
+    }
+    expect(setup.locale, 'system');
+    expect(tester.getSemantics(wheel).value, 'System Default');
+    expect(find.text('Suivant'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Choisissez votre langue')),
+      findsOneWidget,
+    );
+    handle.dispose();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 7));
+  });
+
+  testWidgets('choosing Arabic and French then System Default falls back to '
+      'English for an unsupported device language', (tester) async {
+    tester.platformDispatcher
+      ..localeTestValue = const Locale('de', 'DE')
+      ..localesTestValue = const [Locale('de', 'DE')];
+    addTearDown(() {
+      tester.platformDispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    final setup = FakeOnboardingSetup()..locale = 'en';
+    final handle = tester.ensureSemantics();
+    await open(tester, setup: setup, page: OnboardingPage.language);
+    final wheel = find.bySemanticsLabel('Choose Language');
+    expect(tester.getSemantics(wheel).value, 'English');
+
+    for (var i = 0; i < 2; i++) {
+      final node = tester.getSemantics(wheel);
+      node.owner!.performAction(node.id, SemanticsAction.increase);
+      await pumpFrames(tester, 80);
+    }
+    expect(setup.locale, 'fr');
+    expect(tester.getSemantics(wheel).value, 'Français');
+
+    for (var i = 0; i < 3; i++) {
+      final node = tester.getSemantics(wheel);
+      node.owner!.performAction(node.id, SemanticsAction.decrease);
+      await pumpFrames(tester, 80);
+    }
+    expect(setup.locale, 'system');
+    expect(tester.getSemantics(wheel).value, 'System Default');
+    expect(LanguageStep.languages.first.hello, 'Hello');
+    expect(find.text('Next'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Choose your language')),
+      findsOneWidget,
+    );
+    handle.dispose();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 7));
   });
 }

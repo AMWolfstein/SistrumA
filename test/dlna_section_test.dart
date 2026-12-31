@@ -26,7 +26,7 @@ void main() {
           return null;
         });
         addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-        const locale = Locale('id');
+        const locale = Locale('fr');
         final text = lookupAppLocalizations(locale);
         await tester.pumpWidget(
           ProviderScope(

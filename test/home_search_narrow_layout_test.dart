@@ -163,7 +163,7 @@ void main() {
   testWidgets('an extension names the common filters in the app language', (
     tester,
   ) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('id')];
+    tester.platformDispatcher.localesTestValue = const [Locale('fr')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await pumpSearchFixture(
       tester,
@@ -181,7 +181,7 @@ void main() {
       ))
         chip.label,
     ];
-    final l10n = lookupAppLocalizations(const Locale('id'));
+    final l10n = lookupAppLocalizations(const Locale('fr'));
     expect(chips, [
       l10n.historyFilterAll,
       l10n.searchSongs,

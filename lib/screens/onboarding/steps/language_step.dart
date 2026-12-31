@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mornye/constants/language_choices.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/screens/onboarding/onboarding_motion.dart';
@@ -20,39 +21,39 @@ class LanguageStep extends OnboardingStep {
 
   /// The place in [languages] of the one the app shows now.
   static int inUse(OnboardingHost host) {
-    final locale = host.setup?.locale ?? 'system';
-    final code = locale == 'system' ? host.l10n.localeName : locale;
-    final at = _languages.indexWhere(
-      (language) =>
-          language.code == code || language.code.split('_').first == code,
+    final setting = host.setup?.locale ?? 'system';
+    final normalized = setting.isEmpty ? 'system' : setting;
+    final at = _languages.indexWhere((language) => language.code == normalized);
+    if (at >= 0) return at;
+    return math.max(
+      0,
+      _languages.indexWhere((language) => language.code == 'system'),
     );
-    return math.max(0, at);
   }
 
   static List<({String code, String hello, String name})> get languages =>
       _languages;
 
-  /// English first, the rest by name.
-  static final _languages = [
-    for (final language in _names)
-      if (filteredLocaleCodes.contains(language.code)) language,
-  ];
-  static const _names = [
-    (code: 'en', name: 'English', hello: 'Hello'),
-    (code: 'de', name: 'Deutsch', hello: 'Hallo'),
-    (code: 'es_ES', name: 'Español', hello: '¡Hola!'),
-    (code: 'fr', name: 'Français', hello: 'Bonjour'),
-    (code: 'id', name: 'Indonesia', hello: 'Halo'),
-    (code: 'it', name: 'Italiano', hello: 'Ciao'),
-    (code: 'pt_PT', name: 'Português', hello: 'Olá'),
-    (code: 'vi', name: 'Tiếng Việt', hello: 'Xin chào'),
-    (code: 'tr', name: 'Türkçe', hello: 'Merhaba'),
-    (code: 'ru', name: 'Русский', hello: 'Привет'),
-    (code: 'uk', name: 'Українська', hello: 'Привіт'),
-    (code: 'ja', name: '日本語', hello: 'こんにちは'),
-    (code: 'zh_CN', name: '简体中文', hello: '你好'),
-    (code: 'zh_TW', name: '繁體中文', hello: '哈囉'),
-    (code: 'ko', name: '한국어', hello: '안녕하세요'),
+  static Locale _resolvedLocale(String code) => resolveSupportedLocale(
+    localeFromSetting(code) ??
+        WidgetsBinding.instance.platformDispatcher.locales.firstOrNull,
+    AppLocalizations.supportedLocales,
+  );
+
+  static String _helloFor(String code) =>
+      switch (_resolvedLocale(code).languageCode) {
+        'ar' => 'مرحبا',
+        'fr' => 'Bonjour',
+        _ => 'Hello',
+      };
+
+  static String helloOf(String code) => _helloFor(code);
+
+  /// The languages Settings offers, with their greeting. System Default
+  /// shows the greeting of the device language it resolves to.
+  static List<({String code, String hello, String name})> get _languages => [
+    for (final language in appLanguageChoices)
+      (code: language.$1, name: language.$2, hello: _helloFor(language.$1)),
   ];
 
   static const _ink = Color(0xFF07302F);
@@ -62,8 +63,8 @@ class LanguageStep extends OnboardingStep {
 
   /// Teeth, direction from the big gear in degrees, colour and language.
   static const _gears = [
-    (teeth: 7, at: -106.0, color: Color(0xFF8AD3CE), code: 'de'),
-    (teeth: 5, at: 64.0, color: Color(0xFFFFD05C), code: 'es_ES'),
+    (teeth: 7, at: -106.0, color: Color(0xFF8AD3CE), code: 'fr'),
+    (teeth: 5, at: 64.0, color: Color(0xFFFFD05C), code: 'ar'),
   ];
   static const _bigTeeth = 9;
   static const _pitch = 12.0;
@@ -103,12 +104,7 @@ class LanguageStep extends OnboardingStep {
 
   AppLocalizations get _words => wordsOf(_languages[_shown].code);
 
-  static AppLocalizations wordsOf(String code) {
-    final parts = code.split('_');
-    return lookupAppLocalizations(
-      Locale(parts.first, parts.elementAtOrNull(1)),
-    );
-  }
+  static AppLocalizations wordsOf(String code) => appLocalizationsFor(code);
 
   @override
   OnboardingPage get page => OnboardingPage.language;
@@ -149,12 +145,13 @@ class LanguageStep extends OnboardingStep {
   @override
   void update() {
     if (!_touched && !stage.still && !stage.isRead) {
-      // A look at the next three languages and back, until a touch.
+      // A look at the next languages and back, until a touch.
       final turn = ((time - 1.1) / 1.15).floor();
       const walk = [1, 2, 3, 0];
-      final way = _picked + 3 < _languages.length ? 1 : -1;
       if (turn >= 0) {
-        _wheel.target = (_picked + walk[math.min(3, turn)] * way).toDouble();
+        _wheel.target =
+            ((_picked + walk[math.min(3, turn)]) % _languages.length)
+                .toDouble();
       }
       if (turn > 3) _touched = true;
     }
@@ -237,12 +234,8 @@ class LanguageStep extends OnboardingStep {
             _bigTeeth * (angle - turn) / gear.teeth,
       );
       final shown = _languages[_shown];
-      final hello = _names
-          .firstWhere(
-            (language) =>
-                language.code == (gear.code == shown.code ? 'en' : gear.code),
-          )
-          .hello;
+      final gearHello = helloOf(gear.code);
+      final hello = gearHello == shown.hello ? helloOf('en') : gearHello;
       if (_labels[i] != hello) {
         _labels[i] = hello;
         _labelIn[i]

@@ -276,7 +276,7 @@ void main() {
       ];
       await tester.pumpWidget(
         MaterialApp(
-          locale: const Locale('ru'),
+          locale: const Locale('fr'),
           theme: mornye ? MornyeTheme.build(Brightness.dark) : AppTheme.light(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -296,8 +296,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('51 трек'), findsOneWidget);
-      expect(find.textContaining('121 мин'), findsOneWidget);
+      if (mornye) {
+        expect(find.textContaining('51 songs'), findsOneWidget);
+        expect(find.textContaining('121 minutes'), findsOneWidget);
+      } else {
+        expect(find.textContaining('51 titres'), findsOneWidget);
+        expect(find.textContaining('121 min'), findsOneWidget);
+      }
     });
 
     testWidgets('mixed quality opens a track breakdown ($mornye)', (

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/l10n/l10n.dart';
+import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/models/home_layout.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/models/theme_settings.dart';
@@ -211,7 +212,7 @@ void main() {
       await openSettings(
         tester,
         prefs,
-        locale: Locale(mornye ? 'id' : 'en'),
+        locale: Locale(mornye ? 'fr' : 'en'),
         window: const Size(800, 600),
         home: mornye
             ? const MornyeSettingsTheme(
@@ -222,7 +223,7 @@ void main() {
               ),
       );
       final l10n = tester.element(find.byType(AppearanceSettingsPage)).l10n;
-      expect(l10n.localeName, mornye ? 'id' : 'en');
+      expect(l10n.localeName, mornye ? 'fr' : 'en');
       final entry = SettingsSearchCatalog(l10n).appearance.singleWhere(
         (entry) => entry.matches(SettingsSearchQuery('auto hide title bar')),
       );
@@ -993,4 +994,118 @@ void main() {
       }),
     );
   }
+
+  testWidgets(
+    'App Language offers System Default, English, Arabic and French and saves each',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      tester.view.physicalSize = const Size(390, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.localesTestValue = const [Locale('fr', 'CA')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              final setting = ref.watch(
+                settingsProvider.select((settings) => settings.locale),
+              );
+              final locale = localeFromSetting(setting);
+              return MaterialApp(
+                theme: MornyeTheme.build(Brightness.light),
+                locale: locale,
+                localeResolutionCallback: (deviceLocale, supported) =>
+                    resolveSupportedLocale(locale ?? deviceLocale, supported),
+                localizationsDelegates: appLocalizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: const MornyeSettingsTheme(
+                  child: AppearanceSettingsPage(),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final page = find.byType(AppearanceSettingsPage);
+      final container = ProviderScope.containerOf(tester.element(page));
+      AppLocalizations l10n() => AppLocalizations.of(tester.element(page));
+      expect(l10n().localeName, 'fr');
+      expect(container.read(settingsProvider).locale, 'system');
+
+      Future<void> openPicker() async {
+        final row = find.text(l10n().appearanceLanguage);
+        await tester.scrollUntilVisible(
+          row,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        for (final label in [
+          'System Default',
+          'English',
+          'العربية',
+          'Français',
+        ]) {
+          expect(find.text(label), findsWidgets, reason: label);
+        }
+        for (final removed in [
+          'Deutsch',
+          'Español',
+          '日本語',
+          '한국어',
+          '简体中文',
+          'Tiếng Việt',
+        ]) {
+          expect(find.text(removed), findsNothing, reason: removed);
+        }
+      }
+
+      await openPicker();
+      await tester.tap(find.text('العربية').last);
+      await tester.pumpAndSettle();
+      expect(container.read(settingsProvider).locale, 'ar');
+      expect(l10n().localeName, 'ar');
+      expect(l10n().appearanceLanguage, 'لغة التطبيق');
+      expect(Directionality.of(tester.element(page)), TextDirection.rtl);
+      expect(prefs.getString('app_settings'), contains('"locale":"ar"'));
+
+      await openPicker();
+      await tester.tap(find.text('English').last);
+      await tester.pumpAndSettle();
+      expect(container.read(settingsProvider).locale, 'en');
+      expect(l10n().localeName, 'en');
+      expect(l10n().appearanceLanguage, 'App Language');
+      expect(Directionality.of(tester.element(page)), TextDirection.ltr);
+      expect(prefs.getString('app_settings'), contains('"locale":"en"'));
+
+      await openPicker();
+      await tester.tap(find.text('Français').last);
+      await tester.pumpAndSettle();
+      expect(container.read(settingsProvider).locale, 'fr');
+      expect(l10n().localeName, 'fr');
+      expect(l10n().appearanceLanguage, "Langue de l'application");
+      expect(Directionality.of(tester.element(page)), TextDirection.ltr);
+      expect(prefs.getString('app_settings'), contains('"locale":"fr"'));
+
+      await openPicker();
+      await tester.tap(find.text('System Default').last);
+      await tester.pumpAndSettle();
+      expect(container.read(settingsProvider).locale, 'system');
+      expect(l10n().localeName, 'fr');
+      expect(prefs.getString('app_settings'), contains('"locale":"system"'));
+
+      // An unsupported device language falls back to English.
+      tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
+      await tester.pumpAndSettle();
+      expect(l10n().localeName, 'en');
+      expect(l10n().appearanceLanguage, 'App Language');
+      expect(Directionality.of(tester.element(page)), TextDirection.ltr);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

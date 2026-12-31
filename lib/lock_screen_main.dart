@@ -125,7 +125,7 @@ class _LockScreenAppState extends State<LockScreenApp>
     final locale = resolveSupportedLocale(
       localeFromSetting(setting is String ? setting : '') ??
           platform.locales.firstOrNull,
-      filteredSupportedLocales,
+      AppLocalizations.supportedLocales,
     );
     final look = LockPlayerLook.fromJson(Map<String, dynamic>.from(_look));
     return ColoredBox(

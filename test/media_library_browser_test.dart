@@ -5,6 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/l10n/app_localizations.dart';
+import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/services/cover_store.dart';
 import 'package:mornye/services/history_database.dart';
@@ -193,6 +194,7 @@ MediaLibraryBrowser _browser({
   _History? history,
   _Collections? collections,
   bool includeLocal = true,
+  AppLocalizations Function()? strings,
   CoverStore? covers,
   Future<BrowserCoverProvider?> Function()? coverProvider,
 }) => MediaLibraryBrowser(
@@ -200,7 +202,7 @@ MediaLibraryBrowser _browser({
   history: history ?? _History(),
   collections: collections ?? _Collections(),
   includeLocal: () => includeLocal,
-  strings: () => lookupAppLocalizations(const Locale('en')),
+  strings: strings ?? () => lookupAppLocalizations(const Locale('en')),
   covers: covers,
   coverProvider: coverProvider ?? BrowserCoverProvider.load,
 );
@@ -228,6 +230,19 @@ void main() {
       MediaLibraryBrowser.rootExtras['android.media.browse.SEARCH_SUPPORTED'],
       isTrue,
     );
+  });
+
+  test('the root follows the app language matrix', () async {
+    for (final (setting, titles) in [
+      ('ar', ['أغاني', 'ألبومات', 'فنانون', 'قوائم التشغيل']),
+      ('fr', ['Titres', 'Albums', 'Artistes', 'Playlists']),
+      ('de', ['Songs', 'Albums', 'Artists', 'Playlists']),
+    ]) {
+      final tabs = await _browser(
+        strings: () => appLocalizationsFor(setting),
+      ).children(AudioService.browsableRootId);
+      expect(_titles(tabs), titles, reason: setting);
+    }
   });
 
   test(

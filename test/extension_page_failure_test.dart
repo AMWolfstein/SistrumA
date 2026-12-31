@@ -36,7 +36,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          locale: const Locale('id'),
+          locale: const Locale('fr'),
           theme: MornyeTheme.build(Brightness.dark),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -50,7 +50,7 @@ void main() {
     );
     await pumpFrames(tester);
 
-    final l10n = lookupAppLocalizations(const Locale('id'));
+    final l10n = lookupAppLocalizations(const Locale('fr'));
     expect(
       find.text(l10n.snackbarError(l10n.networkErrorTimeout)),
       findsOneWidget,

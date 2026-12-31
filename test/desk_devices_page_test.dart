@@ -301,15 +301,15 @@ void main() {
   testWidgets('fits every window, language and size of text', (tester) async {
     for (final (size, locale, text, rtl) in [
       (const Size(1280, 800), null, 1.0, false),
-      (const Size(1600, 1000), const Locale('de'), 1.0, false),
-      (const Size(900, 640), const Locale('de'), 1.0, true),
-      (const Size(420, 720), const Locale('de'), 1.0, false),
+      (const Size(1600, 1000), const Locale('fr'), 1.0, false),
+      (const Size(900, 640), const Locale('ar'), 1.0, true),
+      (const Size(420, 720), const Locale('fr'), 1.0, false),
       (const Size(420, 720), null, 1.0, true),
-      (const Size(1000, 420), const Locale('ru'), 1.0, false),
-      (const Size(1280, 800), const Locale('ja'), 1.0, true),
-      (const Size(1280, 800), const Locale('de'), 1.5, false),
+      (const Size(1000, 420), const Locale('fr'), 1.0, false),
+      (const Size(1280, 800), const Locale('ar'), 1.0, true),
+      (const Size(1280, 800), const Locale('fr'), 1.5, false),
       (const Size(900, 640), null, 1.5, true),
-      (const Size(420, 720), const Locale('de'), 1.5, false),
+      (const Size(420, 720), const Locale('fr'), 1.5, false),
       (const Size(1000, 420), null, 1.5, false),
     ]) {
       final shell = DeskDevicesShell(tester);

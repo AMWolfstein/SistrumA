@@ -348,7 +348,7 @@ void main() {
   testWidgets('Settings search finds the switch', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('id'),
+        locale: const Locale('fr'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(),
@@ -358,8 +358,8 @@ void main() {
     final entry = SettingsSearchCatalog(
       l10n,
     ).playback.singleWhere((entry) => entry.title == l10n.confirmLoudVolume);
-    expect(entry.title, 'Konfirmasi volume keras');
+    expect(entry.title, 'Confirm loud volume');
     expect(entry.matches(SettingsSearchQuery('limiter')), isTrue);
-    expect(entry.matches(SettingsSearchQuery('volume keras')), isTrue);
+    expect(entry.matches(SettingsSearchQuery('confirm loud')), isTrue);
   });
 }

@@ -217,7 +217,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          locale: const Locale('id'),
+          locale: const Locale('fr'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -229,11 +229,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Aplikasi sebelumnya berhenti merespons'), findsOneWidget);
-    expect(find.text('Aplikasi sebelumnya mengalami crash'), findsNothing);
-    expect(find.text('Tutup'), findsNothing);
+    expect(find.text('The app previously stopped responding'), findsOneWidget);
+    expect(find.text('The app previously crashed'), findsNothing);
+    expect(find.text('Ignorer'), findsNothing);
     expect(shownCalls, 0);
-    await tester.tap(find.text('Salin laporan untuk developer'));
+    await tester.tap(find.text('Copy report for developer'));
     await tester.pumpAndSettle();
     expect(clipboard, contains('Android exit reason code: 6'));
   });
@@ -313,7 +313,7 @@ void main() {
         ProviderScope(
           child: MaterialApp(
             theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
-            locale: const Locale('id'),
+            locale: const Locale('fr'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(
@@ -323,24 +323,24 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Aplikasi sebelumnya mengalami crash'), findsOneWidget);
+      expect(find.text('The app previously crashed'), findsOneWidget);
       expect(find.text('Fatal signal 6 (SIGABRT)'), findsOneWidget);
-      await tester.tap(find.text('Salin laporan untuk developer'));
+      await tester.tap(find.text('Copy report for developer'));
       await tester.pumpAndSettle();
       expect(clipboard, contains('Abort message: invalid pointer'));
       expect(clipboard, contains('Example Phone'));
       expect(clipboard, isNot(contains('secret-value')));
-      expect(find.text('Aplikasi sebelumnya mengalami crash'), findsOneWidget);
+      expect(find.text('The app previously crashed'), findsOneWidget);
       // The full report opens in a sheet rather than expanding on Home.
       expect(find.textContaining('Abort message'), findsNothing);
-      await tester.tap(find.text('Lihat error dan log'));
+      await tester.tap(find.text('View error and log'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Abort message: invalid pointer'), findsOne);
       Navigator.of(tester.element(find.byType(AppCrashBanner))).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tutup'));
+      await tester.tap(find.text('Ignorer'));
       await tester.pumpAndSettle();
-      expect(find.text('Aplikasi sebelumnya mengalami crash'), findsNothing);
+      expect(find.text('The app previously crashed'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

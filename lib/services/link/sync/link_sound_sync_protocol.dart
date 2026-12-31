@@ -167,8 +167,8 @@ Map<String, Object> linkAppSettingValues(AppSettings settings) => {
   LinkAppSettingKeys.autoplayRandomness: settings.autoplayRandomness,
 };
 
-// A language as the app names it: `system`, `en`, `zh_CN`. A language this
-// build lacks is refused where it would be applied.
+// A language as the app names it: `system`, `en`, `ar`, `fr`. A language
+// this build lacks is refused where it would be applied.
 final _localePattern = RegExp(r'^(system|[a-z]{2,3}(_[A-Za-z]{2,4})?)$');
 
 /// [value] for app setting [key] as this app stores it, or null when it is

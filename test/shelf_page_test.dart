@@ -730,12 +730,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final locale in const [
-    Locale('de'),
-    Locale('ru'),
-    Locale('id'),
-    Locale('ja'),
-  ]) {
+  for (final locale in const [Locale('en'), Locale('fr'), Locale('ar')]) {
     testWidgets('small screens and large text fit ($locale)', (tester) async {
       await pumpShelf(
         tester,

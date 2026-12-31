@@ -287,7 +287,7 @@ void main() {
       const AppSettings().copyWith(playerCoverSize: 0.7).toJson(),
     );
     expect(restored.playerCoverSize, 0.7);
-    expect(restored.copyWith(locale: 'id').playerCoverSize, 0.7);
+    expect(restored.copyWith(locale: 'fr').playerCoverSize, 0.7);
   });
 
   for (final (style, phone) in [

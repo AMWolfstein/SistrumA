@@ -3,7 +3,7 @@
   "memory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
   "missions": {
     "M001": {
-      "integrity": "a0ded00b5bc246b479be458d14bf2b5892c15051cf07c7ae5893e79b46694904",
+      "integrity": "3b2fcf5eac528cb73cacaa4c1eda307655957e00751c8c6d8774e312f54c1454",
       "status": "ACTIVE",
       "tasks": {
         "T001": "COMMITTED",
@@ -14,7 +14,7 @@
         "T006": "COMMITTED",
         "T007": "COMMITTED",
         "T008": "COMMITTED",
-        "T009": "PENDING",
+        "T009": "COMMITTED",
         "T010": "PENDING",
         "T011": "PENDING",
         "T012": "PENDING",

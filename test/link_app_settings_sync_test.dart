@@ -188,7 +188,7 @@ void main() {
     expect(item('autoplay', true, deleted: true), isNull);
     expect(item('skipBackSeconds', 10.0)!.data, {'value': 10});
     expect(item('skipBackSeconds', 7), isNull);
-    expect(item('locale', 'zh_CN')!.data, {'value': 'zh_CN'});
+    expect(item('locale', 'fr')!.data, {'value': 'fr'});
     expect(item('locale', '../x'), isNull);
     expect(item('lyricsTranslationLanguage', ' id ')!.data, {'value': 'id'});
     expect(item('autoplayRandomness', 9)!.data, {
@@ -317,7 +317,7 @@ void main() {
       data: {'value': value},
     );
     await access.apply([
-      item(LinkAppSettingKeys.locale, 'id'),
+      item(LinkAppSettingKeys.locale, 'fr'),
       item(LinkAppSettingKeys.lyricsTranslationLanguage, 'ja'),
       item(LinkAppSettingKeys.lyricsRomanize, false),
       item(LinkAppSettingKeys.skipForwardSeconds, 60),
@@ -325,7 +325,7 @@ void main() {
       item(LinkAppSettingKeys.queueNoDuplicates, true),
     ]);
     final settings = container.read(settingsProvider);
-    expect(settings.locale, 'id');
+    expect(settings.locale, 'fr');
     expect(settings.lyricsTranslationLanguage, 'ja');
     expect(settings.lyricsRomanize, isFalse);
     expect(settings.skipForwardSeconds, 60);
@@ -333,7 +333,9 @@ void main() {
     expect(settings.queueNoDuplicates, isTrue);
 
     // A language this build lacks stays as it is here.
+    await access.apply([item(LinkAppSettingKeys.locale, 'de')]);
+    expect(container.read(settingsProvider).locale, 'fr');
     await access.apply([item(LinkAppSettingKeys.locale, 'xx')]);
-    expect(container.read(settingsProvider).locale, 'id');
+    expect(container.read(settingsProvider).locale, 'fr');
   });
 }

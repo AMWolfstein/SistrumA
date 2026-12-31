@@ -17,9 +17,12 @@ import 'package:mornye/widgets/playback_feedback.dart';
 
 void main() {
   test('an incomplete file gives localized advice to copy it again', () async {
-    final id = await AppLocalizations.delegate.load(const Locale('id'));
+    final fr = await AppLocalizations.delegate.load(const Locale('fr'));
     final en = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(id.errorMessage(noPlayableAudioMessage), contains('salin ulang'));
+    expect(fr.errorMessage(noPlayableAudioMessage), fr.errorNoPlayableAudio);
+    expect(fr.errorMessage(noPlayableAudioMessage), contains('copy it again'));
+    expect(fr.errorMessage(timedOutErrorMessage), fr.networkErrorTimeout);
+    expect(fr.networkErrorTimeout, isNot(en.networkErrorTimeout));
     expect(en.errorMessage(noPlayableAudioMessage), en.errorNoPlayableAudio);
   });
 
@@ -144,14 +147,13 @@ void main() {
       addTearDown(runtime.dispose);
       // Notices emitted before the shell mounts must not be replayed.
       runtime.notifyMutedPlayback();
-      final message = mornye
-          ? 'Volume media nol. Lagu dijeda. Tekan play lagi untuk tetap memutar.'
-          : 'Media volume is zero. Playback paused. Press play again to continue.';
+      const message =
+          'Media volume is zero. Playback paused. Press play again to continue.';
       await tester.pumpWidget(
         ProviderScope(
           overrides: [musicPlayerRuntimeProvider.overrideWithValue(runtime)],
           child: MaterialApp(
-            locale: Locale(mornye ? 'id' : 'en'),
+            locale: Locale(mornye ? 'fr' : 'en'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),

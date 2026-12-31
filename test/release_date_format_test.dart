@@ -25,8 +25,8 @@ void main() {
     expect(formatReleaseDate(context, '2019-04'), '4/2019');
     expect(formatReleaseDate(context, '2019'), '2019');
 
-    context = await _pumpLocale(tester, const Locale('de'));
-    expect(formatReleaseDate(context, '2019-04-17'), '17.4.2019');
+    context = await _pumpLocale(tester, const Locale('fr'));
+    expect(formatReleaseDate(context, '2019-04-17'), '17/04/2019');
   });
 
   testWidgets('a date without a known day or month stays in its year', (

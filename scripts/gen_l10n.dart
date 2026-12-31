@@ -1,17 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Generates compact `lib/l10n/app_localizations*.dart` from `lib/l10n/arb`:
+/// Generates compact `lib/l10n/app_localizations*.dart` from every
+/// `lib/l10n/arb/app_*.arb` file:
 ///
-/// 1. Only locales enabled in `lib/l10n/supported_locales.dart`
-///    (`filteredLocaleCodes`) are generated; incomplete Crowdin ARBs remain in
-///    `lib/l10n/arb/` for translators without bloating release binaries.
+/// 1. Every ARB in `lib/l10n/arb/` is generated; there is no locale filter.
+///    A missing or empty string falls back to English.
 /// 2. Non-English classes extend `AppLocalizationsEn` and omit every override
 ///    whose generated body is identical to English, letting Dart AOT drop
 ///    thousands of duplicate fallback getters and methods.
-/// 3. Language-only intermediate classes (`es`, `pt`, `zh`) are omitted when
-///    only regional variants are enabled. The first variant is the default.
-/// 4. A translated literal has one getter backed by a constant row. Each
+/// 3. A translated literal has one getter backed by a constant row. Each
 ///    language selects its own column. Simple interpolations use that same
 ///    column to select Flutter's original expression.
 ///
@@ -49,17 +47,28 @@ Map<String, dynamic> _readArb(File file) =>
     jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
 
 Future<void> generateCompactL10n({required Directory projectRoot}) async {
-  final supportedFile = File(
-    '${projectRoot.path}/lib/l10n/supported_locales.dart',
-  );
-  final activeCodes = _parseFilteredLocaleCodes(
-    supportedFile.readAsStringSync(),
-  );
+  final arbSourceDir = Directory('${projectRoot.path}/lib/l10n/arb');
+  final activeCodes =
+      arbSourceDir
+          .listSync()
+          .whereType<File>()
+          .map((file) => file.uri.pathSegments.last)
+          .where(
+            (name) =>
+                name.startsWith('app_') &&
+                name.endsWith('.arb') &&
+                name.length > 'app_.arb'.length,
+          )
+          .map(
+            (name) =>
+                name.substring('app_'.length, name.length - '.arb'.length),
+          )
+          .toList()
+        ..sort();
   if (!activeCodes.contains('en')) {
-    throw StateError('filteredLocaleCodes must include "en".');
+    throw StateError('lib/l10n/arb must include app_en.arb.');
   }
 
-  final arbSourceDir = Directory('${projectRoot.path}/lib/l10n/arb');
   final outputDir = Directory('${projectRoot.path}/lib/l10n');
   final flutterBin = _findFlutterExecutable();
   final dartBin = Platform.resolvedExecutable;
@@ -88,15 +97,9 @@ Future<void> generateCompactL10n({required Directory projectRoot}) async {
       'format: false\n',
     );
 
-    // Map language -> country variants among active locales.
-    final activeSet = activeCodes.toSet();
-    final countryOnlyLangs = <String, String>{};
     final english = _readArb(File('${arbSourceDir.path}/app_en.arb'));
     for (final code in activeCodes) {
       final src = File('${arbSourceDir.path}/app_$code.arb');
-      if (!src.existsSync()) {
-        throw StateError('Missing ARB for active locale "$code": ${src.path}');
-      }
       final copy = File('${tempArb.path}/app_$code.arb');
       if (code == 'en') {
         src.copySync(copy.path);
@@ -104,15 +107,6 @@ Future<void> generateCompactL10n({required Directory projectRoot}) async {
         copy.writeAsStringSync(
           jsonEncode(cleanTranslation(english, _readArb(src))),
         );
-      }
-      if (code.contains('_')) {
-        final lang = code.split('_').first;
-        if (!activeSet.contains(lang)) {
-          countryOnlyLangs.putIfAbsent(lang, () => code);
-          File(
-            '${tempArb.path}/app_$lang.arb',
-          ).writeAsStringSync(jsonEncode({'@@locale': lang}));
-        }
       }
     }
 
@@ -159,17 +153,8 @@ Future<void> generateCompactL10n({required Directory projectRoot}) async {
           name == 'app_localizations_en.dart') {
         continue;
       }
-      final lang = name
-          .substring('app_localizations_'.length)
-          .replaceAll('.dart', '');
       final source = file.readAsStringSync();
-      final classes = _parseGeneratedClasses(source);
-      final dropBase = countryOnlyLangs.containsKey(lang);
-
-      byFile[name] = [
-        for (final cls in classes)
-          if (!dropBase || cls.className != _classNameFor(lang)) cls,
-      ];
+      byFile[name] = _parseGeneratedClasses(source);
     }
 
     final locales = byFile.values.expand((items) => items).toList();
@@ -244,15 +229,14 @@ Future<void> generateCompactL10n({required Directory projectRoot}) async {
       writtenFiles.add(entry.key);
     }
 
-    // Rewrite app_localizations.dart so supportedLocales and
-    // lookupAppLocalizations drop empty parent classes (es, pt, zh).
+    // Keep English first in app_localizations.dart so Flutter's default
+    // locale resolution falls back to it for an unsupported device language.
     final mainSource = File(
       '${tempOut.path}/app_localizations.dart',
     ).readAsStringSync();
     final rewrittenMain = _rewriteMainLocalizations(
       mainSource,
       activeCodes: activeCodes,
-      countryOnlyLangs: countryOnlyLangs,
     );
     final mainDest = File('${outputDir.path}/app_localizations.dart');
     mainDest.writeAsStringSync(rewrittenMain);
@@ -296,21 +280,6 @@ Future<void> generateCompactL10n({required Directory projectRoot}) async {
   }
 }
 
-List<String> _parseFilteredLocaleCodes(String source) {
-  final block = RegExp(
-    r'const\s+Set<String>\s+filteredLocaleCodes\s*=\s*<String>\s*\{([^}]*)\}',
-    multiLine: true,
-    dotAll: true,
-  ).firstMatch(source);
-  if (block == null) {
-    throw StateError('Could not locate filteredLocaleCodes.');
-  }
-  return [
-    for (final match in RegExp(r"'([^']+)'").allMatches(block.group(1)!))
-      match.group(1)!,
-  ];
-}
-
 /// Builds made while Flutter generated these files recorded them as build
 /// outputs, and the next build would delete them as stale. Drop those records.
 void _forgetFlutterL10nOutputs(Directory projectRoot) {
@@ -336,18 +305,6 @@ String _findFlutterExecutable() {
   );
   if (candidate.existsSync()) return candidate.path;
   return Platform.isWindows ? 'flutter.bat' : 'flutter';
-}
-
-String _classNameFor(String localeCode) {
-  final parts = localeCode.split('_');
-  final buffer = StringBuffer('AppLocalizations');
-  for (final part in parts) {
-    if (part.isEmpty) continue;
-    buffer
-      ..write(part[0].toUpperCase())
-      ..write(part.substring(1).toLowerCase());
-  }
-  return buffer.toString();
 }
 
 typedef _TranslationRow = ({String? signature, List<String> values});
@@ -486,12 +443,14 @@ List<_Member> _parseMembers(String body) {
 String _rewriteMainLocalizations(
   String source, {
   required List<String> activeCodes,
-  required Map<String, String> countryOnlyLangs,
 }) {
   var result = source.replaceAll('\r\n', '\n');
 
-  // Rewrite supportedLocales to only include the enabled locales.
-  final sortedCodes = [...activeCodes]..sort();
+  // Rewrite supportedLocales to the generated locales, English first.
+  final sortedCodes = [
+    'en',
+    ...activeCodes.where((code) => code != 'en').toList()..sort(),
+  ];
   final localeEntries = sortedCodes
       .map((code) {
         final parts = code.split('_');
@@ -512,15 +471,5 @@ String _rewriteMainLocalizations(
         '  ];',
   );
 
-  // Route language-only fallbacks for country-only locales directly to their
-  // enabled country subclass (since the empty parent class was omitted).
-  for (final entry in countryOnlyLangs.entries) {
-    final baseClass = _classNameFor(entry.key);
-    final countryClass = _classNameFor(entry.value);
-    result = result.replaceAll(
-      'return $baseClass();',
-      'return $countryClass();',
-    );
-  }
   return result;
 }

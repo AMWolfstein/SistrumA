@@ -158,13 +158,95 @@ void main() {
     await close(tester);
   }, variant: windows);
 
-  testWidgets('arrows go through the languages', (tester) async {
+  testWidgets('arrows go through System Default, English, Arabic and French', (
+    tester,
+  ) async {
     final setup = FakeOnboardingSetup(tickets: const []);
     await open(tester, setup: setup, page: OnboardingPage.language);
     await key(tester, LogicalKeyboardKey.arrowRight);
-    expect(setup.locale, 'de');
-    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(setup.locale, 'ar');
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    expect(setup.locale, 'fr');
+    await key(tester, LogicalKeyboardKey.arrowRight);
+    expect(setup.locale, 'system');
+    await key(tester, LogicalKeyboardKey.arrowRight);
     expect(setup.locale, 'en');
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(setup.locale, 'system');
+    await key(tester, LogicalKeyboardKey.arrowLeft);
+    expect(setup.locale, 'fr');
+    await close(tester);
+  }, variant: windows);
+
+  testWidgets('selecting Arabic and French then System Default persists each '
+      'choice and previews the supported device language', (tester) async {
+    tester.platformDispatcher
+      ..localeTestValue = const Locale('fr', 'CA')
+      ..localesTestValue = const [Locale('fr', 'CA')];
+    addTearDown(() {
+      tester.platformDispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    final setup = FakeOnboardingSetup(tickets: const [])..locale = 'en';
+    await open(tester, setup: setup, page: OnboardingPage.language);
+    expect(find.text('System Default'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('العربية'), findsOneWidget);
+    expect(find.text('Français'), findsOneWidget);
+
+    await tester.tap(find.text('العربية'));
+    await pumpFrames(tester, 20);
+    expect(setup.locale, 'ar');
+    expect(find.text('التالي'), findsOneWidget);
+
+    await tester.tap(find.text('Français'));
+    await pumpFrames(tester, 20);
+    expect(setup.locale, 'fr');
+    expect(find.text('Suivant'), findsOneWidget);
+
+    await tester.tap(find.text('System Default'));
+    await pumpFrames(tester, 20);
+    expect(setup.locale, 'system');
+    expect(find.text('Suivant'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Choisissez votre langue')),
+      findsOneWidget,
+    );
+    await close(tester);
+  }, variant: windows);
+
+  testWidgets('selecting Arabic and French then System Default falls back to '
+      'English for an unsupported device language', (tester) async {
+    tester.platformDispatcher
+      ..localeTestValue = const Locale('de', 'DE')
+      ..localesTestValue = const [Locale('de', 'DE')];
+    addTearDown(() {
+      tester.platformDispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    final setup = FakeOnboardingSetup(tickets: const [])..locale = 'en';
+    await open(tester, setup: setup, page: OnboardingPage.language);
+
+    await tester.tap(find.text('العربية'));
+    await pumpFrames(tester, 20);
+    expect(setup.locale, 'ar');
+    expect(find.text('التالي'), findsOneWidget);
+
+    await tester.tap(find.text('Français'));
+    await pumpFrames(tester, 20);
+    expect(setup.locale, 'fr');
+    expect(find.text('Suivant'), findsOneWidget);
+
+    await tester.tap(find.text('System Default'));
+    await pumpFrames(tester, 20);
+    expect(setup.locale, 'system');
+    expect(find.text('Next'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Choose your language')),
+      findsOneWidget,
+    );
     await close(tester);
   }, variant: windows);
 
@@ -340,9 +422,9 @@ void main() {
       (tester) async {
         for (final (size, locale, scale) in [
           (const Size(360, 480), const Locale('en'), 1.0),
-          (const Size(620, 760), const Locale('de'), 1.0),
-          (const Size(800, 600), const Locale('ru'), 1.5),
-          (const Size(1920, 1080), const Locale('ja'), 1.0),
+          (const Size(620, 760), const Locale('fr'), 1.0),
+          (const Size(800, 600), const Locale('ar'), 1.5),
+          (const Size(1920, 1080), const Locale('ar'), 1.0),
         ]) {
           for (final page in _titles.keys) {
             await open(

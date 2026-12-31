@@ -313,10 +313,18 @@ void main() {
     );
     expect(
       discographyFetchMessage(
-        lookupAppLocalizations(const Locale('id')),
+        lookupAppLocalizations(const Locale('fr')),
         failedAlbums: 2,
       ),
-      'Album ini tidak dapat dimuat. Coba lagi.',
+      'Could not load these albums. Try again.',
+    );
+    expect(
+      discographyFetchMessage(
+        lookupAppLocalizations(const Locale('fr')),
+        failedAlbums: 1,
+        outcome: 'Added',
+      ),
+      'Added\nImpossible de récupérer certains albums',
     );
   });
 }

@@ -95,7 +95,7 @@ void main() {
     const restored = AppSettings(
       defaultService: 'extension.lossless',
       audioQuality: 'HI_RES_LOSSLESS',
-      locale: 'id',
+      locale: 'fr',
       downloadDirectory: '/storage/emulated/0/Music/Old',
       downloadDirectoryBookmark: 'old-bookmark',
       storageMode: 'saf',

@@ -292,13 +292,13 @@ void main() {
 
   group('castKindNames', () {
     final en = lookupAppLocalizations(const Locale('en'));
-    final id = lookupAppLocalizations(const Locale('id'));
+    final fr = lookupAppLocalizations(const Locale('fr'));
 
     test('names the listed kinds in plain words', () {
       expect(castKindNames(en), 'Google Cast, DLNA, FCast and BluOS');
       expect(castKindNames(en, {CastKind.cast}), 'Google Cast');
       expect(castKindNames(en, CastKind.others), 'DLNA, FCast and BluOS');
-      expect(castKindNames(id, CastKind.others), 'DLNA, FCast dan BluOS');
+      expect(castKindNames(fr, CastKind.others), 'DLNA, FCast and BluOS');
     });
 
     test('a kind left out of the named list still has its name', () {
@@ -312,8 +312,8 @@ void main() {
         'Google Cast, DLNA, FCast and BluOS devices on the same Wi-Fi network',
       );
       expect(
-        id.audioOutputCastSearching(castKindNames(id, CastKind.others)),
-        'Mencari perangkat DLNA, FCast dan BluOS…',
+        fr.audioOutputCastSearching(castKindNames(fr, CastKind.others)),
+        'Looking for DLNA, FCast and BluOS devices…',
       );
     });
   });

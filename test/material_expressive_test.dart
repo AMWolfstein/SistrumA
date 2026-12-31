@@ -88,7 +88,7 @@ void main() {
             ),
           ),
           theme: theme,
-          locale: const Locale('id'),
+          locale: const Locale('fr'),
         ),
       );
       await tester.pumpAndSettle();

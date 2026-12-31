@@ -2222,7 +2222,7 @@ void main() {
 
   // A narrow bar, such as a 360 dp phone at an Interface size of 1.3, shows
   // a chosen label whole or not at all, decided from its own width.
-  for (final locale in [const Locale('en'), const Locale('id')]) {
+  for (final locale in [const Locale('en'), const Locale('ar')]) {
     for (final width in [277.0, 302.0, 430.0]) {
       testWidgets('a floating bar label is never cut ($locale, $width dp)', (
         tester,

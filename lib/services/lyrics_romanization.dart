@@ -8,10 +8,11 @@ library;
 
 import 'dart:async';
 import 'dart:isolate';
-import 'dart:ui' show Locale, PlatformDispatcher;
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/lyrics_translation_languages.dart';
@@ -91,7 +92,7 @@ Set<LyricsScript> lyricsReaderScripts(Locale locale) =>
 Set<LyricsScript> lyricsReaderScriptsFor(AppSettings settings) =>
     lyricsReaderScripts(
       localeFromAppSetting(settings.locale) ??
-          PlatformDispatcher.instance.locale,
+          WidgetsBinding.instance.platformDispatcher.locale,
     );
 
 /// Whether [lyrics] are Chinese, so romanizing them needs [PinyinData].

@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   for (final mornye in [false, true]) {
-    for (final locale in ['en', 'id', 'ar']) {
+    for (final locale in ['en', 'ar', 'fr']) {
       testWidgets(
         'Autoplay slider follows style and text scale ($mornye, $locale)',
         (tester) async {

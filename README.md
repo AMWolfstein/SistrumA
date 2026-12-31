@@ -213,7 +213,7 @@
       </p>
       <p>
         Back up and restore settings, history and playlists. The app is open
-        source and available in 20 languages.
+        source and available in English, Arabic and French.
       </p>
       <p></p>
     </td>

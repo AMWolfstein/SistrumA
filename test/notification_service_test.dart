@@ -165,9 +165,9 @@ void main() {
     addTearDown(() => debugDesktopPlatformOverride = null);
     final service = NotificationService();
     service.updateStrings(
-      await AppLocalizations.delegate.load(const Locale('id')),
+      await AppLocalizations.delegate.load(const Locale('fr')),
     );
-    expect(service.downloadingCountLabel(3), 'Mendownload (3)');
+    expect(service.downloadingCountLabel(3), 'Téléchargement (3)');
     await service.showDownloadProgress(
       trackName: service.downloadingCountLabel(3),
       artistName: '',
@@ -179,19 +179,19 @@ void main() {
     final shown =
         methodCalls.lastWhere((call) => call.method == 'show').arguments
             as Map<Object?, Object?>;
-    expect(shown['title'], 'Mendownload (3)');
+    expect(shown['title'], 'Téléchargement (3)');
     expect(shown['body'], '25%');
   });
 
   test('a Live Activity counts songs, or percent for a single one', () async {
     final service = NotificationService();
     service.updateStrings(
-      await AppLocalizations.delegate.load(const Locale('id')),
+      await AppLocalizations.delegate.load(const Locale('fr')),
     );
     expect(service.downloadPaceLabel(0, null), isEmpty);
     expect(
       service.downloadPaceLabel(2.36, const Duration(seconds: 72)),
-      '2.4 MB/s • Sisa 1:12',
+      '2.4 MB/s • 1:12 left',
     );
     Object? short(int done, int total) => NotificationService.downloadActivity(
       headline: 'Song',
@@ -199,7 +199,7 @@ void main() {
     )['short'];
     expect(short(12, 25), '12/25');
     expect(short(0, 1), '78%');
-    expect(service.activityLabels['waiting'], 'Buka Mornye untuk melanjutkan');
+    expect(service.activityLabels['waiting'], 'Open Mornye to go on');
   });
 
   test(

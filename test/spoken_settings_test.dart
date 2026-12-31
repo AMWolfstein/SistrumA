@@ -105,14 +105,14 @@ Future<AppLocalizations> _l10n(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    'Ukrainian podcast settings use the localized heading and controls',
+    'French podcast settings use the localized heading and controls',
     (tester) async {
-      const locale = Locale('uk');
+      const locale = Locale('fr');
       await _pump(tester, const PodcastsSettingsPage(), locale: locale);
-      final uk = lookupAppLocalizations(locale);
-      expect(find.text(uk.settingsSpokenSection), findsWidgets);
-      expect(find.text(uk.settingsRadioTab), findsOneWidget);
-      expect(find.text(uk.settingsPodcastAutoRefresh), findsOneWidget);
+      final fr = lookupAppLocalizations(locale);
+      expect(find.text(fr.settingsSpokenSection), findsWidgets);
+      expect(find.text(fr.settingsRadioTab), findsOneWidget);
+      expect(find.text(fr.settingsPodcastAutoRefresh), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

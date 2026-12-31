@@ -328,7 +328,7 @@ void main() {
         isNull,
       );
       expect(
-        lookupAppLocalizations(const Locale('id')).linkRefusedPlayer('PC'),
+        lookupAppLocalizations(const Locale('fr')).linkRefusedPlayer('PC'),
         isNot(l10n.linkRefusedPlayer('PC')),
       );
     });

@@ -202,7 +202,7 @@ void main() {
   });
 
   test('common failures are told in the language of the app', () {
-    final l10n = lookupAppLocalizations(const Locale('id'));
+    final l10n = lookupAppLocalizations(const Locale('fr'));
     expect(
       l10n.errorMessage('SocketException: Failed host lookup: api.test'),
       l10n.errorNoConnection,

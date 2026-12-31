@@ -130,7 +130,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('id'),
+        locale: const Locale('fr'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: DonatePage(remoteConfigService: _OfflineConfig()),
@@ -152,7 +152,7 @@ void main() {
     expect(
       find.text(
         lookupAppLocalizations(
-          const Locale('id'),
+          const Locale('fr'),
         ).donateAddressCopied(method.title),
       ),
       findsOneWidget,

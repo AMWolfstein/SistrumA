@@ -91,18 +91,17 @@ void main() {
 
   Finder pin() => find.byKey(const ValueKey('link-pairing-pin'));
 
-  testWidgets(
-    'Ukrainian desktop sharing uses the localized heading and switch',
-    (tester) async {
-      const locale = Locale('uk');
-      await pumpPage(tester, locale: locale, enabled: false);
-      final uk = lookupAppLocalizations(locale);
-      expect(find.text(uk.linkDesktopSettingsTitle), findsWidgets);
-      expect(find.text(uk.linkDesktopEnableTitle), findsOneWidget);
-      expect(find.text(uk.linkDesktopEnableSubtitle), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('French desktop sharing uses the localized heading and switch', (
+    tester,
+  ) async {
+    const locale = Locale('fr');
+    await pumpPage(tester, locale: locale, enabled: false);
+    final fr = lookupAppLocalizations(locale);
+    expect(find.text(fr.linkDesktopSettingsTitle), findsWidgets);
+    expect(find.text(fr.linkDesktopEnableTitle), findsOneWidget);
+    expect(find.text(fr.linkDesktopEnableSubtitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final mornye in [false, true]) {
     final style = mornye ? 'Mornye' : 'Material';

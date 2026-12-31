@@ -68,7 +68,7 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   final messenger = binding.defaultBinaryMessenger;
   final en = lookupAppLocalizations(const Locale('en'));
-  final id = lookupAppLocalizations(const Locale('id'));
+  final fr = lookupAppLocalizations(const Locale('fr'));
   late List<MethodCall> sent;
 
   setUp(() {
@@ -378,26 +378,27 @@ void main() {
       );
 
       var before = sent.length;
-      await tester.pumpWidget(app(locale: const Locale('id')));
+      await tester.pumpWidget(app(locale: const Locale('fr')));
       await tester.pumpAndSettle();
       expect(sent, hasLength(before + 1));
-      expect(_labels(sent.last), contains(id.desktopMenuFile));
-      expect(_labels(sent.last), isNot(contains(en.desktopMenuFile)));
+      expect(_labels(sent.last), contains(fr.desktopMenuFile));
+      expect(_labels(sent.last), contains(fr.nowPlayingTabLyrics));
+      expect(_labels(sent.last), isNot(contains(en.nowPlayingTabLyrics)));
 
       before = sent.length;
       desktopWindowMode.value = DesktopWindowMode.borderless;
       await tester.pump();
       expect(sent, hasLength(before + 1));
-      expect(_labels(sent.last), contains(id.desktopWindowed));
-      expect(_labels(sent.last), isNot(contains(id.desktopWindowBorderless)));
+      expect(_labels(sent.last), contains(fr.desktopWindowed));
+      expect(_labels(sent.last), isNot(contains(fr.desktopWindowBorderless)));
 
       expect(
         _labels(sent.last),
-        containsAll([id.desktopMenuControls, id.nowPlayingTabLyrics]),
+        containsAll([fr.desktopMenuControls, fr.nowPlayingTabLyrics]),
       );
 
       await resize(tester);
-      await select(tester, id.desktopMenuSettings);
+      await select(tester, fr.desktopMenuSettings);
       expect(requested, [ShellTab.settings]);
       expect(tester.takeException(), isNull);
     },

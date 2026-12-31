@@ -215,11 +215,11 @@ void main() {
       const AppSettings(
         isFirstLaunch: false,
         hasCompletedTutorial: true,
-        locale: 'de',
+        locale: 'fr',
       ).toJson(),
     );
     AppSettings settings() => container.read(settingsProvider);
-    expect(settings().locale, 'de');
+    expect(settings().locale, 'fr');
     expect(settings().isFirstLaunch, isTrue);
     expect(settings().hasCompletedTutorial, isFalse);
 

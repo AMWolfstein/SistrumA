@@ -146,16 +146,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Indonesian shows its own choices ($mornye)', (tester) async {
-      await _pumpPage(tester, mornye: mornye, locale: 'id');
+    testWidgets('French shows the choices in its own strings ($mornye)', (
+      tester,
+    ) async {
+      await _pumpPage(tester, mornye: mornye, locale: 'fr');
+      final l10n = lookupAppLocalizations(const Locale('fr'));
       // By its title: the page holds other segmented controls above it.
       await tester.scrollUntilVisible(
-        find.text('Putar saat earphone atau mobil terhubung'),
+        find.text(l10n.playbackOnHeadphonesConnected),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      for (final label in ['Mati', 'Sambung lagi', 'Selalu']) {
+      for (final label in [
+        l10n.playbackHeadphonesOff,
+        l10n.playbackHeadphonesAfterDisconnect,
+        l10n.playbackHeadphonesAlways,
+      ]) {
         expect(find.text(label), findsWidgets, reason: label);
       }
       expect(tester.takeException(), isNull);

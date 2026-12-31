@@ -137,12 +137,12 @@ void main() {
         _donatePage(
           service,
           theme: MornyeTheme.build(brightness),
-          locale: const Locale('id'),
+          locale: const Locale('fr'),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Monthly development goal'), findsOneWidget);
-      expect(find.text('Oktober 2026'), findsOneWidget);
+      expect(find.text('octobre 2026'), findsOneWidget);
       expect(find.text('9%'), findsOneWidget);
       expect(find.text('14 supporters'), findsNothing);
       expect(

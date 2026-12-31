@@ -5,8 +5,10 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('selectable languages have generated localizations', () async {
-    for (final choice in supportedLanguageChoices) {
+    for (final choice in appLanguageChoices) {
       if (choice.$1 == 'system') continue;
       final parts = choice.$1.split('_');
       final locale = Locale(parts.first, parts.length == 2 ? parts.last : null);
@@ -14,78 +16,107 @@ void main() {
       final strings = await AppLocalizations.delegate.load(locale);
       expect(strings.settingsTitle, isNotEmpty);
     }
-    expect(
-      supportedLanguageChoices.map((choice) => choice.$1),
-      containsAll(['it', 'vi', 'zh_CN', 'zh_TW']),
-    );
+    expect(appLanguageChoices.map((choice) => choice.$1), [
+      'system',
+      'en',
+      'ar',
+      'fr',
+    ]);
+    expect(AppLocalizations.supportedLocales, const [
+      Locale('en'),
+      Locale('ar'),
+      Locale('fr'),
+    ]);
   });
 
-  test('Chinese system locales select the expected script', () {
-    for (final (requested, region) in [
-      (const Locale('zh'), 'CN'),
-      (const Locale('zh', 'TW'), 'TW'),
-      (const Locale('zh', 'HK'), 'TW'),
-      (const Locale('zh', 'MO'), 'TW'),
-      (const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'), 'TW'),
-      (
-        const Locale.fromSubtags(
-          languageCode: 'zh',
-          scriptCode: 'Hans',
-          countryCode: 'HK',
-        ),
-        'CN',
-      ),
-    ]) {
-      expect(
-        resolveSupportedLocale(requested, filteredSupportedLocales),
-        Locale('zh', region),
-        reason: requested.toString(),
-      );
-    }
-    expect(appLocalizationsFor('zh_CN').settingsTitle, '设置');
-    expect(appLocalizationsFor('zh_TW').settingsTitle, '設定');
-    expect(appLocalizationsFor('it').settingsTitle, 'Impostazioni');
+  test('kept locale resolution follows the app matrix', () {
+    final supported = AppLocalizations.supportedLocales;
+    expect(
+      resolveSupportedLocale(const Locale('ar', 'EG'), supported),
+      const Locale('ar'),
+    );
+    expect(
+      resolveSupportedLocale(const Locale('fr', 'CA'), supported),
+      const Locale('fr'),
+    );
+    expect(
+      resolveSupportedLocale(const Locale('de'), supported),
+      const Locale('en'),
+    );
+    expect(
+      resolveSupportedLocale(const Locale('zh', 'CN'), supported),
+      const Locale('en'),
+    );
+    expect(resolveSupportedLocale(null, supported), const Locale('en'));
+
+    expect(appLocalizationsFor('ar').settingsTitle, 'الإعدادات');
+    expect(appLocalizationsFor('fr').settingsTitle, 'Paramètres');
+    expect(appLocalizationsFor('de').settingsTitle, 'Settings');
+
+    final dispatcher = TestWidgetsFlutterBinding.instance.platformDispatcher;
+    dispatcher
+      ..localeTestValue = const Locale('fr', 'CA')
+      ..localesTestValue = const [Locale('fr', 'CA')];
+    addTearDown(() {
+      dispatcher
+        ..clearLocaleTestValue()
+        ..clearLocalesTestValue();
+    });
+    expect(appLocalizationsFor('system').settingsTitle, 'Paramètres');
+    dispatcher
+      ..localeTestValue = const Locale('de', 'DE')
+      ..localesTestValue = const [Locale('de', 'DE')];
+    expect(appLocalizationsFor('system').settingsTitle, 'Settings');
+  });
+
+  test('missing translations fall back to English', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    expect(en.appIconMatchColor, 'Match the app color');
+    expect(ar.appIconMatchColor, en.appIconMatchColor);
+    expect(fr.appIconMatchColor, en.appIconMatchColor);
+    expect(ar.localeName, 'ar');
+    expect(fr.localeName, 'fr');
   });
 
   test('imported messages keep device names and real counts', () {
-    expect(
-      appLocalizationsFor('es_ES').linkPaired('DEVICE'),
-      contains('DEVICE'),
-    );
-    final ru = appLocalizationsFor('ru');
-    final uk = appLocalizationsFor('uk');
-    for (final count in [1, 2, 5, 11, 21, 22, 51, 101]) {
-      for (final label in [
-        ru.lyricsPickerLineCount(count),
-        ru.linkDownloadQueuedOnDesktop(count, 'DEVICE'),
-        ru.lyricsTranslationClearCacheSubtitle(count),
-        ru.listeningRewindPlays(count),
-        ru.listeningRewindNewArtistsBody(count),
-        uk.playlistsCount(count),
-        uk.queuePlaylistCount(count),
-        uk.timeMinutesAgo(count),
-        uk.libraryFindMovedDownloadsResult(count, 0),
-      ]) {
-        expect(label, contains('$count'), reason: label);
-      }
-    }
-    for (final label in [
-      ru.linkSendSending,
-      ru.linkTransferPhoneReceiving,
-      ru.linkTransferPhoneOffered,
-      uk.linkSendSending,
-      uk.linkTransferPhoneReceiving,
-      uk.linkTransferPhoneOffered,
+    expect(appLocalizationsFor('fr').linkPaired('DEVICE'), contains('DEVICE'));
+    for (final strings in [
+      appLocalizationsFor('ar'),
+      appLocalizationsFor('fr'),
+      appLocalizationsFor('en'),
     ]) {
-      expect(label(1, 'TITLE', 'DEVICE'), contains('TITLE'));
-      expect(label(21, '', 'DEVICE'), contains('21'));
+      for (final count in [1, 2, 5, 11, 21, 22, 51, 101]) {
+        for (final label in [
+          strings.lyricsPickerLineCount(count),
+          strings.linkDownloadQueuedOnDesktop(count, 'DEVICE'),
+          strings.lyricsTranslationClearCacheSubtitle(count),
+          strings.listeningRewindPlays(count),
+          strings.listeningRewindNewArtistsBody(count),
+          strings.playlistsCount(count),
+          strings.queuePlaylistCount(count),
+          strings.timeMinutesAgo(count),
+          strings.libraryFindMovedDownloadsResult(count, 0),
+        ]) {
+          expect(label, contains('$count'), reason: label);
+        }
+      }
+      for (final label in [
+        strings.linkSendSending,
+        strings.linkTransferPhoneReceiving,
+        strings.linkTransferPhoneOffered,
+      ]) {
+        expect(label(1, 'TITLE', 'DEVICE'), contains('TITLE'));
+        expect(label(21, '', 'DEVICE'), contains('21'));
+      }
     }
   });
 
   test(
     'imported conversion labels keep format and quality arguments',
     () async {
-      for (final locale in filteredSupportedLocales) {
+      for (final locale in AppLocalizations.supportedLocales) {
         final strings = await AppLocalizations.delegate.load(locale);
         final lossless = strings.trackConvertActionLabelLossless(
           'SOURCE_FORMAT',
@@ -108,7 +139,7 @@ void main() {
   );
 
   test('duplicate warnings keep only the two count arguments', () async {
-    for (final locale in filteredSupportedLocales) {
+    for (final locale in AppLocalizations.supportedLocales) {
       final strings = await AppLocalizations.delegate.load(locale);
       final message = strings.duplicatesKeepBestAllMessage(19, 7);
       expect(message, contains('19'), reason: locale.toString());
@@ -117,7 +148,7 @@ void main() {
   });
 
   test('paused scan notifications retain the scanned file count', () async {
-    for (final locale in filteredSupportedLocales) {
+    for (final locale in AppLocalizations.supportedLocales) {
       final strings = await AppLocalizations.delegate.load(locale);
       expect(
         strings.notifLibraryScanPausedBody(37),
@@ -128,18 +159,17 @@ void main() {
   });
 
   for (final (locale, title) in [
-    (const Locale('it'), 'Impostazioni'),
-    (const Locale('vi'), 'Cài đặt'),
-    (const Locale('zh', 'CN'), '设置'),
-    (const Locale('zh', 'TW'), '設定'),
+    (const Locale('en'), 'Settings'),
+    (const Locale('ar'), 'الإعدادات'),
+    (const Locale('fr'), 'Paramètres'),
   ]) {
-    testWidgets('new locale $locale loads through the app delegates', (
+    testWidgets('kept locale $locale loads through the app delegates', (
       tester,
     ) async {
       await tester.pumpWidget(
         MaterialApp(
           locale: locale,
-          supportedLocales: filteredSupportedLocales,
+          supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
           home: Builder(
             builder: (context) => Scaffold(
@@ -149,6 +179,34 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (locale, direction, title) in [
+    (const Locale('ar'), TextDirection.rtl, 'الإعدادات'),
+    (const Locale('fr'), TextDirection.ltr, 'Paramètres'),
+  ]) {
+    testWidgets('$locale lays out in $direction', (tester) async {
+      late TextDirection directionality;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: Builder(
+            builder: (context) {
+              directionality = Directionality.of(context);
+              return Scaffold(
+                body: Text(AppLocalizations.of(context).settingsTitle),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(directionality, direction);
       expect(find.text(title), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

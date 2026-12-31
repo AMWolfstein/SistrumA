@@ -700,7 +700,7 @@ void main() {
 
   testWidgets('a phone shows the presets above the player and the tabs, and '
       'the words on the shape whole', (tester) async {
-    for (final language in ['en', 'id', 'de']) {
+    for (final language in ['en', 'fr', 'ar']) {
       final l10n = lookupAppLocalizations(Locale(language));
       final container = await _pump(
         tester,
@@ -748,10 +748,8 @@ void main() {
       if (desktop) debugDesktopPlatformOverride = true;
       for (final (locale, text) in const [
         (Locale('en'), 1.6),
-        (Locale('de'), 1.0),
-        (Locale('ru'), 1.3),
-        (Locale('vi'), 1.0),
-        (Locale('ja'), 1.0),
+        (Locale('fr'), 1.3),
+        (Locale('ar'), 1.0),
       ]) {
         final container = await _pump(
           tester,
