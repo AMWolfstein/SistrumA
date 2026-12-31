@@ -50,7 +50,6 @@ import 'package:mornye/services/ffmpeg_conversion.dart';
 import 'package:mornye/services/ffmpeg_decryption.dart';
 import 'package:mornye/services/ffmpeg_models.dart';
 import 'package:mornye/services/ffmpeg_probe.dart';
-import 'package:mornye/services/hires_check_service.dart';
 import 'package:mornye/services/replaygain_service.dart';
 import 'package:mornye/services/album_replaygain_readiness.dart';
 import 'package:mornye/services/notification_service.dart';
@@ -103,7 +102,6 @@ part 'download_queue_provider_finalization.dart';
 part 'download_queue_provider_replaygain.dart';
 part 'download_queue_provider_embedding.dart';
 part 'download_queue_provider_single_item.dart';
-part 'download_queue_provider_hires_check.dart';
 part 'download_queue_provider_reorganize.dart';
 
 final _log = AppLogger('DownloadQueue');

@@ -30,7 +30,7 @@ import 'package:mornye/widgets/app_loading_indicator.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/app_shape.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
-import 'package:mornye/widgets/hires_report_view.dart' show HiResSongColors;
+import 'package:mornye/theme/song_palette.dart';
 import 'package:mornye/widgets/loaded_sliver_fade_in.dart';
 import 'package:mornye/widgets/now_playing_indicator.dart';
 import 'package:mornye/widgets/played_songs_actions.dart';
@@ -927,7 +927,7 @@ class _TasteCard extends StatelessWidget {
         (
           label: genre.name,
           milliseconds: genre.milliseconds,
-          color: HiResSongColors.of(context, index),
+          color: SongPalette.of(context, index),
         ),
       if (other > 0)
         (

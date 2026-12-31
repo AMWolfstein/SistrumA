@@ -1652,16 +1652,10 @@ class PlatformBridge {
     });
   }
 
-  /// Runs the Rust Hi-Res check (spectral cutoff + padded bit depth) on
-  /// a FLAC or WAV file. Returns `{"supported": false}` for other formats.
-  static Future<Map<String, dynamic>> checkHiResAuthenticity(
-    String filePath, {
-    Map<String, dynamic>? options,
-  }) {
-    return _invokeMap('checkHiResAuthenticity', {
-      'file_path': filePath,
-      'options_json': options == null ? '' : jsonEncode(options),
-    });
+  /// Verifies a whole FLAC file for duplicate cleanup. Returns
+  /// `{"flac_audio_valid": bool}`; a missing or malformed result fails closed.
+  static Future<Map<String, dynamic>> verifyFlacAudio(String filePath) {
+    return _invokeMap('verifyFlacAudio', {'file_path': filePath});
   }
 
   /// Reads the tags and quality fields used for automatic Library display.

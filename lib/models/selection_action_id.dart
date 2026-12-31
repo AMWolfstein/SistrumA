@@ -16,7 +16,6 @@ enum SelectionActionId {
 
   /// Mornye Link: the paired computer's songs to this phone.
   linkSave,
-  hiResCheck,
 
   /// The selected songs whose file is gone, found online once more.
   downloadAgain,

@@ -211,4 +211,40 @@ mod tests {
             }
         }
     }
+
+    /// SplitMix64: deterministic noise without a dependency.
+    struct Rng(u64);
+
+    impl Rng {
+        fn next_u64(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^ (z >> 31)
+        }
+
+        /// Uniform in [0, 1).
+        fn uniform(&mut self) -> f64 {
+            (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+        }
+    }
+
+    #[test]
+    fn radix2_fft_matches_a_direct_dft() {
+        const N: usize = 64;
+        let mut rng = Rng(2);
+        let input: Vec<f64> = (0..N).map(|_| rng.uniform() - 0.5).collect();
+        let (mut re, mut im) = (input.clone(), vec![0.0; N]);
+        Radix2Fft::new(N).transform(&mut re, &mut im);
+        for k in 0..N {
+            let (mut want_re, mut want_im) = (0.0, 0.0);
+            for (j, v) in input.iter().enumerate() {
+                let angle = -2.0 * std::f64::consts::PI * (k * j) as f64 / N as f64;
+                want_re += v * angle.cos();
+                want_im += v * angle.sin();
+            }
+            assert!((re[k] - want_re).hypot(im[k] - want_im) < 1e-9, "bin {k}");
+        }
+    }
 }

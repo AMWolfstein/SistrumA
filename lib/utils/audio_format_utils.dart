@@ -516,3 +516,9 @@ String? displayFormatForCodec(String? value) {
     _ => null,
   };
 }
+
+/// A frequency as words: "20 kHz", "17.4 kHz".
+String formatAudioFrequency(double hertz) {
+  final kilo = (hertz / 100).round() / 10;
+  return '${kilo == kilo.roundToDouble() ? kilo.round() : kilo} kHz';
+}

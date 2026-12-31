@@ -145,7 +145,7 @@ open class MainActivity: FlutterFragmentActivity() {
         "runPostProcessingV2",
         "readAudioMetadata",
         "readFileMetadata",
-        "checkHiResAuthenticity",
+        "verifyFlacAudio",
         "editFileMetadata",
         "reEnrichFile",
         "setLibraryCoverCacheDir",
@@ -763,7 +763,7 @@ open class MainActivity: FlutterFragmentActivity() {
                         "shareContentUri" -> handleShareContentUri(call, result)
                         "rewriteSplitArtistTags" -> handleRewriteSplitArtistTags(call, result)
                         "readFileMetadata" -> handleReadFileMetadata(call, result, selectedBackend)
-                        "checkHiResAuthenticity" -> handleCheckHiResAuthenticity(call, result)
+                        "verifyFlacAudio" -> handleVerifyFlacAudio(call, result)
                         "editFileMetadata" -> handleEditFileMetadata(call, result)
                         "writeM4AFreeformTags" -> handleWriteM4AFreeformTags(call, result)
                         "ensureAC4Config" -> handleEnsureAC4Config(call, result)

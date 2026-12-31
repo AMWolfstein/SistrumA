@@ -18,7 +18,6 @@ final _result = SoundPicture(
   map: SoundMap(2, 2, Float32List.fromList([1, .3, .5, 1])),
   moves: true,
   watched: true,
-  reachLabel: '20 kHz',
 );
 
 Widget _page(

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -100,11 +99,9 @@ void main() {
               'isrc': reason == changed ? 'OTHER' : isrc.toLowerCase(),
               'duration': kept && reason == 'duration mismatch' ? 5 : 180,
             };
-          case 'checkHiResAuthenticity':
+          case 'verifyFlacAudio':
             expect(kept, isTrue);
-            expect(jsonDecode(args['options_json'] as String), {
-              'verify_flac_audio': true,
-            });
+            expect(args, {'file_path': original});
             decoded = true;
             if (reason == 'unknown backend') return {'supported': true};
             return {'flac_audio_valid': reason != 'truncated'};

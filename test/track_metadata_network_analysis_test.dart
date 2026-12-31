@@ -10,7 +10,6 @@ import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/album_detail_header.dart';
 import 'package:mornye/widgets/audio_analysis_widget.dart';
 import 'package:mornye/widgets/collection_hero/hero_buttons.dart';
-import 'package:mornye/widgets/hires_check_card.dart';
 import 'package:mornye/widgets/song_details/song_sound.dart';
 
 import 'support/pump_frames.dart';
@@ -197,9 +196,9 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 300));
           if (!mornye) {
-            // One button reads the file for both checks.
+            // The Material song page exposes one audio analysis action.
             expect(find.byType(SongSoundSection), findsOneWidget);
-            expect(find.text('Check'), findsOneWidget);
+            expect(find.text('Re-analyze'), findsOneWidget);
             await tester.pumpWidget(const SizedBox());
             return;
           }
@@ -214,10 +213,6 @@ void main() {
                 .widget<AudioAnalysisCard>(find.byType(AudioAnalysisCard))
                 .filePath,
             item.filePath,
-          );
-          expect(
-            find.byType(HiResCheckCard),
-            format == 'mp3' ? findsNothing : findsOneWidget,
           );
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());

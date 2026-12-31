@@ -678,8 +678,6 @@ class AppSettings {
   final bool removeEmptyFolders;
   final bool listeningStatisticsEnabled;
   final bool autoConvertDownloads;
-  // Re-download a Hi-Res request at LOSSLESS when the file measures as fake.
-  final bool redownloadFakeHiRes;
   final String autoConvertFormat; // 'mp3', 'aac'/'alac' (M4A), 'opus', 'flac'
   final String autoConvertBitrate; // '128k', '160k', '192k', '256k', or '320k'
   final int autoConvertMaxBitDepth; // 0 retains the source bit depth.
@@ -940,7 +938,6 @@ class AppSettings {
     this.removeEmptyFolders = true,
     this.listeningStatisticsEnabled = true,
     this.autoConvertDownloads = false,
-    this.redownloadFakeHiRes = false,
     this.autoConvertFormat = 'mp3',
     this.autoConvertBitrate = '320k',
     this.autoConvertMaxBitDepth = 16,
@@ -1183,7 +1180,6 @@ class AppSettings {
     bool? removeEmptyFolders,
     bool? listeningStatisticsEnabled,
     bool? autoConvertDownloads,
-    bool? redownloadFakeHiRes,
     String? autoConvertFormat,
     String? autoConvertBitrate,
     int? autoConvertMaxBitDepth,
@@ -1445,7 +1441,6 @@ class AppSettings {
       listeningStatisticsEnabled:
           listeningStatisticsEnabled ?? this.listeningStatisticsEnabled,
       autoConvertDownloads: autoConvertDownloads ?? this.autoConvertDownloads,
-      redownloadFakeHiRes: redownloadFakeHiRes ?? this.redownloadFakeHiRes,
       autoConvertFormat: autoConvertFormat ?? this.autoConvertFormat,
       autoConvertBitrate: autoConvertBitrate ?? this.autoConvertBitrate,
       autoConvertMaxBitDepth:

@@ -1399,9 +1399,6 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setAutoConvertDownloads(bool enabled) =>
       _commit(state.copyWith(autoConvertDownloads: enabled));
 
-  void setRedownloadFakeHiRes(bool enabled) =>
-      _commit(state.copyWith(redownloadFakeHiRes: enabled));
-
   void setAutoConvertFormat(String format) => _commit(
     state.copyWith(autoConvertFormat: normalizeAutoConvertFormat(format)),
   );

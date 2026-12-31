@@ -12,7 +12,7 @@ mod data_jobs;
 mod extensions;
 mod ffmpeg;
 mod filename;
-mod hires;
+mod flac_verification;
 #[cfg(feature = "uniffi")]
 mod library_metadata;
 #[cfg(feature = "uniffi")]
@@ -53,7 +53,7 @@ pub use data_jobs::run_native_data_job;
 pub use extensions::{DownloadDirectoryScope, ExtensionEnvironment, JsExtensionError};
 pub use ffmpeg::FfmpegCommands;
 pub use filename::build_filename;
-pub use hires::check_hires_authenticity;
+pub use flac_verification::verify_flac_audio;
 pub use logging::LogBuffer;
 pub use lyrics::LyricsRequest;
 pub use manager::{ExtensionManager, ExtensionManagerError};

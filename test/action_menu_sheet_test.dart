@@ -137,7 +137,7 @@ void main() {
         [
           action('Track number', checked: true),
           action('Title'),
-          action('Check authenticity', enabled: false),
+          action('Unavailable action', enabled: false),
         ],
         [action('Delete', destructive: true)],
       ],
@@ -157,7 +157,7 @@ void main() {
     expect(tester.widget<Text>(find.text('Delete')).style?.color, error);
 
     // A tap on the dimmed row leaves the sheet open.
-    await tester.tap(find.text('Check authenticity'), warnIfMissed: false);
+    await tester.tap(find.text('Unavailable action'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.byType(SongActionSheet), findsOneWidget);
     expect(result, isEmpty);

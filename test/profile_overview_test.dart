@@ -35,6 +35,7 @@ import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/services/user_profile_store.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
+import 'package:mornye/theme/song_palette.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/expressive_button.dart';
 import 'package:mornye/widgets/mornye_chrome.dart' show MornyeGlassPanel;
@@ -929,4 +930,80 @@ void main() {
     expect(find.text('Top albums'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'each song palette slot keeps its light, dark and overflow colors',
+    (tester) async {
+      const light = [
+        Color(0xFF2A78D6),
+        Color(0xFFEB6834),
+        Color(0xFF1BAF7A),
+        Color(0xFFEDA100),
+        Color(0xFFE87BA4),
+        Color(0xFF008300),
+        Color(0xFF6250D6),
+        Color(0xFFE34948),
+      ];
+      const dark = [
+        Color(0xFF3987E5),
+        Color(0xFFD95926),
+        Color(0xFF199E70),
+        Color(0xFFC98500),
+        Color(0xFFD55181),
+        Color(0xFF0CA30C),
+        Color(0xFF9085E9),
+        Color(0xFFE66767),
+      ];
+      Future<BuildContext> contextFor(ThemeData theme) async {
+        late BuildContext result;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Builder(
+              builder: (context) {
+                result = context;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return result;
+      }
+
+      expect(SongPalette.count, 8);
+      expect(light.toSet().length, SongPalette.count);
+      expect(dark.toSet().length, SongPalette.count);
+      expect([
+        for (var slot = 0; slot < SongPalette.count; slot++)
+          SongPalette.on(Brightness.light, slot),
+      ], light);
+      expect([
+        for (var slot = 0; slot < SongPalette.count; slot++)
+          SongPalette.on(Brightness.dark, slot),
+      ], dark);
+      expect(SongPalette.on(Brightness.light, 8), light.first);
+      expect(SongPalette.on(Brightness.dark, 20), dark[20 % SongPalette.count]);
+
+      final lightContext = await contextFor(AppTheme.light());
+      expect([
+        for (var slot = 0; slot < SongPalette.count; slot++)
+          SongPalette.of(lightContext, slot),
+      ], light);
+      final lightShared = Theme.of(lightContext).colorScheme.outline;
+      expect(light, isNot(contains(lightShared)));
+      expect(SongPalette.of(lightContext, 8), lightShared);
+      expect(SongPalette.of(lightContext, 20), lightShared);
+
+      final darkContext = await contextFor(MornyeTheme.build(Brightness.dark));
+      expect([
+        for (var slot = 0; slot < SongPalette.count; slot++)
+          SongPalette.of(darkContext, slot),
+      ], dark);
+      final darkShared = Theme.of(darkContext).colorScheme.outline;
+      expect(dark, isNot(contains(darkShared)));
+      expect(SongPalette.of(darkContext, 8), darkShared);
+      expect(SongPalette.of(darkContext, 20), darkShared);
+    },
+  );
 }

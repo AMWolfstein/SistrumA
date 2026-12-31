@@ -1,0 +1,103 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T011/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "089a70fe268d5be3938c4b08e47b92c2d7aee584",
+    "changed_file_count": 91,
+    "check_exceptions": [],
+    "committed_at": "2026-12-31T17:37:14.540403+00:00",
+    "created": "2026-12-31T11:34:11.917709+00:00",
+    "delivery": {
+      "base": "089a70fe268d5be3938c4b08e47b92c2d7aee584",
+      "hash": "b3e8bd679a9f268e29e8ec9f2468a05b74df05399d0948c77e13b443ce383568"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "74a96650-2755-40b8-bbc9-f0e9872d0236",
+      "summary": "Removed Hi-Res Authenticity and fake Hi-Res re-download while preserving analysis, output, profile and duplicate verification. All required checks passed."
+    },
+    "id": "M001-T011",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R11",
+    "title": "feat(analysis)!: remove the Hi-Res Authenticity check",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "4324c6891be40ffb9bd8eed799093b187ab2894f6861c9370217b877b2ab4041",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "b5899aa80f1577e9b1703b66695a1aa0b17ac9002be40dad2d87d6175509892a",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "18b0019d655bbbd296e42c44329c55d97b64820bf44f44572cf99d7403ee167b",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-fmt",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-clippy",
+        "sha256": "7487e1d49af37bba9b468172c54ba2e6216ca39ab291e4ade5b7a6f3e830e471",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-test-skipping-baseline-failure",
+        "sha256": "a05863c74f210478af3ac0571b9056f7b0234e05b14c17b60c21e235451cd254",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "b9dfe9b03f284be617f11ba6e39659ef6d05d723b714403e254b0e095cdf774f",
+        "status": "PASS"
+      },
+      {
+        "name": "removed-identifiers-absent",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "retained-rust-cases-present",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "47ca0cbaf5695b2382dbd65709fc86c11a66d0dd61bda2c4e9aa60270edd1a43",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "27d12d85335e684d537f242d5c37a7ab92f89f08245697699e0f7bdc735b8ce4"
+  }
+}

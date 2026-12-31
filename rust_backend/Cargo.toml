@@ -74,11 +74,8 @@ unicode-general-category = "=1.1.0"
 chardetng = "=1.0.0"
 encoding_rs = "=0.8.44"
 time = { version = "=0.3.55", features = ["parsing"] }
-# Pure-Rust FLAC decoder for the Hi-Res authenticity check.
+# Pure-Rust FLAC decoder for duplicate audio verification.
 claxon = "=0.4.3"
-# Pure-Rust Apple Lossless decoder for the same check.
-symphonia-codec-alac = "=0.6.1"
-symphonia-core = "=0.6.1"
 chrono = { version = "=0.4.46", default-features = false, features = ["clock"] }
 tz-rs = "=0.7.3"
 httpdate = "=1.0.4"
@@ -115,12 +112,6 @@ opt-level = 3
 opt-level = 3
 
 [profile.release.package.claxon]
-opt-level = 3
-
-[profile.release.package.symphonia-codec-alac]
-opt-level = 3
-
-[profile.release.package.symphonia-core]
 opt-level = 3
 
 [profile.release.package.image]

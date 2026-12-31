@@ -152,7 +152,7 @@ void main() {
     expect(find.byType(TrackDial), findsOneWidget);
     expect(find.text('96 BPM'), findsOneWidget);
     expect(find.text('first.flac'), findsOneWidget);
-    expect(find.text('Check'), findsOneWidget);
+    expect(find.text('Re-analyze'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -209,7 +209,7 @@ void main() {
     expect(find.text('The file is no longer here'), findsOneWidget);
     expect(findByTooltip('Re-download'), findsOneWidget);
     expect(findByTooltip('Play'), findsNothing);
-    expect(find.text('Check'), findsNothing);
+    expect(find.text('Re-analyze'), findsNothing);
     expect(find.text('The lyrics were in the file'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

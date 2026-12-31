@@ -139,7 +139,7 @@ Suites:
 | `native_data_jobs_test.dart` | `runNativeDataJob` operations against the production parsers and schema |
 | `native_history_snapshot_test.dart` | Native history staging and publication through its owner |
 | `native_library_staging_test.dart` | Native library scan staging, publication, retries and cancellation |
-| `network_audio_analysis_test.dart` | Network audio cards with real FFmpeg and Rust analysers |
+| `network_audio_analysis_test.dart` | Network audio analysis with the real FFmpeg analyser |
 | `network_playback_test.dart` | Native player prepare and seek through the network proxy |
 | `network_scan_overhead_test.dart` | Network scan component costs; failed output never published |
 | `network_scan_speed_test.dart` | Native WebDAV scan latency overlap |

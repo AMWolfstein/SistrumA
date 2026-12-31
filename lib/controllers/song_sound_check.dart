@@ -11,7 +11,6 @@ import 'package:mornye/services/audio_analysis_ffmpeg.dart'
 import 'package:mornye/services/audio_analysis_jobs.dart';
 import 'package:mornye/services/audio_analysis_models.dart';
 import 'package:mornye/services/audio_analysis_runner.dart';
-import 'package:mornye/services/hires_check_service.dart';
 import 'package:mornye/services/network_audio_analysis_input.dart';
 
 /// How loud a song is at each moment and each height of its sound, read from
@@ -120,9 +119,8 @@ class SoundMap {
   }
 }
 
-/// Reads one song's sound: the numbers of its whole file, its spectrogram
-/// and, for a lossless file, whether the file is what it claims. One tap runs
-/// it all, and the result is kept for the next visit.
+/// Reads one song's sound: the numbers of its whole file and its spectrogram.
+/// One tap runs it all, and the result is kept for the next visit.
 class SongSoundCheck extends ChangeNotifier {
   SongSoundCheck({AudioAnalysisRunner? runner})
     : _runner = runner ?? AudioAnalysisRunner();
@@ -136,11 +134,9 @@ class SongSoundCheck extends ChangeNotifier {
   int _request = 0;
   bool _gone = false;
   String? _path;
-  bool _authentic = false;
   AudioAnalysisData? _data;
   SoundMap? _map;
   ui.Image? _image;
-  HiResCheckResult? _report;
   Object? _error;
   String? _unsupportedCodec;
   bool _working = false;
@@ -157,8 +153,6 @@ class SongSoundCheck extends ChangeNotifier {
   /// The spectrogram in colour, for saving it.
   ui.Image? get image => _image;
 
-  /// What the Hi-Res checker found in a lossless file.
-  HiResCheckResult? get report => _report;
   Object? get error => _error;
   bool get working => _working;
 
@@ -169,8 +163,7 @@ class SongSoundCheck extends ChangeNotifier {
   bool get watched => _watched;
 
   /// Whether everything a check can find for this song is here.
-  bool get isDone =>
-      !_working && _data != null && (!_authentic || _report != null);
+  bool get isDone => !_working && _data != null;
 
   /// Whether the song has a file that can be read.
   bool get canCheck => _path != null && _unsupportedCodec == null;
@@ -178,21 +171,15 @@ class SongSoundCheck extends ChangeNotifier {
   static bool reads(String path) =>
       _extensions.contains(path.toLowerCase().split('.').last);
 
-  /// Turns to the file at [path], or to none while it is gone. [authentic]
-  /// says whether the Hi-Res checker reads its format. While the page is on
-  /// its way in it is not yet [ready] for the result of an earlier check.
-  void open(
-    String? path, {
-    String? codecHint,
-    bool authentic = false,
-    bool ready = true,
-  }) {
+  /// Turns to the file at [path], or to none while it is gone. While the page
+  /// is on its way in it is not yet [ready] for the result of an earlier
+  /// check.
+  void open(String? path, {String? codecHint, bool ready = true}) {
     final wanted = path != null && reads(path) ? path : null;
-    if (wanted != _path || authentic != _authentic) {
+    if (wanted != _path) {
       _request++;
       _runner.cancel();
       _path = wanted;
-      _authentic = authentic;
       _clear();
       _unsupportedCodec = wanted == null
           ? null
@@ -209,7 +196,6 @@ class SongSoundCheck extends ChangeNotifier {
     _data = null;
     _map = null;
     _dropImage();
-    _report = null;
     _error = null;
     _unsupportedCodec = null;
     _working = false;
@@ -245,9 +231,6 @@ class SongSoundCheck extends ChangeNotifier {
         channel: -1,
       );
       final map = image == null ? null : await SoundMap.of(image);
-      final saved = _authentic
-          ? await AudioAnalysisDiskCache.loadReport(path)
-          : null;
       _guard(request);
       if (_working || map == null) return;
       _data = data;
@@ -255,7 +238,6 @@ class SongSoundCheck extends ChangeNotifier {
       _dropImage();
       _image = image;
       image = null;
-      _report = saved == null ? null : HiResCheckResult.fromJson(saved);
       notifyListeners();
     } catch (_) {
       // Without a readable earlier check, the button offers a new one.
@@ -336,19 +318,8 @@ class SongSoundCheck extends ChangeNotifier {
       result.spectrogramImage,
       channel: -1,
     );
-    HiResCheckResult? report;
-    if (_authentic) {
-      try {
-        final json = await HiResCheckService.read(file, detailed: true);
-        report = HiResCheckResult.fromJson(json);
-        await AudioAnalysisDiskCache.saveReport(path, json);
-      } catch (_) {
-        // The numbers stand on their own; a new check asks again.
-      }
-    }
     _guard(request);
     _data = result.data;
-    _report = report;
     _working = false;
     notifyListeners();
   }

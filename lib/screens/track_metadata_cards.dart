@@ -163,12 +163,6 @@ extension _TrackMetadataCards on _TrackMetadataScreenState {
                   codecHint: _storedAudioFormat,
                   exportName: _buildSaveBaseName(),
                 ),
-                if (HiResCheckCard.isCandidate(_filePath, _storedAudioFormat))
-                  HiResCheckCard(
-                    filePath: _filePath,
-                    formatHint: _storedAudioFormat,
-                    name: '$artistName - $trackName',
-                  ),
               ],
             ];
             Widget column(List<Widget> children) => Column(

@@ -268,8 +268,8 @@ internal object RustCoreBackend : CoreBackend {
     override fun readFileMetadata(path: String, hint: String): String =
         com.mornye.backend.readFileMetadata(path, hint, null)
 
-    override fun checkHiResAuthenticity(path: String, optionsJson: String): String =
-        com.mornye.backend.checkHiresAuthenticity(path, optionsJson, null)
+    override fun verifyFlacAudio(path: String): String =
+        com.mornye.backend.verifyFlacAudio(path, null)
 
     override fun readAudioMetadata(path: String, hint: String, cacheKey: String): String {
         if (path.startsWith("/proc/self/fd/") && path.removePrefix("/proc/self/fd/").toIntOrNull() != null) {

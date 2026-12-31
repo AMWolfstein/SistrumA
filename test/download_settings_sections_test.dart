@@ -178,11 +178,6 @@ void main() {
     container.read(settingsProvider.notifier).setAutoConvertSmartDither(false);
     await tester.pumpAndSettle();
     expect(find.text(l10n.trackConvertDitherSmartType), findsNothing);
-
-    await _scrollTo(tester, find.text(l10n.downloadRedownloadFakeHiRes));
-    await tester.tap(find.text(l10n.downloadRedownloadFakeHiRes));
-    await tester.pumpAndSettle();
-    expect(container.read(settingsProvider).redownloadFakeHiRes, isTrue);
   });
 
   testWidgets('the rare fixes come last under Troubleshooting', (tester) async {
@@ -233,7 +228,6 @@ void main() {
         l10n.optionsDefaultSearchTab,
         l10n.downloadPartConverting,
         l10n.downloadAutoConvert,
-        l10n.downloadRedownloadFakeHiRes,
         l10n.settingsDownloadNetwork,
         l10n.settingsConcurrentDownloads,
         l10n.downloadPartFallback,

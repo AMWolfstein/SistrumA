@@ -21,7 +21,6 @@ import 'package:mornye/widgets/desktop/context_menu.dart';
 import 'package:mornye/widgets/desktop/desktop_link_transfer_actions.dart';
 import 'package:mornye/widgets/desktop/reveal_action.dart';
 import 'package:mornye/widgets/device_transfer_sheet.dart';
-import 'package:mornye/widgets/hires_batch_check_sheet.dart';
 import 'package:mornye/widgets/library_selection_playback_actions.dart';
 import 'package:mornye/widgets/playlist_picker_sheet.dart';
 import 'package:mornye/widgets/settings_group.dart'
@@ -291,14 +290,6 @@ List<List<ContextMenuAction>> libraryTrackMenuGroups(
           label: l10n.selectionConvertCount(count),
           kind: MenuKind.convert,
           onSelected: onConvert,
-        ),
-      if (count > 1 && hiResCheckableItems(items).isNotEmpty)
-        ContextMenuAction(
-          icon: Icons.verified_outlined,
-          label: l10n.hiResBatchAction,
-          kind: MenuKind.roomyTool,
-          onSelected: () =>
-              showHiResBatchCheckSheet(root, items, onLeave: onDone),
         ),
     ],
     if (count == 1 && onDone != null)

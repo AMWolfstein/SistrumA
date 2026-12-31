@@ -128,7 +128,7 @@ void main() {
     await open(tester);
 
     expect(find.byType(ExplicitBadge), findsOneWidget);
-    expect(find.text('Check'), findsOneWidget);
+    expect(find.text('Re-analyze'), findsOneWidget);
     await settle(tester);
     expect(find.byType(ExplicitBadge), findsOneWidget);
   });

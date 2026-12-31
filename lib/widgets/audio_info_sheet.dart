@@ -31,7 +31,6 @@ import 'package:mornye/widgets/audio_analysis_widget.dart';
 import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
 import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
 import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/hires_check_card.dart';
 import 'package:mornye/widgets/motion/glyph_swap.dart';
 import 'package:mornye/widgets/playback_source_label.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -321,10 +320,6 @@ class _AudioInfoSheetState extends State<_AudioInfoSheet>
                 child: Column(
                   children: [
                     AudioAnalysisCard(filePath: path, codecHint: format),
-                    if (HiResCheckCard.isCandidate(path, format)) ...[
-                      SizedBox(height: context.tokens.gapLg),
-                      HiResCheckCard(filePath: path, formatHint: format),
-                    ],
                   ],
                 ),
               ),

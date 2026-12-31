@@ -17,7 +17,6 @@ import 'package:mornye/services/re_enrich_undo_store.dart';
 import 'package:mornye/widgets/batch_convert_sheet.dart';
 import 'package:mornye/widgets/batch_progress_dialog.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/widgets/hires_batch_check_sheet.dart';
 
 import 'support/menu_flow.dart';
 import 'support/re_enrich_settings.dart';
@@ -424,40 +423,4 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('the quality check ends the selection once it is left', (
-    tester,
-  ) async {
-    var left = 0;
-    await openMenuFlow(
-      tester,
-      choose: 'Tool',
-      rows: (context, ref) => [
-        ContextMenuAction(
-          icon: Icons.verified_outlined,
-          label: 'Tool',
-          kind: MenuKind.roomyTool,
-          onSelected: () =>
-              showHiResBatchCheckSheet(context, _items, onLeave: () => left++),
-        ),
-        ContextMenuAction(
-          icon: Icons.info_outline,
-          label: 'Other',
-          onSelected: () {},
-        ),
-      ],
-    );
-    expect(find.byType(HiResBatchCheck), findsOneWidget);
-    expect(openSurfaces(), 1);
-    await tester.tap(backButton());
-    await turnPage(tester);
-    expect(find.text('Other').hitTestable(), findsOneWidget);
-    expect(left, 0);
-    await tester.tap(find.text('Tool').hitTestable());
-    await turnPage(tester);
-    await tester.tapAt(const Offset(200, 20));
-    await turnPage(tester);
-    expect(openSurfaces(), 0);
-    expect(left, 1);
-  });
 }

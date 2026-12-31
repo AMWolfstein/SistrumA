@@ -66,7 +66,7 @@ and "null" are typed channel values. Arguments are map keys unless noted.
 | `runPostProcessingV2` | Post-processing for `input` and `metadata`; content URIs use a temp copy | Metadata | JSON text |
 | `readAudioMetadata` | Audio metadata for `file_path` (SAF read through the URI) | Metadata | JSON text |
 | `readFileMetadata` | Tag metadata for `file_path`, `display_name` | Metadata | JSON text |
-| `checkHiResAuthenticity` | Hi-Res check for `file_path`, `options_json` | Metadata | JSON text |
+| `verifyFlacAudio` | Complete FLAC decode verification for duplicate cleanup (`file_path`) | Metadata | JSON text |
 | `editFileMetadata` | Writes `metadata_json`; SAF edits a temp copy (see SAF Model) | Metadata | JSON text |
 | `reEnrichFile` | Re-enriches from online metadata (`request_json`); may rewrite the LRC sidecar | Metadata | JSON text |
 | `setLibraryCoverCacheDir` | Sets the library cover cache directory (`cache_dir`) | Scan | null |

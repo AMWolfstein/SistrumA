@@ -29,7 +29,7 @@ import 'package:mornye/utils/widget_capture.dart';
 import 'package:mornye/widgets/app_shape.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/desktop/desktop_top_row.dart';
-import 'package:mornye/widgets/hires_report_view.dart' show HiResSongColors;
+import 'package:mornye/theme/song_palette.dart';
 import 'package:mornye/widgets/player_artwork.dart';
 import 'package:mornye/widgets/profile_avatar.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -166,8 +166,8 @@ Color profileQualityColor(
   ProfileQuality tier, {
   required Color lossy,
 }) => switch (tier) {
-  ProfileQuality.hiRes => HiResSongColors.on(brightness, 3),
-  ProfileQuality.lossless => HiResSongColors.on(brightness, 0),
+  ProfileQuality.hiRes => SongPalette.on(brightness, 3),
+  ProfileQuality.lossless => SongPalette.on(brightness, 0),
   ProfileQuality.lossy => lossy,
 };
 
@@ -581,7 +581,7 @@ class ProfileShareCard extends StatelessWidget {
         (
           label: genre.name,
           milliseconds: genre.milliseconds,
-          color: HiResSongColors.on(brightness, index),
+          color: SongPalette.on(brightness, index),
         ),
       if (other > 0)
         (

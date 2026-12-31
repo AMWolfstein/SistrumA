@@ -69,7 +69,6 @@ final _library = [
     _Id.addToQueue,
     _Id.addToPlaylist,
     _Id.saveOffline,
-    _Id.hiResCheck,
     _Id.reEnrich,
     _Id.convert,
     _Id.replayGain,

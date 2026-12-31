@@ -1,7 +1,8 @@
 //! Bounded, seek-based implementation of Go's FLAC/MP4 quality probe.
 
 mod audio;
-pub mod hires;
+pub(crate) mod fft;
+pub mod flac_verification;
 pub(crate) mod mp4;
 
 pub(crate) use audio::{

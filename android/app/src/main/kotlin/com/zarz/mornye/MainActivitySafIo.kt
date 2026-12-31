@@ -301,15 +301,14 @@ internal fun readAudioMetadataForScan(
     return obj
 }
 
-/** The Hi-Res check reads only a window from the middle of the file, so a
- * seekable descriptor avoids copying the whole track out of SAF. */
-internal fun Context.checkHiResAuthenticityFromUri(
+/** FLAC verification reads the whole stream, so a seekable descriptor
+ * avoids copying the track out of SAF. */
+internal fun Context.verifyFlacAudioFromUri(
     coreBackend: CoreBackend,
     uri: Uri,
-    optionsJson: String,
 ): JSONObject? = readMetadataFromUri(coreBackend, uri) { path, _ ->
-    JSONObject(coreBackend.checkHiResAuthenticity(path, optionsJson))
-}?.put("file_path", uri.toString())
+    JSONObject(coreBackend.verifyFlacAudio(path))
+}
 
 internal fun Context.readCompleteMetadataFromUri(
     coreBackend: CoreBackend,

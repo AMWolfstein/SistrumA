@@ -12,6 +12,7 @@ import android.provider.DocumentsContract.Document;
 import android.provider.DocumentsContract.Root;
 import android.provider.DocumentsProvider;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -47,6 +48,7 @@ public final class LookupTestDocumentsProvider extends DocumentsProvider {
     private final ArrayList<String> renamedNames = new ArrayList<>();
     private String projectionMode = "normal";
     private boolean failFinalRename;
+    private boolean nonseekable;
 
     private File fixtureDir() {
         return new File(getContext().getCacheDir(), "lookup-provider");
@@ -68,6 +70,7 @@ public final class LookupTestDocumentsProvider extends DocumentsProvider {
                 sequence = 0;
                 projectionMode = extras.getString("mode", "normal");
                 failFinalRename = extras.getBoolean("failFinalRename");
+                nonseekable = extras.getBoolean("nonseekable", false);
                 add("root", null, "Root", projectionMode.equals("root-empty-mime") ? "" : Document.MIME_TYPE_DIR);
                 for (int i = 0; i < extras.getInt("count"); i++) {
                     add("child:" + i, "root", "Track " + i + ".flac", "audio/flac");
@@ -107,6 +110,10 @@ public final class LookupTestDocumentsProvider extends DocumentsProvider {
             case "lookup.clearCounters":
                 resetCounters();
                 return new Bundle();
+            case "lookup.cleanup":
+                deleteTree(fixtureDir());
+                entries.clear();
+                return new Bundle();
             case "lookup.stats":
                 Bundle stats = new Bundle();
                 stats.putInt("children", childQueries);
@@ -126,6 +133,14 @@ public final class LookupTestDocumentsProvider extends DocumentsProvider {
         closedCursors = 0;
         createdNames.clear();
         renamedNames.clear();
+    }
+
+    private static void deleteTree(File file) {
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) for (File child : children) deleteTree(child);
+        }
+        file.delete();
     }
 
     private Entry add(String id, String parent, String name, String mime) {
@@ -273,6 +288,26 @@ public final class LookupTestDocumentsProvider extends DocumentsProvider {
     public ParcelFileDescriptor openDocument(String documentId, String mode, CancellationSignal signal) throws FileNotFoundException {
         Entry entry = entries.get(documentId);
         if (entry == null) throw new FileNotFoundException(documentId);
+        if (nonseekable && mode.equals("r")) {
+            ParcelFileDescriptor[] pipe;
+            try {
+                pipe = ParcelFileDescriptor.createPipe();
+            } catch (IOException e) {
+                throw new FileNotFoundException(e.getMessage());
+            }
+            new Thread(() -> {
+                try (FileInputStream input = new FileInputStream(entry.file);
+                     ParcelFileDescriptor.AutoCloseOutputStream output =
+                         new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = input.read(buffer)) > 0) output.write(buffer, 0, read);
+                } catch (IOException ignored) {
+                    try { pipe[1].close(); } catch (IOException ignoredClose) {}
+                }
+            }, "lookup-pipe-" + documentId).start();
+            return pipe[0];
+        }
         return ParcelFileDescriptor.open(entry.file, ParcelFileDescriptor.parseMode(mode));
     }
 

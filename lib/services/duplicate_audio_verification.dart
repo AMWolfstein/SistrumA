@@ -95,10 +95,7 @@ Future<bool> _decode(String path, String format, int duration) async {
     );
   }
   if (format == 'flac') {
-    final result = await PlatformBridge.checkHiResAuthenticity(
-      path,
-      options: const {'verify_flac_audio': true},
-    );
+    final result = await PlatformBridge.verifyFlacAudio(path);
     return result['error'] == null && result['flac_audio_valid'] == true;
   }
   if (duration <= 0) return false;

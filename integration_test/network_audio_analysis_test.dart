@@ -10,12 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/hires_check_service.dart';
 import 'package:mornye/services/network_storage_service.dart';
+import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/audio_analysis_widget.dart';
-import 'package:mornye/widgets/hires_check_card.dart';
 
-Uint8List _hiResWav() {
+Uint8List _analysisWav() {
   const sampleRate = 96000;
   const channels = 2;
   const seconds = 5;
@@ -59,12 +58,12 @@ Uint8List _hiResWav() {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const smbAddress = String.fromEnvironment('SMB_TEST_URL');
-  testWidgets('network cards run real FFmpeg and Rust analysers', (
+  testWidgets('network audio analysis runs real FFmpeg on a staged copy', (
     tester,
   ) async {
-    final local = await Directory.systemTemp.createTemp('network-reference-');
+    final local = await Directory.systemTemp.createTemp('network-analysis-');
     var file = File('${local.path}/reference.wav');
-    await file.writeAsBytes(_hiResWav());
+    await file.writeAsBytes(_analysisWav());
     if (smbAddress.isEmpty) {
       final flac = File('${local.path}/reference.flac');
       final session = await FFmpegKit.executeWithArguments([
@@ -78,7 +77,6 @@ void main() {
       file = flac;
     }
     final audio = await file.readAsBytes();
-    final reference = await HiResCheckService.check(file.path);
     final storage = NetworkStorageService.instance;
     final id = 'analysis-fixture-${DateTime.now().microsecondsSinceEpoch}';
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -115,13 +113,6 @@ void main() {
         id,
         smbAddress.isEmpty ? 'Rock & Roll.flac' : 'A B.wav',
       );
-      final remote = await HiResCheckService.check(source);
-      expect(remote.supported, true);
-      expect(remote.declaredSampleRate, reference.declaredSampleRate);
-      expect(remote.declaredBitDepth, reference.declaredBitDepth);
-      expect(remote.effectiveBitDepth, reference.effectiveBitDepth);
-      expect(remote.cutoffFrequencyHz, reference.cutoffFrequencyHz);
-      expect(remote.verdict, reference.verdict);
       fullReads = 0;
       await tester.pumpWidget(
         MaterialApp(
@@ -131,50 +122,45 @@ void main() {
           locale: const Locale('en'),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  HiResCheckCard(filePath: source),
-                  AudioAnalysisCard(filePath: source),
-                ],
-              ),
+              child: AudioAnalysisCard(filePath: source),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(fullReads, 0, reason: 'opening cards must not fetch audio');
-      await tester.tap(find.text('Check'));
+      await tester.ensureVisible(find.byType(AudioAnalysisCard));
+      await tester.tap(find.text('Audio Quality Analysis'));
       for (
         var i = 0;
-        i < 300 && find.text('96.0 kHz').evaluate().isEmpty;
+        i < 600 &&
+            (find.text('24-bit').evaluate().isEmpty ||
+                find.text('96.0 kHz').evaluate().isEmpty);
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('96.0 kHz'), findsOneWidget);
-      if (smbAddress.isEmpty) expect(fullReads, 1);
-      await tester.ensureVisible(find.byType(AudioAnalysisCard));
-      await tester.tap(find.text('Audio Quality Analysis'));
-      for (var i = 0; i < 600 && find.text('24-bit').evaluate().isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
       expect(find.text('24-bit'), findsOneWidget);
-      expect(find.text('96.0 kHz'), findsNWidgets(2));
+      expect(find.text('96.0 kHz'), findsOneWidget);
       expect(find.text('Dynamic Range: '), findsOneWidget);
       expect(find.text('Ch 1'), findsOneWidget);
-      if (smbAddress.isEmpty) expect(fullReads, 2);
+      if (smbAddress.isEmpty) expect(fullReads, 1);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Ch 1'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ch 1'));
       await tester.pump();
       for (
         var i = 0;
-        i < 600 && find.byType(LinearProgressIndicator).evaluate().isNotEmpty;
+        i < 600 &&
+            (find.byType(AppProgressIndicator).evaluate().isNotEmpty ||
+                (smbAddress.isEmpty && fullReads < 2));
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.byType(LinearProgressIndicator), findsNothing);
-      if (smbAddress.isEmpty) expect(fullReads, 3);
+      expect(find.byType(AppProgressIndicator), findsNothing);
+      if (smbAddress.isEmpty) expect(fullReads, 2);
       expect(requests.every((r) => ['GET', 'HEAD'].contains(r.method)), true);
       expect(
         requests.every(
@@ -204,7 +190,7 @@ void main() {
       expect(find.text('24-bit'), findsOneWidget);
       expect(find.text('Ch 1'), findsOneWidget);
       if (smbAddress.isEmpty) {
-        expect(fullReads, 3, reason: 'reopen uses cached analysis');
+        expect(fullReads, 2, reason: 'reopen uses cached analysis');
       }
       final temporary = await getTemporaryDirectory();
       expect(

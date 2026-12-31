@@ -68,20 +68,19 @@ internal suspend fun Context.handleReadFileMetadata(
     result.success(response)
 }
 
-internal suspend fun MainActivity.handleCheckHiResAuthenticity(call: MethodCall, result: MethodChannel.Result) {
+internal suspend fun MainActivity.handleVerifyFlacAudio(call: MethodCall, result: MethodChannel.Result) {
     val filePath = call.argument<String>("file_path") ?: ""
-    val optionsJson = call.argument<String>("options_json") ?: ""
     val response = withContext(Dispatchers.IO) {
         try {
             if (filePath.startsWith("content://")) {
-                checkHiResAuthenticityFromUri(coreBackend, Uri.parse(filePath), optionsJson)
+                verifyFlacAudioFromUri(coreBackend, Uri.parse(filePath))
                     ?.toString()
                     ?: errorJson("Failed to read SAF audio file")
             } else {
-                coreBackend.checkHiResAuthenticity(filePath, optionsJson)
+                coreBackend.verifyFlacAudio(filePath)
             }
         } catch (e: Exception) {
-            errorJson(e.message ?: "Hi-Res check failed")
+            errorJson(e.message ?: "FLAC verification failed")
         }
     }
     result.success(response)

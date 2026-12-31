@@ -124,7 +124,6 @@ import 'package:mornye/widgets/mornye_context_menu.dart';
 import 'package:mornye/widgets/mornye_metadata_row.dart';
 import 'package:mornye/widgets/audio_analysis_widget.dart';
 import 'package:mornye/widgets/audio_quality_badges.dart' show ExplicitBadge;
-import 'package:mornye/widgets/hires_check_card.dart';
 import 'package:mornye/widgets/batch_convert_sheet.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/cached_cover_image.dart';
@@ -164,7 +163,6 @@ import 'package:mornye/widgets/song_details/fact_run.dart';
 import 'package:mornye/widgets/song_details/fact_tile.dart';
 import 'package:mornye/widgets/song_details/song_pager.dart';
 import 'package:mornye/widgets/song_details/song_sound.dart';
-import 'package:mornye/widgets/song_details/song_verdict.dart';
 import 'package:mornye/widgets/song_details/song_words.dart';
 import 'package:mornye/widgets/track_detail_actions.dart'
     show formatLongReleaseDate;

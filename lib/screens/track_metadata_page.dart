@@ -117,7 +117,6 @@ class _SongPageState extends ConsumerState<_SongPage>
     _check.open(
       song._fileExists || song._fileAccess == null ? path : null,
       codecHint: song._storedAudioFormat,
-      authentic: HiResCheckCard.isCandidate(path, song._storedAudioFormat),
       ready: song._fileExists && song._entered.isCompleted,
     );
   }
@@ -660,7 +659,7 @@ class _SongPageState extends ConsumerState<_SongPage>
     final rate = song.sampleRate ?? 0;
     final bitrate = song._audioBitrate ?? 0;
     final length = song.duration;
-    final frequency = rate > 0 ? SongVerdict.frequency(rate.toDouble()) : null;
+    final frequency = rate > 0 ? formatAudioFrequency(rate.toDouble()) : null;
     final bits = !lossy && depth > 0 ? '$depth-bit' : null;
     final speed = bitrate > 0
         ? '${NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag()).format(bitrate)} kbps'
@@ -683,15 +682,12 @@ class _SongPageState extends ConsumerState<_SongPage>
         if (bits != null) ?speed else if (title == speed) ?frequency,
         if (length != null) formatClock(length),
       ].join(', '),
-      format: format,
       length: length == null ? null : formatClock(length),
       kiloHertz: rate > 0 ? rate / 1000 : 44.1,
-      bitDepth: depth > 0 ? depth : null,
       lossy: lossy,
       path: song.rawFilePath,
       codecHint: song._storedAudioFormat,
       exportName: song._buildSaveBaseName(),
-      songName: '${song.artistName} - ${song.trackName}',
       gains: tags([
         (l10n.trackReplayGainTrackGain, 'replaygain_track_gain'),
         (l10n.trackReplayGainAlbumGain, 'replaygain_album_gain'),

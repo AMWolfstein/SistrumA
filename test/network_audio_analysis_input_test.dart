@@ -2,10 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/services/audio_analysis_jobs.dart';
-import 'package:mornye/services/hires_check_service.dart';
 import 'package:mornye/services/network_audio_analysis_input.dart';
 import 'package:mornye/services/network_storage_service.dart';
 
@@ -109,25 +107,6 @@ void main() {
     expect(await File(stagedPath!).exists(), false);
     expect(await temporary.list().toList(), isEmpty);
     expect(requests, ['HEAD', 'GET']);
-  });
-
-  test('Hi-Res checker receives the staged file, never a proxy URL', () async {
-    const channel = MethodChannel('com.zarz.mornye/backend');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-          expect(call.method, 'checkHiResAuthenticity');
-          final path = (call.arguments as Map)['file_path'] as String;
-          expect(await File(path).readAsBytes(), audio);
-          return {'supported': true, 'declared_sample_rate': 96000};
-        });
-    addTearDown(
-      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null),
-    );
-    final result = await HiResCheckService.check(source(), networkInput: input);
-    expect(result.supported, true);
-    expect(result.declaredSampleRate, 96000);
-    expect(await temporary.list().toList(), isEmpty);
   });
 
   test('decoder errors clean up the input', () async {

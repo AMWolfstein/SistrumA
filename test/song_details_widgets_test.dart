@@ -10,12 +10,11 @@ import 'package:mornye/controllers/song_sound_check.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/services/audio_analysis_models.dart';
 import 'package:mornye/services/audio_analysis_runner.dart';
-import 'package:mornye/services/hires_check_service.dart';
 import 'package:mornye/theme/app_theme.dart';
+import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/widgets/expressive_pressable.dart';
 import 'package:mornye/widgets/song_details/fact_tile.dart';
 import 'package:mornye/widgets/song_details/song_sound.dart';
-import 'package:mornye/widgets/song_details/song_verdict.dart';
 import 'package:mornye/widgets/song_details/song_words.dart';
 import 'package:mornye/widgets/song_details/sound_picture.dart';
 
@@ -159,35 +158,51 @@ void main() {
   });
 
   test('a frequency is said without needless digits', () {
-    expect(SongVerdict.frequency(20000), '20 kHz');
-    expect(SongVerdict.frequency(17430), '17.4 kHz');
-    expect(SongVerdict.reachOf(_data(), null), 22050);
-    expect(SongVerdict.reachOf(_data(cutoff: 16000), null), 16000);
-    expect(
-      SongVerdict.reachOf(
-        _data(cutoff: 16000),
-        const HiResCheckResult(supported: true, cutoffFrequencyHz: 21000),
-      ),
-      21000,
-    );
+    expect(formatAudioFrequency(20000), '20 kHz');
+    expect(formatAudioFrequency(17430), '17.4 kHz');
   });
 
-  test('a compressed file is said to leave out only what it could hold', () {
-    final l10n = lookupAppLocalizations(const Locale('en'));
-    SongVerdict verdict(double? cutoff) => SongVerdict.of(
-      l10n,
-      data: _data(cutoff: cutoff),
-      result: null,
-      format: 'MP3',
-      lossy: true,
+  testWidgets('the highest sound follows the cutoff while the limit stays', (
+    tester,
+  ) async {
+    final check = _Shown();
+    addTearDown(check.dispose);
+    await _pump(
+      tester,
+      380,
+      SingleChildScrollView(
+        child: SongSoundSection(
+          check: check,
+          facts: const SongSoundFacts(
+            title: '16-bit, 44.1 kHz',
+            details: 'FLAC, 3:20',
+            length: '3:20',
+            kiloHertz: 44.1,
+            lossy: false,
+            path: '/music/song.flac',
+            codecHint: null,
+            exportName: 'song',
+          ),
+          actions: FactActions(copy: (_) {}, menu: (_, _, _) {}),
+        ),
+      ),
+    );
+    FactTile fact(String label) => tester.widget<FactTile>(
+      find.ancestor(of: find.text(label), matching: find.byType(FactTile)),
     );
 
-    expect(verdict(17000).title, 'Normal for MP3');
-    expect(verdict(17000).body, 'MP3 leaves out what lies above 17 kHz.');
-    // The file cannot hold more than this at 44.1 kHz.
-    expect(verdict(null).title, 'Normal for MP3');
-    expect(verdict(null).body, isNull);
-    expect(verdict(9000).title, 'Nothing above 9 kHz');
+    check.show(data: _data());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All numbers'));
+    await tester.pumpAndSettle();
+    expect(fact('Highest sound').value, '22.1 kHz');
+    expect(fact('Highest possible').value, '22.1 kHz');
+
+    check.show(data: _data(cutoff: 16000));
+    await tester.pumpAndSettle();
+    expect(fact('Highest sound').value, '16 kHz');
+    expect(fact('Highest possible').value, '22.1 kHz');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('buttons share a line while their words fit on it', (
@@ -246,15 +261,12 @@ void main() {
           facts: const SongSoundFacts(
             title: '16-bit, 44.1 kHz',
             details: 'FLAC, 3:20',
-            format: 'FLAC',
             length: '3:20',
             kiloHertz: 44.1,
-            bitDepth: 16,
             lossy: false,
             path: '/music/song.flac',
             codecHint: null,
             exportName: 'song',
-            songName: 'Song',
           ),
           actions: FactActions(copy: (_) {}, menu: (_, _, _) {}),
         ),

@@ -18,7 +18,6 @@ const _icons = <_Id, IconData>{
   _Id.upload: Icons.cloud_upload_outlined,
   _Id.linkSend: Icons.computer,
   _Id.linkSave: Icons.phone_android,
-  _Id.hiResCheck: Icons.verified_outlined,
   _Id.flacUpgrade: Icons.download_for_offline_outlined,
   _Id.reEnrich: Icons.auto_fix_high_outlined,
   _Id.convert: Icons.swap_horiz,
@@ -61,7 +60,6 @@ List<SelectionActionButton> _librarySongs({
   if (queue) _action(_Id.addToQueue),
   if (extras) _action(_Id.linkSend),
   if (extras) _action(_Id.linkSave),
-  if (extras) _file(_Id.hiResCheck),
   if (extras) _file(_Id.flacUpgrade),
   _file(_Id.reEnrich),
   _file(_Id.convert),
@@ -228,7 +226,7 @@ void main() {
       );
       expect(_groups(split), [
         ['linkSave', 'saveOffline', 'upload', 'linkSend'],
-        ['convert', 'hiResCheck', 'flacUpgrade', 'reEnrich'],
+        ['convert', 'flacUpgrade', 'reEnrich'],
         ['removeReplayGain', 'replayGain'],
         ['delete'],
       ]);

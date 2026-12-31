@@ -6,7 +6,7 @@ import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/controllers/song_sound_check.dart' show SoundMap;
 import 'package:mornye/screens/onboarding/onboarding_motion.dart'
-    show mix, segment, springAt;
+    show mix, springAt;
 import 'package:mornye/theme/app_motion.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/widgets/decorative_phase.dart';
@@ -24,10 +24,7 @@ class SoundPicture extends StatefulWidget {
     this.moves = false,
     this.working = false,
     this.watched = false,
-    this.reach,
-    this.reachLabel,
     this.end,
-    this.cut = false,
   });
 
   /// The song's sample rate, for the number of dots along the wave.
@@ -46,13 +43,6 @@ class SoundPicture extends StatefulWidget {
 
   /// Whether the check was watched, so its drawing takes its time.
   final bool watched;
-
-  /// Where the sound ends, from 0 to 1 of the drawing's height, and in words.
-  final double? reach;
-  final String? reachLabel;
-
-  /// Whether much of the height above [reach] is empty.
-  final bool cut;
 
   /// The song's length, at the foot of the drawing.
   final String? end;
@@ -90,16 +80,9 @@ class _SoundPictureState extends State<SoundPicture>
     value: _dotsOf(widget),
   );
   late final _sweep = AnimationController(vsync: this);
-  late final _words = AnimationController(vsync: this);
 
-  /// The drawing and what it says of its height. Both stay until the dots are
-  /// back on the wave.
+  /// The drawing stays until the dots are back on the wave.
   late SoundMap? _map = widget.map;
-  late ({double? reach, String? label, bool cut}) _said = _saidBy(widget);
-
-  static ({double? reach, String? label, bool cut}) _saidBy(
-    SoundPicture widget,
-  ) => (reach: widget.reach, label: widget.reachLabel, cut: widget.cut);
 
   /// The wave's own slow run, and the quick one of a check at work.
   final _run = DecorativePhase(const Duration(milliseconds: 12600));
@@ -117,7 +100,6 @@ class _SoundPictureState extends State<SoundPicture>
   void initState() {
     super.initState();
     if (widget.map != null) _sweep.value = 1;
-    if (widget.reachLabel != null) _words.value = 1;
   }
 
   @override
@@ -134,7 +116,6 @@ class _SoundPictureState extends State<SoundPicture>
       if (_height.isAnimating) _height.value = _targetHeight;
       if (_dots.isAnimating) _dots.value = _dotsOf(widget);
       if (_sweep.isAnimating) _sweep.value = widget.map == null ? 0 : 1;
-      if (_words.isAnimating) _words.value = widget.reachLabel == null ? 0 : 1;
     }
     shown && (widget.moves || widget.working) && _sweep.value < 1
         ? _run.start()
@@ -196,25 +177,6 @@ class _SoundPictureState extends State<SoundPicture>
           );
       }
     }
-    if (widget.reachLabel != null) _said = _saidBy(widget);
-    if ((oldWidget.reachLabel == null) != (widget.reachLabel == null)) {
-      if (widget.reachLabel == null) {
-        _still
-            ? _words.value = 0
-            : _words.animateBack(
-                0,
-                duration: MotionPace.duration(
-                  const Duration(milliseconds: 160),
-                ),
-              );
-      } else if (_still) {
-        _words.value = 1;
-      } else {
-        _words
-          ..duration = MotionPace.duration(const Duration(milliseconds: 520))
-          ..forward(from: 0);
-      }
-    }
     _syncPhases();
   }
 
@@ -223,7 +185,6 @@ class _SoundPictureState extends State<SoundPicture>
     _height.dispose();
     _dots.dispose();
     _sweep.dispose();
-    _words.dispose();
     _run.dispose();
     _rush.dispose();
     super.dispose();
@@ -246,7 +207,6 @@ class _SoundPictureState extends State<SoundPicture>
             painter: _SoundPainter(
               dots: _dots,
               sweep: _sweep,
-              words: _words,
               run: _run,
               rush: _rush,
               map: _map,
@@ -259,9 +219,6 @@ class _SoundPictureState extends State<SoundPicture>
               ),
               lossy: widget.lossy,
               gone: widget.gone,
-              reach: _said.reach,
-              reachLabel: _said.label,
-              cut: _said.cut,
               end: widget.end,
               style: (theme.textTheme.labelMedium ?? const TextStyle())
                   .copyWith(height: 1),
@@ -296,26 +253,22 @@ class _SoundPainter extends CustomPainter {
   _SoundPainter({
     required this.dots,
     required this.sweep,
-    required this.words,
     required this.run,
     required this.rush,
     required this.map,
     required this.look,
     required this.lossy,
     required this.gone,
-    required this.reach,
-    required this.reachLabel,
-    required this.cut,
     required this.end,
     required this.style,
     required this.scaler,
     required this.direction,
-  }) : super(repaint: Listenable.merge([dots, sweep, words, run, rush]));
+  }) : super(repaint: Listenable.merge([dots, sweep, run, rush]));
 
   /// The distance between two dots of the drawing.
   static const _step = 5.4;
 
-  /// The room of the times under the drawing, and of the words over it.
+  /// The room of the times under the drawing.
   static const _foot = 20.0;
   static const _head = 22.0;
 
@@ -325,16 +278,12 @@ class _SoundPainter extends CustomPainter {
 
   final Animation<double> dots;
   final Animation<double> sweep;
-  final Animation<double> words;
   final DecorativePhase run;
   final DecorativePhase rush;
   final SoundMap? map;
   final _Look look;
   final bool lossy;
   final bool gone;
-  final double? reach;
-  final String? reachLabel;
-  final bool cut;
   final String? end;
   final TextStyle style;
   final TextScaler scaler;
@@ -383,7 +332,7 @@ class _SoundPainter extends CustomPainter {
     if (map case final map?) {
       _paintTones(canvas, size, map, bottom, middle, swing, passed);
     }
-    if (words.value > 0) _paintWords(canvas, size, bottom);
+    _paintTimes(canvas, size);
   }
 
   void _paintWave(
@@ -486,20 +435,17 @@ class _SoundPainter extends CustomPainter {
 
   static double _radiusOf(int shade) => 0.75 + 1.7 * (shade + 0.5) / _shades;
 
-  void _paintWords(Canvas canvas, Size size, double bottom) {
-    final shown = words.value;
-    TextPainter painter(
-      String text,
-      double fontSize,
-      FontWeight weight,
-      Color ink,
-    ) => TextPainter(
+  void _paintTimes(Canvas canvas, Size size) {
+    final end = this.end;
+    if (end == null) return;
+    final quiet = look.quiet;
+    TextPainter painter(String text) => TextPainter(
       text: TextSpan(
         text: text,
         style: style.copyWith(
-          fontSize: fontSize,
-          fontWeight: weight,
-          color: ink.withValues(alpha: shown),
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+          color: quiet,
         ),
       ),
       textDirection: direction,
@@ -507,41 +453,15 @@ class _SoundPainter extends CustomPainter {
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: size.width - 8);
-    void put(
-      TextPainter words, {
-      double? start,
-      double? end,
-      required double y,
-    }) {
-      words.paint(canvas, Offset(start ?? end! - words.width, y));
-      words.dispose();
-    }
-
-    final quiet = look.quiet;
-    if (end case final end?) {
-      final zero = painter('0:00', 11.5, FontWeight.w500, quiet);
-      put(zero, start: 3, y: size.height - zero.height - 1);
-      final last = painter(end, 11.5, FontWeight.w500, quiet);
-      put(last, end: size.width - 3, y: size.height - last.height - 1);
-    }
-    final label = reachLabel;
-    final reach = this.reach;
-    if (label == null) return;
-    if (!cut || reach == null) {
-      final top = painter(label, 12, FontWeight.w600, quiet);
-      put(top, end: size.width - 3, y: 2);
-      return;
-    }
-    final y = bottom - 7 - (bottom - _head) * reach.clamp(0.0, 1.0);
-    final line = Paint()
-      ..color = quiet
-      ..strokeWidth = 1.3;
-    final stop = mix(3, size.width - 3, segment(shown, 0, 1));
-    for (var x = 3.0; x < stop; x += 7) {
-      canvas.drawLine(Offset(x, y), Offset(math.min(x + 3, stop), y), line);
-    }
-    final words_ = painter(label, 13, FontWeight.w600, look.strong);
-    put(words_, end: size.width - 4, y: math.max(0, y - words_.height - 6));
+    final zero = painter('0:00');
+    zero.paint(canvas, Offset(3, size.height - zero.height - 1));
+    zero.dispose();
+    final last = painter(end);
+    last.paint(
+      canvas,
+      Offset(size.width - 3 - last.width, size.height - last.height - 1),
+    );
+    last.dispose();
   }
 
   @override
@@ -550,10 +470,8 @@ class _SoundPainter extends CustomPainter {
       look != oldDelegate.look ||
       lossy != oldDelegate.lossy ||
       gone != oldDelegate.gone ||
-      reach != oldDelegate.reach ||
-      reachLabel != oldDelegate.reachLabel ||
-      cut != oldDelegate.cut ||
       end != oldDelegate.end ||
       style != oldDelegate.style ||
-      scaler != oldDelegate.scaler;
+      scaler != oldDelegate.scaler ||
+      direction != oldDelegate.direction;
 }

@@ -109,7 +109,6 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
         _askRow(),
         if (!settings.askQualityBeforeDownload && canSelectQuality)
           for (final quality in qualityOptions) _qualityRow(quality),
-        _fakeHiResRow(),
         _findsHiddenConvertRows(_autoConvertRow()),
         if (settings.autoConvertDownloads) ...[
           _convertFormatRow(),
@@ -251,10 +250,6 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
               label: l10n.downloadAutoConvertBitrate,
               child: _bitrateRow(),
             ),
-            KeyedSubtree(
-              key: const ValueKey('fake-hi-res'),
-              child: _fakeHiResRow(),
-            ),
           ],
         ),
       ),
@@ -332,17 +327,6 @@ class _DownloadSettingsPageState extends ConsumerState<DownloadSettingsPage> {
       showDivider: true,
     );
   }
-
-  Widget _fakeHiResRow() => SettingsSwitchItem(
-    icon: Icons.verified_outlined,
-    title: context.l10n.downloadRedownloadFakeHiRes,
-    // Material's drawing shows the check; one line keeps its promise.
-    subtitle: materialRefreshedLayout(context)
-        ? context.l10n.downloadRedownloadFakeHiResHint
-        : context.l10n.downloadRedownloadFakeHiResSubtitle,
-    value: settings.redownloadFakeHiRes,
-    onChanged: (value) => _notifier.setRedownloadFakeHiRes(value),
-  );
 
   Widget _autoConvertRow() => SettingsSwitchItem(
     icon: Icons.auto_fix_high_outlined,

@@ -5,19 +5,14 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/controllers/song_sound_check.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/hires_check_service.dart';
+import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/audio_analysis_widget.dart';
-import 'package:mornye/widgets/expressive_button.dart';
-import 'package:mornye/widgets/hires_report_content.dart';
-import 'package:mornye/widgets/hires_report_view.dart';
 import 'package:mornye/widgets/song_details/fact_run.dart';
 import 'package:mornye/widgets/song_details/fact_tile.dart';
-import 'package:mornye/widgets/song_details/song_verdict.dart';
 import 'package:mornye/widgets/song_details/sound_picture.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// What the page knows about a song's sound before anything is read.
 @immutable
@@ -25,15 +20,12 @@ class SongSoundFacts {
   const SongSoundFacts({
     required this.title,
     required this.details,
-    required this.format,
     required this.length,
     required this.kiloHertz,
-    required this.bitDepth,
     required this.lossy,
     required this.path,
     required this.codecHint,
     required this.exportName,
-    required this.songName,
     this.gains = const [],
     this.peaks = const [],
   });
@@ -43,10 +35,8 @@ class SongSoundFacts {
 
   /// "FLAC, 2,911 kbps, 3:42".
   final String details;
-  final String format;
   final String? length;
   final double kiloHertz;
-  final int? bitDepth;
   final bool lossy;
   final String path;
   final String? codecHint;
@@ -54,16 +44,13 @@ class SongSoundFacts {
   /// Names a saved picture.
   final String exportName;
 
-  /// Names a shared report.
-  final String songName;
-
   /// The file's ReplayGain tags, as name and value.
   final List<(String, String)> gains;
   final List<(String, String)> peaks;
 }
 
 /// The page's Sound section: the quality in words, the sound as a drawing,
-/// and after a check what it found, in one sentence and in numbers.
+/// and after a check its numbers and picture.
 class SongSoundSection extends StatefulWidget {
   const SongSoundSection({
     super.key,
@@ -146,40 +133,6 @@ class _SongSoundSectionState extends State<SongSoundSection> {
     ),
   );
 
-  void _showReport(HiResCheckResult result) {
-    final report = result.report ?? const HiResReport();
-    final name = widget.facts.songName;
-    unawaited(
-      showAppScrollableBottomSheet<void>(
-        context: context,
-        title: context.l10n.hiResCheckTitle,
-        dialogSize: AppDialogSize.wide,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-          children: [
-            HiResReportView(result: result, report: report),
-            const SizedBox(height: 20),
-            ExpressiveButton(
-              tonal: true,
-              onPressed: () => SharePlus.instance.share(
-                ShareParams(
-                  text:
-                      '${context.l10n.hiResCheckTitle}\n'
-                      '${HiResReportContent.of(context.l10n, result, report).text(name: name)}',
-                  subject: context.l10n.hiResCheckTitle,
-                ),
-              ),
-              icon: const Icon(Icons.share_rounded),
-              child: Text(context.l10n.hiResReportShare),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.check,
@@ -218,29 +171,6 @@ class _SongSoundSectionState extends State<SongSoundSection> {
     final check = widget.check;
     final facts = widget.facts;
     final data = check.data;
-    final result = check.report;
-    final cut = data != null && SongVerdict.isCut(data, result);
-    final reach = data == null ? null : SongVerdict.reachOf(data, result);
-    final SongVerdict? verdict;
-    if (check.unsupportedCodec case final codec?) {
-      verdict = SongVerdict(
-        HiResLevel.info,
-        l10n.snackbarUnsupportedAudioFormat,
-        codec,
-      );
-    } else if (check.error case final error?) {
-      verdict = SongVerdict(HiResLevel.warning, l10n.errorMessage(error));
-    } else if (data != null) {
-      verdict = SongVerdict.of(
-        l10n,
-        data: data,
-        result: result,
-        format: facts.format,
-        lossy: facts.lossy,
-      );
-    } else {
-      verdict = null;
-    }
     final title = SongTextStyles.heading(context).copyWith(
       fontSize: isDesktopPlatform ? 22 : 25,
       height: isDesktopPlatform ? 27 / 22 : 30 / 25,
@@ -255,13 +185,6 @@ class _SongSoundSectionState extends State<SongSoundSection> {
       moves: widget.playing,
       working: check.working,
       watched: check.watched,
-      reach: data == null ? null : reach! / (data.sampleRate / 2),
-      reachLabel: reach == null
-          ? null
-          : cut
-          ? l10n.songNothingAbove(SongVerdict.frequency(reach))
-          : l10n.songReaches(SongVerdict.frequency(reach)),
-      cut: cut,
       end: facts.length,
     );
     // The same widgets with and without numbers, or the drawing would start
@@ -283,6 +206,68 @@ class _SongSoundSectionState extends State<SongSoundSection> {
         ),
       ),
     );
+    final notice = switch (check.unsupportedCodec) {
+      final codec? => codec,
+      _ when check.error != null => l10n.errorMessage(check.error!),
+      _ => null,
+    };
+    final largeType = MediaQuery.textScalerOf(context).scale(16) > 25;
+    final heading = MergeSemantics(
+      child: Semantics(
+        button: true,
+        onTapHint: l10n.metadataCopyValue,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _copyQuality,
+          onLongPress: () => widget.actions.menu(
+            l10n.trackAudioQuality,
+            '${facts.title}, ${facts.details}',
+            null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RollingWords(facts.title, style: title),
+              RollingWords(
+                facts.details,
+                style: SongTextStyles.label(context).copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 14.5,
+                  height: 20 / 14.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final pill = check.canCheck && !widget.gone
+        ? SongPill(
+            label: check.working
+                ? l10n.songChecking
+                : check.isDone
+                ? l10n.songChecked
+                : l10n.audioAnalysisRescan,
+            tooltip: check.isDone ? l10n.songCheckAgain : null,
+            quiet: check.isDone,
+            onPressed: check.working ? null : _check,
+          )
+        : null;
+    final headingRow = pill == null
+        ? heading
+        : largeType
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [heading, const SizedBox(height: 8), pill],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: heading),
+              const SizedBox(width: 12),
+              pill,
+            ],
+          );
     return Material(
       color: FactTile.fill(context),
       shape: FactTile.shape,
@@ -292,63 +277,25 @@ class _SongSoundSectionState extends State<SongSoundSection> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: MergeSemantics(
-                    child: Semantics(
-                      button: true,
-                      onTapHint: l10n.metadataCopyValue,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _copyQuality,
-                        onLongPress: () => widget.actions.menu(
-                          l10n.trackAudioQuality,
-                          '${facts.title}, ${facts.details}',
-                          null,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            RollingWords(facts.title, style: title),
-                            RollingWords(
-                              facts.details,
-                              style: SongTextStyles.label(context).copyWith(
-                                color: scheme.onSurfaceVariant,
-                                fontSize: 14.5,
-                                height: 20 / 14.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (check.canCheck && !widget.gone) ...[
-                  const SizedBox(width: 12),
-                  SongPill(
-                    label: check.working
-                        ? l10n.songChecking
-                        : check.isDone
-                        ? l10n.songChecked
-                        : l10n.hiResCheckRun,
-                    tooltip: check.isDone ? l10n.songCheckAgain : null,
-                    quiet: check.isDone,
-                    onPressed: check.working ? null : _check,
-                  ),
-                ],
-              ],
-            ),
+            headingRow,
             const SizedBox(height: 10),
             picture,
-            SongVerdictLine(
-              verdict: verdict,
-              onTap: result != null && result.supported && data != null
-                  ? () => _showReport(result)
-                  : null,
-            ),
+            if (notice != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  check.unsupportedCodec != null
+                      ? '${l10n.snackbarUnsupportedAudioFormat} · $notice'
+                      : notice,
+                  style: SongTextStyles.label(context).copyWith(
+                    color: check.error != null
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
+                    fontSize: 13.5,
+                    height: 18.5 / 13.5,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -361,6 +308,12 @@ class _SongSoundSectionState extends State<SongSoundSection> {
   static String _level(double value, String unit, [int digits = 1]) =>
       '${_minus(value.toStringAsFixed(digits))} $unit';
 
+  static double _reachOf(AudioAnalysisData data) {
+    final limit = data.sampleRate / 2;
+    final cutoff = data.spectralCutoffHz ?? 0;
+    return cutoff <= 0 || cutoff > limit ? limit : cutoff;
+  }
+
   Iterable<FactCell> _tags(List<(String, String)> tags) => [
     for (final (label, value) in tags)
       widget.actions.cell(label, label, _minus(value), copied: value),
@@ -370,8 +323,6 @@ class _SongSoundSectionState extends State<SongSoundSection> {
     final l10n = context.l10n;
     final cell = widget.actions.cell;
     final count = NumberFormat.decimalPattern(l10n.localeName);
-    final result = widget.check.report;
-    final report = result?.report;
     final channels = [
       for (final stats in data.channelStats)
         if (stats.peakDb case final peak?) _minus(peak.toStringAsFixed(1)),
@@ -395,12 +346,12 @@ class _SongSoundSectionState extends State<SongSoundSection> {
         cell(
           'reach',
           l10n.songHighestSound,
-          SongVerdict.frequency(SongVerdict.reachOf(data, result)),
+          formatAudioFrequency(_reachOf(data)),
         ),
         cell(
           'limit',
           l10n.songHighestPossible,
-          SongVerdict.frequency(data.sampleRate / 2),
+          formatAudioFrequency(data.sampleRate / 2),
         ),
         if (channels.length > 1 && channels.length < 9)
           cell(
@@ -425,24 +376,6 @@ class _SongSoundSectionState extends State<SongSoundSection> {
           count.format(data.totalSamples),
           copied: '${data.totalSamples}',
         ),
-        if (result != null &&
-            result.declaredBitDepth > 0 &&
-            result.effectiveBitDepth > 0)
-          cell(
-            'bits',
-            l10n.songBitsInUse,
-            l10n.songNumberOfTotal(
-              '${result.effectiveBitDepth}',
-              '${result.declaredBitDepth}',
-            ),
-          ),
-        if (report != null && report.integrityStatus == 'verified')
-          cell(
-            'intact',
-            l10n.songMatchesChecksum,
-            l10n.songIntact,
-            copied: report.computedMd5.isEmpty ? null : report.computedMd5,
-          ),
         if (data.container.isNotEmpty)
           cell('container', l10n.audioAnalysisContainer, data.container),
         if (data.decodedSampleFormat.isNotEmpty)

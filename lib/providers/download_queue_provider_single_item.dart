@@ -129,10 +129,8 @@ class _DownloadRun {
   Map<String, dynamic>? probedFinalMetadata;
   bool externalLrcWritten = false;
   final Map<String, String> _directoryScopes = {};
-  bool fakeHiResChecked = false;
   bool get isNetworkDownload => item.networkDownloadFolder.isNotEmpty;
   String networkRelativeDir = '';
-  String? fakeHiResOriginalPath;
 
   Future<void> _run() async {
     final selection = n._queuedDownload(item);
@@ -299,7 +297,6 @@ class _DownloadRun {
           effectiveOutputDir = requestedDirectory;
           finalSafFileName = null;
           probedFinalMetadata = null;
-          fakeHiResChecked = false;
           n.updateItemStatus(item.id, DownloadStatus.downloading, progress: 0);
           if (!await _downloadAndMaybeFallback()) return;
         }
@@ -696,36 +693,11 @@ class _DownloadRun {
     await _applyFormatHandling(actualService);
     stageCompleted('format and metadata');
 
-    final originalHiResPath = fakeHiResOriginalPath;
-    if (originalHiResPath != null &&
-        (filePath == null ||
-            !await HiResCheckService.replacementPreservesAudio(
-              originalHiResPath,
-              filePath!,
-            ))) {
-      throw StateError(
-        'Lossless replacement does not preserve the original audio',
-      );
-    }
-
     if (await _shouldAbort(
       'during finalization',
       deleteFileOnAbort: wasExisting ? null : filePath,
     )) {
       return false;
-    }
-
-    // At most once per run: the LOSSLESS replacement is not checked again.
-    if (!fakeHiResChecked) {
-      fakeHiResChecked = true;
-      switch (await _replaceFakeHiResIfNeeded(requestTrack)) {
-        case _FakeHiResOutcome.completed:
-          return true;
-        case _FakeHiResOutcome.aborted:
-          return false;
-        case _FakeHiResOutcome.kept:
-          break;
-      }
     }
 
     final deferredSafPublish =
@@ -768,18 +740,6 @@ class _DownloadRun {
         }
         return false;
       }
-    }
-
-    // Verify extension output before intentional conversion can change PCM.
-    if (originalHiResPath != null &&
-        (filePath == null ||
-            !await HiResCheckService.replacementPreservesAudio(
-              originalHiResPath,
-              filePath!,
-            ))) {
-      throw StateError(
-        'Finalized replacement no longer preserves the original audio',
-      );
     }
 
     final autoConvertInput = filePath;

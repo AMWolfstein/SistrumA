@@ -5508,130 +5508,6 @@
       }
     }
   },
-  "downloadRedownloadFakeHiRes": "Télécharger à nouveau la fausse version haute résolution",
-  "@downloadRedownloadFakeHiRes": {
-    "description": "Setting title: automatically replace downloads that measure as fake Hi-Res"
-  },
-  "downloadRedownloadFakeHiResSubtitle": "Désactivé par défaut. Cochez « Téléchargements haute résolution » et ne remplacez les fichiers que si tous les échantillons audio sont conservés. Conservez l'original en cas d'échec de la vérification ou du traitement.",
-  "@downloadRedownloadFakeHiResSubtitle": {
-    "description": "Setting subtitle for the fake Hi-Res re-download toggle"
-  },
-  "hiResCheckVerdictFakeCertain": "Fausse haute résolution",
-  "@hiResCheckVerdictFakeCertain": {
-    "description": "Verdict: an exact fingerprint (padded bits or upsampling pattern) proves the file is not real Hi-Res"
-  },
-  "hiResCheckReasonSampleHold": "Chaque échantillon est répété : suréchantillonné par duplication",
-  "@hiResCheckReasonSampleHold": {
-    "description": "Reason: sample-and-hold upsampling detected"
-  },
-  "hiResCheckReasonInterpolation": "Les échantillons intermédiaires sont interpolés de manière linéaire",
-  "@hiResCheckReasonInterpolation": {
-    "description": "Reason: linear-interpolation upsampling detected"
-  },
-  "hiResCheckTitle": "Authenticité haute résolution",
-  "@hiResCheckTitle": {
-    "description": "Title of the fake Hi-Res check card"
-  },
-  "hiResCheckSummary": "Vérifiez le spectre et la profondeur de bits active pour détecter d'éventuels signes de suréchantillonnage ou de remplissage.",
-  "@hiResCheckSummary": {
-    "description": "Introductory text for the sampled Hi-Res analysis"
-  },
-  "hiResCheckLimitedBandwidth": "Bande passante limitée",
-  "@hiResCheckLimitedBandwidth": {
-    "description": "Neutral finding: a limited spectrum alone does not prove upsampling"
-  },
-  "hiResCheckNoEvidence": "Aucun suréchantillonnage ni remplissage détecté",
-  "@hiResCheckNoEvidence": {
-    "description": "No evidence was detected; this does not certify the master"
-  },
-  "hiResCheckEstimatedCutoff": "Seuil estimé",
-  "@hiResCheckEstimatedCutoff": {
-    "description": "Estimated upper spectral edge at the analysis threshold"
-  },
-  "hiResCheckActiveBits": "Bits actifs / stockés",
-  "@hiResCheckActiveBits": {
-    "description": "Active integer bit depth versus the container depth in the sampled segment"
-  },
-  "hiResCheckBandwidthExplanation": "Une fréquence de coupure inférieure peut résulter du mastering. Elle ne prouve pas, en soi, qu'il y a eu suréchantillonnage.",
-  "@hiResCheckBandwidthExplanation": {
-    "description": "Explains why the limited-bandwidth finding is neutral"
-  },
-  "hiResCheckSampledExplanation": "Sur la base de {seconds} secondes d'enregistrement audio. Cette analyse ne permet pas de certifier l'authenticité de la source originale.",
-  "@hiResCheckSampledExplanation": {
-    "description": "Limits of the sampled Hi-Res analysis; seconds is a formatted duration",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "hiResCheckImagingEvidence": "Le spectre présente des bandes symétriques, ce qui correspond à un suréchantillonnage.",
-  "@hiResCheckImagingEvidence": {
-    "description": "Spectral imaging is suggestive evidence rather than proof"
-  },
-  "hiResCheckRateEvidence": "Une forte atténuation en proximité de {cutoff} et le niveau de bruit de fond mesuré laissent supposer une source à faible débit.",
-  "@hiResCheckRateEvidence": {
-    "description": "Heuristic evidence from both a brickwall and a 16-bit-like noise floor",
-    "placeholders": {
-      "cutoff": {
-        "type": "String"
-      }
-    }
-  },
-  "hiResCheckSteadyEnergy": "L'énergie au-dessus de {cutoff} est globalement stable dans le segment analysé et pourrait correspondre à du bruit.",
-  "@hiResCheckSteadyEnergy": {
-    "description": "An observation about ultrasonic energy, not proof that removing it is safe",
-    "placeholders": {
-      "cutoff": {
-        "type": "String"
-      }
-    }
-  },
-  "hiResCheckRun": "Vérifier",
-  "@hiResCheckRun": {
-    "description": "Button that starts the Hi-Res authenticity check"
-  },
-  "hiResCheckChecking": "Vérification de l'authenticité de la haute résolution...",
-  "@hiResCheckChecking": {
-    "description": "Loading text while the Hi-Res check runs"
-  },
-  "hiResCheckVerdictFake": "Probablement une fausse image haute résolution",
-  "@hiResCheckVerdictFake": {
-    "description": "Verdict: the file claims Hi-Res but does not measure as it"
-  },
-  "hiResCheckVerdictStandard": "Définition standard, rien à signaler",
-  "@hiResCheckVerdictStandard": {
-    "description": "Verdict: neither sample rate nor bit depth claims Hi-Res"
-  },
-  "hiResCheckVerdictInconclusive": "Résultat non concluant : le segment analysé est trop silencieux ou trop court",
-  "@hiResCheckVerdictInconclusive": {
-    "description": "Verdict: analysis could not reach a reliable conclusion"
-  },
-  "hiResCheckUnsupported": "Seuls les fichiers FLAC et WAV peuvent être vérifiés",
-  "@hiResCheckUnsupported": {
-    "description": "Shown when the file format cannot be decoded by the Hi-Res check"
-  },
-  "hiResCheckFailed": "Échec de la vérification haute résolution : {error}",
-  "@hiResCheckFailed": {
-    "description": "Error shown when the Hi-Res check fails",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "hiResCheckReasonDepth": "Déclare {declared} bits, mais seuls les {effective} bits contiennent des données",
-  "@hiResCheckReasonDepth": {
-    "description": "Reason for a fake verdict caused by padded bit depth",
-    "placeholders": {
-      "declared": {
-        "type": "int"
-      },
-      "effective": {
-        "type": "int"
-      }
-    }
-  },
   "audioAnalysisRescanning": "Réanalyse du fichier audio...",
   "@audioAnalysisRescanning": {
     "description": "Loading text while audio is being re-analyzed after an explicit refresh"
@@ -10443,11 +10319,6 @@
   "songChecking": "Vérification…",
   "songChecked": "Vérifié",
   "songCheckAgain": "Vérifier à nouveau",
-  "songReaches": "Jusqu’à {frequency}",
-  "songNothingAbove": "Rien au-dessus de {frequency}",
-  "songNothingAboveReason": "Les faibles débits et les vieux enregistrements sonnent ainsi.",
-  "songNormalFor": "Normal pour du {format}",
-  "songLeavesOut": "Le {format} laisse de côté ce qui dépasse {frequency}.",
   "songLoudness": "Intensité sonore",
   "songDynamicRange": "Plage dynamique",
   "songHighestPeak": "Pic le plus haut",
@@ -10458,10 +10329,7 @@
   "songHighestSound": "Son le plus aigu",
   "songHighestPossible": "Maximum possible",
   "songChannelPeaks": "Pic par canal",
-  "songBitsInUse": "Bits utilisés",
   "songNumberOfTotal": "{number} sur {total}",
-  "songIntact": "Intact",
-  "songMatchesChecksum": "Correspond à sa somme de contrôle",
   "songAllNumbers": "Toutes les mesures",
   "songFewerNumbers": "Moins de mesures",
   "songSavePicture": "Enregistrer l’image",

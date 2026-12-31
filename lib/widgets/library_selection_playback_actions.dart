@@ -11,7 +11,6 @@ import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/device_transfer_sheet.dart';
-import 'package:mornye/widgets/hires_batch_check_sheet.dart';
 import 'package:mornye/widgets/link/link_actions.dart';
 import 'package:mornye/widgets/playlist_picker_sheet.dart';
 import 'package:mornye/widgets/selection_action_button.dart';
@@ -125,21 +124,6 @@ class LibrarySelectionPlaybackActions extends ConsumerWidget
         items,
         onClose: onClose,
       ).whereType<SelectionActionButton>(),
-      if (hiResCheckableItems(items).isNotEmpty)
-        SelectionActionButton(
-          id: SelectionActionId.hiResCheck,
-          icon: Icons.verified_outlined,
-          label: context.l10n.hiResBatchAction,
-          colorScheme: colors,
-          group: SelectionActionGroup.file,
-          onPressed: () => showHiResBatchCheckSheet(
-            Navigator.of(context, rootNavigator: true).context,
-            items,
-            onLeave: () {
-              if (context.mounted) onClose();
-            },
-          ),
-        ),
       if (missing.isNotEmpty)
         SelectionActionButton(
           id: SelectionActionId.downloadAgain,
