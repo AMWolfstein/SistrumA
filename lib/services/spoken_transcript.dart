@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -12,6 +13,166 @@ import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:path_provider/path_provider.dart';
 
 const maxTranscriptBytes = 8 * 1024 * 1024;
+const _publisherBudget = Duration(seconds: 30);
+const _publisherInactivityLimit = Duration(seconds: 15);
+
+Future<T?> _beforeStop<T>(Future<void> stop, Future<T> action) {
+  final result = Completer<T?>();
+  action.then(
+    (value) {
+      if (!result.isCompleted) result.complete(value);
+    },
+    onError: (Object error, StackTrace stack) {
+      if (!result.isCompleted) result.completeError(error, stack);
+    },
+  );
+  stop.then((_) {
+    if (!result.isCompleted) result.complete(null);
+  });
+  return result.future;
+}
+
+/// One shared deadline and cancellation signal for every publisher attempt,
+/// body read, decode and cache write.
+class _PublisherAttempt {
+  _PublisherAttempt({Future<void>? cancelled}) {
+    cancelled?.then(
+      (_) => _stop(),
+      onError: (Object _, StackTrace _) => _stop(),
+    );
+  }
+
+  final Completer<void> stop = Completer<void>();
+  final Set<void Function()> _stopListeners = {};
+  Timer? _timer;
+  void Function()? onStop;
+
+  bool get stopped => stop.isCompleted;
+
+  void start() {
+    if (stopped || _timer != null) return;
+    _timer = Timer(_publisherBudget, _stop);
+  }
+
+  void addStopListener(void Function() listener) {
+    if (stopped) {
+      listener();
+    } else {
+      _stopListeners.add(listener);
+    }
+  }
+
+  void removeStopListener(void Function() listener) {
+    _stopListeners.remove(listener);
+  }
+
+  void _stop() {
+    if (stopped) return;
+    stop.complete();
+    for (final listener in _stopListeners.toList()) {
+      listener();
+    }
+    _stopListeners.clear();
+    onStop?.call();
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<T?> beforeStop<T>(Future<T> action) =>
+      _beforeStop(stop.future, action);
+}
+
+/// Per-feed header and body-inactivity cutoff. It stops only this attempt when
+/// a feed stalls and also follows the parent load's shared deadline/disposal.
+class _PublisherFeedAttempt {
+  _PublisherFeedAttempt(_PublisherAttempt parent) : _parent = parent {
+    parent.addStopListener(_stop);
+  }
+
+  final _PublisherAttempt _parent;
+  final Completer<void> stop = Completer<void>();
+  Timer? _timer;
+
+  bool get stopped => stop.isCompleted;
+
+  void resetTimeout() {
+    _timer?.cancel();
+    if (stopped) return;
+    _timer = Timer(_publisherInactivityLimit, _stop);
+  }
+
+  void cancelTimeout() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  void _stop() {
+    cancelTimeout();
+    if (!stop.isCompleted) stop.complete();
+  }
+
+  void dispose() {
+    _parent.removeStopListener(_stop);
+    cancelTimeout();
+  }
+
+  Future<T?> beforeStop<T>(Future<T> action) =>
+      _beforeStop(stop.future, action);
+}
+
+void _cancelSubscription(StreamSubscription<List<int>>? subscription) {
+  if (subscription == null) return;
+  subscription.cancel().ignore();
+}
+
+void _discardResponse(http.StreamedResponse response) {
+  response.stream
+      .listen(null, onError: (Object _, StackTrace _) {})
+      .cancel()
+      .ignore();
+}
+
+Future<Uint8List?> _readTranscriptBody(
+  http.StreamedResponse response,
+  _PublisherFeedAttempt feed,
+) {
+  final bytes = BytesBuilder(copy: false);
+  final result = Completer<Uint8List?>();
+  StreamSubscription<List<int>>? subscription;
+  feed.resetTimeout();
+  subscription = response.stream.listen(
+    (chunk) {
+      if (result.isCompleted) return;
+      if (bytes.length + chunk.length > maxTranscriptBytes) {
+        feed.cancelTimeout();
+        _cancelSubscription(subscription);
+        result.completeError(const FormatException());
+        return;
+      }
+      feed.resetTimeout();
+      bytes.add(chunk);
+    },
+    onError: (Object error, StackTrace stack) {
+      feed.cancelTimeout();
+      if (!result.isCompleted) result.completeError(error, stack);
+    },
+    onDone: () {
+      feed.cancelTimeout();
+      if (!result.isCompleted) result.complete(bytes.takeBytes());
+    },
+    cancelOnError: true,
+  );
+  feed.stop.future.then((_) {
+    if (result.isCompleted) return;
+    feed.cancelTimeout();
+    _cancelSubscription(subscription);
+    result.complete(null);
+  });
+  return result.future;
+}
 
 final _cue = RegExp(
   r'^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})\s+-->\s+'
@@ -120,13 +281,23 @@ Future<ParsedLyrics> decodeTranscript(String text, String type) =>
 ParsedLyrics _decode((String, String) input) =>
     parseTranscript(input.$1, type: input.$2);
 
-/// A manual import or completed local transcription wins over automatic
-/// discovery. Keep each episode or book part independent of its file path.
+/// A manual import wins over automatic discovery. Keep each episode or book
+/// part independent of its file path.
 class TranscriptStore {
-  TranscriptStore({Future<Directory> Function()? root})
-    : _root = root ?? getApplicationSupportDirectory;
+  TranscriptStore({
+    Future<Directory> Function()? root,
+    http.Client Function()? clientFactory,
+  }) : _root = root ?? getApplicationSupportDirectory,
+       _clientFactory = clientFactory ?? http.Client.new;
 
   final Future<Directory> Function() _root;
+
+  /// Creates the single-use client owned by one publisher load.
+  final http.Client Function() _clientFactory;
+  final _latestGeneration = <String, int>{};
+  int _loadSequence = 0;
+  int _publisherStageSequence = 0;
+  static const selectedSuffix = 'selected';
   static const selectedProvider = 'mornye:spoken:selected';
 
   Future<File> file(String id, String suffix) async {
@@ -139,7 +310,7 @@ class TranscriptStore {
   Future<void> save(
     String id,
     ParsedLyrics data, {
-    String suffix = 'selected',
+    String suffix = selectedSuffix,
   }) async {
     final target = await file(id, suffix);
     final tmp = File('${target.path}.tmp');
@@ -180,10 +351,10 @@ class TranscriptStore {
               translation: translation,
             ),
       ];
-      if (lines.isEmpty && !suffix.startsWith('partial-')) return null;
+      if (lines.isEmpty) return null;
       return ParsedLyrics(
         synced: json['synced'] == true,
-        provider: suffix == 'selected' ? selectedProvider : null,
+        provider: suffix == selectedSuffix ? selectedProvider : null,
         wordSynced: false,
         lines: lines,
         plainText: '',
@@ -193,66 +364,205 @@ class TranscriptStore {
     }
   }
 
+  Future<void> removeSelected(String id) async {
+    final target = await file(id, selectedSuffix);
+    if (await target.exists()) await target.delete();
+  }
+
+  @protected
+  Future<ParsedLyrics> decodeTranscriptText(String text, String type) =>
+      decodeTranscript(text, type);
+
+  @protected
+  Future<void> writePublisherCache(File staging, String contents) =>
+      staging.writeAsString(contents, flush: true);
+
+  void _discardStaging(File staging) {
+    try {
+      if (staging.existsSync()) staging.deleteSync();
+    } on Object {
+      // A stale or failed staging file cannot affect the published cache.
+    }
+  }
+
+  Future<bool> _publishPublisherCache(
+    String id,
+    ParsedLyrics data,
+    _PublisherAttempt attempt,
+    int generation,
+  ) async {
+    bool valid() => !attempt.stopped && _latestGeneration[id] == generation;
+    if (!valid()) return false;
+    final target = await file(id, 'publisher');
+    if (!valid()) return false;
+    final staging = File(
+      '${target.path}.$generation.${++_publisherStageSequence}.tmp',
+    );
+    final rows = [
+      for (final line in data.lines)
+        [
+          line.time.inMilliseconds,
+          line.end?.inMilliseconds,
+          line.text,
+          line.translation,
+        ],
+    ];
+    final contents = jsonEncode({'synced': data.synced, 'rows': rows});
+    try {
+      final writing = writePublisherCache(staging, contents);
+      final written = await attempt.beforeStop(writing.then((_) => true));
+      if (written == null || !valid()) {
+        if (written == null) {
+          unawaited(
+            writing.then(
+              (_) => _discardStaging(staging),
+              onError: (Object _, StackTrace _) => _discardStaging(staging),
+            ),
+          );
+        }
+        return false;
+      }
+      // The check above and this synchronous rename cannot interleave with a
+      // deadline, cancellation or a newer load in the event loop.
+      staging.renameSync(target.path);
+      return true;
+    } finally {
+      _discardStaging(staging);
+    }
+  }
+
+  /// Loads the selected import, local sidecar, cached or publisher transcript.
+  /// [cancelled] stops the load and closes the client; a supplied [client] is
+  /// single-use for this load and closed with it.
   Future<ParsedLyrics?> load(
     String id,
     String source, {
     Map<String, String> feeds = const {},
-    required http.Client client,
+    http.Client? client,
+    Future<void>? cancelled,
   }) async {
-    final selected = await read(id, 'selected');
-    if (selected != null) return selected;
-    for (final ext in ['srt', 'vtt', 'lrc']) {
-      try {
-        final text = await LyricsSidecarStore(extension: ext).read(source);
-        if (text == null) continue;
-        final parsed = await decodeTranscript(text, ext);
-        if (!parsed.isEmpty) return parsed;
-      } on Object {
-        // Another format or a publisher transcript may still be available.
-      }
+    final generation = ++_loadSequence;
+    _latestGeneration[id] = generation;
+    final attempt = _PublisherAttempt(cancelled: cancelled);
+    http.Client? activeClient = client;
+    var clientClosed = false;
+    void closeClient() {
+      final currentClient = activeClient;
+      if (currentClient == null || clientClosed) return;
+      clientClosed = true;
+      currentClient.close();
     }
-    final cached = await read(id, 'publisher');
-    if (cached != null) return cached;
-    final candidates = feeds.entries.toList();
-    int priority(MapEntry<String, String> entry) =>
-        RegExp('vtt|srt|subrip|lrc|json').hasMatch(entry.value) ? 0 : 1;
-    candidates.sort((a, b) => priority(a).compareTo(priority(b)));
-    for (final entry in candidates.take(5)) {
-      final uri = Uri.tryParse(entry.key);
-      if (uri == null ||
-          !['https', 'http'].contains(uri.scheme) ||
-          uri.host.isEmpty) {
-        continue;
+
+    bool current() => !attempt.stopped && _latestGeneration[id] == generation;
+    try {
+      if (!current()) return null;
+      final selected = await read(id, selectedSuffix);
+      if (!current()) return null;
+      if (selected != null) return selected;
+      for (final ext in ['srt', 'vtt', 'lrc']) {
+        try {
+          if (!current()) return null;
+          final text = await LyricsSidecarStore(extension: ext).read(source);
+          if (!current()) return null;
+          if (text == null) continue;
+          final decoded = await attempt.beforeStop(
+            decodeTranscriptText(text, ext),
+          );
+          if (!current() || decoded == null) return null;
+          if (!decoded.isEmpty) return decoded;
+        } on Object {
+          if (!current()) return null;
+          // Another format or a publisher transcript may still be available.
+        }
       }
-      try {
-        final response = await client
-            .send(http.Request('GET', uri))
-            .timeout(const Duration(seconds: 15));
-        if (response.statusCode != 200 ||
-            (response.contentLength ?? 0) > maxTranscriptBytes) {
-          await response.stream.listen(null).cancel();
+      if (!current()) return null;
+      final cached = await read(id, 'publisher');
+      if (!current()) return null;
+      if (cached != null) return cached;
+      final candidates = feeds.entries.toList();
+      int priority(MapEntry<String, String> entry) =>
+          RegExp('vtt|srt|subrip|lrc|json').hasMatch(entry.value) ? 0 : 1;
+      candidates.sort((a, b) => priority(a).compareTo(priority(b)));
+      final requests = <(Uri, String)>[];
+      for (final entry in candidates.take(5)) {
+        final uri = Uri.tryParse(entry.key);
+        if (uri == null ||
+            !['https', 'http'].contains(uri.scheme) ||
+            uri.host.isEmpty) {
           continue;
         }
-        final bytes = BytesBuilder(copy: false);
-        await for (final chunk in response.stream.timeout(
-          const Duration(seconds: 15),
-        )) {
-          if (bytes.length + chunk.length > maxTranscriptBytes) {
-            throw const FormatException();
+        requests.add((uri, entry.value));
+      }
+      if (requests.isEmpty || !current()) return null;
+      final publisherClient = activeClient ?? _clientFactory();
+      activeClient = publisherClient;
+      attempt.onStop = closeClient;
+      attempt.start();
+      for (final (uri, type) in requests) {
+        if (!current()) return null;
+        try {
+          final feed = _PublisherFeedAttempt(attempt);
+          Uint8List? bytes;
+          try {
+            feed.resetTimeout();
+            final request = http.AbortableRequest(
+              'GET',
+              uri,
+              abortTrigger: feed.stop.future,
+            );
+            final sending = publisherClient.send(request);
+            unawaited(
+              sending.then((response) {
+                if (feed.stopped || attempt.stopped) {
+                  _discardResponse(response);
+                }
+              }, onError: (Object _, StackTrace _) {}),
+            );
+            final response = await feed.beforeStop(sending);
+            if (!current()) return null;
+            if (response == null) continue;
+            feed.cancelTimeout();
+            if (response.statusCode != 200 ||
+                (response.contentLength ?? 0) > maxTranscriptBytes) {
+              _discardResponse(response);
+              continue;
+            }
+            bytes = await _readTranscriptBody(response, feed);
+          } finally {
+            feed.dispose();
           }
-          bytes.add(chunk);
+          if (!current()) return null;
+          if (bytes == null) continue;
+          final decoded = await attempt.beforeStop(
+            decodeTranscriptText(
+              utf8.decode(bytes, allowMalformed: true),
+              type,
+            ),
+          );
+          if (!current() || decoded == null) return null;
+          if (decoded.isEmpty) continue;
+          final published = await _publishPublisherCache(
+            id,
+            decoded,
+            attempt,
+            generation,
+          );
+          if (!current() || !published) return null;
+          return decoded;
+        } on Exception {
+          if (!current()) return null;
+          continue;
         }
-        final parsed = await decodeTranscript(
-          utf8.decode(bytes.takeBytes(), allowMalformed: true),
-          entry.value,
-        );
-        if (parsed.isEmpty) continue;
-        await save(id, parsed, suffix: 'publisher');
-        return parsed;
-      } on Exception {
-        continue;
+      }
+      return null;
+    } finally {
+      attempt.onStop = null;
+      attempt.dispose();
+      closeClient();
+      activeClient = null;
+      if (_latestGeneration[id] == generation) {
+        _latestGeneration.remove(id);
       }
     }
-    return null;
   }
 }

@@ -537,22 +537,39 @@ void main() {
     expect(player.positions.last, Duration.zero);
   });
 
-  test('a download is found for an episode still playing its link', () async {
+  test('playEpisode resolves a downloaded file in the queue', () async {
     feeds[feedUrl] = _feed(['b', 'a']);
     final show = await notifier().follow(feedUrl);
     final stored = [
       for (final record in await database.episodesOf(show.id)) record.episode,
     ];
+    final storedShow = (await database.show(show.id))!;
     final actions = container.read(podcastActionsProvider);
-    expect(await actions.downloadedPath(stored[0].id), isNull);
+    await actions.playEpisode(stored[0], storedShow, queue: stored);
+    expect(player.queues.last[0].source, stored[0].audioUrl);
+    expect(player.queues.last[1].source, stored[1].audioUrl);
+
     await actions.download(stored[0]);
     await downloads.whenIdle();
-    expect(
-      await actions.downloadedPath(stored[0].id),
-      (await downloads.fileFor(stored[0])).path,
+    final downloaded = (await downloads.fileFor(stored[0])).path;
+    await actions.playEpisode(stored[0], storedShow, queue: stored);
+    final queue = player.queues.last;
+    expect(queue[0].source, downloaded);
+    expect(queue[1].source, stored[1].audioUrl);
+
+    // An episode with no stored record falls back to its remote link.
+    final missing = PodcastEpisode(
+      id: 'missing-episode',
+      showId: show.id,
+      guid: 'missing',
+      title: 'Missing',
+      audioUrl: 'https://cdn.example.com/missing.mp3',
     );
-    expect(await actions.downloadedPath(stored[1].id), isNull);
-    expect(await actions.downloadedPath('missing'), isNull);
+    await actions.playEpisode(missing, storedShow, queue: [missing, ...stored]);
+    final fallback = player.queues.last;
+    expect(fallback[0].source, missing.audioUrl);
+    expect(fallback[1].source, downloaded);
+    expect(fallback[2].source, stored[1].audioUrl);
   });
 
   test('episodePlayable follows the queue item contract', () {

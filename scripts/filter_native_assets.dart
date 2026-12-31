@@ -8,8 +8,6 @@ const _unused = {
   'packages/flutter_local_notifications_web/web/notifications_service_worker.js',
   'packages/media_kit/assets/web/hls1.4.10.js',
   'packages/record_web/assets/js/record.worklet.js',
-  // LocalSpeechModel.request disables voice activity detection.
-  'packages/whisper_ggml_plus/assets/models/ggml-silero-v6.2.0.bin',
 };
 
 // Unused assets are omitted from the staged Android bundle only.

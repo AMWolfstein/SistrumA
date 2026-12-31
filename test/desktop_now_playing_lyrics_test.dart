@@ -108,7 +108,6 @@ void main() {
                   '[00:01.00]The train\n[x-translated:1000:Kereta]',
                 ),
               ),
-              speechModelInstalledProvider.overrideWith((ref) async => false),
             ],
             child: MaterialApp(
               theme: mornye

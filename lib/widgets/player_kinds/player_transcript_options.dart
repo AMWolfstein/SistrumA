@@ -17,7 +17,6 @@ import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
 import 'package:mornye/widgets/lyrics_options_button.dart';
@@ -38,26 +37,9 @@ TranscriptItem transcriptItemOf(MediaItem media) => (
 /// The timing offset of one episode or book part.
 String transcriptOffsetKey(TranscriptItem item) => 'spoken:${item.id}';
 
-enum TranscriptAction {
-  showTranslation,
-  chapters,
-  import,
-  transcribe,
-  download,
-  reset,
-  display,
-  remove,
-  cancel,
-}
+enum TranscriptAction { showTranslation, chapters, import, reset, display }
 
 typedef _MenuEntry = (TranscriptAction, String, IconData, bool);
-
-/// The line a running job shows, with its progress.
-String transcriptJobLabel(AppLocalizations l10n, TranscriptProgress job) =>
-    switch (job.task) {
-      TranscriptTask.download => l10n.transcriptDownloading(job.percent),
-      _ => l10n.transcriptTranscribing(job.percent),
-    };
 
 /// Runs [action] on the transcript of [media]. [data] is the transcript
 /// shown, if any. Failures end in a snack bar.
@@ -70,7 +52,6 @@ Future<void> runTranscriptAction(
 }) async {
   final l10n = context.l10n;
   final item = transcriptItemOf(media);
-  final jobs = ref.read(transcriptJobsProvider.notifier);
   Future<bool> confirm(
     String title,
     String message,
@@ -97,34 +78,6 @@ Future<void> runTranscriptAction(
         if (imported == null || !context.mounted) return;
         await ref.read(transcriptStoreProvider).save(item.id, imported);
         ref.invalidate(transcriptProvider(item));
-      case TranscriptAction.download:
-        if (await confirm(
-              l10n.transcriptDownload,
-              l10n.transcriptDownloadInfo,
-              l10n.dialogDownload,
-            ) &&
-            context.mounted) {
-          await jobs.download();
-        }
-      case TranscriptAction.transcribe:
-        if (await confirm(
-              l10n.transcriptGenerate,
-              l10n.transcriptGenerateInfo,
-              l10n.transcriptGenerate,
-            ) &&
-            context.mounted) {
-          await jobs.transcribe(item, media.title, media.duration);
-        }
-      case TranscriptAction.remove:
-        if (await confirm(
-              l10n.transcriptRemove,
-              l10n.transcriptRemoveInfo,
-              l10n.dialogRemove,
-              destructive: true,
-            ) &&
-            context.mounted) {
-          await jobs.remove();
-        }
       case TranscriptAction.reset:
         if (!await confirm(
               l10n.transcriptReset,
@@ -135,26 +88,14 @@ Future<void> runTranscriptAction(
             !context.mounted) {
           return;
         }
-        final file = await ref
-            .read(transcriptStoreProvider)
-            .file(item.id, TranscriptStore.selectedProvider);
-        if (await file.exists()) await file.delete();
+        await ref.read(transcriptStoreProvider).removeSelected(item.id);
         ref.invalidate(transcriptProvider(item));
       case TranscriptAction.display:
         await _showDisplaySheet(context, item, media, synced: data?.synced);
-      case TranscriptAction.cancel:
-        jobs.cancel();
     }
   } on Object {
     if (context.mounted) {
-      showAppSnackBar(
-        context,
-        content: Text(switch (action) {
-          TranscriptAction.download => l10n.transcriptModelError,
-          TranscriptAction.transcribe => l10n.transcriptSpeechError,
-          _ => l10n.transcriptFailed,
-        }),
-      );
+      showAppSnackBar(context, content: Text(l10n.transcriptFailed));
     }
   }
 }
@@ -215,8 +156,8 @@ Future<void> _showDisplaySheet(
 }
 
 /// The transcript's menu, a round button over the end of the text as the
-/// lyrics options are. It shows a running job's progress in place of its
-/// glyph. Hidden while there is neither a transcript nor chapters.
+/// lyrics options are. Hidden while there is neither a transcript nor
+/// chapters.
 class TranscriptOptionsButton extends ConsumerStatefulWidget {
   const TranscriptOptionsButton({
     super.key,
@@ -255,10 +196,7 @@ class _TranscriptOptionsButtonState
     }
     final data = ref.watch(transcriptProvider(transcriptItemOf(media))).value;
     final chapters = ref.watch(playerChaptersProvider).isNotEmpty;
-    final job = ref.watch(transcriptJobsProvider);
     if (data == null && !chapters) return const SizedBox.shrink();
-    // Read now, so the menu knows it the first time it opens.
-    ref.watch(speechModelInstalledProvider);
     final translated =
         data?.lines.any(
           (line) => line.translation?.trim().isNotEmpty == true,
@@ -272,21 +210,8 @@ class _TranscriptOptionsButtonState
       builder: (buttonContext, foreground, background) =>
           AppIconButton.filledTonal(
             key: const ValueKey('transcript-options'),
-            tooltip: job == null
-                ? l10n.transcriptOptions
-                : transcriptJobLabel(l10n, job),
-            icon: job == null
-                ? const AppIcon.adaptive(Icons.tune_rounded)
-                : SizedBox.square(
-                    dimension: 20,
-                    child: AppProgressIndicator.circular(
-                      key: const ValueKey('transcript-job-progress'),
-                      value: job.percent == 0 ? null : job.percent / 100,
-                      color: foreground,
-                      strokeWidth: 2.5,
-                      wavy: false,
-                    ),
-                  ),
+            tooltip: l10n.transcriptOptions,
+            icon: const AppIcon.adaptive(Icons.tune_rounded),
             style: IconButton.styleFrom(
               foregroundColor: foreground,
               backgroundColor: background,
@@ -297,7 +222,6 @@ class _TranscriptOptionsButtonState
               data,
               chapters: chapters,
               translated: translated == true,
-              job: job,
             ),
           ),
     );
@@ -309,22 +233,12 @@ class _TranscriptOptionsButtonState
     ParsedLyrics? data, {
     required bool chapters,
     required bool translated,
-    required TranscriptProgress? job,
   }) async {
     final l10n = context.l10n;
-    final installed = ref.read(speechModelInstalledProvider).value == true;
     final shown = ref.read(settingsProvider).playerShowTranslation;
-    final busy = job != null;
-    // Reading the text, where it comes from, how it looks, the model.
+    // Reading the text, where it comes from and how it looks.
     final groups = <List<_MenuEntry>>[
       [
-        if (job != null)
-          (
-            TranscriptAction.cancel,
-            l10n.dialogCancel,
-            Icons.close_rounded,
-            false,
-          ),
         if (translated)
           (
             TranscriptAction.showTranslation,
@@ -342,36 +256,16 @@ class _TranscriptOptionsButtonState
             false,
           ),
       ],
-      if (!busy)
-        [
-          (
-            TranscriptAction.import,
-            l10n.transcriptImport,
-            Icons.file_open_outlined,
-            false,
-          ),
-          if (installed)
-            (
-              TranscriptAction.transcribe,
-              l10n.transcriptGenerate,
-              Icons.graphic_eq,
-              false,
-            )
-          else
-            (
-              TranscriptAction.download,
-              l10n.transcriptDownload,
-              Icons.download_outlined,
-              false,
-            ),
-          if (data?.provider == TranscriptStore.selectedProvider)
-            (
-              TranscriptAction.reset,
-              l10n.transcriptReset,
-              Icons.restore,
-              false,
-            ),
-        ],
+      [
+        (
+          TranscriptAction.import,
+          l10n.transcriptImport,
+          Icons.file_open_outlined,
+          false,
+        ),
+        if (data?.provider == TranscriptStore.selectedProvider)
+          (TranscriptAction.reset, l10n.transcriptReset, Icons.restore, false),
+      ],
       if (data != null)
         [
           (
@@ -379,15 +273,6 @@ class _TranscriptOptionsButtonState
             l10n.transcriptAppearance,
             Icons.text_fields,
             false,
-          ),
-        ],
-      if (installed && !busy)
-        [
-          (
-            TranscriptAction.remove,
-            l10n.transcriptRemove,
-            Icons.delete_outline,
-            true,
           ),
         ],
     ]..removeWhere((group) => group.isEmpty);
@@ -491,11 +376,6 @@ class _TranscriptOptionsButtonState
 /// The actions that go on in the menu's own sheet.
 MenuKind? _kindOf(TranscriptAction action) => switch (action) {
   TranscriptAction.chapters || TranscriptAction.display => MenuKind.hostedTool,
-  TranscriptAction.download ||
-  TranscriptAction.transcribe ||
-  TranscriptAction.reset ||
-  TranscriptAction.remove => MenuKind.asks,
-  TranscriptAction.import ||
-  TranscriptAction.showTranslation ||
-  TranscriptAction.cancel => null,
+  TranscriptAction.reset => MenuKind.asks,
+  TranscriptAction.import || TranscriptAction.showTranslation => null,
 };

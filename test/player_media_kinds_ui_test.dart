@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:audio_service/audio_service.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,17 +14,22 @@ import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
+import 'package:mornye/providers/song_lyrics_offset_provider.dart';
 import 'package:mornye/providers/transcript_provider.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/spoken_transcript.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
+import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
+import 'package:mornye/widgets/app_loading_indicator.dart';
+import 'package:mornye/widgets/app_slider.dart';
 import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
     show DesktopCheckRow;
 import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart'
     show DesktopSheetChoiceRow;
+import 'package:mornye/widgets/expressive_button.dart';
 import 'package:mornye/widgets/mini_player.dart';
 import 'package:mornye/widgets/mornye_player_actions_sheet.dart';
 import 'package:mornye/widgets/playback_seek_slider.dart';
@@ -30,9 +39,12 @@ import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
 import 'package:mornye/widgets/player_kinds/player_kind_widgets.dart';
 import 'package:mornye/widgets/player_kinds/player_sleep_timer.dart';
 import 'package:mornye/widgets/player_kinds/player_transcript.dart';
+import 'package:mornye/widgets/player_kinds/player_transcript_options.dart'
+    show transcriptItemOf, transcriptOffsetKey;
 import 'package:mornye/widgets/player_lyrics.dart';
 import 'package:mornye/widgets/player_playback_controls.dart';
 import 'package:mornye/widgets/settings_group.dart';
+import 'package:share_plus/share_plus.dart' show XFile;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/menu_flow.dart' show backButton, openSurfaces;
@@ -42,6 +54,90 @@ import 'support/tooltip_finder.dart';
 class _NoTranslations extends LyricsTranslationCache {
   @override
   Future<LyricsTranslationResult?> read(String key) async => null;
+}
+
+class _MemoryTranscriptStore extends TranscriptStore {
+  final saved = <String, ParsedLyrics>{};
+
+  @override
+  Future<ParsedLyrics?> read(String id, String suffix) async {
+    final data = saved['$id:$suffix'];
+    if (data == null) return null;
+    return ParsedLyrics(
+      synced: data.synced,
+      wordSynced: false,
+      lines: data.lines,
+      plainText: '',
+      provider: suffix == TranscriptStore.selectedSuffix
+          ? TranscriptStore.selectedProvider
+          : null,
+    );
+  }
+
+  @override
+  Future<void> save(
+    String id,
+    ParsedLyrics data, {
+    String suffix = TranscriptStore.selectedSuffix,
+  }) async {
+    saved['$id:$suffix'] = data;
+  }
+
+  @override
+  Future<void> removeSelected(String id) async {
+    saved.remove('$id:${TranscriptStore.selectedSuffix}');
+  }
+}
+
+final class _PickedSubtitle extends PlatformFile {
+  _PickedSubtitle(this.name, this.bytes);
+
+  @override
+  final String name;
+  final Uint8List bytes;
+
+  @override
+  Uri get uri => Uri.parse('memory:$name');
+
+  @override
+  XFile get xFile => throw UnimplementedError();
+
+  @override
+  int? lengthSync() => bytes.length;
+
+  @override
+  Future<int?> length() async => bytes.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => bytes;
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(bytes);
+}
+
+class _SubtitlePicker extends FilePickerPlatform {
+  _SubtitlePicker(this.file);
+
+  final PlatformFile file;
+  int opened = 0;
+
+  @override
+  Future<List<PlatformFile>> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    dynamic Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    opened++;
+    return [file];
+  }
 }
 
 class _Player extends MusicPlayerController {
@@ -178,6 +274,9 @@ Future<ProviderContainer> _pump(
   AppSettings settings = _settings,
   bool settle = false,
   String? transcript,
+  TranscriptStore? store,
+  Future<ParsedLyrics?> Function(TranscriptItem item)? transcriptLoader,
+  bool disableAnimations = false,
   bool sleepTimer = true,
   bool pausedBySleep = false,
 }) async {
@@ -188,11 +287,16 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       initialSettingsProvider.overrideWithValue(settings),
-      speechModelInstalledProvider.overrideWith((ref) async => false),
-      transcriptProvider.overrideWith(
-        (ref, item) async =>
-            transcript == null ? null : parseTranscript(transcript),
-      ),
+      if (store != null)
+        transcriptStoreProvider.overrideWithValue(store)
+      else
+        transcriptProvider.overrideWith(
+          (ref, item) =>
+              transcriptLoader?.call(item) ??
+              Future.value(
+                transcript == null ? null : parseTranscript(transcript),
+              ),
+        ),
       lyricsTranslationCacheProvider.overrideWithValue(_NoTranslations()),
       currentMediaItemProvider.overrideWithBuild(
         (ref, notifier) => Stream.value(item),
@@ -224,6 +328,12 @@ Future<ProviderContainer> _pump(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: disableAnimations
+            ? (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: child!,
+              )
+            : null,
         // The playing timeline keeps moving; the player rests here. The
         // mini player runs its entrance, paused.
         home: TickerMode(
@@ -293,6 +403,91 @@ Widget _opener(Future<void> Function(BuildContext context) open) => Builder(
 );
 
 void main() {
+  for (final desktop in [false, true]) {
+    testWidgets(
+      '${desktop ? 'desktop' : 'phone'}: book imports and resets subtitles',
+      (tester) async {
+        final store = _MemoryTranscriptStore();
+        final picker = _SubtitlePicker(
+          _PickedSubtitle(
+            'subtitle.srt',
+            Uint8List.fromList(
+              utf8.encode('1\n00:01:30,000 --> 00:01:35,000\nImported line'),
+            ),
+          ),
+        );
+        final originalPicker = FilePickerPlatform.instance;
+        FilePickerPlatform.instance = picker;
+        addTearDown(() => FilePickerPlatform.instance = originalPicker);
+        if (desktop) {
+          debugDesktopPlatformOverride = true;
+          addTearDown(() => debugDesktopPlatformOverride = null);
+        }
+        final preview = PlaybackSeekPreview();
+        addTearDown(preview.dispose);
+        await _pump(
+          tester,
+          mornye: true,
+          item: _bookPart,
+          player: _Player(),
+          settle: true,
+          store: store,
+          child: _transcript(preview),
+        );
+        expect(find.text('Open an SRT, VTT or LRC file.'), findsOneWidget);
+        expect(find.byKey(const ValueKey('transcript-import')), findsOneWidget);
+        expect(find.byKey(const ValueKey('transcript-model')), findsNothing);
+        final importButton = tester.widget<ExpressiveButton>(
+          find.byKey(const ValueKey('transcript-import')),
+        );
+        if (desktop) {
+          expect(importButton.tonal, isTrue);
+          expect(importButton.icon, isNull);
+        } else {
+          expect(importButton.text, isTrue);
+          expect(importButton.icon, isNotNull);
+        }
+        await tester.tap(find.byKey(const ValueKey('transcript-import')));
+        for (
+          var i = 0;
+          i < 200 &&
+              find.text('Imported line', findRichText: true).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump();
+        }
+        expect(picker.opened, 1);
+        expect(find.text('Imported line', findRichText: true), findsOneWidget);
+        expect(
+          await store.read(_bookPart.id, TranscriptStore.selectedSuffix),
+          isNotNull,
+        );
+        expect(find.text('Open an SRT, VTT or LRC file.'), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('transcript-options')));
+        await tester.pumpAndSettle();
+        expect(find.text('Use Original Subtitles'), findsOneWidget);
+        await tester.tap(find.text('Use Original Subtitles'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Remove the imported copy for this item and look for local or publisher subtitles again.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Remove'));
+        await tester.pumpAndSettle();
+        expect(find.text('Open an SRT, VTT or LRC file.'), findsOneWidget);
+        expect(
+          await store.read(_bookPart.id, TranscriptStore.selectedSuffix),
+          isNull,
+        );
+      },
+    );
+  }
+
   for (final mornye in [false, true]) {
     final style = mornye ? 'Mornye' : 'Material';
 
@@ -313,6 +508,12 @@ void main() {
           child: _transcript(preview),
         );
         expect(find.byType(SyncedLyricsView), findsOneWidget);
+        expect(
+          tester
+              .widget<SyncedLyricsView>(find.byType(SyncedLyricsView))
+              .songKey,
+          transcriptOffsetKey(transcriptItemOf(_bookPart)),
+        );
         // The text starts at once, with no title row above it.
         expect(find.text('Transcript'), findsNothing);
         await tester.tap(find.text('A sentence', findRichText: true).first);
@@ -401,30 +602,143 @@ void main() {
       expect(container.read(settingsProvider).playerShowTranslation, isTrue);
     });
 
-    testWidgets(
-      '$style: podcast transcript offers optional model before download',
-      (tester) async {
-        final preview = PlaybackSeekPreview();
-        addTearDown(preview.dispose);
-        final container = await _pump(
-          tester,
-          mornye: mornye,
-          item: _episode,
-          player: _Player(),
-          settle: true,
-          child: _transcript(preview),
-        );
-        expect(find.text('Import Subtitles'), findsOneWidget);
-        // Without a transcript or chapters the menu has nothing to add.
-        expect(find.byKey(const ValueKey('transcript-options')), findsNothing);
-        await tester.tap(find.text('Download Whisper Base (60 MB)'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Hugging Face'), findsOneWidget);
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        expect(container.read(transcriptJobsProvider), isNull);
-      },
-    );
+    testWidgets('$style: empty transcript offers only the import action', (
+      tester,
+    ) async {
+      final preview = PlaybackSeekPreview();
+      addTearDown(preview.dispose);
+      await _pump(
+        tester,
+        mornye: mornye,
+        item: _episode,
+        player: _Player(),
+        settle: true,
+        child: _transcript(preview),
+      );
+      expect(find.text('Open an SRT, VTT or LRC file.'), findsOneWidget);
+      expect(find.text('Import Subtitles'), findsOneWidget);
+      expect(find.byKey(const ValueKey('transcript-import')), findsOneWidget);
+      expect(find.byKey(const ValueKey('transcript-model')), findsNothing);
+      expect(find.byKey(const ValueKey('transcript-job-bar')), findsNothing);
+      // Without a transcript or chapters the menu has nothing to add.
+      expect(find.byKey(const ValueKey('transcript-options')), findsNothing);
+    });
+
+    testWidgets('$style: transcript timing offset follows the spoken item', (
+      tester,
+    ) async {
+      final preview = PlaybackSeekPreview();
+      addTearDown(preview.dispose);
+      final container = await _pump(
+        tester,
+        mornye: mornye,
+        item: _bookPart,
+        player: _Player(),
+        settle: true,
+        transcript: '[01:30.00]A sentence',
+        child: _transcript(preview),
+      );
+      await tester.tap(find.byKey(const ValueKey('transcript-options')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Text Size and Timing').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Subtitle timing'), findsOneWidget);
+      final offset = find.byKey(const ValueKey('lyrics-offset-this-song'));
+      expect(offset, findsOneWidget);
+      await container
+          .read(songLyricsOffsetsProvider.notifier)
+          .setOffsetMs(transcriptOffsetKey(transcriptItemOf(_bookPart)), 500);
+      await tester.pump();
+      expect(
+        container.read(
+          lyricsOffsetMsForSongProvider(
+            transcriptOffsetKey(transcriptItemOf(_bookPart)),
+          ),
+        ),
+        500,
+      );
+      expect(
+        tester
+            .widget<AppSlider>(
+              find.descendant(of: offset, matching: find.byType(AppSlider)),
+            )
+            .value,
+        500,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('$style: publisher transcript shows plain text and dismisses', (
+      tester,
+    ) async {
+      final preview = PlaybackSeekPreview();
+      addTearDown(preview.dispose);
+      await _pump(
+        tester,
+        mornye: mornye,
+        item: _episode,
+        player: _Player(),
+        settle: true,
+        transcriptLoader: (_) async =>
+            parseTranscript('<p>Publisher words</p>', type: 'text/html'),
+        child: _transcript(preview),
+      );
+      expect(find.text('Publisher words'), findsOneWidget);
+      expect(find.byKey(const ValueKey('transcript-options')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      expect(find.text('Publisher words'), findsNothing);
+    });
+
+    testWidgets('$style: fetch failure shows the failed empty state', (
+      tester,
+    ) async {
+      final preview = PlaybackSeekPreview();
+      addTearDown(preview.dispose);
+      await _pump(
+        tester,
+        mornye: mornye,
+        item: _episode,
+        player: _Player(),
+        settle: true,
+        transcriptLoader: (_) async => throw StateError('offline'),
+        child: _transcript(preview),
+      );
+      expect(
+        find.text('Couldn’t read the transcript. Check the file or try again.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('transcript-import')), findsOneWidget);
+      expect(find.byKey(const ValueKey('transcript-model')), findsNothing);
+      expect(find.byKey(const ValueKey('transcript-options')), findsNothing);
+    });
+
+    testWidgets('$style: dismissing a pending transcript drops its result', (
+      tester,
+    ) async {
+      final preview = PlaybackSeekPreview();
+      addTearDown(preview.dispose);
+      final pending = Completer<ParsedLyrics?>();
+      await _pump(
+        tester,
+        mornye: mornye,
+        item: _episode,
+        player: _Player(),
+        settle: true,
+        disableAnimations: true,
+        transcriptLoader: (_) => pending.future,
+        child: _transcript(preview),
+      );
+      expect(find.byType(PlayerTranscript), findsOneWidget);
+      expect(find.byType(AppLoadingIndicator), findsOneWidget);
+      expect(find.byKey(const ValueKey('transcript-import')), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      pending.complete(parseTranscript('<p>Too late</p>', type: 'text/html'));
+      await tester.pump();
+      expect(find.text('Too late'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('$style: a song keeps its timeline and track buttons', (
       tester,

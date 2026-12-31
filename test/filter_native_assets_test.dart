@@ -16,15 +16,15 @@ void main() {
     final root = Directory.fromUri(temp.uri.resolve('flutter_assets/'))
       ..createSync();
     File asset(String path) => File.fromUri(root.uri.resolve(path));
-    const model = 'packages/whisper_ggml_plus/assets/models/';
     const web = 'packages/media_kit/assets/web/hls1.4.10.js';
+    const worklet = 'packages/record_web/assets/js/record.worklet.js';
     const notices =
         'packages/flutter_local_notifications_web/web/notifications_service_worker.js';
-    const vad = '${model}ggml-silero-v6.2.0.bin';
-    const required = '${model}recognizer.bin';
+    const keptPackage = 'packages/example_audio/assets/voice.bin';
+    const catalog = 'assets/readme/example.svg';
     const android = 'assets/licenses/oboe.txt';
     const shared = 'assets/licenses/ffmpeg.txt';
-    const keys = [web, notices, vad, required, android, shared];
+    const keys = [web, worklet, notices, keptPackage, catalog, android, shared];
     for (final key in keys) {
       asset(key)
         ..createSync(recursive: true)
@@ -44,11 +44,11 @@ void main() {
     final once = manifest.readAsBytesSync();
     filter.main(args);
     expect(manifest.readAsBytesSync(), once);
-    final kept = {required, shared, android};
+    final kept = {keptPackage, catalog, shared, android};
     expect(keys.where((key) => asset(key).existsSync()), unorderedEquals(kept));
     final decoded = codec.decodeMessage(ByteData.sublistView(once)) as Map;
     expect(decoded.keys, unorderedEquals(kept));
-    expect(asset(required).readAsStringSync(), required);
+    expect(asset(keptPackage).readAsStringSync(), keptPackage);
     expect(() => filter.main(['web', root.path]), throwsArgumentError);
     expect(() => filter.main(['ios', root.path]), throwsArgumentError);
     expect(() => filter.main(['desktop', root.path]), throwsArgumentError);
