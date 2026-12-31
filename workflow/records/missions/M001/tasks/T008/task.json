@@ -1,0 +1,93 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T008/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "97698fc81e89bb68d30964f699ed3a02a18789cd",
+    "changed_file_count": 91,
+    "check_exceptions": [],
+    "committed_at": "2026-12-31T07:41:31.634853+00:00",
+    "created": "2026-12-30T23:26:16.367838+00:00",
+    "delivery": {
+      "base": "97698fc81e89bb68d30964f699ed3a02a18789cd",
+      "hash": "0675d060e87a516ed09782bb026801a0894f6bcd03a418303092699658c3b2f1"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "dcd5fe91-3baa-4903-a02e-95f1f2e46350",
+      "summary": "All preliminary findings resolved. The full 12-check matrix and 95 independent round-3 tests passed. No open findings."
+    },
+    "id": "M001-T008",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R5",
+    "title": "feat(lyrics)!: remove AI lyrics and transcript translation",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "33a599acbe587b1c7173bc2badb22fb8a440a61ccee2775307587ef7970cdde4",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "ba9c87dfa7dc791b6ce265f6a6708a8a2fd4452ddf3318da84895103b3c316ea",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "271a693210bac7ecb7e7c29b4c46da237d6ba8871149ae0972d62be850c6b1eb",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-fmt",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-clippy",
+        "sha256": "7e68d91fa0236249afeb07ff8dbf762d4b6099a8b3cfb12d39d18691eb65d725",
+        "status": "PASS"
+      },
+      {
+        "name": "cargo-test-skipping-baseline-failure",
+        "sha256": "11f2f6e275e79914633d44191e8f8666b2aa8a6aaef80c12b4dbd8f3781a02de",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "cf4f6a0a3d2b046a8f07eaac6a2713f13b59459a0b8eb31c650d9cc87c49cc6a",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "4737edfd91850fb883e5818fa2e1cbb8434fa1cd50de4acbc2363fcc1f6c1d88",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "c00d90c3c94a46865338a871bdb8dc686ccbd9a7435793aa29e3761999d07406"
+  }
+}

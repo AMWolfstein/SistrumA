@@ -45,7 +45,6 @@ PictureFacts _facts({double mix = .5}) => PictureFacts(
   movingBackground: true,
   lyricLine: true,
   romanize: true,
-  translate: true,
   lyricsSources: const [
     PictureSource('a', 'Alpha'),
     PictureSource('b', 'Beta'),

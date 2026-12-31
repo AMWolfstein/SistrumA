@@ -1927,10 +1927,6 @@
   "@downloadFallbackNeedsAutoFallback": {
     "description": "Fallback Extensions row subtitle line: the chosen extensions are used only while the Auto Fallback switch is on"
   },
-  "lyricsAiTestNeedsKey": "Add an API key first.",
-  "@lyricsAiTestNeedsKey": {
-    "description": "AI translation settings: why Test Connection is greyed out while the provider has no API key"
-  },
   "lyricsSettingNeedsSwitch": "Used only while {setting} is on.",
   "@lyricsSettingNeedsSwitch": {
     "description": "Lyrics settings: second line under a greyed-out switch that depends on another switch on the same page, named by its title",
@@ -1940,28 +1936,6 @@
         "example": "Lyrics on lock screen"
       }
     }
-  },
-  "lyricsAiRomanizeNeedsRomanize": "Used only while {setting} is on in Lyrics settings.",
-  "@lyricsAiRomanizeNeedsRomanize": {
-    "description": "AI translation settings: second line under the greyed-out Add Romanization switch, naming the Romanize lyrics switch on the Lyrics settings page",
-    "placeholders": {
-      "setting": {
-        "type": "String",
-        "example": "Romanize lyrics"
-      }
-    }
-  },
-  "lyricsAiModelNeeded": "Enter a model ID first.",
-  "@lyricsAiModelNeeded": {
-    "description": "AI translation Model sheet: shown when Save is pressed with an empty field for a provider that has no default model"
-  },
-  "lyricsAiTestNeedsUrl": "Set the server URL first.",
-  "@lyricsAiTestNeedsUrl": {
-    "description": "AI translation settings: why Test Connection is greyed out while a custom provider has no valid server URL"
-  },
-  "lyricsAiTestNeedsModel": "Choose a model first.",
-  "@lyricsAiTestNeedsModel": {
-    "description": "AI translation settings: why Test Connection is greyed out while no model is set"
   },
   "backupRestorePartlyFailed": "Restore stopped part way. Some of your data was already replaced; try restoring the backup again.",
   "@backupRestorePartlyFailed": {
@@ -3432,7 +3406,7 @@
   "@lyricsLockScreenPreference": {
     "description": "Choice of which version of each lyric line to show on the lock screen"
   },
-  "lyricsLockScreenPreferenceDescription": "Romanization comes from the song or is worked out on this device, and translations come from the song or AI translation. A line without one stays in the original.",
+  "lyricsLockScreenPreferenceDescription": "Romanization comes from the song or is worked out on this device. Translations come from song files, saved translations or linked devices when available. A line without one stays in the original.",
   "@lyricsLockScreenPreferenceDescription": {
     "description": "Explains the source and per-line fallback for the lock screen lyrics choice"
   },
@@ -3488,7 +3462,7 @@
   "@lyricsRomanize": {
     "description": "Lyrics setting that shows lyrics written in other alphabets in Latin letters, worked out offline on the device"
   },
-  "lyricsRomanizeSubtitle": "Show how Korean, Cyrillic, Hindi, Punjabi, Chinese and Japanese kana lyrics are sung, worked out on this device. AI translation can romanize the rest.",
+  "lyricsRomanizeSubtitle": "Show how Korean, Cyrillic, Hindi, Punjabi, Chinese and Japanese kana lyrics are sung, worked out on this device.",
   "@lyricsRomanizeSubtitle": {
     "description": "Subtitle of the Romanize lyrics switch. Japanese kanji are not covered offline, hence 'kana'"
   },
@@ -10873,7 +10847,6 @@
   "transcriptOptions": "Transcript Options",
   "transcriptDownloading": "Downloading Whisper Base, {percent}%",
   "transcriptTranscribing": "Transcribing, {percent}%",
-  "transcriptTranslating": "Translating, {percent}%",
   "transcriptGenerate": "Transcribe on Device",
   "transcriptGenerateInfo": "Transcribe the current episode or book part locally with Whisper. This can take time and use battery. The result replaces the selected transcript without changing your files.",
   "transcriptDownload": "Download Whisper Base (60 MB)",
@@ -10884,7 +10857,6 @@
   "transcriptSpeechError": "Couldn’t transcribe this audio. For a streaming episode, try downloading it first.",
   "transcriptAppearance": "Text Size and Timing",
   "transcriptTiming": "Subtitle timing",
-  "transcriptTranslateInfo": "Send the transcript text to {provider} for translation. Provider charges may apply.",
   "transcriptReset": "Use Original Subtitles",
   "transcriptResetInfo": "Remove the imported or generated copy for this item and look for local or publisher subtitles again.",
   "nowPlayingTabLyrics": "Lyrics",
@@ -10923,27 +10895,6 @@
   "@nowPlayingNoLyricsOnline": {
     "description": "Empty state after an online lyrics search for the playing track found nothing"
   },
-  "nowPlayingTranslateLyricsTo": "Translate to {language}",
-  "@nowPlayingTranslateLyricsTo": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider into the language chosen in settings; language is that language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "nowPlayingTranslateOtherLanguage": "Other Language…",
-  "@nowPlayingTranslateOtherLanguage": {
-    "description": "Player lyrics menu action that opens a sheet to translate the current lyrics into a language other than the one in settings"
-  },
-  "nowPlayingTranslateInto": "Translate Into…",
-  "@nowPlayingTranslateInto": {
-    "description": "Player lyrics menu action that opens a sheet to pick a translation language, shown instead of 'Other Language…' when the lyrics are already in, or already translated into, the language from settings"
-  },
-  "nowPlayingCancelTranslation": "Cancel Translation",
-  "@nowPlayingCancelTranslation": {
-    "description": "Player lyrics menu action that stops an AI lyrics translation in progress"
-  },
   "nowPlayingSaveTranslation": "Save Translation to File",
   "@nowPlayingSaveTranslation": {
     "description": "Player lyrics menu action that writes the shown lyrics translation into the song's audio file, next to its original lyrics, so it stays with the file"
@@ -10981,200 +10932,45 @@
   "@lyricsTranslationEditSaved": {
     "description": "Snackbar after a hand-edited lyrics translation was saved with the song"
   },
-  "lyricsAiSectionFiles": "Files",
-  "@lyricsAiSectionFiles": {
-    "description": "AI Translation settings section about saving translations with the songs"
+  "lyricsTranslationSectionFiles": "Files",
+  "@lyricsTranslationSectionFiles": {
+    "description": "Translation settings section about saving translations with the songs"
   },
-  "lyricsAiSaveTo": "Save To",
-  "@lyricsAiSaveTo": {
-    "description": "AI Translation setting that picks where a saved lyrics translation is written"
+  "lyricsTranslationSaveTo": "Save To",
+  "@lyricsTranslationSaveTo": {
+    "description": "Translation setting that picks where a saved lyrics translation is written"
   },
-  "lyricsAiSaveToSongFile": "Song File",
-  "@lyricsAiSaveToSongFile": {
+  "lyricsTranslationSaveToSongFile": "Song File",
+  "@lyricsTranslationSaveToSongFile": {
     "description": "Choice that saves lyrics translations inside the song's own audio file"
   },
-  "lyricsAiSaveToSongFileDescription": "Inside the song's lyrics. Lyrics in TTML or without timing go to a .mlrc file, because other apps would show the added lines.",
-  "@lyricsAiSaveToSongFileDescription": {
+  "lyricsTranslationSaveToSongFileDescription": "Inside the song's lyrics. Lyrics in TTML or without timing go to a .mlrc file, because other apps would show the added lines.",
+  "@lyricsTranslationSaveToSongFileDescription": {
     "description": "Description of the Song File choice. Keep '.mlrc' as is: it is a file extension"
   },
-  "lyricsAiSaveToMlrc": ".mlrc File",
-  "@lyricsAiSaveToMlrc": {
+  "lyricsTranslationSaveToMlrc": ".mlrc File",
+  "@lyricsTranslationSaveToMlrc": {
     "description": "Choice that saves lyrics translations in a separate .mlrc file next to the song. Keep '.mlrc' as is: it is a file extension"
   },
-  "lyricsAiSaveToMlrcDescription": "A separate file next to the song with its lyrics, translation and pronunciation. The song file stays as it is.",
-  "@lyricsAiSaveToMlrcDescription": {
+  "lyricsTranslationSaveToMlrcDescription": "A separate file next to the song with its lyrics, translation and pronunciation. The song file stays as it is.",
+  "@lyricsTranslationSaveToMlrcDescription": {
     "description": "Description of the .mlrc File choice"
   },
-  "lyricsAiAutoSave": "Save Automatically",
-  "@lyricsAiAutoSave": {
-    "description": "AI Translation switch that saves every lyrics translation to the song once it is shown"
+  "lyricsTranslationAutoSave": "Save Automatically",
+  "@lyricsTranslationAutoSave": {
+    "description": "Saves a displayed translation using the selected save location."
   },
-  "lyricsAiAutoSaveSubtitle": "Saves each translation once it's shown, so it stays with the song",
-  "@lyricsAiAutoSaveSubtitle": {
+  "lyricsTranslationAutoSaveSubtitle": "Saves each translation once it's shown, so it stays with the song",
+  "@lyricsTranslationAutoSaveSubtitle": {
     "description": "Subtitle of the automatic save switch for lyrics translations"
   },
-  "lyricsAiTranslateDownloads": "Translate Downloads",
-  "@lyricsAiTranslateDownloads": {
-    "description": "AI Translation switch that translates the lyrics of every downloaded song and saves them with it"
+  "lyricsTranslation": "Translation",
+  "@lyricsTranslation": {
+    "description": "translation settings section for the target language and behavior"
   },
-  "lyricsAiTranslateDownloadsSubtitle": "Translates each downloaded song's lyrics and saves them with it, so they show offline. Every download uses your API key",
-  "@lyricsAiTranslateDownloadsSubtitle": {
-    "description": "Subtitle of the switch that translates the lyrics of downloaded songs"
-  },
-  "nowPlayingTranslatingLyrics": "Translating lyrics, {percent}%",
-  "@nowPlayingTranslatingLyrics": {
-    "description": "Tooltip and screen reader label of the lyrics menu button while an AI translation runs",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateSheetTitle": "Translate Into",
-  "@lyricsTranslateSheetTitle": {
-    "description": "Title of the sheet that picks the language to translate the current lyrics into"
-  },
-  "lyricsTranslateSheetSubtitle": "The lyrics are sent to {provider}.",
-  "@lyricsTranslateSheetSubtitle": {
-    "description": "Notice under the translate sheet title naming the AI provider that receives the lyrics",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsTranslatePartial": "{count, plural, =1{1 line} other{{count} lines}} could not be translated",
-  "@lyricsTranslatePartial": {
-    "description": "Snackbar after an AI translation that left some lines untranslated",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateAlreadyIn": "These lyrics are already in {language}",
-  "@lyricsTranslateAlreadyIn": {
-    "description": "Snackbar after an AI translation returned every line unchanged; language is the target language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTranslation": "AI Translation",
-  "@lyricsAiTranslation": {
-    "description": "Lyrics settings row and page title for translating lyrics with the user's own AI provider"
-  },
-  "lyricsAiTranslationOff": "Not set up",
-  "@lyricsAiTranslationOff": {
-    "description": "Subtitle of the AI Translation settings row before a provider is configured"
-  },
-  "lyricsAiTranslationNotice": "Lyrics you translate are sent to the provider you choose, using your own API key. The provider's terms and pricing apply. Translations are saved on this device and never change your lyric files.",
-  "@lyricsAiTranslationNotice": {
-    "description": "Privacy notice at the top of the AI translation settings page"
-  },
-  "lyricsAiSectionProvider": "Provider",
-  "@lyricsAiSectionProvider": {
-    "description": "AI translation settings section for the provider, key and model"
-  },
-  "lyricsAiSectionTranslation": "Translation",
-  "@lyricsAiSectionTranslation": {
-    "description": "AI translation settings section for the target language and behavior"
-  },
-  "lyricsAiProvider": "Provider",
-  "@lyricsAiProvider": {
-    "description": "AI translation setting that picks the AI service"
-  },
-  "lyricsAiProviderCustom": "Custom Server",
-  "@lyricsAiProviderCustom": {
-    "description": "AI provider choice for a self-hosted or other OpenAI-compatible server"
-  },
-  "lyricsAiProviderCustomSubtitle": "Any OpenAI-compatible server, such as Ollama or LM Studio",
-  "@lyricsAiProviderCustomSubtitle": {
-    "description": "Subtitle of the custom AI provider choice"
-  },
-  "lyricsAiBaseUrl": "Server URL",
-  "@lyricsAiBaseUrl": {
-    "description": "AI translation setting for the address of a custom OpenAI-compatible server"
-  },
-  "lyricsAiBaseUrlInvalid": "Enter a URL that starts with http:// or https://",
-  "@lyricsAiBaseUrlInvalid": {
-    "description": "Validation error for the custom AI server URL"
-  },
-  "lyricsAiNotSet": "Not set",
-  "@lyricsAiNotSet": {
-    "description": "Subtitle of an AI translation setting that has no value yet"
-  },
-  "lyricsAiApiKey": "API Key",
-  "@lyricsAiApiKey": {
-    "description": "AI translation setting for the user's API key"
-  },
-  "lyricsAiApiKeyOptional": "Optional for local servers",
-  "@lyricsAiApiKeyOptional": {
-    "description": "Subtitle of the API key setting for a custom server without a key"
-  },
-  "lyricsAiApiKeySaved": "Saved, ends in {suffix}",
-  "@lyricsAiApiKeySaved": {
-    "description": "Subtitle of the API key setting showing only its last characters",
-    "placeholders": {
-      "suffix": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiApiKeyDescription": "Kept in this device's secure storage and only sent to {provider}.",
-  "@lyricsAiApiKeyDescription": {
-    "description": "Explanation in the API key sheet",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModel": "Model",
-  "@lyricsAiModel": {
-    "description": "AI translation setting for the model id"
-  },
-  "lyricsAiModelDefault": "Default ({model})",
-  "@lyricsAiModelDefault": {
-    "description": "Subtitle of the model setting when the provider's default model is used",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModelHint": "Model ID",
-  "@lyricsAiModelHint": {
-    "description": "Hint of the model id text field"
-  },
-  "lyricsAiModelUseDefault": "Use Default",
-  "@lyricsAiModelUseDefault": {
-    "description": "Action in the model sheet that returns to the provider's default model"
-  },
-  "lyricsAiModelLoad": "Load Models",
-  "@lyricsAiModelLoad": {
-    "description": "Button in the model sheet that lists the models the provider offers"
-  },
-  "lyricsAiModelsEmpty": "The provider listed no models",
-  "@lyricsAiModelsEmpty": {
-    "description": "Shown in the model sheet when the provider's model list is empty"
-  },
-  "lyricsAiTestConnection": "Test Connection",
-  "@lyricsAiTestConnection": {
-    "description": "AI translation settings action that translates one line to check the key and model"
-  },
-  "lyricsAiTestConnectionSubtitle": "Translates one line to check the key and model",
-  "@lyricsAiTestConnectionSubtitle": {
-    "description": "Subtitle of the test connection action"
-  },
-  "lyricsAiTestSuccess": "The connection works",
-  "@lyricsAiTestSuccess": {
-    "description": "Snackbar after a successful AI translation connection test"
-  },
-  "lyricsAiTargetLanguage": "Translate Into",
-  "@lyricsAiTargetLanguage": {
-    "description": "AI translation setting for the target language"
+  "lyricsTranslationTargetLanguage": "Translate Into",
+  "@lyricsTranslationTargetLanguage": {
+    "description": "translation setting for the target language"
   },
   "artistSavedCopyNotice": "You're offline. This is the artist page as you last saw it.",
   "@artistSavedCopyNotice": {
@@ -11216,29 +11012,8 @@
   "@albumSortCustom": {
     "description": "Album song order chosen by dragging songs"
   },
-  "lyricsAiSecondLanguage": "Second Language",
-  "@lyricsAiSecondLanguage": {
-    "description": "AI translation setting: the language for songs already in the target language"
-  },
-  "lyricsAiSecondLanguageSubtitle": "For songs already in your first language",
-  "@lyricsAiSecondLanguageSubtitle": {
-    "description": "Explains the second translation language"
-  },
-  "lyricsAiSecondLanguageOff": "None",
-  "@lyricsAiSecondLanguageOff": {
-    "description": "Second translation language choice that leaves such songs untranslated"
-  },
-  "lyricsTranslateSongDefault": "Default ({language})",
-  "@lyricsTranslateSongDefault": {
-    "description": "Language sheet row that clears this song's own language and follows the settings",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTargetLanguageApp": "App language ({language})",
-  "@lyricsAiTargetLanguageApp": {
+  "lyricsTranslationTargetLanguageApp": "App language ({language})",
+  "@lyricsTranslationTargetLanguageApp": {
     "description": "Target language choice that follows the app language",
     "placeholders": {
       "language": {
@@ -11246,48 +11021,12 @@
       }
     }
   },
-  "lyricsAiInstruction": "Extra Instruction",
-  "@lyricsAiInstruction": {
-    "description": "AI translation setting for optional guidance added to the translation request"
+  "lyricsTranslationClearCache": "Clear Saved Translations",
+  "@lyricsTranslationClearCache": {
+    "description": "translation settings action that deletes saved translations"
   },
-  "lyricsAiInstructionNone": "None",
-  "@lyricsAiInstructionNone": {
-    "description": "Subtitle of the extra instruction setting when it is empty"
-  },
-  "lyricsAiInstructionHint": "For example: keep the rhymes where you can",
-  "@lyricsAiInstructionHint": {
-    "description": "Hint of the extra instruction text field"
-  },
-  "lyricsAiAutoTranslate": "Translate Automatically",
-  "@lyricsAiAutoTranslate": {
-    "description": "AI translation switch that translates lyrics as they open"
-  },
-  "lyricsAiAutoTranslateSubtitle": "Translates synced lyrics that have no translation when you open them, using your provider's quota",
-  "@lyricsAiAutoTranslateSubtitle": {
-    "description": "Subtitle of the automatic AI translation switch"
-  },
-  "lyricsAiMode": "Translation Mode",
-  "@lyricsAiMode": {
-    "description": "Select fast line translation or slower word-synced translation"
-  },
-  "lyricsAiModeFast": "Fast",
-  "lyricsAiModeFastDescription": "Translates per line without word timing. Uses less time and output.",
-  "lyricsAiModeSynced": "Synced",
-  "lyricsAiModeSyncedDescription": "Aligns translations and romanization to sung words and phrases. Takes longer and needs word-timed lyrics.",
-  "lyricsAiRomanize": "Add Romanization",
-  "@lyricsAiRomanize": {
-    "description": "AI translation switch that also asks for romanized lyrics"
-  },
-  "lyricsAiRomanizeSubtitle": "Also romanizes the lines this device can't, such as Japanese kanji, Thai or Arabic",
-  "@lyricsAiRomanizeSubtitle": {
-    "description": "Subtitle of the AI romanization switch"
-  },
-  "lyricsAiClearCache": "Clear Saved Translations",
-  "@lyricsAiClearCache": {
-    "description": "AI translation settings action that deletes saved translations"
-  },
-  "lyricsAiClearCacheSubtitle": "{count, plural, =0{No saved translations} =1{1 song} other{{count} songs}}",
-  "@lyricsAiClearCacheSubtitle": {
+  "lyricsTranslationClearCacheSubtitle": "{count, plural, =0{No saved translations} =1{1 song} other{{count} songs}}",
+  "@lyricsTranslationClearCacheSubtitle": {
     "description": "Subtitle of the clear saved translations action",
     "placeholders": {
       "count": {
@@ -11295,65 +11034,17 @@
       }
     }
   },
-  "lyricsAiClearCacheConfirm": "Clear saved translations?",
-  "@lyricsAiClearCacheConfirm": {
-    "description": "Title of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheConfirm": "Clear saved translations?",
+  "@lyricsTranslationClearCacheConfirm": {
+    "description": "Title of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheMessage": "Songs will need to be translated again, which uses your provider's quota.",
-  "@lyricsAiClearCacheMessage": {
-    "description": "Message of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheMessage": "This clears cached translations. Translations saved in song files or .mlrc files stay available.",
+  "@lyricsTranslationClearCacheMessage": {
+    "description": "Message of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheDone": "Saved translations cleared",
-  "@lyricsAiClearCacheDone": {
-    "description": "Snackbar after deleting saved AI translations"
-  },
-  "lyricsAiErrorNotConfigured": "Set up AI translation in Lyrics settings first",
-  "@lyricsAiErrorNotConfigured": {
-    "description": "AI translation error when no provider, key or model is set"
-  },
-  "lyricsAiErrorInvalidKey": "The provider did not accept the API key",
-  "@lyricsAiErrorInvalidKey": {
-    "description": "AI translation error for a rejected API key"
-  },
-  "lyricsAiErrorRateLimited": "The provider is limiting requests. Try again in a moment",
-  "@lyricsAiErrorRateLimited": {
-    "description": "AI translation error when the provider rate limits the requests"
-  },
-  "lyricsAiErrorQuota": "Your provider account is out of credit or quota",
-  "@lyricsAiErrorQuota": {
-    "description": "AI translation error for an exhausted quota or billing problem"
-  },
-  "lyricsAiErrorNetwork": "Could not reach the provider. Check your connection",
-  "@lyricsAiErrorNetwork": {
-    "description": "AI translation error when the provider cannot be reached"
-  },
-  "lyricsAiErrorTimeout": "The provider took too long to answer",
-  "@lyricsAiErrorTimeout": {
-    "description": "AI translation error when a request times out"
-  },
-  "lyricsAiErrorModelNotFound": "The provider does not offer this model",
-  "@lyricsAiErrorModelNotFound": {
-    "description": "AI translation error for an unknown model id"
-  },
-  "lyricsAiErrorRefused": "The model declined to translate these lyrics",
-  "@lyricsAiErrorRefused": {
-    "description": "AI translation error when the model refuses the request"
-  },
-  "lyricsAiErrorTruncated": "The model's answer was cut off. Try another model",
-  "@lyricsAiErrorTruncated": {
-    "description": "AI translation error when the reply hit the output limit"
-  },
-  "lyricsAiErrorBadResponse": "The model's answer could not be read. Try another model",
-  "@lyricsAiErrorBadResponse": {
-    "description": "AI translation error when the reply is not the expected JSON"
-  },
-  "lyricsAiErrorService": "The provider had a problem. Try again later",
-  "@lyricsAiErrorService": {
-    "description": "AI translation error for other provider failures"
-  },
-  "lyricsAiErrorNoLyrics": "These lyrics have nothing to translate",
-  "@lyricsAiErrorNoLyrics": {
-    "description": "AI translation error when the lyrics have no translatable lines"
+  "lyricsTranslationClearCacheDone": "Saved translations cleared",
+  "@lyricsTranslationClearCacheDone": {
+    "description": "Snackbar after deleting saved translations"
   },
   "nowPlayingLibraryEmpty": "Your library is empty",
   "@nowPlayingLibraryEmpty": {
@@ -12567,15 +12258,6 @@
   "settingsFactPause": "A pause between songs",
   "@settingsFactPause": {
     "description": "Line under Playback in Settings: gapless playback is off"
-  },
-  "settingsFactTranslated": "Translated to {language}",
-  "@settingsFactTranslated": {
-    "description": "Line under Lyrics in Settings; language is the name of a language in that language",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
   },
   "settingsFactRomanized": "With romanization",
   "@settingsFactRomanized": {
@@ -15576,7 +15258,7 @@
   },
   "lyricsSampleKanji": "星が光る夜",
   "@lyricsSampleKanji": {
-    "description": "The same sample Japanese lyric line with kanji, for the AI translation preview. Keep as is"
+    "description": "The same sample Japanese lyric line with kanji, for the translation preview. Keep as is"
   },
   "lyricsSampleRomanized": "hoshi ga hikaru yoru",
   "@lyricsSampleRomanized": {
@@ -15621,26 +15303,6 @@
   "lyricsPreferBestTimingDisabledShort": "The first provider with lyrics is used",
   "@lyricsPreferBestTimingDisabledShort": {
     "description": "Short phone description under Best timing first while off: providers are tried in order and the first with lyrics wins"
-  },
-  "lyricsAiAutoTranslateShort": "Synced lyrics as you open them; uses your quota",
-  "@lyricsAiAutoTranslateShort": {
-    "description": "Short phone description under Translate Automatically: synced lyrics without a translation are translated when opened, using the AI provider's quota"
-  },
-  "lyricsAiRomanizeShort": "Also kanji, Thai, Arabic and more",
-  "@lyricsAiRomanizeShort": {
-    "description": "Short phone description under Add Romanization: the AI also romanizes scripts this device cannot, such as Japanese kanji, Thai or Arabic"
-  },
-  "lyricsAiTranslateDownloadsShort": "Saved with each download; uses your API key",
-  "@lyricsAiTranslateDownloadsShort": {
-    "description": "Short phone description under Translate Downloads: each downloaded song's lyrics are translated and saved with it, and every download uses the API key"
-  },
-  "lyricsAiAutoSaveShort": "Keeps each translation with its song",
-  "@lyricsAiAutoSaveShort": {
-    "description": "Short phone description under Save Automatically: each translation is saved with its song once shown"
-  },
-  "lyricsAiTranslationNoticeShort": "Lyrics you translate go to your provider with your own key; its terms and prices apply.",
-  "@lyricsAiTranslationNoticeShort": {
-    "description": "Short phone privacy notice on the AI translation page: translated lyrics are sent to the chosen provider with the user's key, under that provider's terms and pricing"
   },
   "lyricsTextPreview": "Follow every line of your favorite song",
   "lyricsBlur": "Lyrics blur",

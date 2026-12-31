@@ -13,13 +13,10 @@ import 'support/preview_ink.dart';
 Map<String, Widget> _drawings() => {
   for (final translated in [false, true])
     for (final romanized in [false, true])
-      for (final synced in [false, true])
-        'translation $translated, romanized $romanized, synced $synced':
-            LyricsTranslationPreview(
-              translated: translated,
-              romanized: romanized,
-              synced: synced,
-            ),
+      'translation $translated, romanized $romanized': LyricsTranslationPreview(
+        translated: translated,
+        romanized: romanized,
+      ),
 };
 
 Widget _page(Widget drawing, {Key? key}) => MaterialApp(
@@ -74,13 +71,7 @@ void main() {
         )
         .height;
     Future<void> show({required bool romanized}) => tester.pumpWidget(
-      _page(
-        LyricsTranslationPreview(
-          translated: true,
-          romanized: romanized,
-          synced: false,
-        ),
-      ),
+      _page(LyricsTranslationPreview(translated: true, romanized: romanized)),
     );
 
     await show(romanized: false);

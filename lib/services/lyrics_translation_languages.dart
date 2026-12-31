@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 /// A translation target: a BCP-47 tag, its own name for display and its
-/// English name for the prompt.
+/// English name for display alongside it.
 class LyricsTranslationLanguage {
   const LyricsTranslationLanguage(this.code, this.nativeName, this.englishName);
 

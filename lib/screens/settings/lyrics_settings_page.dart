@@ -6,13 +6,11 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/lyrics_output_offset_provider.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/screens/settings/lyrics_ai_translation_page.dart';
+import 'package:mornye/screens/settings/lyrics_translation_settings_page.dart';
 import 'package:mornye/screens/settings/lyrics_provider_priority_page.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/widgets/settings_choice_item.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
@@ -24,7 +22,6 @@ import 'package:mornye/utils/lyrics_provider_names.dart';
 import 'package:mornye/utils/nav_bar_inset.dart';
 import 'package:mornye/widgets/app_icon_button.dart';
 import 'package:mornye/widgets/app_slider.dart';
-import 'package:mornye/widgets/lyrics_options_button.dart';
 import 'package:mornye/widgets/lyrics_size_setting.dart';
 import 'package:mornye/widgets/settings_page_frame.dart';
 import 'package:mornye/widgets/settings_reveal_group.dart';
@@ -41,7 +38,7 @@ LyricsSettingsSection lyricsSectionFor(AppLocalizations l10n, String label) {
   return <String, LyricsSettingsSection>{
         l10n.lyricsRomanize: language,
         l10n.lyricsRomanizedMainLine: language,
-        l10n.lyricsAiTranslation: language,
+        l10n.lyricsTranslation: language,
         l10n.optionsEmbedLyrics: sources,
         l10n.lyricsMode: sources,
         l10n.lyricsProvidersTitle: sources,
@@ -103,13 +100,6 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
   /// Downloads save lyrics, so their options apply.
   bool get savesLyrics => settings.embedMetadata && settings.embedLyrics;
 
-  LyricsAiProvider get aiProvider =>
-      LyricsAiProvider.fromId(settings.lyricsAiProvider);
-  bool get aiReady => lyricsAiReady(
-    settings,
-    ref.watch(lyricsAiKeyProvider(aiProvider.id)).value ?? '',
-  );
-
   @override
   Widget build(BuildContext context) {
     _settings = ref.watch(settingsProvider);
@@ -159,7 +149,7 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
         ],
         _romanizeRow(),
         _romanizedMainLineRow(),
-        _aiTranslationRow(),
+        _translationSettingsRow(),
         _embedLyricsRow(),
         if (savesLyrics) ...[
           _lyricsModeRow(),
@@ -271,7 +261,10 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
       ),
     ),
     SliverToBoxAdapter(
-      child: SettingsGroup(connected: true, children: [_aiTranslationRow()]),
+      child: SettingsGroup(
+        connected: true,
+        children: [_translationSettingsRow()],
+      ),
     ),
   ];
 
@@ -491,15 +484,12 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
     onChanged: notifier.setLyricsRomanizedMainLine,
   );
 
-  Widget _aiTranslationRow() => SettingsItem(
-    key: const ValueKey('lyrics-ai-translation'),
-    icon: Icons.auto_awesome_outlined,
-    title: context.l10n.lyricsAiTranslation,
-    subtitle: aiReady
-        ? lyricsAiProviderName(context.l10n, aiProvider)
-        : context.l10n.lyricsAiTranslationOff,
+  Widget _translationSettingsRow() => SettingsItem(
+    key: const ValueKey('lyrics-translation-settings'),
+    icon: Icons.translate_rounded,
+    title: context.l10n.lyricsTranslation,
     onTap: () =>
-        pushPage<void>(context, (_) => const LyricsAiTranslationPage()),
+        pushPage<void>(context, (_) => const LyricsTranslationSettingsPage()),
   );
 
   Widget _embedLyricsRow() {
@@ -640,7 +630,7 @@ class _LyricsSettingsPageState extends ConsumerState<LyricsSettingsPage> {
       AppChoice(
         LockScreenLyricsPreference.translation,
         Icons.translate_rounded,
-        l10n.lyricsAiSectionTranslation,
+        l10n.lyricsTranslation,
       ),
     ];
     return SettingsDimmed(

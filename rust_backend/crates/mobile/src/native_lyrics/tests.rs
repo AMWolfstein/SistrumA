@@ -11,6 +11,20 @@ fn shared_dart_parser_goldens() {
     }
 }
 #[test]
+fn saved_translation_and_romanization_survive_lrc_parsing() {
+    let parsed = execute(
+        &serde_json::json!({
+            "raw": "[00:01.00]Hola\n[x-translated:1000:Hello]\n[x-romanized:1000:ola]"
+        }),
+        None,
+        &|| Ok(()),
+    )
+    .unwrap();
+    assert_eq!(parsed["lines"][0]["text"], "Hola");
+    assert_eq!(parsed["lines"][0]["translation"], "Hello");
+    assert_eq!(parsed["lines"][0]["romanization"], "ola");
+}
+#[test]
 fn cancellation_stops_before_result_publication() {
     assert_eq!(
         execute(&serde_json::json!({"raw":"[00:01]Line"}), None, &|| Err(

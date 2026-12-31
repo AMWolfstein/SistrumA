@@ -19,8 +19,6 @@ import 'package:mornye/widgets/desktop/desktop_push_button.dart';
 import 'package:mornye/widgets/lyrics_translation_editor_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'lyrics_translation_provider_test.dart' show MemoryLyricsAiKeyStore;
-
 class _MemoryCache extends LyricsTranslationCache {
   final entries = <String, LyricsTranslationResult>{};
 
@@ -95,7 +93,6 @@ void main() {
           initialSettingsProvider.overrideWithValue(
             const AppSettings(lyricsTranslationLanguage: 'fa'),
           ),
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
         home: Scaffold(
@@ -173,7 +170,6 @@ void main() {
     await tester.pumpWidget(
       _app(
         overrides: [
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
         home: Scaffold(
@@ -252,7 +248,6 @@ void main() {
           initialSettingsProvider.overrideWithValue(
             const AppSettings(lyricsTranslationLanguage: 'fa'),
           ),
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
         home: Scaffold(
@@ -323,7 +318,6 @@ void main() {
     await tester.pumpWidget(
       _app(
         overrides: [
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
         home: Scaffold(
@@ -371,7 +365,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('editing an AI translation replaces it, line by line', (
+  testWidgets('editing a saved translation replaces it, line by line', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -402,13 +396,7 @@ void main() {
       _app(
         overrides: [
           initialSettingsProvider.overrideWithValue(
-            const AppSettings(
-              lyricsAiModel: 'gpt-4.1-mini',
-              lyricsTranslationLanguage: 'fa',
-            ),
-          ),
-          lyricsAiKeyStoreProvider.overrideWithValue(
-            MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
+            const AppSettings(lyricsTranslationLanguage: 'fa'),
           ),
           lyricsTranslationCacheProvider.overrideWithValue(cache),
         ],
@@ -424,7 +412,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Seed the cache with an AI translation, as a completed job would.
+    // Seed the cache with a saved translation.
     final container = ProviderScope.containerOf(
       tester.element(find.text('Open editor')),
     );
@@ -433,10 +421,6 @@ void main() {
     final key = lyricsTranslationCacheKey(
       sourceHash: LyricsTranslationSource.cached(original).hash,
       language: 'fa',
-      config: lyricsAiConfigFor(
-        container.read(settingsProvider),
-        apiKey: 'sk-test-1234',
-      ),
     );
     await cache.write(
       key,
@@ -467,7 +451,7 @@ void main() {
     expect(saved.length, 1);
     expect(saved.single.$2, contains('[x-translated:0:سلام تازه]'));
     expect(saved.single.$2, isNot(contains('سلام قدیمی')));
-    // The cache now holds the edit, so the old AI text cannot come back.
+    // The cache now holds the edit, so the old text cannot come back.
     final stored = await cache.read(key);
     expect(stored?.translations, ['سلام تازه', 'خط دوم']);
     expect(metadata.lyrics.lines.map((line) => line.translation), [

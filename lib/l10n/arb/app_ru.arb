@@ -95,27 +95,6 @@
       }
     }
   },
-  "nowPlayingTranslateLyricsTo": "Перевести на {language}",
-  "@nowPlayingTranslateLyricsTo": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider into the language chosen in settings; language is that language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "nowPlayingTranslateOtherLanguage": "Другие языки...",
-  "@nowPlayingTranslateOtherLanguage": {
-    "description": "Player lyrics menu action that opens a sheet to translate the current lyrics into a language other than the one in settings"
-  },
-  "lyricsAiMode": "Режим перевода",
-  "@lyricsAiMode": {
-    "description": "Select fast line translation or slower word-synced translation"
-  },
-  "lyricsAiModeFast": "Быстрый",
-  "lyricsAiModeFastDescription": "Переводит построчно без тайминга слов. Быстрее и менее затратно.",
-  "lyricsAiModeSynced": "Синхронизированный",
-  "lyricsAiModeSyncedDescription": "Выравнивает перевод и романизацию по словам и фразам. Дольше по времени и требует текст с таймингами по словам.",
   "artistShuffleEmpty": "В медиатеке пока нет песен этого исполнителя",
   "@artistShuffleEmpty": {
     "description": "Snackbar when shuffling an artist with no songs in the Library"
@@ -3737,8 +3716,6 @@
   "whatsNewPlayerDesc": "Smoother playback, and lyrics in any language.",
   "whatsNewPlayerGaplessTitle": "Gapless playback",
   "whatsNewPlayerGaplessBody": "Albums flow from one song into the next without a pause.",
-  "whatsNewPlayerTranslateTitle": "Translate lyrics",
-  "whatsNewPlayerTranslateBody": "Translate or romanize lyrics with an AI provider you set up.",
   "whatsNewPlayerTimingTitle": "Lyrics timing",
   "whatsNewPlayerTimingBody": "Move synced lyrics earlier or later when they drift from the song.",
   "whatsNewPlayerAutoTitle": "Android Auto",
@@ -7172,171 +7149,16 @@
   "@nowPlayingNoLyricsOnline": {
     "description": "Empty state after an online lyrics search for the playing track found nothing"
   },
-  "nowPlayingTranslateLyrics": "Translate Lyrics",
-  "@nowPlayingTranslateLyrics": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider"
+  "lyricsTranslation": "Перевод",
+  "@lyricsTranslation": {
+    "description": "translation settings section for the target language and behavior"
   },
-  "nowPlayingCancelTranslation": "Отменить перевод",
-  "@nowPlayingCancelTranslation": {
-    "description": "Player lyrics menu action that stops an AI lyrics translation in progress"
+  "lyricsTranslationTargetLanguage": "Переводить на",
+  "@lyricsTranslationTargetLanguage": {
+    "description": "translation setting for the target language"
   },
-  "nowPlayingTranslatingLyrics": "Перевод текста, {percent} %",
-  "@nowPlayingTranslatingLyrics": {
-    "description": "Tooltip and screen reader label of the lyrics menu button while an AI translation runs",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateSheetTitle": "Переводить на",
-  "@lyricsTranslateSheetTitle": {
-    "description": "Title of the sheet that picks the language to translate the current lyrics into"
-  },
-  "lyricsTranslateSheetSubtitle": "Текст песни отправится {provider}.",
-  "@lyricsTranslateSheetSubtitle": {
-    "description": "Notice under the translate sheet title naming the AI provider that receives the lyrics",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsTranslatePartial": "Перевод {count, plural, one{{count} строки}other{{count} строк}} не удался",
-  "@lyricsTranslatePartial": {
-    "description": "Snackbar after an AI translation that left some lines untranslated",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateAlreadyIn": "Это текст уже на \"{language}\"",
-  "@lyricsTranslateAlreadyIn": {
-    "description": "Snackbar after an AI translation returned every line unchanged; language is the target language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTranslation": "ИИ-перевод",
-  "@lyricsAiTranslation": {
-    "description": "Lyrics settings row and page title for translating lyrics with the user's own AI provider"
-  },
-  "lyricsAiTranslationOff": "Не настроен",
-  "@lyricsAiTranslationOff": {
-    "description": "Subtitle of the AI Translation settings row before a provider is configured"
-  },
-  "lyricsAiTranslationNotice": "Текст песни, который вы переводите, отправляется провайдеру по выбору, используя ваш API ключ. Применяются Условия использования и тарифы провайдера. Перевод сохраняется на устройстве и не меняет файлы текста.",
-  "@lyricsAiTranslationNotice": {
-    "description": "Privacy notice at the top of the AI translation settings page"
-  },
-  "lyricsAiSectionProvider": "Провайдер",
-  "@lyricsAiSectionProvider": {
-    "description": "AI translation settings section for the provider, key and model"
-  },
-  "lyricsAiSectionTranslation": "Перевод",
-  "@lyricsAiSectionTranslation": {
-    "description": "AI translation settings section for the target language and behavior"
-  },
-  "lyricsAiProvider": "Провайдер",
-  "@lyricsAiProvider": {
-    "description": "AI translation setting that picks the AI service"
-  },
-  "lyricsAiProviderCustom": "Свой сервер",
-  "@lyricsAiProviderCustom": {
-    "description": "AI provider choice for a self-hosted or other OpenAI-compatible server"
-  },
-  "lyricsAiProviderCustomSubtitle": "Любой OpenAI-совместимый сервер, такой как Ollama или LM Studio",
-  "@lyricsAiProviderCustomSubtitle": {
-    "description": "Subtitle of the custom AI provider choice"
-  },
-  "lyricsAiBaseUrl": "URL сервера",
-  "@lyricsAiBaseUrl": {
-    "description": "AI translation setting for the address of a custom OpenAI-compatible server"
-  },
-  "lyricsAiBaseUrlInvalid": "Введите URL-адрес, начинающийся с http:// или https://",
-  "@lyricsAiBaseUrlInvalid": {
-    "description": "Validation error for the custom AI server URL"
-  },
-  "lyricsAiNotSet": "Не задан",
-  "@lyricsAiNotSet": {
-    "description": "Subtitle of an AI translation setting that has no value yet"
-  },
-  "lyricsAiApiKey": "API ключ",
-  "@lyricsAiApiKey": {
-    "description": "AI translation setting for the user's API key"
-  },
-  "lyricsAiApiKeyOptional": "Необязателен для локальных серверов",
-  "@lyricsAiApiKeyOptional": {
-    "description": "Subtitle of the API key setting for a custom server without a key"
-  },
-  "lyricsAiApiKeySaved": "Сохранен, заканчивается на {suffix}",
-  "@lyricsAiApiKeySaved": {
-    "description": "Subtitle of the API key setting showing only its last characters",
-    "placeholders": {
-      "suffix": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiApiKeyDescription": "Сохранен в безопасном хранилище устройства, и отправляется только {provider}.",
-  "@lyricsAiApiKeyDescription": {
-    "description": "Explanation in the API key sheet",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModel": "Модель",
-  "@lyricsAiModel": {
-    "description": "AI translation setting for the model id"
-  },
-  "lyricsAiModelDefault": "По умолчанию ({model})",
-  "@lyricsAiModelDefault": {
-    "description": "Subtitle of the model setting when the provider's default model is used",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModelHint": "ID модели",
-  "@lyricsAiModelHint": {
-    "description": "Hint of the model id text field"
-  },
-  "lyricsAiModelUseDefault": "Использовать по умолчанию",
-  "@lyricsAiModelUseDefault": {
-    "description": "Action in the model sheet that returns to the provider's default model"
-  },
-  "lyricsAiModelLoad": "Загрузить модели",
-  "@lyricsAiModelLoad": {
-    "description": "Button in the model sheet that lists the models the provider offers"
-  },
-  "lyricsAiModelsEmpty": "Провайдер не отдал список моделей",
-  "@lyricsAiModelsEmpty": {
-    "description": "Shown in the model sheet when the provider's model list is empty"
-  },
-  "lyricsAiTestConnection": "Проверить подключение",
-  "@lyricsAiTestConnection": {
-    "description": "AI translation settings action that translates one line to check the key and model"
-  },
-  "lyricsAiTestConnectionSubtitle": "Переводит одну строку для проверки ключа и модели",
-  "@lyricsAiTestConnectionSubtitle": {
-    "description": "Subtitle of the test connection action"
-  },
-  "lyricsAiTestSuccess": "Подключение работает",
-  "@lyricsAiTestSuccess": {
-    "description": "Snackbar after a successful AI translation connection test"
-  },
-  "lyricsAiTargetLanguage": "Переводить на",
-  "@lyricsAiTargetLanguage": {
-    "description": "AI translation setting for the target language"
-  },
-  "lyricsAiTargetLanguageApp": "Язык приложения ({language})",
-  "@lyricsAiTargetLanguageApp": {
+  "lyricsTranslationTargetLanguageApp": "Язык приложения ({language})",
+  "@lyricsTranslationTargetLanguageApp": {
     "description": "Target language choice that follows the app language",
     "placeholders": {
       "language": {
@@ -7344,40 +7166,12 @@
       }
     }
   },
-  "lyricsAiInstruction": "Дополнительные инструкции",
-  "@lyricsAiInstruction": {
-    "description": "AI translation setting for optional guidance added to the translation request"
+  "lyricsTranslationClearCache": "Очистить сохраненные переводы",
+  "@lyricsTranslationClearCache": {
+    "description": "translation settings action that deletes saved translations"
   },
-  "lyricsAiInstructionNone": "Нет",
-  "@lyricsAiInstructionNone": {
-    "description": "Subtitle of the extra instruction setting when it is empty"
-  },
-  "lyricsAiInstructionHint": "Например: сохрани рифмы, где возможно",
-  "@lyricsAiInstructionHint": {
-    "description": "Hint of the extra instruction text field"
-  },
-  "lyricsAiAutoTranslate": "Переводить автоматически",
-  "@lyricsAiAutoTranslate": {
-    "description": "AI translation switch that translates lyrics as they open"
-  },
-  "lyricsAiAutoTranslateSubtitle": "Переводит текст песни, у которого нет перевода, при открытии, используя квоту провайдера",
-  "@lyricsAiAutoTranslateSubtitle": {
-    "description": "Subtitle of the automatic AI translation switch"
-  },
-  "lyricsAiRomanize": "Добавить романизацию",
-  "@lyricsAiRomanize": {
-    "description": "AI translation switch that also asks for romanized lyrics"
-  },
-  "lyricsAiRomanizeSubtitle": "Also romanizes the lines this device can't, such as Japanese kanji, Thai or Arabic",
-  "@lyricsAiRomanizeSubtitle": {
-    "description": "Subtitle of the AI romanization switch"
-  },
-  "lyricsAiClearCache": "Очистить сохраненные переводы",
-  "@lyricsAiClearCache": {
-    "description": "AI translation settings action that deletes saved translations"
-  },
-  "lyricsAiClearCacheSubtitle": "{count, plural, =0{Нет сохраненных переводов} one{{count} песня} few{{count} песни} many{{count} песен} other{{count} песни}}",
-  "@lyricsAiClearCacheSubtitle": {
+  "lyricsTranslationClearCacheSubtitle": "{count, plural, =0{Нет сохраненных переводов} one{{count} песня} few{{count} песни} many{{count} песен} other{{count} песни}}",
+  "@lyricsTranslationClearCacheSubtitle": {
     "description": "Subtitle of the clear saved translations action",
     "placeholders": {
       "count": {
@@ -7385,65 +7179,17 @@
       }
     }
   },
-  "lyricsAiClearCacheConfirm": "Очистить сохраненные переводы?",
-  "@lyricsAiClearCacheConfirm": {
-    "description": "Title of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheConfirm": "Очистить сохраненные переводы?",
+  "@lyricsTranslationClearCacheConfirm": {
+    "description": "Title of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheMessage": "Песни придется переводить заново, а это расходует квоту провайдера.",
-  "@lyricsAiClearCacheMessage": {
-    "description": "Message of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheMessage": "Это очистит кэшированные переводы. Переводы, сохранённые в файлах песен или файлах .mlrc, останутся доступны.",
+  "@lyricsTranslationClearCacheMessage": {
+    "description": "Message of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheDone": "Сохраненные переводы очищены",
-  "@lyricsAiClearCacheDone": {
-    "description": "Snackbar after deleting saved AI translations"
-  },
-  "lyricsAiErrorNotConfigured": "Сначала настройте перевод с ИИ в настройках текстов песен",
-  "@lyricsAiErrorNotConfigured": {
-    "description": "AI translation error when no provider, key or model is set"
-  },
-  "lyricsAiErrorInvalidKey": "Провайдер не принял API ключ",
-  "@lyricsAiErrorInvalidKey": {
-    "description": "AI translation error for a rejected API key"
-  },
-  "lyricsAiErrorRateLimited": "Провайдер ограничивает запросы. Повторите чуть позже",
-  "@lyricsAiErrorRateLimited": {
-    "description": "AI translation error when the provider rate limits the requests"
-  },
-  "lyricsAiErrorQuota": "На счете провайдера закончились средства или квота",
-  "@lyricsAiErrorQuota": {
-    "description": "AI translation error for an exhausted quota or billing problem"
-  },
-  "lyricsAiErrorNetwork": "Не удалось связаться с провайдером. Проверьте подключение",
-  "@lyricsAiErrorNetwork": {
-    "description": "AI translation error when the provider cannot be reached"
-  },
-  "lyricsAiErrorTimeout": "Провайдер слишком долго не отвечал",
-  "@lyricsAiErrorTimeout": {
-    "description": "AI translation error when a request times out"
-  },
-  "lyricsAiErrorModelNotFound": "Провайдер не предоставляет эту модель",
-  "@lyricsAiErrorModelNotFound": {
-    "description": "AI translation error for an unknown model id"
-  },
-  "lyricsAiErrorRefused": "Модель отказалась переводить этот текст",
-  "@lyricsAiErrorRefused": {
-    "description": "AI translation error when the model refuses the request"
-  },
-  "lyricsAiErrorTruncated": "Ответ модели оборвался. Попробуйте другую модель",
-  "@lyricsAiErrorTruncated": {
-    "description": "AI translation error when the reply hit the output limit"
-  },
-  "lyricsAiErrorBadResponse": "Не удалось прочитать ответ модели. Попробуйте другую модель",
-  "@lyricsAiErrorBadResponse": {
-    "description": "AI translation error when the reply is not the expected JSON"
-  },
-  "lyricsAiErrorService": "У провайдера возникла проблема. Повторите позже",
-  "@lyricsAiErrorService": {
-    "description": "AI translation error for other provider failures"
-  },
-  "lyricsAiErrorNoLyrics": "В этом тексте нечего переводить",
-  "@lyricsAiErrorNoLyrics": {
-    "description": "AI translation error when the lyrics have no translatable lines"
+  "lyricsTranslationClearCacheDone": "Сохраненные переводы очищены",
+  "@lyricsTranslationClearCacheDone": {
+    "description": "Snackbar after deleting saved translations"
   },
   "nowPlayingLibraryEmpty": "Ваша медиатека пуста",
   "@nowPlayingLibraryEmpty": {
@@ -8104,7 +7850,6 @@
   "settingsFactWallpaper": "Цвета обоев",
   "settingsFactGapless": "Без пауз",
   "settingsFactPause": "Пауза между треками",
-  "settingsFactTranslated": "Перевод: {language}",
   "settingsFactRomanized": "С латиницей",
   "settingsFactAsSung": "Как поётся",
   "settingsFactNoSongs": "Пока нет треков",

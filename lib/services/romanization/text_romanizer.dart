@@ -191,8 +191,8 @@ class TextRomanizer {
       (rune >= 0xFF01 && rune <= 0xFF60);
 
   /// Whether every letter of [text] outside the Latin alphabet romanizes
-  /// here. With [assumePinyin], Chinese counts before [pinyin] is loaded.
-  bool canRomanize(String text, {bool assumePinyin = false}) {
+  /// here.
+  bool canRomanize(String text) {
     for (var i = 0; i < text.length; i++) {
       final rune = _runeAt(text, i);
       if (rune > 0xFFFF) i++;
@@ -201,9 +201,7 @@ class TextRomanizer {
       if (script == LyricsScript.han) {
         if (!_hanIsChinese) return false;
         final data = pinyin;
-        if (data == null ? !assumePinyin : data.reading(rune) == null) {
-          return false;
-        }
+        if (data == null || data.reading(rune) == null) return false;
         continue;
       }
       if (script == null &&

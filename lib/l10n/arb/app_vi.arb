@@ -95,27 +95,6 @@
       }
     }
   },
-  "nowPlayingTranslateLyricsTo": "Dịch sang {language}",
-  "@nowPlayingTranslateLyricsTo": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider into the language chosen in settings; language is that language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "nowPlayingTranslateOtherLanguage": "Ngôn ngữ khác…",
-  "@nowPlayingTranslateOtherLanguage": {
-    "description": "Player lyrics menu action that opens a sheet to translate the current lyrics into a language other than the one in settings"
-  },
-  "lyricsAiMode": "Chế độ dịch",
-  "@lyricsAiMode": {
-    "description": "Select fast line translation or slower word-synced translation"
-  },
-  "lyricsAiModeFast": "Nhanh",
-  "lyricsAiModeFastDescription": "Dịch từng dòng mà không căn thời gian theo từ. Tốn ít thời gian và dung lượng đầu ra hơn.",
-  "lyricsAiModeSynced": "Đồng bộ",
-  "lyricsAiModeSyncedDescription": "Căn chỉnh bản dịch và ký âm theo các từ và cụm từ được hát. Tốn nhiều thời gian hơn và cần có lời bài hát khớp theo từng từ.",
   "artistShuffleEmpty": "Chưa có bài hát nào của nghệ sĩ này trong Thư viện của bạn",
   "@artistShuffleEmpty": {
     "description": "Snackbar when shuffling an artist with no songs in the Library"
@@ -3783,8 +3762,6 @@
   "whatsNewPlayerDesc": "Phát nhạc mượt mà hơn và hiển thị lời bài hát bằng bất kỳ ngôn ngữ nào.",
   "whatsNewPlayerGaplessTitle": "Phát liền mạch",
   "whatsNewPlayerGaplessBody": "Các album phát liền mạch từ bài hát này sang bài hát tiếp theo mà không có khoảng dừng.",
-  "whatsNewPlayerTranslateTitle": "Dịch lời bài hát",
-  "whatsNewPlayerTranslateBody": "Sử dụng nhà cung cấp AI do bạn thiết lập để dịch hoặc phiên âm lời bài hát.",
   "whatsNewPlayerTimingTitle": "Căn chỉnh lời bài hát",
   "whatsNewPlayerTimingBody": "Điều chỉnh lời bài hát đồng bộ sớm hơn hoặc muộn hơn khi bị lệch so với bài hát.",
   "whatsNewPlayerAutoTitle": "Android Auto",
@@ -7218,171 +7195,16 @@
   "@nowPlayingNoLyricsOnline": {
     "description": "Empty state after an online lyrics search for the playing track found nothing"
   },
-  "nowPlayingTranslateLyrics": "Dịch lời bài hát",
-  "@nowPlayingTranslateLyrics": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider"
+  "lyricsTranslation": "Bản dịch",
+  "@lyricsTranslation": {
+    "description": "translation settings section for the target language and behavior"
   },
-  "nowPlayingCancelTranslation": "Huỷ dịch",
-  "@nowPlayingCancelTranslation": {
-    "description": "Player lyrics menu action that stops an AI lyrics translation in progress"
+  "lyricsTranslationTargetLanguage": "Dịch sang",
+  "@lyricsTranslationTargetLanguage": {
+    "description": "translation setting for the target language"
   },
-  "nowPlayingTranslatingLyrics": "Đang dịch lời bài hát, {percent}%",
-  "@nowPlayingTranslatingLyrics": {
-    "description": "Tooltip and screen reader label of the lyrics menu button while an AI translation runs",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateSheetTitle": "Dịch sang",
-  "@lyricsTranslateSheetTitle": {
-    "description": "Title of the sheet that picks the language to translate the current lyrics into"
-  },
-  "lyricsTranslateSheetSubtitle": "Lời bài hát được gửi đến {provider}.",
-  "@lyricsTranslateSheetSubtitle": {
-    "description": "Notice under the translate sheet title naming the AI provider that receives the lyrics",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsTranslatePartial": "{count, plural, =1{1 dòng} other{{count} dòng}} không thể dịch",
-  "@lyricsTranslatePartial": {
-    "description": "Snackbar after an AI translation that left some lines untranslated",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateAlreadyIn": "Lời bài hát này đã là ngôn ngữ {language}",
-  "@lyricsTranslateAlreadyIn": {
-    "description": "Snackbar after an AI translation returned every line unchanged; language is the target language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTranslation": "Dịch bằng AI",
-  "@lyricsAiTranslation": {
-    "description": "Lyrics settings row and page title for translating lyrics with the user's own AI provider"
-  },
-  "lyricsAiTranslationOff": "Chưa được thiết lập",
-  "@lyricsAiTranslationOff": {
-    "description": "Subtitle of the AI Translation settings row before a provider is configured"
-  },
-  "lyricsAiTranslationNotice": "Lời bài hát bạn dịch được gửi đến nhà cung cấp mà bạn chọn, sử dụng khóa API của riêng bạn. Các điều khoản và giá cả của nhà cung cấp sẽ được áp dụng. Các bản dịch được lưu trên thiết bị này và không bao giờ làm thay đổi tệp lời bài hát của bạn.",
-  "@lyricsAiTranslationNotice": {
-    "description": "Privacy notice at the top of the AI translation settings page"
-  },
-  "lyricsAiSectionProvider": "Nhà cung cấp",
-  "@lyricsAiSectionProvider": {
-    "description": "AI translation settings section for the provider, key and model"
-  },
-  "lyricsAiSectionTranslation": "Bản dịch",
-  "@lyricsAiSectionTranslation": {
-    "description": "AI translation settings section for the target language and behavior"
-  },
-  "lyricsAiProvider": "Nhà cung cấp",
-  "@lyricsAiProvider": {
-    "description": "AI translation setting that picks the AI service"
-  },
-  "lyricsAiProviderCustom": "Máy chủ tùy chỉnh",
-  "@lyricsAiProviderCustom": {
-    "description": "AI provider choice for a self-hosted or other OpenAI-compatible server"
-  },
-  "lyricsAiProviderCustomSubtitle": "Bất kỳ máy chủ tương thích nào với OpenAI, như Ollama hoặc LM Studio",
-  "@lyricsAiProviderCustomSubtitle": {
-    "description": "Subtitle of the custom AI provider choice"
-  },
-  "lyricsAiBaseUrl": "URL máy chủ",
-  "@lyricsAiBaseUrl": {
-    "description": "AI translation setting for the address of a custom OpenAI-compatible server"
-  },
-  "lyricsAiBaseUrlInvalid": "Nhập URL bắt đầu bằng http:// hoặc https://",
-  "@lyricsAiBaseUrlInvalid": {
-    "description": "Validation error for the custom AI server URL"
-  },
-  "lyricsAiNotSet": "Chưa thiết lập",
-  "@lyricsAiNotSet": {
-    "description": "Subtitle of an AI translation setting that has no value yet"
-  },
-  "lyricsAiApiKey": "Khoá API",
-  "@lyricsAiApiKey": {
-    "description": "AI translation setting for the user's API key"
-  },
-  "lyricsAiApiKeyOptional": "Tùy chọn cho máy chủ cục bộ",
-  "@lyricsAiApiKeyOptional": {
-    "description": "Subtitle of the API key setting for a custom server without a key"
-  },
-  "lyricsAiApiKeySaved": "Đã lưu, kết thúc bằng {suffix}",
-  "@lyricsAiApiKeySaved": {
-    "description": "Subtitle of the API key setting showing only its last characters",
-    "placeholders": {
-      "suffix": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiApiKeyDescription": "Được lưu trữ trong bộ nhớ bảo mật của thiết bị này và chỉ gửi đến {provider}.",
-  "@lyricsAiApiKeyDescription": {
-    "description": "Explanation in the API key sheet",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModel": "Model",
-  "@lyricsAiModel": {
-    "description": "AI translation setting for the model id"
-  },
-  "lyricsAiModelDefault": "Mặc định ({model})",
-  "@lyricsAiModelDefault": {
-    "description": "Subtitle of the model setting when the provider's default model is used",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModelHint": "ID Model",
-  "@lyricsAiModelHint": {
-    "description": "Hint of the model id text field"
-  },
-  "lyricsAiModelUseDefault": "Sử dụng mặc định",
-  "@lyricsAiModelUseDefault": {
-    "description": "Action in the model sheet that returns to the provider's default model"
-  },
-  "lyricsAiModelLoad": "Tải model",
-  "@lyricsAiModelLoad": {
-    "description": "Button in the model sheet that lists the models the provider offers"
-  },
-  "lyricsAiModelsEmpty": "Nhà cung cấp không liệt kê mô hình nào",
-  "@lyricsAiModelsEmpty": {
-    "description": "Shown in the model sheet when the provider's model list is empty"
-  },
-  "lyricsAiTestConnection": "Kiểm tra kết nối",
-  "@lyricsAiTestConnection": {
-    "description": "AI translation settings action that translates one line to check the key and model"
-  },
-  "lyricsAiTestConnectionSubtitle": "Dịch một dòng để kiểm tra khóa và mô hình",
-  "@lyricsAiTestConnectionSubtitle": {
-    "description": "Subtitle of the test connection action"
-  },
-  "lyricsAiTestSuccess": "Kết nối hoạt động",
-  "@lyricsAiTestSuccess": {
-    "description": "Snackbar after a successful AI translation connection test"
-  },
-  "lyricsAiTargetLanguage": "Dịch sang",
-  "@lyricsAiTargetLanguage": {
-    "description": "AI translation setting for the target language"
-  },
-  "lyricsAiTargetLanguageApp": "Ngôn ngữ ứng dụng ({language})",
-  "@lyricsAiTargetLanguageApp": {
+  "lyricsTranslationTargetLanguageApp": "Ngôn ngữ ứng dụng ({language})",
+  "@lyricsTranslationTargetLanguageApp": {
     "description": "Target language choice that follows the app language",
     "placeholders": {
       "language": {
@@ -7390,40 +7212,12 @@
       }
     }
   },
-  "lyricsAiInstruction": "Hướng dẫn bổ sung",
-  "@lyricsAiInstruction": {
-    "description": "AI translation setting for optional guidance added to the translation request"
+  "lyricsTranslationClearCache": "Xóa các bản dịch đã lưu",
+  "@lyricsTranslationClearCache": {
+    "description": "translation settings action that deletes saved translations"
   },
-  "lyricsAiInstructionNone": "Không",
-  "@lyricsAiInstructionNone": {
-    "description": "Subtitle of the extra instruction setting when it is empty"
-  },
-  "lyricsAiInstructionHint": "Ví dụ: giữ các vần ở nơi bạn có thể",
-  "@lyricsAiInstructionHint": {
-    "description": "Hint of the extra instruction text field"
-  },
-  "lyricsAiAutoTranslate": "Dịch tự động",
-  "@lyricsAiAutoTranslate": {
-    "description": "AI translation switch that translates lyrics as they open"
-  },
-  "lyricsAiAutoTranslateSubtitle": "Dịch lời bài hát đã đồng bộ chưa có bản dịch khi bạn mở chúng, sử dụng hạn ngạch từ nhà cung cấp của bạn",
-  "@lyricsAiAutoTranslateSubtitle": {
-    "description": "Subtitle of the automatic AI translation switch"
-  },
-  "lyricsAiRomanize": "Thêm phiên âm Rōmaji",
-  "@lyricsAiRomanize": {
-    "description": "AI translation switch that also asks for romanized lyrics"
-  },
-  "lyricsAiRomanizeSubtitle": "Hiển thị cách hát lời bài hát ở các chữ cái khác, chẳng hạn như romaji cho tiếng Nhật hoặc pinyin cho tiếng Trung",
-  "@lyricsAiRomanizeSubtitle": {
-    "description": "Subtitle of the AI romanization switch"
-  },
-  "lyricsAiClearCache": "Xóa các bản dịch đã lưu",
-  "@lyricsAiClearCache": {
-    "description": "AI translation settings action that deletes saved translations"
-  },
-  "lyricsAiClearCacheSubtitle": "{count, plural, =0{Không có bản dịch nào được lưu} =1{1 bài hát} other{{count} bài hát}}",
-  "@lyricsAiClearCacheSubtitle": {
+  "lyricsTranslationClearCacheSubtitle": "{count, plural, =0{Không có bản dịch nào được lưu} =1{1 bài hát} other{{count} bài hát}}",
+  "@lyricsTranslationClearCacheSubtitle": {
     "description": "Subtitle of the clear saved translations action",
     "placeholders": {
       "count": {
@@ -7431,65 +7225,17 @@
       }
     }
   },
-  "lyricsAiClearCacheConfirm": "Xóa các bản dịch đã lưu?",
-  "@lyricsAiClearCacheConfirm": {
-    "description": "Title of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheConfirm": "Xóa các bản dịch đã lưu?",
+  "@lyricsTranslationClearCacheConfirm": {
+    "description": "Title of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheMessage": "Các bài hát sẽ cần phải được dịch lại, việc này sẽ sử dụng hạn ngạch từ nhà cung cấp của bạn",
-  "@lyricsAiClearCacheMessage": {
-    "description": "Message of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheMessage": "Thao tác này xóa các bản dịch đã lưu trong bộ nhớ đệm. Các bản dịch được lưu trong tệp bài hát hoặc tệp .mlrc vẫn còn.",
+  "@lyricsTranslationClearCacheMessage": {
+    "description": "Message of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheDone": "Các bản dịch đã xóa",
-  "@lyricsAiClearCacheDone": {
-    "description": "Snackbar after deleting saved AI translations"
-  },
-  "lyricsAiErrorNotConfigured": "Thiết lập dịch AI trong cài đặt Lời bài hát trước",
-  "@lyricsAiErrorNotConfigured": {
-    "description": "AI translation error when no provider, key or model is set"
-  },
-  "lyricsAiErrorInvalidKey": "Nhà cung cấp không chấp nhận khóa API",
-  "@lyricsAiErrorInvalidKey": {
-    "description": "AI translation error for a rejected API key"
-  },
-  "lyricsAiErrorRateLimited": "Nhà cung cấp đang giới hạn số lượng yêu cầu. Thử lại sau giây lát",
-  "@lyricsAiErrorRateLimited": {
-    "description": "AI translation error when the provider rate limits the requests"
-  },
-  "lyricsAiErrorQuota": "Tài khoản nhà cung cấp của bạn đã hết số dư hoặc hạn mức",
-  "@lyricsAiErrorQuota": {
-    "description": "AI translation error for an exhausted quota or billing problem"
-  },
-  "lyricsAiErrorNetwork": "Không kết nối với nhà cung cấp. Kiểm tra kết nối của bạn",
-  "@lyricsAiErrorNetwork": {
-    "description": "AI translation error when the provider cannot be reached"
-  },
-  "lyricsAiErrorTimeout": "Nhà cung cấp mất quá nhiều thời gian để phản hồi",
-  "@lyricsAiErrorTimeout": {
-    "description": "AI translation error when a request times out"
-  },
-  "lyricsAiErrorModelNotFound": "Nhà cung cấp không cung cấp mô hình này",
-  "@lyricsAiErrorModelNotFound": {
-    "description": "AI translation error for an unknown model id"
-  },
-  "lyricsAiErrorRefused": "Mô hình đã từ chối dịch lời bài hát này",
-  "@lyricsAiErrorRefused": {
-    "description": "AI translation error when the model refuses the request"
-  },
-  "lyricsAiErrorTruncated": "Mô hình đã bị cắt ngang câu trả lời. Hãy thử một mô hình khác",
-  "@lyricsAiErrorTruncated": {
-    "description": "AI translation error when the reply hit the output limit"
-  },
-  "lyricsAiErrorBadResponse": "Không thể đọc được câu trả lời. Hãy thử mô hình khác",
-  "@lyricsAiErrorBadResponse": {
-    "description": "AI translation error when the reply is not the expected JSON"
-  },
-  "lyricsAiErrorService": "Nhà cung cấp đã gặp sự cố. Vui lòng thử lại sau",
-  "@lyricsAiErrorService": {
-    "description": "AI translation error for other provider failures"
-  },
-  "lyricsAiErrorNoLyrics": "Bài này không có gì để dịch",
-  "@lyricsAiErrorNoLyrics": {
-    "description": "AI translation error when the lyrics have no translatable lines"
+  "lyricsTranslationClearCacheDone": "Các bản dịch đã xóa",
+  "@lyricsTranslationClearCacheDone": {
+    "description": "Snackbar after deleting saved translations"
   },
   "nowPlayingLibraryEmpty": "Thư viện của bạn đang trống",
   "@nowPlayingLibraryEmpty": {
@@ -8150,7 +7896,6 @@
   "settingsFactWallpaper": "Màu theo hình nền",
   "settingsFactGapless": "Không ngắt quãng",
   "settingsFactPause": "Có khoảng nghỉ giữa các bài",
-  "settingsFactTranslated": "Dịch sang {language}",
   "settingsFactRomanized": "Kèm phiên âm Latinh",
   "settingsFactAsSung": "Đúng như lời hát",
   "settingsFactNoSongs": "Chưa có bài hát",

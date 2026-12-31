@@ -17,7 +17,6 @@ import 'package:mornye/models/unified_library_item.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart'
     show localLibraryProvider;
-import 'package:mornye/providers/download_lyrics_translation_provider.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/player_motion_artwork_provider.dart';
 import 'package:mornye/providers/download_verification_retry_guard.dart';
@@ -983,7 +982,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
 
     if (status == DownloadStatus.completed &&
         current.status != DownloadStatus.completed) {
-      _translateLyricsOf(next);
       unawaited(_dropReplacedEntries(next.replacesMissingFile));
       final settings = ref.read(settingsProvider);
       final path = next.filePath;
@@ -1029,21 +1027,6 @@ class DownloadQueueNotifier extends Notifier<DownloadQueueState> {
     } catch (error) {
       _log.w('Could not remove the entry of a replaced file: $error');
     }
-  }
-
-  /// Hands a finished download to Translate Downloads while it is on.
-  void _translateLyricsOf(DownloadItem item) {
-    final source = item.filePath;
-    if (source == null ||
-        source.isEmpty ||
-        !ref.read(settingsProvider).lyricsTranslateDownloads) {
-      return;
-    }
-    ref.read(downloadLyricsTranslatorProvider).enqueue((
-      source: source,
-      title: item.track.name,
-      artist: item.track.artistName,
-    ));
   }
 
   void _recordFailedDownload(

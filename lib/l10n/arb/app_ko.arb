@@ -58,25 +58,6 @@
   "@libraryFindMovedDownloads": {
     "description": "Library action that relinks downloads whose files were moved to the current download folder"
   },
-  "nowPlayingTranslateLyricsTo": "{language}로 번역",
-  "@nowPlayingTranslateLyricsTo": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider into the language chosen in settings; language is that language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "nowPlayingTranslateOtherLanguage": "다른 언어…",
-  "@nowPlayingTranslateOtherLanguage": {
-    "description": "Player lyrics menu action that opens a sheet to translate the current lyrics into a language other than the one in settings"
-  },
-  "lyricsAiMode": "번역 모드",
-  "@lyricsAiMode": {
-    "description": "Select fast line translation or slower word-synced translation"
-  },
-  "lyricsAiModeFast": "빠름",
-  "lyricsAiModeSynced": "동기화됨",
   "artistShuffleEmpty": "라이브러리에 이 아티스트의 노래가 아직 없습니다",
   "@artistShuffleEmpty": {
     "description": "Snackbar when shuffling an artist with no songs in the Library"
@@ -3620,8 +3601,6 @@
   "whatsNewPlayerDesc": "Smoother playback, and lyrics in any language.",
   "whatsNewPlayerGaplessTitle": "Gapless playback",
   "whatsNewPlayerGaplessBody": "Albums flow from one song into the next without a pause.",
-  "whatsNewPlayerTranslateTitle": "Translate lyrics",
-  "whatsNewPlayerTranslateBody": "Translate or romanize lyrics with an AI provider you set up.",
   "whatsNewPlayerTimingTitle": "Lyrics timing",
   "whatsNewPlayerTimingBody": "Move synced lyrics earlier or later when they drift from the song.",
   "whatsNewPlayerAutoTitle": "Android Auto",
@@ -7055,171 +7034,16 @@
   "@nowPlayingNoLyricsOnline": {
     "description": "Empty state after an online lyrics search for the playing track found nothing"
   },
-  "nowPlayingTranslateLyrics": "가사 번역",
-  "@nowPlayingTranslateLyrics": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider"
+  "lyricsTranslation": "번역",
+  "@lyricsTranslation": {
+    "description": "translation settings section for the target language and behavior"
   },
-  "nowPlayingCancelTranslation": "번역 취소",
-  "@nowPlayingCancelTranslation": {
-    "description": "Player lyrics menu action that stops an AI lyrics translation in progress"
+  "lyricsTranslationTargetLanguage": "번역",
+  "@lyricsTranslationTargetLanguage": {
+    "description": "translation setting for the target language"
   },
-  "nowPlayingTranslatingLyrics": "가사를 번역하는 중, {percent}%",
-  "@nowPlayingTranslatingLyrics": {
-    "description": "Tooltip and screen reader label of the lyrics menu button while an AI translation runs",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateSheetTitle": "번역 대상",
-  "@lyricsTranslateSheetTitle": {
-    "description": "Title of the sheet that picks the language to translate the current lyrics into"
-  },
-  "lyricsTranslateSheetSubtitle": "가사를 {provider}에게 전송합니다",
-  "@lyricsTranslateSheetSubtitle": {
-    "description": "Notice under the translate sheet title naming the AI provider that receives the lyrics",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsTranslatePartial": "{count, plural, =1{1 개의 줄} other{{count} 개의 줄}}을 번역할 수 없습니다",
-  "@lyricsTranslatePartial": {
-    "description": "Snackbar after an AI translation that left some lines untranslated",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateAlreadyIn": "이 가사는 이미 {language}로 번역되어 있습니다",
-  "@lyricsTranslateAlreadyIn": {
-    "description": "Snackbar after an AI translation returned every line unchanged; language is the target language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTranslation": "AI 번역",
-  "@lyricsAiTranslation": {
-    "description": "Lyrics settings row and page title for translating lyrics with the user's own AI provider"
-  },
-  "lyricsAiTranslationOff": "설정되지 않음",
-  "@lyricsAiTranslationOff": {
-    "description": "Subtitle of the AI Translation settings row before a provider is configured"
-  },
-  "lyricsAiTranslationNotice": "Lyrics you translate are sent to the provider you choose, using your own API key. The provider's terms and pricing apply. Translations are saved on this device and never change your lyric files.",
-  "@lyricsAiTranslationNotice": {
-    "description": "Privacy notice at the top of the AI translation settings page"
-  },
-  "lyricsAiSectionProvider": "제공자",
-  "@lyricsAiSectionProvider": {
-    "description": "AI translation settings section for the provider, key and model"
-  },
-  "lyricsAiSectionTranslation": "번역",
-  "@lyricsAiSectionTranslation": {
-    "description": "AI translation settings section for the target language and behavior"
-  },
-  "lyricsAiProvider": "제공자",
-  "@lyricsAiProvider": {
-    "description": "AI translation setting that picks the AI service"
-  },
-  "lyricsAiProviderCustom": "사용자 정의 서버",
-  "@lyricsAiProviderCustom": {
-    "description": "AI provider choice for a self-hosted or other OpenAI-compatible server"
-  },
-  "lyricsAiProviderCustomSubtitle": "Ollama 또는 LM Studio와 같은 OpenAI 호환 서버",
-  "@lyricsAiProviderCustomSubtitle": {
-    "description": "Subtitle of the custom AI provider choice"
-  },
-  "lyricsAiBaseUrl": "서버 URL",
-  "@lyricsAiBaseUrl": {
-    "description": "AI translation setting for the address of a custom OpenAI-compatible server"
-  },
-  "lyricsAiBaseUrlInvalid": "http:// 또는 https://로 시작하는 URL을 입력하세요",
-  "@lyricsAiBaseUrlInvalid": {
-    "description": "Validation error for the custom AI server URL"
-  },
-  "lyricsAiNotSet": "설정되지 않음",
-  "@lyricsAiNotSet": {
-    "description": "Subtitle of an AI translation setting that has no value yet"
-  },
-  "lyricsAiApiKey": "API 키",
-  "@lyricsAiApiKey": {
-    "description": "AI translation setting for the user's API key"
-  },
-  "lyricsAiApiKeyOptional": "로컬 서버용 선택 사항",
-  "@lyricsAiApiKeyOptional": {
-    "description": "Subtitle of the API key setting for a custom server without a key"
-  },
-  "lyricsAiApiKeySaved": "저장됨, '{suffix}'로 끝남",
-  "@lyricsAiApiKeySaved": {
-    "description": "Subtitle of the API key setting showing only its last characters",
-    "placeholders": {
-      "suffix": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiApiKeyDescription": "Kept in this device's secure storage and only sent to {provider}.",
-  "@lyricsAiApiKeyDescription": {
-    "description": "Explanation in the API key sheet",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModel": "모델",
-  "@lyricsAiModel": {
-    "description": "AI translation setting for the model id"
-  },
-  "lyricsAiModelDefault": "기본값 ({model})",
-  "@lyricsAiModelDefault": {
-    "description": "Subtitle of the model setting when the provider's default model is used",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModelHint": "모델 ID",
-  "@lyricsAiModelHint": {
-    "description": "Hint of the model id text field"
-  },
-  "lyricsAiModelUseDefault": "기본값 사용",
-  "@lyricsAiModelUseDefault": {
-    "description": "Action in the model sheet that returns to the provider's default model"
-  },
-  "lyricsAiModelLoad": "모델 불러오기",
-  "@lyricsAiModelLoad": {
-    "description": "Button in the model sheet that lists the models the provider offers"
-  },
-  "lyricsAiModelsEmpty": "제공자에 모델이 없습니다",
-  "@lyricsAiModelsEmpty": {
-    "description": "Shown in the model sheet when the provider's model list is empty"
-  },
-  "lyricsAiTestConnection": "연결 테스트",
-  "@lyricsAiTestConnection": {
-    "description": "AI translation settings action that translates one line to check the key and model"
-  },
-  "lyricsAiTestConnectionSubtitle": "키와 모델을 확인하기 위해 한 줄을 번역합니다",
-  "@lyricsAiTestConnectionSubtitle": {
-    "description": "Subtitle of the test connection action"
-  },
-  "lyricsAiTestSuccess": "연결이 성공하였습니다",
-  "@lyricsAiTestSuccess": {
-    "description": "Snackbar after a successful AI translation connection test"
-  },
-  "lyricsAiTargetLanguage": "번역",
-  "@lyricsAiTargetLanguage": {
-    "description": "AI translation setting for the target language"
-  },
-  "lyricsAiTargetLanguageApp": "앱 언어 ({language})",
-  "@lyricsAiTargetLanguageApp": {
+  "lyricsTranslationTargetLanguageApp": "앱 언어 ({language})",
+  "@lyricsTranslationTargetLanguageApp": {
     "description": "Target language choice that follows the app language",
     "placeholders": {
       "language": {
@@ -7227,40 +7051,12 @@
       }
     }
   },
-  "lyricsAiInstruction": "추가 지침",
-  "@lyricsAiInstruction": {
-    "description": "AI translation setting for optional guidance added to the translation request"
+  "lyricsTranslationClearCache": "저장된 번역 지우기",
+  "@lyricsTranslationClearCache": {
+    "description": "translation settings action that deletes saved translations"
   },
-  "lyricsAiInstructionNone": "없음",
-  "@lyricsAiInstructionNone": {
-    "description": "Subtitle of the extra instruction setting when it is empty"
-  },
-  "lyricsAiInstructionHint": "예를 들어: 가능한 한 운율을 유지하세요",
-  "@lyricsAiInstructionHint": {
-    "description": "Hint of the extra instruction text field"
-  },
-  "lyricsAiAutoTranslate": "자동 번역",
-  "@lyricsAiAutoTranslate": {
-    "description": "AI translation switch that translates lyrics as they open"
-  },
-  "lyricsAiAutoTranslateSubtitle": "Translates synced lyrics that have no translation when you open them, using your provider's quota",
-  "@lyricsAiAutoTranslateSubtitle": {
-    "description": "Subtitle of the automatic AI translation switch"
-  },
-  "lyricsAiRomanize": "로마자 표기 추가",
-  "@lyricsAiRomanize": {
-    "description": "AI translation switch that also asks for romanized lyrics"
-  },
-  "lyricsAiRomanizeSubtitle": "Also romanizes the lines this device can't, such as Japanese kanji, Thai or Arabic",
-  "@lyricsAiRomanizeSubtitle": {
-    "description": "Subtitle of the AI romanization switch"
-  },
-  "lyricsAiClearCache": "저장된 번역 지우기",
-  "@lyricsAiClearCache": {
-    "description": "AI translation settings action that deletes saved translations"
-  },
-  "lyricsAiClearCacheSubtitle": "{count, plural, =0{저장된 번역 없음} =1{노래 1 개의 노래} other{{count} 개의 노래}}",
-  "@lyricsAiClearCacheSubtitle": {
+  "lyricsTranslationClearCacheSubtitle": "{count, plural, =0{저장된 번역 없음} =1{노래 1 개의 노래} other{{count} 개의 노래}}",
+  "@lyricsTranslationClearCacheSubtitle": {
     "description": "Subtitle of the clear saved translations action",
     "placeholders": {
       "count": {
@@ -7268,65 +7064,17 @@
       }
     }
   },
-  "lyricsAiClearCacheConfirm": "저장된 번역을 지우시겠습니까?",
-  "@lyricsAiClearCacheConfirm": {
-    "description": "Title of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheConfirm": "저장된 번역을 지우시겠습니까?",
+  "@lyricsTranslationClearCacheConfirm": {
+    "description": "Title of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheMessage": "Songs will need to be translated again, which uses your provider's quota.",
-  "@lyricsAiClearCacheMessage": {
-    "description": "Message of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheMessage": "This clears cached translations. Translations saved in song files or .mlrc files stay available.",
+  "@lyricsTranslationClearCacheMessage": {
+    "description": "Message of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheDone": "저장된 번역이 지워졌습니다",
-  "@lyricsAiClearCacheDone": {
-    "description": "Snackbar after deleting saved AI translations"
-  },
-  "lyricsAiErrorNotConfigured": "먼저 가사 설정에서 AI 번역을 설정하세요",
-  "@lyricsAiErrorNotConfigured": {
-    "description": "AI translation error when no provider, key or model is set"
-  },
-  "lyricsAiErrorInvalidKey": "제공자가 API 키를 수락하지 않았습니다",
-  "@lyricsAiErrorInvalidKey": {
-    "description": "AI translation error for a rejected API key"
-  },
-  "lyricsAiErrorRateLimited": "제공자가 요청을 제한하고 있습니다. 잠시 후 다시 시도하세요",
-  "@lyricsAiErrorRateLimited": {
-    "description": "AI translation error when the provider rate limits the requests"
-  },
-  "lyricsAiErrorQuota": "내 제공자 계정의 크레딧 또는 할당량이 부족합니다",
-  "@lyricsAiErrorQuota": {
-    "description": "AI translation error for an exhausted quota or billing problem"
-  },
-  "lyricsAiErrorNetwork": "제공자에 연결할 수 없습니다. 연결을 확인하세요",
-  "@lyricsAiErrorNetwork": {
-    "description": "AI translation error when the provider cannot be reached"
-  },
-  "lyricsAiErrorTimeout": "제공자가 응답하는 데 너무 오래 걸렸습니다",
-  "@lyricsAiErrorTimeout": {
-    "description": "AI translation error when a request times out"
-  },
-  "lyricsAiErrorModelNotFound": "제공자는 이 모델을 제공하지 않습니다",
-  "@lyricsAiErrorModelNotFound": {
-    "description": "AI translation error for an unknown model id"
-  },
-  "lyricsAiErrorRefused": "The model declined to translate these lyrics",
-  "@lyricsAiErrorRefused": {
-    "description": "AI translation error when the model refuses the request"
-  },
-  "lyricsAiErrorTruncated": "The model's answer was cut off. Try another model",
-  "@lyricsAiErrorTruncated": {
-    "description": "AI translation error when the reply hit the output limit"
-  },
-  "lyricsAiErrorBadResponse": "모델 응답을 읽을 수 없습니다. 다른 모델을 시도하세요",
-  "@lyricsAiErrorBadResponse": {
-    "description": "AI translation error when the reply is not the expected JSON"
-  },
-  "lyricsAiErrorService": "제공자에 문제가 발생하였습니다. 나중에 다시 시도하세요",
-  "@lyricsAiErrorService": {
-    "description": "AI translation error for other provider failures"
-  },
-  "lyricsAiErrorNoLyrics": "이 가사는 번역할 내용이 없습니다",
-  "@lyricsAiErrorNoLyrics": {
-    "description": "AI translation error when the lyrics have no translatable lines"
+  "lyricsTranslationClearCacheDone": "저장된 번역이 지워졌습니다",
+  "@lyricsTranslationClearCacheDone": {
+    "description": "Snackbar after deleting saved translations"
   },
   "nowPlayingLibraryEmpty": "라이브러리가 비어 있음",
   "@nowPlayingLibraryEmpty": {
@@ -7987,7 +7735,6 @@
   "settingsFactWallpaper": "배경화면 색상",
   "settingsFactGapless": "끊김 없음",
   "settingsFactPause": "곡 사이에 쉼",
-  "settingsFactTranslated": "{language} 번역",
   "settingsFactRomanized": "로마자 표기 포함",
   "settingsFactAsSung": "부르는 그대로",
   "settingsFactNoSongs": "아직 노래가 없음",

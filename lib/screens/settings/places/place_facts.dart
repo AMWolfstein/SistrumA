@@ -9,7 +9,6 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/places/pictures/picture_facts.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/services/cache_overview.dart';
-import 'package:mornye/services/lyrics_translation_languages.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/string_utils.dart' show formatBytes;
 
@@ -111,14 +110,7 @@ String _factOf(
     if (facts.sameLoudness) l10n.libraryPlaybackNormalization,
   ], l10n.networkStreamOriginal),
   SettingsPlace.lyrics =>
-    facts.translate
-        ? l10n.settingsFactTranslated(
-            lyricsTranslationLanguageFor(facts.translateTo)?.nativeName ??
-                facts.translateTo,
-          )
-        : facts.romanize
-        ? l10n.settingsFactRomanized
-        : l10n.settingsFactAsSung,
+    facts.romanize ? l10n.settingsFactRomanized : l10n.settingsFactAsSung,
   SettingsPlace.library => switch (facts.songCount) {
     null || 0 => l10n.settingsFactNoSongs,
     final count => l10n.homeFirstSongs(count),

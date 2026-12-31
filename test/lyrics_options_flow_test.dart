@@ -6,10 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/controllers/player_metadata_controller.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/source_metadata_events.dart';
 import 'package:mornye/theme/app_theme.dart';
@@ -20,7 +18,6 @@ import 'package:mornye/widgets/lyrics_options_button.dart';
 import 'package:mornye/widgets/lyrics_provider_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'lyrics_translation_provider_test.dart' show MemoryLyricsAiKeyStore;
 import 'support/menu_flow.dart';
 
 class _NoCache extends LyricsTranslationCache {
@@ -91,13 +88,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          initialSettingsProvider.overrideWithValue(
-            const AppSettings(lyricsAiModel: 'example-model'),
-          ),
           playbackStateProvider.overrideWith((ref) => const Stream.empty()),
-          lyricsAiKeyStoreProvider.overrideWithValue(
-            MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-          ),
           lyricsTranslationCacheProvider.overrideWithValue(_NoCache()),
         ],
         child: MaterialApp(
@@ -136,7 +127,6 @@ void main() {
       expect(reports, [true]);
       for (final (row, page) in [
         ('Lyrics timing', 'All songs'),
-        ('Other Language…', 'Translate Into'),
         // An editor has a dialog of its own on a computer.
         if (form != MenuForm.computer) ...[
           ('Edit lyrics', 'Second line'),

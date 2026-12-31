@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/services/lyrics_translation_alignment.dart';
 import 'package:mornye/utils/logger.dart';
 import 'package:mornye/utils/lyric_supplement_tags.dart';
@@ -22,8 +21,8 @@ final _instrumental = RegExp(
   caseSensitive: false,
 );
 
-/// The text of a lyric line as sent for translation: timing tags removed
-/// and whitespace collapsed. Empty for lines with nothing to translate.
+/// A lyric line's text for translation: timing tags removed and whitespace
+/// collapsed. Empty for lines with nothing to translate.
 String translatableLyricText(String text) {
   final clean = text
       .replaceAll(_wordTimeTag, '')
@@ -35,7 +34,7 @@ String translatableLyricText(String text) {
 }
 
 /// The distinct lines of a song to translate, in first-sung order, and
-/// which of them each lyric line shows. A repeated chorus is sent once.
+/// which of them each lyric line shows. A repeated chorus is shared.
 class LyricsTranslationSource {
   LyricsTranslationSource._(
     this.texts,
@@ -78,7 +77,7 @@ class LyricsTranslationSource {
   static LyricsTranslationSource cached(ParsedLyrics lyrics) =>
       _memo[lyrics] ??= LyricsTranslationSource.of(lyrics);
 
-  /// Normalized distinct texts; their index is the id sent to the model.
+  /// Normalized distinct texts; their index identifies each line's translation.
   final List<String> texts;
 
   /// For each lyric line, its index in [texts], or null.
@@ -88,30 +87,17 @@ class LyricsTranslationSource {
   final String hash;
   final List<List<String>> words;
 
-  bool get wordSynced => words.any((line) => line.isNotEmpty);
-
   bool get isEmpty => texts.isEmpty;
 }
 
-/// The persistent cache key of one translation: the source text, target
-/// language, provider and model. A custom server's address is part of its
-/// provider identity.
+/// The persistent cache key of one translation: the source text and target
+/// language.
 String lyricsTranslationCacheKey({
   required String sourceHash,
   required String language,
-  required LyricsAiConfig config,
-}) {
-  final provider = config.provider == LyricsAiProvider.custom
-      ? 'custom:${normalizeLyricsAiBaseUrl(config.baseUrl)}'
-      : config.provider.id;
-  return sha256
-      .convert(
-        utf8.encode('v1\n$sourceHash\n$language\n$provider\n${config.model}'),
-      )
-      .toString();
-}
+}) => sha256.convert(utf8.encode('v1\n$sourceHash\n$language')).toString();
 
-/// Whether any line already carries a provider translation.
+/// Whether any line already carries a translation.
 bool lyricsHaveTranslation(ParsedLyrics lyrics) =>
     lyrics.lines.any((line) => line.translation?.trim().isNotEmpty == true);
 
@@ -121,44 +107,19 @@ final _nonLatinLetter = RegExp(r'(?!\p{Script=Latin})\p{L}', unicode: true);
 /// along needs a romanization.
 bool lyricNeedsRomanization(String text) => _nonLatinLetter.hasMatch(text);
 
-/// Whether a line written outside the Latin alphabet has no provider
-/// romanization, so a translation asks the model for one.
-bool lyricsNeedRomanization(ParsedLyrics lyrics) => lyrics.lines.any(
-  (line) =>
-      line.romanization?.trim().isNotEmpty != true &&
-      lyricNeedsRomanization(translatableLyricText(line.text)),
-);
-
 final _notWord = RegExp(r'[^\p{L}\p{N}]', unicode: true);
 
-/// Whether [translation] only repeats [text], as the model does for a line
-/// already in the target language. Case and punctuation do not count.
+/// Whether [translation] only repeats [text], as happens for a line already
+/// in the target language. Case and punctuation do not count.
 bool lyricsTranslationRepeats(String text, String translation) =>
     text.toLowerCase().replaceAll(_notWord, '') ==
     translation.toLowerCase().replaceAll(_notWord, '');
 
-/// Whether [translations] repeat every line of [source] they cover, so
-/// the lyrics were already in the target language.
-bool lyricsTranslationUnchanged(
-  LyricsTranslationSource source,
-  List<String?> translations,
-) {
-  var covered = 0;
-  for (var i = 0; i < translations.length && i < source.texts.length; i++) {
-    final translation = translations[i];
-    if (translation == null || translation.isEmpty) continue;
-    if (!lyricsTranslationRepeats(source.texts[i], translation)) return false;
-    covered++;
-  }
-  return covered > 0;
-}
-
 /// Shows [translations] (indexed like [LyricsTranslationSource.texts]) as
-/// the lines' translations. An AI translation exists only because the user
-/// asked for it, or because the lyrics had none, so it replaces a provider
-/// translation on the lines it covers; other lines keep theirs.
-/// [romanizations] fill in only lines outside the Latin alphabet that have
-/// no provider romanization, which may be timed word by word.
+/// the lines' translations, replacing a saved translation on the lines it
+/// covers; other lines keep theirs. [romanizations] fill in only lines
+/// outside the Latin alphabet that have no saved romanization, which may be
+/// timed word by word.
 ParsedLyrics applyLyricsTranslation(
   ParsedLyrics lyrics,
   LyricsTranslationSource source,
@@ -439,87 +400,6 @@ String? lyricsWithTranslations(
   return updated == draft.toLrc() ? null : updated;
 }
 
-/// Splits [items] into requests of at most [maxItems] lines and [maxChars]
-/// characters of text, keeping their order. Timed units also have a budget:
-/// character limits alone underestimate two sets of generated alignment.
-List<List<LyricsAiItem>> batchLyricsItems(
-  List<LyricsAiItem> items, {
-  int maxItems = 60,
-  int maxChars = 5000,
-  int maxAlignmentUnits = 240,
-}) {
-  final batches = <List<LyricsAiItem>>[];
-  var current = <LyricsAiItem>[];
-  var chars = 0;
-  var units = 0;
-  for (final item in items) {
-    final size =
-        item.text.length +
-        item.words.fold<int>(0, (total, word) => total + word.length + 4);
-    if (current.isNotEmpty &&
-        (current.length >= maxItems ||
-            chars + size > maxChars ||
-            units + item.words.length > maxAlignmentUnits)) {
-      batches.add(current);
-      current = [];
-      chars = 0;
-      units = 0;
-    }
-    current.add(item);
-    chars += size;
-    units += item.words.length;
-  }
-  if (current.isNotEmpty) batches.add(current);
-  return batches;
-}
-
-/// Thrown when a translation was cancelled; never shown to the user.
-class LyricsTranslationCancelled implements Exception {
-  const LyricsTranslationCancelled();
-}
-
-/// Lets the owner of a job stop it. Closing the HTTP client aborts the
-/// request in flight.
-class LyricsTranslationCancelToken {
-  bool _cancelled = false;
-  final _listeners = <void Function()>[];
-  final _done = Completer<void>();
-
-  bool get isCancelled => _cancelled;
-
-  /// [future], or a [LyricsTranslationCancelled] as soon as this is
-  /// cancelled, even if the request itself never returns.
-  Future<T> race<T>(Future<T> future) {
-    future.ignore();
-    return Future.any([
-      future,
-      _done.future.then<T>((_) => throw const LyricsTranslationCancelled()),
-    ]);
-  }
-
-  void cancel() {
-    if (_cancelled) return;
-    _cancelled = true;
-    _done.complete();
-    for (final listener in List.of(_listeners)) {
-      listener();
-    }
-    _listeners.clear();
-  }
-
-  void onCancel(void Function() listener) {
-    if (_cancelled) {
-      listener();
-    } else {
-      _listeners.add(listener);
-    }
-  }
-
-  void throwIfCancelled() {
-    if (_cancelled) throw const LyricsTranslationCancelled();
-  }
-}
-
 /// A translation the user wrote or edited by hand, as a cache result: one
 /// entry per distinct source text, in [source] order. A line the user
 /// cleared stays null, so it shows no translation instead of the old one.
@@ -600,8 +480,8 @@ LyricsTranslationResult manualLyricsTranslationResult({
   );
 }
 
-/// The outcome of a translation: one entry per source text, null where the
-/// model returned nothing usable.
+/// The outcome of a translation: one entry per source text, null where a
+/// line has no translation.
 class LyricsTranslationResult {
   const LyricsTranslationResult(
     this.translations, {
@@ -612,7 +492,7 @@ class LyricsTranslationResult {
 
   final List<String?> translations;
 
-  /// Indexed like [translations]; empty when none was asked for.
+  /// Indexed like [translations]; empty when there is none.
   final List<String?> romanizations;
   final List<List<LyricsTranslationChunk>> alignments;
   final List<List<LyricsTranslationChunk>> romanizationAlignments;
@@ -621,220 +501,7 @@ class LyricsTranslationResult {
   bool get romanizationWordSynced =>
       romanizationAlignments.any((line) => line.isNotEmpty);
 
-  int get missing => translations.where((value) => value == null).length;
-
   bool get romanized => romanizations.any((value) => value != null);
-}
-
-/// Sends a song's lines in bounded batches. A malformed batch is retried
-/// once, then split; a truncated one is split straight away. Lines a batch
-/// still cannot return stay untranslated instead of failing the song.
-/// Requests can overlap; valid cached lines and successful reply ids
-/// are kept while only omitted lines are retried.
-class LyricsTranslator {
-  LyricsTranslator(
-    this._client, {
-    this.maxItems = 60,
-    this.maxChars = 5000,
-    this.maxAlignmentUnits = 240,
-    this.maxConcurrentRequests = 2,
-  }) : assert(maxConcurrentRequests > 0);
-
-  final LyricsAiClient _client;
-  final int maxItems;
-  final int maxChars;
-  final int maxAlignmentUnits;
-  final int maxConcurrentRequests;
-
-  Future<LyricsTranslationResult> translate(
-    List<String> texts, {
-    required String systemPrompt,
-    List<List<String>> sourceWords = const [],
-    LyricsTranslationResult? initialResult,
-    LyricsTranslationCancelToken? cancel,
-    void Function(int done, int total)? onProgress,
-  }) async {
-    if (texts.isEmpty) {
-      throw const LyricsAiException(LyricsAiErrorKind.noLyrics);
-    }
-    cancel?.throwIfCancelled();
-    List<T> seed<T>(List<T>? values, T empty) => [
-      for (var i = 0; i < texts.length; i++)
-        if (values != null && i < values.length) values[i] else empty,
-    ];
-    final translations = seed<String?>(initialResult?.translations, null);
-    for (var i = 0; i < translations.length; i++) {
-      if (translations[i]?.trim().isEmpty == true) translations[i] = null;
-    }
-    final romanizations = seed<String?>(initialResult?.romanizations, null);
-    final alignments = seed<List<LyricsTranslationChunk>>(
-      initialResult?.alignments,
-      const [],
-    );
-    final romanizationAlignments = seed<List<LyricsTranslationChunk>>(
-      initialResult?.romanizationAlignments,
-      const [],
-    );
-    final items = [
-      for (var i = 0; i < texts.length; i++)
-        LyricsAiItem(
-          i,
-          texts[i],
-          words: i < sourceWords.length ? sourceWords[i] : const [],
-        ),
-    ];
-    final settled = <int>{
-      for (var i = 0; i < translations.length; i++)
-        if (translations[i]?.trim().isNotEmpty == true) i,
-    };
-    var reported = -1;
-    var stopped = false;
-    LyricsAiException? softError;
-    void reportProgress() {
-      if (stopped || reported == settled.length) return;
-      reported = settled.length;
-      onProgress?.call(reported, texts.length);
-    }
-
-    reportProgress();
-    // Smaller output batches still need the whole song's meaning. Bound the
-    // extra input for unusually large transcripts, which retain batch context.
-    final sourceContext =
-        texts.fold<int>(0, (size, line) => size + line.length) <= 12000
-        ? texts
-        : const <String>[];
-
-    Future<void> run(
-      List<LyricsAiItem> batch, {
-      bool retried = false,
-      bool repairingMissing = false,
-    }) async {
-      cancel?.throwIfCancelled();
-      if (stopped) throw const LyricsTranslationCancelled();
-      final clock = Stopwatch()..start();
-      try {
-        final request = _client.translate(
-          batch,
-          systemPrompt: systemPrompt,
-          context: batch.length < texts.length ? sourceContext : const [],
-        );
-        final result = await (cancel?.race(request) ?? request);
-        cancel?.throwIfCancelled();
-        if (stopped) throw const LyricsTranslationCancelled();
-        result.forEach((id, line) {
-          translations[id] = line.text;
-          romanizations[id] = line.romanization ?? romanizations[id];
-          if (items[id].words.isNotEmpty &&
-              line.alignment.every(
-                (chunk) => chunk.source < items[id].words.length,
-              )) {
-            alignments[id] = line.alignment;
-          }
-          if (line.romanization != null &&
-              items[id].words.isNotEmpty &&
-              line.romanizationAlignment.every(
-                (chunk) => chunk.source < items[id].words.length,
-              )) {
-            romanizationAlignments[id] = line.romanizationAlignment;
-          }
-        });
-        settled.addAll(result.keys);
-        reportProgress();
-        _log.d(
-          'Translated ${result.length}/${batch.length} lines in ${clock.elapsedMilliseconds} ms',
-        );
-        final missing = [
-          for (final item in batch)
-            if (!result.containsKey(item.id)) item,
-        ];
-        if (missing.isNotEmpty && !repairingMissing) {
-          _log.d('Retrying ${missing.length} omitted lines');
-          await run(missing, repairingMissing: true);
-        } else {
-          settled.addAll(missing.map((item) => item.id));
-          reportProgress();
-        }
-      } on LyricsAiException catch (error) {
-        cancel?.throwIfCancelled();
-        if (stopped) throw const LyricsTranslationCancelled();
-        if (error.fatal) rethrow;
-        softError = error;
-        _log.d(
-          'Translation batch: ${error.kind.name} after ${clock.elapsedMilliseconds} ms (${batch.length} lines)',
-        );
-        final retry = error.kind == LyricsAiErrorKind.badResponse && !retried;
-        if (retry) {
-          return run(batch, retried: true, repairingMissing: repairingMissing);
-        }
-        if (error.kind != LyricsAiErrorKind.refused && batch.length > 1) {
-          final half = batch.length ~/ 2;
-          await run(batch.sublist(0, half), repairingMissing: repairingMissing);
-          await run(batch.sublist(half), repairingMissing: repairingMissing);
-          return;
-        }
-        if (error.kind != LyricsAiErrorKind.refused &&
-            batch.single.words.isNotEmpty) {
-          // A single oversized alignment cannot split any further. Keep its
-          // readable translation and original line timing as the fallback.
-          final item = batch.single;
-          _log.d('Retrying one line without word alignment');
-          await run([
-            LyricsAiItem(item.id, item.text),
-          ], repairingMissing: repairingMissing);
-          return;
-        }
-        _log.w('Leaving ${batch.length} lines untranslated: $error');
-        settled.addAll(batch.map((item) => item.id));
-        reportProgress();
-      }
-    }
-
-    final batches = batchLyricsItems(
-      [
-        for (final item in items)
-          if (!settled.contains(item.id)) item,
-      ],
-      maxItems: maxItems,
-      maxChars: maxChars,
-      maxAlignmentUnits: maxAlignmentUnits,
-    );
-    final workers = maxConcurrentRequests;
-    _log.d(
-      'Translating ${texts.length - settled.length} lines in ${batches.length} batches (up to $workers requests)',
-    );
-    var next = 0;
-    Future<void> work() async {
-      try {
-        while (!stopped && next < batches.length) {
-          cancel?.throwIfCancelled();
-          await run(batches[next++]);
-        }
-      } on Object {
-        stopped = true;
-        rethrow;
-      }
-    }
-
-    await Future.wait([
-      for (var i = 0; i < workers && i < batches.length; i++) work(),
-    ], eagerError: true);
-    if (translations.every((value) => value == null)) {
-      throw softError ?? const LyricsAiException(LyricsAiErrorKind.badResponse);
-    }
-    return LyricsTranslationResult(
-      translations,
-      romanizations: romanizations.any((value) => value != null)
-          ? romanizations
-          : const [],
-      alignments: alignments.any((line) => line.isNotEmpty)
-          ? alignments
-          : const [],
-      romanizationAlignments:
-          romanizationAlignments.any((line) => line.isNotEmpty)
-          ? romanizationAlignments
-          : const [],
-    );
-  }
 }
 
 /// Translations kept apart from the lyrics themselves, in one JSON file in
@@ -853,6 +520,7 @@ class LyricsTranslationCache {
   Future<void> _writes = Future.value();
 
   static const _fileName = 'lyrics_translations.json';
+  static const _version = 2;
   static const _isolateDecodeThresholdBytes = 64 * 1024;
   static const _isolateEncodeThresholdEntries = 16;
 
@@ -878,7 +546,8 @@ class LyricsTranslationCache {
           final json = raw.length >= _isolateDecodeThresholdBytes
               ? await _decodeElsewhere(raw)
               : jsonDecode(raw);
-          final stored = json is Map ? json['entries'] : null;
+          final current = json is Map && json['version'] == _version;
+          final stored = current ? json['entries'] : null;
           if (stored is Map) {
             stored.forEach((key, value) {
               final entry = _CacheEntry.fromJson(value);
@@ -936,7 +605,7 @@ class LyricsTranslationCache {
 
   Future<void> _persist() {
     final payload = <String, Object?>{
-      'version': 1,
+      'version': _version,
       'entries': {
         for (final entry in _entries!.entries) entry.key: entry.value.toJson(),
       },

@@ -1,15 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:mornye/controllers/player_metadata_controller.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/settings.dart';
@@ -17,8 +13,7 @@ import 'package:mornye/models/theme_settings.dart';
 import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/screens/settings/lyrics_ai_translation_page.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
+import 'package:mornye/screens/settings/lyrics_translation_settings_page.dart';
 import 'package:mornye/services/lyrics_sidecar.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/lyrics_translation_sharing.dart';
@@ -28,28 +23,32 @@ import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:mornye/utils/playback_seek_preview.dart';
-import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/expressive_button.dart';
 import 'package:mornye/widgets/lyrics_options_button.dart';
 import 'package:mornye/widgets/lyrics_options_activity.dart';
 import 'package:mornye/widgets/player_lyrics.dart' show SyncedLyricsView;
 import 'package:mornye/widgets/player_lyrics_section.dart';
 import 'package:mornye/widgets/settings_form.dart';
+import 'package:mornye/widgets/settings_group.dart';
+import 'package:mornye/widgets/settings_previews.dart';
+import 'package:mornye/widgets/settings_previews_lyrics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'lyrics_translation_provider_test.dart' show MemoryLyricsAiKeyStore;
 import 'support/pump_frames.dart';
 
 class _Lyrics extends PlayerMetadataController {
-  _Lyrics(this._value);
+  _Lyrics(this._value, {this.canSave = true});
 
   final ParsedLyrics _value;
+  final bool canSave;
 
   @override
   ParsedLyrics get lyrics => _value;
 
   @override
   bool get loading => false;
+
+  @override
+  bool get canSaveTranslations => canSave;
 }
 
 class _MemoryCache extends LyricsTranslationCache {
@@ -114,30 +113,6 @@ final _lyrics = ParsedLyrics(
   plainText: 'Hello there\nSecond line',
 );
 
-http.Response _translated(http.Request request, String prefix) {
-  final body = jsonDecode(request.body) as Map<String, dynamic>;
-  final user = (body['messages'] as List).last as Map;
-  final items = jsonDecode(user['content'] as String) as List;
-  return http.Response(
-    jsonEncode({
-      'choices': [
-        {
-          'message': {
-            'content': jsonEncode({
-              'lines': [
-                for (final item in items.cast<Map<String, dynamic>>())
-                  {'id': item['id'], 'text': '$prefix${item['text']}'},
-              ],
-            }),
-          },
-          'finish_reason': 'stop',
-        },
-      ],
-    }),
-    200,
-  );
-}
-
 Widget _app({
   required bool mornye,
   required List<Override> overrides,
@@ -178,127 +153,64 @@ Future<void> _reveal(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.zarz.mornye/backend');
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  var parsedReplies = 0;
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    parsedReplies = 0;
-    // Widget tests fake the worker boundary. Real native parser parity is
-    // covered separately, without spawning an isolate under the fake clock.
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method != 'runNativeDataJob') throw MissingPluginException();
-      final arguments = call.arguments as Map;
-      final request = jsonDecode(arguments['request_json'] as String) as Map;
-      expect(request['operation'], 'parse_lyrics_translation_reply');
-      final reply = utf8.decode(arguments['bytes'] as Uint8List);
-      final ids = (request['ids'] as List).cast<int>().toSet();
-      final parsed = parseLyricsTranslationReply(reply, ids);
-      parsedReplies++;
-      return jsonEncode({
-        'lines': [
-          for (final entry in parsed.entries)
-            {
-              'id': entry.key,
-              'text': entry.value.text,
-              'romanization': entry.value.romanization,
-              'alignment': [
-                for (final chunk in entry.value.alignment) chunk.toJson(),
-              ],
-              'romanizationAlignment': [
-                for (final chunk in entry.value.romanizationAlignment)
-                  chunk.toJson(),
-              ],
-            },
-        ],
-      });
-    });
   });
-  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   for (final desktop in [false, true]) {
     for (final mornye in [false, true]) {
-      testWidgets('translation mode applies on tap '
+      testWidgets('translation save settings apply on tap '
           '(desktop=$desktop, mornye=$mornye)', (tester) async {
         debugDesktopPlatformOverride = desktop;
         addTearDown(() => debugDesktopPlatformOverride = null);
         tester.view.physicalSize = Size(desktop ? 1200 : 390, 800);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
+        final cache = _MemoryCache();
         await tester.pumpWidget(
           _app(
             mornye: mornye,
             overrides: [
               initialSettingsProvider.overrideWithValue(const AppSettings()),
-              lyricsAiKeyStoreProvider.overrideWithValue(
-                MemoryLyricsAiKeyStore(),
-              ),
-              lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
+              lyricsTranslationCacheProvider.overrideWithValue(cache),
             ],
-            home: const LyricsAiTranslationPage(),
+            home: const LyricsTranslationSettingsPage(),
           ),
         );
         await tester.pumpAndSettle();
-        final mode = find.byKey(const ValueKey('lyrics-ai-mode'));
-        await tester.scrollUntilVisible(mode, 250);
-        await tester.pumpAndSettle();
+        final autoSave = find.text('Save Automatically');
+        await _reveal(tester, autoSave);
         final container = ProviderScope.containerOf(
-          tester.element(find.byType(LyricsAiTranslationPage)),
+          tester.element(find.byType(LyricsTranslationSettingsPage)),
         );
-        expect(container.read(settingsProvider).lyricsAiWordSync, isFalse);
-        await tester.tap(mode);
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Takes longer'), findsOneWidget);
-        await tester.tap(find.text('Synced'));
-        await tester.pumpAndSettle();
-        expect(container.read(settingsProvider).lyricsAiWordSync, isTrue);
         expect(
-          find.descendant(of: mode, matching: find.text('Synced')),
-          findsOneWidget,
+          container.read(settingsProvider).lyricsTranslationAutoSave,
+          isFalse,
         );
-        await tester.tap(mode);
+        await tester.tap(autoSave);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Fast'));
-        await tester.pumpAndSettle();
-        expect(container.read(settingsProvider).lyricsAiWordSync, isFalse);
+        expect(
+          container.read(settingsProvider).lyricsTranslationAutoSave,
+          isTrue,
+        );
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
       });
     }
   }
 
-  testWidgets('a finished translation leaves an open lyrics menu open', (
+  testWidgets('a linked translation leaves an open lyrics menu open', (
     tester,
   ) async {
-    final playback = StreamController<PlaybackState>.broadcast();
-    addTearDown(playback.close);
     final metadata = _Lyrics(_lyrics);
     addTearDown(metadata.dispose);
-    final answer = Completer<void>();
     final reports = <bool>[];
     await tester.pumpWidget(
       _app(
         mornye: true,
         overrides: [
-          initialSettingsProvider.overrideWithValue(
-            const AppSettings(
-              lyricsAiModel: 'gpt-4.1-mini',
-              lyricsTranslationLanguage: 'de',
-            ),
-          ),
-          playbackStateProvider.overrideWith((ref) => playback.stream),
-          currentMediaItemProvider.overrideWith(_MediaItems.new),
-          lyricsAiKeyStoreProvider.overrideWithValue(
-            MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-          ),
+          initialSettingsProvider.overrideWithValue(const AppSettings()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-          lyricsAiHttpClientProvider.overrideWithValue(
-            () => MockClient((request) async {
-              await answer.future;
-              return _translated(request, 'de:');
-            }),
-          ),
         ],
         home: Scaffold(
           body: Center(
@@ -315,17 +227,27 @@ void main() {
     final options = find.byKey(const ValueKey('lyrics-language-options'));
     await tester.tap(options);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Translate to Deutsch'));
+    expect(reports.last, isTrue);
+    expect(find.text('Add translation'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LyricsOptionsButton)),
+    );
+    container
+        .read(lyricsTranslationSharingProvider)
+        .receive(
+          SharedLyricsTranslation(
+            sourceHash: LyricsTranslationSource.of(_lyrics).hash,
+            language: 'en',
+            updatedMs: 1,
+            result: const LyricsTranslationResult(['Hola', 'Mundo']),
+          ),
+        );
     await pumpFrames(tester);
+    expect(reports.last, isTrue);
+    expect(find.text('Add translation'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
     expect(reports.last, isFalse);
-
-    await tester.tap(options);
-    await pumpFrames(tester);
-    expect(find.text('Cancel Translation'), findsOneWidget);
-    expect(reports.last, isTrue);
-    answer.complete();
-    await pumpFrames(tester);
-    expect(reports.last, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -338,12 +260,7 @@ void main() {
       _app(
         mornye: false,
         overrides: [
-          initialSettingsProvider.overrideWithValue(
-            const AppSettings(lyricsAiModel: 'gpt-4.1-mini'),
-          ),
-          lyricsAiKeyStoreProvider.overrideWithValue(
-            MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-          ),
+          initialSettingsProvider.overrideWithValue(const AppSettings()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
         home: Scaffold(
@@ -388,12 +305,7 @@ void main() {
         _app(
           mornye: mornye,
           overrides: [
-            initialSettingsProvider.overrideWithValue(
-              const AppSettings(lyricsAiModel: 'gpt-4.1-mini'),
-            ),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-            ),
+            initialSettingsProvider.overrideWithValue(const AppSettings()),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
           home: Builder(
@@ -445,10 +357,7 @@ void main() {
           mornye: mornye,
           overrides: [
             initialSettingsProvider.overrideWithValue(
-              const AppSettings(
-                lyricsAiModel: 'gpt-4.1-mini',
-                autoHideLyricsControls: false,
-              ),
+              const AppSettings(autoHideLyricsControls: false),
             ),
             playbackStateProvider.overrideWith(
               (ref) => const Stream<PlaybackState>.empty(),
@@ -457,9 +366,6 @@ void main() {
               (ref) => throw StateError('Unexpected audio access'),
             ),
             currentMediaItemProvider.overrideWith(_MediaItems.new),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-            ),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
           home: Scaffold(
@@ -510,16 +416,11 @@ void main() {
           _app(
             mornye: mornye,
             overrides: [
-              initialSettingsProvider.overrideWithValue(
-                const AppSettings(lyricsAiModel: 'gpt-4.1-mini'),
-              ),
+              initialSettingsProvider.overrideWithValue(const AppSettings()),
               playbackStateProvider.overrideWith(
                 (ref) => const Stream<PlaybackState>.empty(),
               ),
               currentMediaItemProvider.overrideWith(_MediaItems.new),
-              lyricsAiKeyStoreProvider.overrideWithValue(
-                MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-              ),
               lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
             ],
             home: Scaffold(
@@ -569,9 +470,7 @@ void main() {
           _app(
             mornye: mornye,
             overrides: [
-              initialSettingsProvider.overrideWithValue(
-                const AppSettings(lyricsAiModel: 'gpt-4.1-mini'),
-              ),
+              initialSettingsProvider.overrideWithValue(const AppSettings()),
               playbackStateProvider.overrideWith(
                 (ref) => const Stream<PlaybackState>.empty(),
               ),
@@ -579,9 +478,6 @@ void main() {
                 (ref) => throw StateError('Unexpected audio access'),
               ),
               currentMediaItemProvider.overrideWith(_MediaItems.new),
-              lyricsAiKeyStoreProvider.overrideWithValue(
-                MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-              ),
               lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
             ],
             home: Scaffold(
@@ -616,10 +512,10 @@ void main() {
         await tester.tap(options);
         await tester.pumpAndSettle();
         await tester.pump(const Duration(seconds: 6));
-        expect(find.text('Other Language…').hitTestable(), findsOneWidget);
+        expect(find.text('Add translation').hitTestable(), findsOneWidget);
         await tester.tapAt(blank);
         await tester.pumpAndSettle();
-        expect(find.text('Other Language…'), findsNothing);
+        expect(find.text('Add translation'), findsNothing);
         await tester.pump(const Duration(seconds: 6));
         await tester.pumpAndSettle();
         expect(options.hitTestable(), findsNothing);
@@ -672,7 +568,7 @@ void main() {
       });
     }
 
-    testWidgets('linked AI translation refreshes open lyrics ($mornye)', (
+    testWidgets('linked translation refreshes open lyrics ($mornye)', (
       tester,
     ) async {
       final metadata = _Lyrics(_lyrics);
@@ -683,9 +579,7 @@ void main() {
         _app(
           mornye: mornye,
           overrides: [
-            initialSettingsProvider.overrideWithValue(
-              const AppSettings(lyricsAiProvider: 'custom', lyricsAiModel: ''),
-            ),
+            initialSettingsProvider.overrideWithValue(const AppSettings()),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
           home: Scaffold(
@@ -724,126 +618,78 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    for (final pick in [false, true]) {
-      testWidgets('the lyrics menu translates into '
-          '${pick ? 'a picked' : 'the settings'} language ($mornye)', (
-        tester,
-      ) async {
-        tester.view.physicalSize = const Size(420, 900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final playback = StreamController<PlaybackState>.broadcast();
-        addTearDown(playback.close);
-        final metadata = _Lyrics(_lyrics);
-        final preview = PlaybackSeekPreview();
-        addTearDown(metadata.dispose);
-        addTearDown(preview.dispose);
-        final requests = <http.Request>[];
-        await tester.pumpWidget(
-          _app(
-            mornye: mornye,
-            overrides: [
-              initialSettingsProvider.overrideWithValue(
-                AppSettings(
-                  lyricsAiModel: 'gpt-4.1-mini',
-                  lyricsTranslationLanguage: pick ? 'en' : 'de',
-                ),
-              ),
-              playbackStateProvider.overrideWith((ref) => playback.stream),
-              musicPlayerControllerProvider.overrideWith(
-                (ref) => throw StateError('Unexpected audio access'),
-              ),
-              currentMediaItemProvider.overrideWith(_MediaItems.new),
-              lyricsAiKeyStoreProvider.overrideWithValue(
-                MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-              ),
-              lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-              lyricsAiHttpClientProvider.overrideWithValue(
-                () => MockClient((request) async {
-                  requests.add(request);
-                  return _translated(request, 'de:');
-                }),
-              ),
-            ],
-            home: Scaffold(
-              body: PlayerLyricsSection(
+    testWidgets('the lyrics menu opens the editor for a song ($mornye)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final playback = StreamController<PlaybackState>.broadcast();
+      addTearDown(playback.close);
+      final metadata = PlayerMetadataController(
+        readMetadata: (path) async => {
+          'lyrics': '[00:00.00]Hello there\n[00:03.00]Second line',
+        },
+        parseLyrics: (raw) async => LyricsParser.parse(raw),
+        saveOnlineLyrics: (source, raw) async {},
+        metadataEvents: _Events(),
+      );
+      final preview = PlaybackSeekPreview();
+      addTearDown(metadata.dispose);
+      addTearDown(preview.dispose);
+      await metadata.load(
+        const MediaItem(
+          id: '/music/Album/song.flac',
+          title: 'Song',
+          artist: 'Artist',
+          extras: {'source': '/music/Album/song.flac'},
+        ),
+      );
+      await tester.pumpWidget(
+        _app(
+          mornye: mornye,
+          overrides: [
+            initialSettingsProvider.overrideWithValue(
+              const AppSettings(lyricsTranslationLanguage: 'de'),
+            ),
+            playbackStateProvider.overrideWith((ref) => playback.stream),
+            musicPlayerControllerProvider.overrideWith(
+              (ref) => throw StateError('Unexpected audio access'),
+            ),
+            currentMediaItemProvider.overrideWith(_MediaItems.new),
+            lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
+          ],
+          home: Scaffold(
+            body: PlayerLyricsSection(
+              metadata: metadata,
+              seekPreview: preview,
+              colorScheme: const ColorScheme.dark(),
+              isActive: true,
+              options: LyricsOptionsButton(
                 metadata: metadata,
-                seekPreview: preview,
                 colorScheme: const ColorScheme.dark(),
-                isActive: true,
-                options: LyricsOptionsButton(
-                  metadata: metadata,
-                  colorScheme: const ColorScheme.dark(),
-                ),
               ),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final options = find.byKey(const ValueKey('lyrics-language-options'));
-        expect(options, findsOneWidget);
-        await tester.tap(options);
-        await tester.pumpAndSettle();
-        // Nothing to show or hide yet, only the translation itself.
-        expect(find.text('Show Translation'), findsNothing);
-        expect(find.text('Hide Translation'), findsNothing);
-        expect(find.text('Other Language…'), findsOneWidget);
-        if (pick) {
-          await tester.tap(find.text('Other Language…'));
-          await tester.pumpAndSettle();
-          expect(find.text('Translate Into'), findsOneWidget);
-          expect(find.text('The lyrics are sent to OpenAI.'), findsOneWidget);
-          final german = find.byKey(const ValueKey('lyrics-language-de'));
-          await tester.scrollUntilVisible(
-            german,
-            200,
-            scrollable: find.byType(Scrollable).last,
-          );
-          await tester.tap(german);
-          if (!mornye) {
-            await tester.pump();
-            await tester.pump(const Duration(milliseconds: 16));
-            // The check moves to the language before the sheet closes.
-            expect(tester.widget<AppSheetOption>(german).selected, isTrue);
-            expect(requests, isEmpty);
-          }
-        } else {
-          // The language from settings needs no sheet.
-          await tester.tap(find.text('Translate to Deutsch'));
-        }
-        await tester.pumpAndSettle();
-        expect(find.text('Translate Into'), findsNothing);
-
-        expect(requests, hasLength(1));
-        expect(parsedReplies, 1);
-        expect(
-          find.textContaining('de:Hello there', findRichText: true),
-          findsWidgets,
-        );
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(PlayerLyricsSection)),
-        );
-        // A language picked here stays with the song.
-        expect(
-          container.read(settingsProvider).lyricsTranslationLanguage,
-          pick ? 'en' : 'de',
-        );
-
-        // The existing toggle now offers the original lyrics only, and the
-        // lyrics are not offered for the language they are shown in.
-        await tester.tap(options);
-        await tester.pumpAndSettle();
-        expect(find.text('Translate to Deutsch'), findsNothing);
-        expect(find.text('Translate Into…'), findsOneWidget);
-        expect(find.text('Hide Translation'), findsOneWidget);
-        await tester.tap(find.text('Hide Translation'));
-        await tester.pumpAndSettle();
-        expect(container.read(settingsProvider).playerShowTranslation, isFalse);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-      });
-    }
+      final options = find.byKey(const ValueKey('lyrics-language-options'));
+      expect(options, findsOneWidget);
+      await tester.tap(options);
+      await tester.pumpAndSettle();
+      expect(find.text('Show Translation'), findsNothing);
+      expect(find.text('Hide Translation'), findsNothing);
+      expect(find.textContaining('Translate to'), findsNothing);
+      expect(find.textContaining('Other Language'), findsNothing);
+      await tester.tap(find.text('Add translation'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add translation'), findsOneWidget);
+      expect(find.text('Hello there'), findsWidgets);
+      expect(find.textContaining('Translation into'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   for (final mornye in [false, true]) {
@@ -889,9 +735,6 @@ void main() {
               (ref) => throw StateError('Unexpected audio access'),
             ),
             currentMediaItemProvider.overrideWith(_MediaItems.new),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore(),
-            ),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
           home: Scaffold(
@@ -949,7 +792,7 @@ void main() {
   }
 
   for (final mornye in [false, true]) {
-    testWidgets('the lyrics menu saves the translation to the file ($mornye)', (
+    testWidgets('the lyrics menu saves a translation to the file ($mornye)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(420, 900);
@@ -959,10 +802,11 @@ void main() {
       addTearDown(playback.close);
       final saved = <(String, String)>[];
       final events = _Events();
+      final cache = _MemoryCache();
+      const raw = '[00:00.00]Hello there\n[00:03.00]Second line';
+      final parsed = LyricsParser.parse(raw);
       final metadata = PlayerMetadataController(
-        readMetadata: (path) async => {
-          'lyrics': '[00:00.00]Hello there\n[00:03.00]Second line',
-        },
+        readMetadata: (path) async => {'lyrics': raw},
         parseLyrics: (raw) async => LyricsParser.parse(raw),
         saveOnlineLyrics: (source, raw) async => saved.add((source, raw)),
         metadataEvents: events,
@@ -983,23 +827,14 @@ void main() {
           mornye: mornye,
           overrides: [
             initialSettingsProvider.overrideWithValue(
-              const AppSettings(
-                lyricsAiModel: 'gpt-4.1-mini',
-                lyricsTranslationLanguage: 'de',
-              ),
+              const AppSettings(lyricsTranslationLanguage: 'de'),
             ),
             playbackStateProvider.overrideWith((ref) => playback.stream),
             musicPlayerControllerProvider.overrideWith(
               (ref) => throw StateError('Unexpected audio access'),
             ),
             currentMediaItemProvider.overrideWith(_MediaItems.new),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-            ),
-            lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-            lyricsAiHttpClientProvider.overrideWithValue(
-              () => MockClient((request) async => _translated(request, 'de:')),
-            ),
+            lyricsTranslationCacheProvider.overrideWithValue(cache),
           ],
           home: Scaffold(
             body: PlayerLyricsSection(
@@ -1018,15 +853,44 @@ void main() {
       await tester.pumpAndSettle();
 
       final options = find.byKey(const ValueKey('lyrics-language-options'));
+      expect(options, findsOneWidget);
       await tester.tap(options);
       await tester.pumpAndSettle();
       // Nothing is translated yet, so nothing can be saved.
       expect(find.text('Save Translation to File'), findsNothing);
-      await tester.tap(find.text('Translate to Deutsch'));
+      await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlayerLyricsSection)),
+      );
+      container
+          .read(lyricsTranslationSharingProvider)
+          .receive(
+            SharedLyricsTranslation(
+              sourceHash: LyricsTranslationSource.of(parsed).hash,
+              language: 'de',
+              updatedMs: 1,
+              result: const LyricsTranslationResult([
+                'de:Hello there',
+                'de:Second line',
+              ]),
+            ),
+          );
+      await pumpFrames(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('de:Hello there', findRichText: true),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('de:Second line', findRichText: true),
+        findsWidgets,
+      );
 
       await tester.tap(options);
       await tester.pumpAndSettle();
+      expect(find.text('Save Translation to File'), findsOneWidget);
       await tester.tap(find.text('Save Translation to File'));
       await tester.pumpAndSettle();
 
@@ -1046,8 +910,6 @@ void main() {
         'de:Hello there',
         'de:Second line',
       ]);
-
-      // The file holds the translation now, so the action goes.
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       await tester.tap(options);
@@ -1074,6 +936,7 @@ void main() {
     required String lyrics,
     required AppSettings settings,
     required List<String> saved,
+    required LyricsTranslationCache cache,
   }) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
@@ -1109,13 +972,7 @@ void main() {
             (ref) => throw StateError('Unexpected audio access'),
           ),
           currentMediaItemProvider.overrideWith(_MediaItems.new),
-          lyricsAiKeyStoreProvider.overrideWithValue(
-            MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-          ),
-          lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-          lyricsAiHttpClientProvider.overrideWithValue(
-            () => MockClient((request) async => _translated(request, 'de:')),
-          ),
+          lyricsTranslationCacheProvider.overrideWithValue(cache),
         ],
         home: Scaffold(
           body: PlayerLyricsSection(
@@ -1140,28 +997,46 @@ void main() {
   }
 
   for (final mornye in [false, true]) {
-    testWidgets('plain lyrics translate and save to a .mlrc file ($mornye)', (
-      tester,
-    ) async {
+    testWidgets('plain lyrics save to a .mlrc file ($mornye)', (tester) async {
       final saved = <String>[];
+      const lyrics = 'Hello there\nSecond line';
+      final parsed = LyricsParser.parse(lyrics);
       final (:metadata, :sidecar, :options) = await pumpSavedLyrics(
         tester,
         mornye: mornye,
-        lyrics: 'Hello there\nSecond line',
+        lyrics: lyrics,
         settings: const AppSettings(
-          lyricsAiModel: 'gpt-4.1-mini',
           lyricsTranslationLanguage: 'de',
-          // Plain lyrics translate when asked, never by themselves.
-          lyricsAutoTranslate: true,
+          lyricsTranslationAutoSave: false,
         ),
         saved: saved,
+        cache: _MemoryCache(),
       );
+      // No translation yet: the original plain lyrics are what is shown.
       expect(find.text('Hello there\nSecond line'), findsOneWidget);
-
       await tester.tap(options);
       await tester.pumpAndSettle();
       expect(find.text('Save Translation to File'), findsNothing);
-      await tester.tap(find.text('Translate to Deutsch'));
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      final linkContainer = ProviderScope.containerOf(
+        tester.element(find.byType(LyricsOptionsButton)),
+      );
+      linkContainer
+          .read(lyricsTranslationSharingProvider)
+          .receive(
+            SharedLyricsTranslation(
+              sourceHash: LyricsTranslationSource.of(parsed).hash,
+              language: 'de',
+              updatedMs: 1,
+              result: const LyricsTranslationResult([
+                'de:Hello there',
+                'de:Second line',
+              ]),
+            ),
+          );
+      await pumpFrames(tester);
       await tester.pumpAndSettle();
       expect(find.text('Hello there'), findsOneWidget);
       expect(find.text('de:Hello there'), findsOneWidget);
@@ -1169,6 +1044,7 @@ void main() {
 
       await tester.tap(options);
       await tester.pumpAndSettle();
+      expect(find.text('Save Translation to File'), findsOneWidget);
       await tester.tap(find.text('Save Translation to File'));
       await tester.pumpAndSettle();
       expect(find.text('Translation saved to a .mlrc file'), findsOneWidget);
@@ -1192,8 +1068,13 @@ void main() {
       await tester.tap(options);
       await tester.pumpAndSettle();
       expect(find.text('Save Translation to File'), findsNothing);
+      expect(find.text('Hide Translation'), findsOneWidget);
       await tester.tap(find.text('Hide Translation'));
       await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlayerLyricsSection)),
+      );
+      expect(container.read(settingsProvider).playerShowTranslation, isFalse);
       expect(find.text('de:Hello there'), findsNothing);
       expect(find.text('Hello there\nSecond line'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -1203,22 +1084,40 @@ void main() {
 
   testWidgets('translations save by themselves when asked', (tester) async {
     final saved = <String>[];
+    final cache = _MemoryCache();
+    const lyrics = '[00:00.00]Hello there\n[00:03.00]Second line';
     final (:metadata, :sidecar, :options) = await pumpSavedLyrics(
       tester,
       mornye: false,
-      lyrics: '[00:00.00]Hello there\n[00:03.00]Second line',
+      lyrics: lyrics,
       settings: const AppSettings(
-        lyricsAiModel: 'gpt-4.1-mini',
         lyricsTranslationLanguage: 'de',
         lyricsTranslationSaveTo: lyricsTranslationSaveToMlrc,
         lyricsTranslationAutoSave: true,
       ),
       saved: saved,
+      cache: cache,
     );
     expect(sidecar.files, isEmpty);
-    await tester.tap(options);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Translate to Deutsch'));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LyricsOptionsButton)),
+    );
+    container
+        .read(lyricsTranslationSharingProvider)
+        .receive(
+          SharedLyricsTranslation(
+            sourceHash: LyricsTranslationSource.of(
+              LyricsParser.parse(lyrics),
+            ).hash,
+            language: 'de',
+            updatedMs: 1,
+            result: const LyricsTranslationResult([
+              'de:Hello there',
+              'de:Second line',
+            ]),
+          ),
+        );
+    await pumpFrames(tester);
     await tester.pumpAndSettle();
 
     expect(sidecar.files, {
@@ -1232,7 +1131,7 @@ void main() {
     expect(saved, isEmpty);
     // An automatic save stays quiet.
     expect(find.text('Translation saved to a .mlrc file'), findsNothing);
-    expect(metadata.rawLyrics, '[00:00.00]Hello there\n[00:03.00]Second line');
+    expect(metadata.rawLyrics, lyrics);
     expect(metadata.lyrics.lines.map((line) => line.translation), [
       'de:Hello there',
       'de:Second line',
@@ -1245,8 +1144,9 @@ void main() {
   });
 
   for (final language in ['en', 'de']) {
-    testWidgets('English lyrics ${language == 'en' ? 'skip' : 'offer'} '
-        'Translate to $language', (tester) async {
+    testWidgets('English lyrics offer manual translation ($language)', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -1255,8 +1155,6 @@ void main() {
       final english = [
         'I know you never like the way it was',
         'But we can be all that you want now',
-        'When the night is over you will know',
-        "It's just my heart and your love",
       ];
       final metadata = _Lyrics(
         ParsedLyrics(
@@ -1281,19 +1179,13 @@ void main() {
           mornye: false,
           overrides: [
             initialSettingsProvider.overrideWithValue(
-              AppSettings(
-                lyricsAiModel: 'gpt-4.1-mini',
-                lyricsTranslationLanguage: language,
-              ),
+              AppSettings(lyricsTranslationLanguage: language),
             ),
             playbackStateProvider.overrideWith((ref) => playback.stream),
             musicPlayerControllerProvider.overrideWith(
               (ref) => throw StateError('Unexpected audio access'),
             ),
             currentMediaItemProvider.overrideWith(_MediaItems.new),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore({'openai': 'sk-test-1234'}),
-            ),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
           home: Scaffold(
@@ -1314,24 +1206,20 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('lyrics-language-options')));
       await tester.pumpAndSettle();
-      if (language == 'en') {
-        expect(find.textContaining('Translate to'), findsNothing);
-        expect(find.text('Translate Into…'), findsOneWidget);
-      } else {
-        expect(find.text('Translate to Deutsch'), findsOneWidget);
-        expect(find.text('Other Language…'), findsOneWidget);
-      }
+      expect(find.textContaining('Translate to'), findsNothing);
+      expect(find.textContaining('Translate Into'), findsNothing);
+      expect(find.text('Add translation'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
 
-  testWidgets('the menu stays hidden until a provider is set up', (
+  testWidgets('the translation shortcut stays hidden for read-only lyrics', (
     tester,
   ) async {
     final playback = StreamController<PlaybackState>.broadcast();
     addTearDown(playback.close);
-    final metadata = _Lyrics(_lyrics);
+    final metadata = _Lyrics(_lyrics, canSave: false);
     final preview = PlaybackSeekPreview();
     addTearDown(metadata.dispose);
     addTearDown(preview.dispose);
@@ -1343,7 +1231,6 @@ void main() {
           musicPlayerControllerProvider.overrideWith(
             (ref) => throw StateError('Unexpected audio access'),
           ),
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
         home: Scaffold(
@@ -1378,25 +1265,25 @@ void main() {
         mornye: true,
         overrides: [
           initialSettingsProvider.overrideWithValue(const AppSettings()),
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
-        home: const MornyeSettingsForm(child: LyricsAiTranslationPage()),
+        home: const MornyeSettingsForm(child: LyricsTranslationSettingsPage()),
       ),
     );
     await tester.pumpAndSettle();
-
+    final clear = find.byKey(const ValueKey('lyrics-translation-clear'));
+    await _reveal(tester, clear);
     SettingsFormPushButton button(String title) =>
         tester.widget<SettingsFormPushButton>(
           find.widgetWithText(SettingsFormPushButton, title),
         );
-    // Without a key and with nothing saved, both stay disabled buttons.
-    expect(button('Test Connection').onPressed, isNull);
     expect(button('Clear Saved Translations').onPressed, isNull);
+    expect(tester.widget<SettingsItem>(clear).onTap, isNull);
+    expect(find.text('No saved translations'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Material phone shows every option without an expander', (
+  testWidgets('a Material phone shows every translation setting row', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(393, 852);
@@ -1407,136 +1294,88 @@ void main() {
         mornye: false,
         overrides: [
           initialSettingsProvider.overrideWithValue(const AppSettings()),
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
-        home: const LyricsAiTranslationPage(),
+        home: const LyricsTranslationSettingsPage(),
       ),
     );
     await tester.pumpAndSettle();
 
     for (final row in [
-      find.text('Extra Instruction'),
+      find.text('Translate Into'),
       find.text('Files'),
-      find.byKey(const ValueKey('lyrics-ai-save-to')),
+      find.byKey(const ValueKey('lyrics-translation-save-to')),
       find.text('Save Automatically'),
-      find.byKey(const ValueKey('lyrics-ai-translate-downloads')),
-      find.byKey(const ValueKey('lyrics-ai-clear')),
+      find.byKey(const ValueKey('lyrics-translation-clear')),
     ]) {
       await _reveal(tester, row);
       expect(row.hitTestable(), findsOneWidget);
     }
     // Clearing saved translations is the page's last row.
     expect(
-      tester.getTopLeft(find.byKey(const ValueKey('lyrics-ai-clear'))).dy,
-      greaterThan(
-        tester
-            .getTopLeft(
-              find.byKey(const ValueKey('lyrics-ai-translate-downloads')),
-            )
-            .dy,
-      ),
+      tester
+          .getTopLeft(find.byKey(const ValueKey('lyrics-translation-clear')))
+          .dy,
+      greaterThan(tester.getTopLeft(find.text('Save Automatically')).dy),
     );
     expect(tester.takeException(), isNull);
   });
 
   for (final mornye in [false, true]) {
-    testWidgets('settings save the key and test the connection ($mornye)', (
+    testWidgets('settings save the target language and clear cache ($mornye)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(420, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final keys = MemoryLyricsAiKeyStore();
-      var status = 200;
+      final cache = _MemoryCache()
+        ..entries['song'] = const LyricsTranslationResult(['Hola']);
       await tester.pumpWidget(
         _app(
           mornye: mornye,
           overrides: [
             initialSettingsProvider.overrideWithValue(const AppSettings()),
-            lyricsAiKeyStoreProvider.overrideWithValue(keys),
-            lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-            lyricsAiHttpClientProvider.overrideWithValue(
-              () => MockClient(
-                (request) async => status == 200
-                    ? _translated(request, 'x:')
-                    : http.Response('{"error":{}}', status),
-              ),
-            ),
+            lyricsTranslationCacheProvider.overrideWithValue(cache),
           ],
-          home: const LyricsAiTranslationPage(),
+          home: const LyricsTranslationSettingsPage(),
         ),
       );
       await tester.pumpAndSettle();
 
-      // A phone shows the notice in short.
-      expect(
-        find.textContaining(
-          mornye ? 'sent to the provider' : 'go to your provider',
-        ),
-        findsOneWidget,
+      await tester.tap(
+        find.byKey(const ValueKey('lyrics-translation-target-language')),
       );
-      expect(find.text('OpenAI'), findsOneWidget);
-      expect(find.text('Default (gpt-6-luna)'), findsOneWidget);
-      // Greyed without a key, and says so.
-      expect(find.textContaining('Add an API key first.'), findsOneWidget);
-      double dimOf(String key) => tester
-          .widget<Opacity>(
-            find
-                .ancestor(
-                  of: find.byKey(ValueKey(key)),
-                  matching: find.byType(Opacity),
-                )
-                .first,
-          )
-          .opacity;
-      expect(dimOf('lyrics-ai-test'), 0.5);
-      // Nothing saved yet, so nothing to clear.
-      await _reveal(tester, find.byKey(const ValueKey('lyrics-ai-clear')));
-      expect(find.text('No saved translations'), findsOneWidget);
-      expect(dimOf('lyrics-ai-clear'), 0.5);
-
-      await _reveal(
-        tester,
-        find.byKey(const ValueKey('lyrics-ai-api-key')),
-        step: -200,
+      await tester.pumpAndSettle();
+      final german = find.byKey(const ValueKey('lyrics-language-de'));
+      await tester.scrollUntilVisible(
+        german,
+        200,
+        scrollable: find.byType(Scrollable).last,
       );
-      await tester.tap(find.byKey(const ValueKey('lyrics-ai-api-key')));
+      await tester.ensureVisible(german);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText), ' sk-abcdef5678 ');
-      await tester.tap(find.text('Save'));
+      await tester.tap(german);
       await tester.pumpAndSettle();
-      expect(keys.keys['openai'], 'sk-abcdef5678');
-      expect(find.text('Saved, ends in 5678'), findsOneWidget);
-      expect(find.textContaining('Add an API key first.'), findsNothing);
-      expect(dimOf('lyrics-ai-test'), 1);
-      // The key never reaches the settings JSON.
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(LyricsAiTranslationPage)),
+        tester.element(find.byType(LyricsTranslationSettingsPage)),
       );
-      expect(
-        jsonEncode(container.read(settingsProvider).toJson()),
-        isNot(contains('abcdef')),
-      );
+      expect(container.read(settingsProvider).lyricsTranslationLanguage, 'de');
 
-      await tester.tap(find.byKey(const ValueKey('lyrics-ai-test')));
+      final clear = find.byKey(const ValueKey('lyrics-translation-clear'));
+      await _reveal(tester, clear);
+      expect(find.text('1 song'), findsOneWidget);
+      await tester.tap(clear);
       await tester.pumpAndSettle();
-      expect(find.text('The connection works'), findsOneWidget);
-      expect(parsedReplies, 1);
-
-      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Clear saved translations?'), findsOneWidget);
+      await tester.tap(find.text('Clear'));
       await tester.pumpAndSettle();
-      status = 401;
-      await tester.tap(find.byKey(const ValueKey('lyrics-ai-test')));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('The provider did not accept the API key'),
-        findsOneWidget,
-      );
+      expect(cache.entries, isEmpty);
+      expect(find.text('Saved translations cleared'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a greyed Add Romanization says why ($mornye)', (tester) async {
+    testWidgets('empty saved translation list explains the disabled clear '
+        '($mornye)', (tester) async {
       tester.view.physicalSize = const Size(420, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -1544,41 +1383,28 @@ void main() {
         _app(
           mornye: mornye,
           overrides: [
-            initialSettingsProvider.overrideWithValue(
-              const AppSettings(lyricsRomanize: false),
-            ),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore(),
-            ),
+            initialSettingsProvider.overrideWithValue(const AppSettings()),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
-          home: const LyricsAiTranslationPage(),
+          home: const LyricsTranslationSettingsPage(),
         ),
       );
       await tester.pumpAndSettle();
-      final row = find.byKey(const ValueKey('lyrics-ai-romanize'));
-      await tester.ensureVisible(row);
-      await tester.pumpAndSettle();
-      final reason = find.descendant(
-        of: row,
-        matching: find.textContaining(
-          'Used only while Romanize lyrics is on in Lyrics settings.',
-        ),
-      );
-      expect(reason, findsOneWidget);
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(LyricsAiTranslationPage)),
-      );
-      container.read(settingsProvider.notifier).setLyricsRomanize(true);
-      await tester.pumpAndSettle();
-      expect(reason, findsNothing);
+      final clear = find.byKey(const ValueKey('lyrics-translation-clear'));
+      await _reveal(tester, clear);
+      expect(find.text('No saved translations'), findsOneWidget);
+      expect(tester.widget<SettingsItem>(clear).onTap, isNull);
+      final opacity = tester
+          .widget<Opacity>(
+            find.ancestor(of: clear, matching: find.byType(Opacity)).first,
+          )
+          .opacity;
+      expect(opacity, 0.5);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the model sheet says why its list cannot load ($mornye)', (
-      tester,
-    ) async {
+    testWidgets('the target language picker lists and selects languages '
+        '($mornye)', (tester) async {
       tester.view.physicalSize = const Size(420, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -1587,102 +1413,102 @@ void main() {
           mornye: mornye,
           overrides: [
             initialSettingsProvider.overrideWithValue(const AppSettings()),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore(),
-            ),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
-          home: const LyricsAiTranslationPage(),
+          home: const LyricsTranslationSettingsPage(),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Default (gpt-6-luna)'));
-      await tester.pumpAndSettle();
-
-      final load = find.ancestor(
-        of: find.text('Load Models'),
-        matching: find.byType(ExpressiveButton),
+      await tester.tap(
+        find.byKey(const ValueKey('lyrics-translation-target-language')),
       );
-      expect(load, findsOneWidget);
-      expect(tester.widget<ExpressiveButton>(load).onPressed, isNull);
-      expect(find.text('Add an API key first.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      final french = find.byKey(const ValueKey('lyrics-language-fr'));
+      await tester.scrollUntilVisible(
+        french,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(french);
+      await tester.pumpAndSettle();
+      await tester.tap(french);
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(LyricsTranslationSettingsPage)),
+      );
+      expect(container.read(settingsProvider).lyricsTranslationLanguage, 'fr');
       expect(tester.takeException(), isNull);
     });
+  }
 
-    testWidgets('the model sheet asks for a model it has no default for '
-        '($mornye)', (tester) async {
-      tester.view.physicalSize = const Size(420, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        _app(
-          mornye: mornye,
-          overrides: [
-            initialSettingsProvider.overrideWithValue(
-              const AppSettings(
-                lyricsAiProvider: 'custom',
-                lyricsAiBaseUrl: 'http://localhost:11434/v1',
-              ),
-            ),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore(),
-            ),
-            lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-          ],
-          home: const LyricsAiTranslationPage(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Model'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(find.text('Enter a model ID first.'), findsOneWidget);
-      expect(find.text('Load Models'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+  testWidgets('the target language picker offers the app language default', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        mornye: false,
+        overrides: [
+          initialSettingsProvider.overrideWithValue(const AppSettings()),
+          lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
+        ],
+        home: const LyricsTranslationSettingsPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('lyrics-translation-target-language')),
+    );
+    await tester.pumpAndSettle();
+    final appDefault = find.text('App language (English)');
+    expect(appDefault, findsWidgets);
+    await tester.tap(appDefault.last);
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LyricsTranslationSettingsPage)),
+    );
+    expect(container.read(settingsProvider).lyricsTranslationLanguage, '');
+    expect(tester.takeException(), isNull);
+  });
 
-      // Typing a model answers the request.
-      await tester.enterText(find.byType(EditableText), 'example-model');
-      await tester.pump();
-      expect(find.text('Enter a model ID first.'), findsNothing);
-    });
-
-    testWidgets('a rejected server address loses its error when edited '
-        '($mornye)', (tester) async {
-      tester.view.physicalSize = const Size(420, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        _app(
-          mornye: mornye,
-          overrides: [
-            initialSettingsProvider.overrideWithValue(
-              const AppSettings(
-                lyricsAiProvider: 'custom',
-                lyricsAiBaseUrl: 'http://localhost:11434/v1',
-              ),
-            ),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore(),
-            ),
-            lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
-          ],
-          home: const LyricsAiTranslationPage(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Server URL'));
-      await tester.pumpAndSettle();
-      const invalid = 'Enter a URL that starts with http:// or https://';
-      await tester.enterText(find.byType(EditableText), 'example');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(find.text(invalid), findsOneWidget);
-
-      await tester.enterText(find.byType(EditableText), 'http://example');
-      await tester.pump();
-      expect(find.text(invalid), findsNothing);
-    });
+  for (final mornye in [false, true]) {
+    testWidgets(
+      'translation preview follows the romanization setting ($mornye)',
+      (tester) async {
+        tester.view.physicalSize = const Size(420, 1400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _app(
+            mornye: mornye,
+            overrides: [
+              initialSettingsProvider.overrideWithValue(const AppSettings()),
+              lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
+            ],
+            home: const LyricsTranslationSettingsPage(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final preview = find.byType(SettingsPreviewRow);
+        expect(preview, mornye ? findsNothing : findsOneWidget);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(LyricsTranslationSettingsPage)),
+        );
+        container.read(settingsProvider.notifier).setLyricsRomanize(false);
+        await tester.pumpAndSettle();
+        if (!mornye) {
+          final drawing = tester.widget<LyricsTranslationPreview>(
+            find.byType(LyricsTranslationPreview),
+          );
+          expect(drawing.romanized, isFalse);
+        } else {
+          expect(container.read(settingsProvider).lyricsRomanize, isFalse);
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('settings pick where translations are saved ($mornye)', (
       tester,
@@ -1695,21 +1521,17 @@ void main() {
           mornye: mornye,
           overrides: [
             initialSettingsProvider.overrideWithValue(const AppSettings()),
-            lyricsAiKeyStoreProvider.overrideWithValue(
-              MemoryLyricsAiKeyStore(),
-            ),
             lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
           ],
-          home: const LyricsAiTranslationPage(),
+          home: const LyricsTranslationSettingsPage(),
         ),
       );
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(LyricsAiTranslationPage)),
+        tester.element(find.byType(LyricsTranslationSettingsPage)),
       );
-      final saveTo = find.byKey(const ValueKey('lyrics-ai-save-to'));
-      await tester.ensureVisible(saveTo);
-      await tester.pumpAndSettle();
+      final saveTo = find.byKey(const ValueKey('lyrics-translation-save-to'));
+      await _reveal(tester, saveTo);
       expect(
         find.descendant(of: saveTo, matching: find.text('Song File')),
         findsOneWidget,

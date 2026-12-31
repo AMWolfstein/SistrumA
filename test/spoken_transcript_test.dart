@@ -1,16 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
-import 'package:mornye/providers/transcript_provider.dart';
 import 'package:mornye/services/local_transcription.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_languages.dart';
 import 'package:mornye/services/spoken_transcript.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -220,63 +214,21 @@ void main() {
   );
 
   test(
-    'bilingual translation keeps original timings and caches the chosen language',
+    'bilingual transcript keeps original timings and cache round-trips',
     () async {
       final cache = LyricsTranslationCache(directory: () async => root);
-      final container = ProviderContainer(
-        overrides: [
-          lyricsTranslationCacheProvider.overrideWithValue(cache),
-          lyricsAiHttpClientProvider.overrideWithValue(
-            () => MockClient((request) async {
-              expect(request.url.host, 'localhost');
-              expect(request.body, contains('Welcome home'));
-              return http.Response(
-                jsonEncode({
-                  'choices': [
-                    {
-                      'message': {
-                        'content':
-                            '{"lines":[{"id":0,"text":"Selamat datang"}]}',
-                      },
-                    },
-                  ],
-                }),
-                200,
-                headers: {'content-type': 'application/json'},
-              );
-            }),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      const config = LyricsAiConfig(
-        provider: LyricsAiProvider.custom,
-        model: 'example',
-        baseUrl: 'http://localhost/v1',
-      );
       final data = parseTranscript(_srt);
-      final query = transcriptTranslation(
-        data,
-        lyricsTranslationLanguageFor('id')!,
-        config,
-      );
-      await container
-          .read(transcriptJobsProvider.notifier)
-          .translate(query, 'Book', config);
-      final saved = await cache.read(query.key);
+      const result = LyricsTranslationResult(['Selamat datang']);
+      await cache.write('book', result);
+      final saved = (await cache.read('book'))!;
       final bilingual = applyLyricsTranslation(
         data,
-        query.source,
-        saved!.translations,
+        LyricsTranslationSource.of(data),
+        saved.translations,
       );
       expect(bilingual.lines.single.text, 'Welcome home');
       expect(bilingual.lines.single.translation, 'Selamat datang');
       expect(bilingual.lines.single.time, data.lines.single.time);
-      final language = await container.read(
-        transcriptLanguageProvider(query.source.hash).future,
-      );
-      expect(language?.code, 'id');
-      expect(container.read(transcriptJobsProvider), isNull);
     },
   );
 }

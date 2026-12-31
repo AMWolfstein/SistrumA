@@ -133,6 +133,17 @@ class NativeDataJobsTest {
         }
     }
 
+    @Test fun savedLyricsTranslationCrossesGeneratedNativeDataJobAbi() {
+        val raw = "[00:01.00]Hola\n[x-translated:1000:Hello]".toByteArray()
+        withLease(UUID.randomUUID().toString()) { lease ->
+            val request = JSONObject().put("operation", "parse_lyrics")
+            val result = JSONObject(RustCoreBackend.runDataJob(request, raw, lease))
+            val line = result.getJSONArray("lines").getJSONObject(0)
+            assertEquals("Hola", line.getString("text"))
+            assertEquals("Hello", line.getString("translation"))
+        }
+    }
+
     @Test fun streamedHashJobUsesTheGeneratedByteArrayAndLeaseABI() {
         val path = Files.createTempFile("native-job-hash-", ".bin")
         try {

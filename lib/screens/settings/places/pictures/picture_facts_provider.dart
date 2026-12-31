@@ -16,7 +16,6 @@ import 'package:mornye/providers/equalizer_provider.dart';
 import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/library_counts_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/network_offline_provider.dart';
 import 'package:mornye/providers/network_upload_provider.dart';
 import 'package:mornye/providers/podcast_provider.dart';
@@ -442,10 +441,6 @@ final pictureFactsProvider = Provider.autoDispose<PictureFacts>((ref) {
     lockScreenLyrics: !desktop && settings.lockScreenLyrics,
     romanize: settings.lyricsRomanize,
     romanizedFirst: settings.lyricsRomanizedMainLine,
-    translate: settings.lyricsAutoTranslate,
-    translateTo: lyricsTranslationTargetFor(
-      settings,
-    ).code.split('-').first.toLowerCase(),
     lyricsSources: _lyricsSources(
       settings.lyricsProviders,
       extensions.extensions,

@@ -223,11 +223,6 @@ String lyricsTranslationSaveToFromJson(Object? value) =>
     ? lyricsTranslationSaveToMlrc
     : lyricsTranslationSaveToSongFile;
 
-/// Offline romanization starts as the AI romanization switch was, so a
-/// user who turned that off is not shown romanization they did not want.
-Object? readLyricsRomanize(Map<dynamic, dynamic> json, String key) =>
-    json[key] ?? json['lyricsAiRomanize'];
-
 @JsonSerializable(explicitToJson: true)
 class AppSettings {
   static const String homeFeedProviderOff = '__off__';
@@ -732,43 +727,16 @@ class AppSettings {
   final bool
   lyricsAppleElrcWordSync; // Preserve Apple Music inline word timestamps for eLRC-capable players
 
-  /// AI lyrics translation. The API key lives in secure storage, never here.
-  final String lyricsAiProvider;
-
-  /// API root of a custom OpenAI-compatible server.
-  final String lyricsAiBaseUrl;
-
-  /// Empty uses the provider's default model.
-  final String lyricsAiModel;
-
-  /// BCP-47 target language; empty follows the app language.
+  /// BCP-47 target language for the translation editor; empty follows the
+  /// app language.
   final String lyricsTranslationLanguage;
-
-  /// BCP-47 language for songs already in the target; empty leaves them
-  /// untranslated.
-  final String lyricsTranslationSecondLanguage;
-
-  /// Optional guidance added to the translation prompt.
-  final String lyricsAiInstruction;
-
-  /// Translate lyrics without a translation as they open.
-  final bool lyricsAutoTranslate;
-
-  /// Ask the translation for a romanization of the lines written outside
-  /// the Latin alphabet that offline romanization cannot give, while
-  /// [lyricsRomanize] is on.
-  final bool lyricsAiRomanize;
 
   /// Romanize lyrics written outside the Latin alphabet on the device,
   /// where their script allows it.
-  @JsonKey(readValue: readLyricsRomanize)
   final bool lyricsRomanize;
 
   /// Show a line's romanization as the line, with the original under it.
   final bool lyricsRomanizedMainLine;
-
-  /// Align AI translations and readings to sung words instead of whole lines.
-  final bool lyricsAiWordSync;
 
   /// Where saved lyrics translations go: [lyricsTranslationSaveToSongFile],
   /// the song's own lyrics where they can carry them, or
@@ -778,11 +746,6 @@ class AppSettings {
 
   /// Save each lyrics translation once the player shows it.
   final bool lyricsTranslationAutoSave;
-
-  /// Translate the lyrics of each finished download and save them with the
-  /// song, so they show offline. Off by default: every download is a
-  /// request on the user's API key.
-  final bool lyricsTranslateDownloads;
 
   final String
   lastSeenVersion; // Last app version the user has acknowledged (e.g. '3.7.0')
@@ -1009,20 +972,11 @@ class AppSettings {
     this.lyricsPreferBestTiming = true,
     this.lyricsMultiPersonWordByWord = true,
     this.lyricsAppleElrcWordSync = true,
-    this.lyricsAiProvider = 'openai',
-    this.lyricsAiBaseUrl = '',
-    this.lyricsAiModel = '',
     this.lyricsTranslationLanguage = '',
-    this.lyricsTranslationSecondLanguage = '',
-    this.lyricsAiInstruction = '',
-    this.lyricsAutoTranslate = false,
-    this.lyricsAiRomanize = true,
     this.lyricsRomanize = true,
     this.lyricsRomanizedMainLine = false,
-    this.lyricsAiWordSync = false,
     this.lyricsTranslationSaveTo = lyricsTranslationSaveToSongFile,
     this.lyricsTranslationAutoSave = false,
-    this.lyricsTranslateDownloads = false,
     this.lastSeenVersion = '',
     this.deduplicateDownloads = true,
     this.allowQualityVariants = false,
@@ -1255,20 +1209,11 @@ class AppSettings {
     bool? lyricsPreferBestTiming,
     bool? lyricsMultiPersonWordByWord,
     bool? lyricsAppleElrcWordSync,
-    String? lyricsAiProvider,
-    String? lyricsAiBaseUrl,
-    String? lyricsAiModel,
     String? lyricsTranslationLanguage,
-    String? lyricsTranslationSecondLanguage,
-    String? lyricsAiInstruction,
-    bool? lyricsAutoTranslate,
-    bool? lyricsAiRomanize,
     bool? lyricsRomanize,
     bool? lyricsRomanizedMainLine,
-    bool? lyricsAiWordSync,
     String? lyricsTranslationSaveTo,
     bool? lyricsTranslationAutoSave,
-    bool? lyricsTranslateDownloads,
     String? lastSeenVersion,
     bool? deduplicateDownloads,
     bool? allowQualityVariants,
@@ -1538,27 +1483,15 @@ class AppSettings {
           lyricsMultiPersonWordByWord ?? this.lyricsMultiPersonWordByWord,
       lyricsAppleElrcWordSync:
           lyricsAppleElrcWordSync ?? this.lyricsAppleElrcWordSync,
-      lyricsAiProvider: lyricsAiProvider ?? this.lyricsAiProvider,
-      lyricsAiBaseUrl: lyricsAiBaseUrl ?? this.lyricsAiBaseUrl,
-      lyricsAiModel: lyricsAiModel ?? this.lyricsAiModel,
       lyricsTranslationLanguage:
           lyricsTranslationLanguage ?? this.lyricsTranslationLanguage,
-      lyricsTranslationSecondLanguage:
-          lyricsTranslationSecondLanguage ??
-          this.lyricsTranslationSecondLanguage,
-      lyricsAiInstruction: lyricsAiInstruction ?? this.lyricsAiInstruction,
-      lyricsAutoTranslate: lyricsAutoTranslate ?? this.lyricsAutoTranslate,
-      lyricsAiRomanize: lyricsAiRomanize ?? this.lyricsAiRomanize,
       lyricsRomanize: lyricsRomanize ?? this.lyricsRomanize,
       lyricsRomanizedMainLine:
           lyricsRomanizedMainLine ?? this.lyricsRomanizedMainLine,
-      lyricsAiWordSync: lyricsAiWordSync ?? this.lyricsAiWordSync,
       lyricsTranslationSaveTo:
           lyricsTranslationSaveTo ?? this.lyricsTranslationSaveTo,
       lyricsTranslationAutoSave:
           lyricsTranslationAutoSave ?? this.lyricsTranslationAutoSave,
-      lyricsTranslateDownloads:
-          lyricsTranslateDownloads ?? this.lyricsTranslateDownloads,
       lastSeenVersion: lastSeenVersion ?? this.lastSeenVersion,
       deduplicateDownloads: deduplicateDownloads ?? this.deduplicateDownloads,
       allowQualityVariants: allowQualityVariants ?? this.allowQualityVariants,

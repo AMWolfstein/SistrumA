@@ -153,19 +153,19 @@ class LyricsPictures {
 
   // ---- language
 
-  String _meaningOf(
-    ({String line, String sound, Map<String, String> meaning}) line,
-  ) => line.meaning[_facts.translateTo] ?? line.meaning['en']!;
-
-  /// A line in another script, how it is sung and what it means.
+  /// A line in another script and how it is sung.
   void language(Rect room, double open) {
-    final scheme = kit.scheme;
     final tall =
         smooth(segment(room.height, 226, 320)) *
         (1 - smooth(segment(room.width, 480, 640)));
     final size = clamped(room.height * mix(.1, .062, tall), 15, 28);
     final longest = PictureWords.foreignLyrics
-        .map((line) => kit.widthOf(_meaningOf(line), 1, 560))
+        .map(
+          (line) => math.max(
+            kit.widthOf(line.line, 1, 700),
+            kit.widthOf(line.sound, 1, 700),
+          ),
+        )
         .reduce(math.max);
     final small = math.min(
       size * .66,
@@ -174,10 +174,8 @@ class LyricsPictures {
     final romanized = clamped(kit.flag('romanize', _facts.romanize));
     final first =
         clamped(kit.flag('romanized first', _facts.romanizedFirst)) * romanized;
-    final translated = clamped(kit.flag('translate', _facts.translate));
     final lines = PictureWords.foreignLyrics;
-    final block =
-        size * (1.25 + 1.02 * romanized + 1.02 * translated) + size * .9;
+    final block = size * (1.25 + 1.02 * romanized) + size * .9;
     // Centre the block continuously as a new line comes into view.
     final space = (room.height - 20) / block;
     final shown =
@@ -210,20 +208,6 @@ class LyricsPictures {
       var below = y + size * 1.02;
       words(line.sound, below, small, 560, romanized * (1 - first));
       words(line.line, below, small, 560, first);
-      below += size * 1.02 * romanized;
-      kit.faded(
-        translated * alpha,
-        () => kit.rolling(
-          ('translation', i),
-          _meaningOf(line),
-          x,
-          below,
-          small,
-          560,
-          scheme.tertiary,
-          maxWidth: width,
-        ),
-      );
       y += block;
     }
   }

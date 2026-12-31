@@ -95,27 +95,6 @@
       }
     }
   },
-  "nowPlayingTranslateLyricsTo": "Traduci in {language}",
-  "@nowPlayingTranslateLyricsTo": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider into the language chosen in settings; language is that language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "nowPlayingTranslateOtherLanguage": "Altra lingua...",
-  "@nowPlayingTranslateOtherLanguage": {
-    "description": "Player lyrics menu action that opens a sheet to translate the current lyrics into a language other than the one in settings"
-  },
-  "lyricsAiMode": "Modalità di traduzione",
-  "@lyricsAiMode": {
-    "description": "Select fast line translation or slower word-synced translation"
-  },
-  "lyricsAiModeFast": "Veloce",
-  "lyricsAiModeFastDescription": "Traduce riga per riga senza tempi delle singole parole. Richiede meno tempo e meno dati.",
-  "lyricsAiModeSynced": "Sincronizzato",
-  "lyricsAiModeSyncedDescription": "Allinea le traduzioni e la romanizzazione alle parole cantate con sincronizzazione. Richiede più tempo e testi sincronizzati parola per parola.",
   "artistShuffleEmpty": "Nessun brano di questo artista nella tua libreria",
   "@artistShuffleEmpty": {
     "description": "Snackbar when shuffling an artist with no songs in the Library"
@@ -3771,8 +3750,6 @@
   "whatsNewPlayerDesc": "Smoother playback, and lyrics in any language.",
   "whatsNewPlayerGaplessTitle": "Gapless playback",
   "whatsNewPlayerGaplessBody": "Albums flow from one song into the next without a pause.",
-  "whatsNewPlayerTranslateTitle": "Translate lyrics",
-  "whatsNewPlayerTranslateBody": "Translate or romanize lyrics with an AI provider you set up.",
   "whatsNewPlayerTimingTitle": "Lyrics timing",
   "whatsNewPlayerTimingBody": "Move synced lyrics earlier or later when they drift from the song.",
   "whatsNewPlayerAutoTitle": "Android Auto",
@@ -7206,171 +7183,16 @@
   "@nowPlayingNoLyricsOnline": {
     "description": "Empty state after an online lyrics search for the playing track found nothing"
   },
-  "nowPlayingTranslateLyrics": "Translate Lyrics",
-  "@nowPlayingTranslateLyrics": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider"
+  "lyricsTranslation": "Provider",
+  "@lyricsTranslation": {
+    "description": "translation settings section for the target language and behavior"
   },
-  "nowPlayingCancelTranslation": "Annulla traduzione",
-  "@nowPlayingCancelTranslation": {
-    "description": "Player lyrics menu action that stops an AI lyrics translation in progress"
+  "lyricsTranslationTargetLanguage": "Traduci in",
+  "@lyricsTranslationTargetLanguage": {
+    "description": "translation setting for the target language"
   },
-  "nowPlayingTranslatingLyrics": "Traduzione testi in corso, {percent}%",
-  "@nowPlayingTranslatingLyrics": {
-    "description": "Tooltip and screen reader label of the lyrics menu button while an AI translation runs",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateSheetTitle": "Traduci in",
-  "@lyricsTranslateSheetTitle": {
-    "description": "Title of the sheet that picks the language to translate the current lyrics into"
-  },
-  "lyricsTranslateSheetSubtitle": "I testi vengono inviati a {provider}.",
-  "@lyricsTranslateSheetSubtitle": {
-    "description": "Notice under the translate sheet title naming the AI provider that receives the lyrics",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsTranslatePartial": "{count, plural, =1{1 riga} other{{count} righe}} non è stato possibile tradurre",
-  "@lyricsTranslatePartial": {
-    "description": "Snackbar after an AI translation that left some lines untranslated",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateAlreadyIn": "Questi testi sono già in {language}",
-  "@lyricsTranslateAlreadyIn": {
-    "description": "Snackbar after an AI translation returned every line unchanged; language is the target language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTranslation": "Traduzione IA",
-  "@lyricsAiTranslation": {
-    "description": "Lyrics settings row and page title for translating lyrics with the user's own AI provider"
-  },
-  "lyricsAiTranslationOff": "Non configurato",
-  "@lyricsAiTranslationOff": {
-    "description": "Subtitle of the AI Translation settings row before a provider is configured"
-  },
-  "lyricsAiTranslationNotice": "I testi da tradurre vengono inviati al provider scelto, usando la tua chiave API. Si applicano i termini e i prezzi del provider. Le traduzioni vengono salvate su questo dispositivo e non modificano mai i tuoi file dei testi.",
-  "@lyricsAiTranslationNotice": {
-    "description": "Privacy notice at the top of the AI translation settings page"
-  },
-  "lyricsAiSectionProvider": "Traduzione",
-  "@lyricsAiSectionProvider": {
-    "description": "AI translation settings section for the provider, key and model"
-  },
-  "lyricsAiSectionTranslation": "Provider",
-  "@lyricsAiSectionTranslation": {
-    "description": "AI translation settings section for the target language and behavior"
-  },
-  "lyricsAiProvider": "Server personalizzato",
-  "@lyricsAiProvider": {
-    "description": "AI translation setting that picks the AI service"
-  },
-  "lyricsAiProviderCustom": "Server personalizzato",
-  "@lyricsAiProviderCustom": {
-    "description": "AI provider choice for a self-hosted or other OpenAI-compatible server"
-  },
-  "lyricsAiProviderCustomSubtitle": "Qualsiasi server compatibile con OpenAI, come Ollama o LM Studio",
-  "@lyricsAiProviderCustomSubtitle": {
-    "description": "Subtitle of the custom AI provider choice"
-  },
-  "lyricsAiBaseUrl": "URL del server",
-  "@lyricsAiBaseUrl": {
-    "description": "AI translation setting for the address of a custom OpenAI-compatible server"
-  },
-  "lyricsAiBaseUrlInvalid": "Inserisci un URL che inizia con http:// o https://",
-  "@lyricsAiBaseUrlInvalid": {
-    "description": "Validation error for the custom AI server URL"
-  },
-  "lyricsAiNotSet": "Non impostato",
-  "@lyricsAiNotSet": {
-    "description": "Subtitle of an AI translation setting that has no value yet"
-  },
-  "lyricsAiApiKey": "Chiave API",
-  "@lyricsAiApiKey": {
-    "description": "AI translation setting for the user's API key"
-  },
-  "lyricsAiApiKeyOptional": "Facoltativa per server locali",
-  "@lyricsAiApiKeyOptional": {
-    "description": "Subtitle of the API key setting for a custom server without a key"
-  },
-  "lyricsAiApiKeySaved": "Salvata, termina in {suffix}",
-  "@lyricsAiApiKeySaved": {
-    "description": "Subtitle of the API key setting showing only its last characters",
-    "placeholders": {
-      "suffix": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiApiKeyDescription": "Conservata in modo sicuro su questo dispositivo e inviata solo a {provider}.",
-  "@lyricsAiApiKeyDescription": {
-    "description": "Explanation in the API key sheet",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModel": "Modello",
-  "@lyricsAiModel": {
-    "description": "AI translation setting for the model id"
-  },
-  "lyricsAiModelDefault": "Predefinito ({model})",
-  "@lyricsAiModelDefault": {
-    "description": "Subtitle of the model setting when the provider's default model is used",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModelHint": "ID modello",
-  "@lyricsAiModelHint": {
-    "description": "Hint of the model id text field"
-  },
-  "lyricsAiModelUseDefault": "Usa predefinito",
-  "@lyricsAiModelUseDefault": {
-    "description": "Action in the model sheet that returns to the provider's default model"
-  },
-  "lyricsAiModelLoad": "Carica modelli",
-  "@lyricsAiModelLoad": {
-    "description": "Button in the model sheet that lists the models the provider offers"
-  },
-  "lyricsAiModelsEmpty": "Il provider non ha elencato modelli",
-  "@lyricsAiModelsEmpty": {
-    "description": "Shown in the model sheet when the provider's model list is empty"
-  },
-  "lyricsAiTestConnection": "Testa connessione",
-  "@lyricsAiTestConnection": {
-    "description": "AI translation settings action that translates one line to check the key and model"
-  },
-  "lyricsAiTestConnectionSubtitle": "Traduce una riga per verificare la chiave e il modello",
-  "@lyricsAiTestConnectionSubtitle": {
-    "description": "Subtitle of the test connection action"
-  },
-  "lyricsAiTestSuccess": "La connessione funziona",
-  "@lyricsAiTestSuccess": {
-    "description": "Snackbar after a successful AI translation connection test"
-  },
-  "lyricsAiTargetLanguage": "Traduci in",
-  "@lyricsAiTargetLanguage": {
-    "description": "AI translation setting for the target language"
-  },
-  "lyricsAiTargetLanguageApp": "Lingua dell'app ({language})",
-  "@lyricsAiTargetLanguageApp": {
+  "lyricsTranslationTargetLanguageApp": "Lingua dell'app ({language})",
+  "@lyricsTranslationTargetLanguageApp": {
     "description": "Target language choice that follows the app language",
     "placeholders": {
       "language": {
@@ -7378,40 +7200,12 @@
       }
     }
   },
-  "lyricsAiInstruction": "Istruzione aggiuntiva",
-  "@lyricsAiInstruction": {
-    "description": "AI translation setting for optional guidance added to the translation request"
+  "lyricsTranslationClearCache": "Cancella traduzioni salvate",
+  "@lyricsTranslationClearCache": {
+    "description": "translation settings action that deletes saved translations"
   },
-  "lyricsAiInstructionNone": "Nessuna",
-  "@lyricsAiInstructionNone": {
-    "description": "Subtitle of the extra instruction setting when it is empty"
-  },
-  "lyricsAiInstructionHint": "Ad esempio: mantieni le rime dove puoi",
-  "@lyricsAiInstructionHint": {
-    "description": "Hint of the extra instruction text field"
-  },
-  "lyricsAiAutoTranslate": "Traduci automaticamente",
-  "@lyricsAiAutoTranslate": {
-    "description": "AI translation switch that translates lyrics as they open"
-  },
-  "lyricsAiAutoTranslateSubtitle": "Traduce automaticamente i testi sincronizzati senza traduzione quando li apri, usando la quota del tuo provider",
-  "@lyricsAiAutoTranslateSubtitle": {
-    "description": "Subtitle of the automatic AI translation switch"
-  },
-  "lyricsAiRomanize": "Aggiungi romanizzazione",
-  "@lyricsAiRomanize": {
-    "description": "AI translation switch that also asks for romanized lyrics"
-  },
-  "lyricsAiRomanizeSubtitle": "Also romanizes the lines this device can't, such as Japanese kanji, Thai or Arabic",
-  "@lyricsAiRomanizeSubtitle": {
-    "description": "Subtitle of the AI romanization switch"
-  },
-  "lyricsAiClearCache": "Cancella traduzioni salvate",
-  "@lyricsAiClearCache": {
-    "description": "AI translation settings action that deletes saved translations"
-  },
-  "lyricsAiClearCacheSubtitle": "{count, plural, =0{Nessuna traduzione salvata} =1{1 brano} other{{count} brani}}",
-  "@lyricsAiClearCacheSubtitle": {
+  "lyricsTranslationClearCacheSubtitle": "{count, plural, =0{Nessuna traduzione salvata} =1{1 brano} other{{count} brani}}",
+  "@lyricsTranslationClearCacheSubtitle": {
     "description": "Subtitle of the clear saved translations action",
     "placeholders": {
       "count": {
@@ -7419,65 +7213,17 @@
       }
     }
   },
-  "lyricsAiClearCacheConfirm": "Cancellare le traduzioni salvate?",
-  "@lyricsAiClearCacheConfirm": {
-    "description": "Title of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheConfirm": "Cancellare le traduzioni salvate?",
+  "@lyricsTranslationClearCacheConfirm": {
+    "description": "Title of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheMessage": "I brani dovranno essere tradotti di nuovo, il che utilizza la quota del tuo provider.",
-  "@lyricsAiClearCacheMessage": {
-    "description": "Message of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheMessage": "Questo cancella le traduzioni nella cache. Le traduzioni salvate nei file dei brani o nei file .mlrc restano disponibili.",
+  "@lyricsTranslationClearCacheMessage": {
+    "description": "Message of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheDone": "Traduzioni salvate cancellate",
-  "@lyricsAiClearCacheDone": {
-    "description": "Snackbar after deleting saved AI translations"
-  },
-  "lyricsAiErrorNotConfigured": "Configura prima la traduzione IA nelle impostazioni Testi",
-  "@lyricsAiErrorNotConfigured": {
-    "description": "AI translation error when no provider, key or model is set"
-  },
-  "lyricsAiErrorInvalidKey": "Il provider non ha accettato la chiave API",
-  "@lyricsAiErrorInvalidKey": {
-    "description": "AI translation error for a rejected API key"
-  },
-  "lyricsAiErrorRateLimited": "Il provider sta limitando le richieste. Riprova tra poco",
-  "@lyricsAiErrorRateLimited": {
-    "description": "AI translation error when the provider rate limits the requests"
-  },
-  "lyricsAiErrorQuota": "Il credito o la quota del tuo account provider sono esauriti",
-  "@lyricsAiErrorQuota": {
-    "description": "AI translation error for an exhausted quota or billing problem"
-  },
-  "lyricsAiErrorNetwork": "Impossibile raggiungere il provider. Controlla la tua connessione",
-  "@lyricsAiErrorNetwork": {
-    "description": "AI translation error when the provider cannot be reached"
-  },
-  "lyricsAiErrorTimeout": "Il provider ha impiegato troppo tempo per rispondere",
-  "@lyricsAiErrorTimeout": {
-    "description": "AI translation error when a request times out"
-  },
-  "lyricsAiErrorModelNotFound": "Il provider non offre questo modello",
-  "@lyricsAiErrorModelNotFound": {
-    "description": "AI translation error for an unknown model id"
-  },
-  "lyricsAiErrorRefused": "Il modello ha rifiutato di tradurre questi testi",
-  "@lyricsAiErrorRefused": {
-    "description": "AI translation error when the model refuses the request"
-  },
-  "lyricsAiErrorTruncated": "La risposta del modello è stata interrotta. Prova un altro modello",
-  "@lyricsAiErrorTruncated": {
-    "description": "AI translation error when the reply hit the output limit"
-  },
-  "lyricsAiErrorBadResponse": "La risposta del modello non è stata leggibile. Prova un altro modello",
-  "@lyricsAiErrorBadResponse": {
-    "description": "AI translation error when the reply is not the expected JSON"
-  },
-  "lyricsAiErrorService": "Il provider ha riscontrato un problema. Riprova più tardi",
-  "@lyricsAiErrorService": {
-    "description": "AI translation error for other provider failures"
-  },
-  "lyricsAiErrorNoLyrics": "Questo testo non ha nulla da tradurre",
-  "@lyricsAiErrorNoLyrics": {
-    "description": "AI translation error when the lyrics have no translatable lines"
+  "lyricsTranslationClearCacheDone": "Traduzioni salvate cancellate",
+  "@lyricsTranslationClearCacheDone": {
+    "description": "Snackbar after deleting saved translations"
   },
   "nowPlayingLibraryEmpty": "La tua libreria è vuota",
   "@nowPlayingLibraryEmpty": {
@@ -8138,7 +7884,6 @@
   "settingsFactWallpaper": "Colori dello sfondo",
   "settingsFactGapless": "Senza pause",
   "settingsFactPause": "Una pausa tra i brani",
-  "settingsFactTranslated": "Tradotti in: {language}",
   "settingsFactRomanized": "Con romanizzazione",
   "settingsFactAsSung": "Così come sono cantati",
   "settingsFactNoSongs": "Ancora nessun brano",

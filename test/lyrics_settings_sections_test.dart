@@ -7,7 +7,7 @@ import 'package:mornye/providers/extension_provider.dart';
 import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/theme_provider.dart';
-import 'package:mornye/screens/settings/lyrics_ai_translation_page.dart';
+import 'package:mornye/screens/settings/lyrics_translation_settings_page.dart';
 import 'package:mornye/screens/settings/lyrics_settings_page.dart';
 import 'package:mornye/screens/settings/places/place_parts.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
@@ -21,7 +21,6 @@ import 'package:mornye/widgets/settings_previews.dart';
 import 'package:mornye/widgets/settings_previews_lyrics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'lyrics_translation_provider_test.dart' show MemoryLyricsAiKeyStore;
 import 'support/settings_part_page.dart';
 import 'support/tooltip_finder.dart';
 
@@ -60,7 +59,6 @@ Future<ProviderContainer> _pump(
     overrides: [
       initialSettingsProvider.overrideWithValue(settings),
       extensionProvider.overrideWith(_Extensions.new),
-      lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
       lyricsTranslationCacheProvider.overrideWithValue(_Cache()),
     ],
   );
@@ -146,7 +144,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('language has the romanization and opens AI translation', (
+  testWidgets('language has the romanization and opens translation settings', (
     tester,
   ) async {
     final container = await _pump(
@@ -162,7 +160,7 @@ void main() {
     await tester.tap(_switch(_l10n.lyricsRomanize));
     await tester.pumpAndSettle();
     expect(settings().lyricsRomanize, isFalse);
-    // The main line works without the switch above it, from files or AI.
+    // The main line works without the switch above it, from files or edits.
     expect(
       tester
           .widget<SettingsSwitchItem>(_switch(_l10n.lyricsRomanizedMainLine))
@@ -170,11 +168,10 @@ void main() {
       isTrue,
     );
 
-    // No AI provider is set up yet.
-    expect(find.text(_l10n.lyricsAiTranslationOff), findsOneWidget);
-    await tester.tap(find.text(_l10n.lyricsAiTranslation));
+    expect(find.text(_l10n.lyricsTranslation), findsOneWidget);
+    await tester.tap(find.text(_l10n.lyricsTranslation));
     await tester.pumpAndSettle();
-    expect(find.byType(LyricsAiTranslationPage), findsOneWidget);
+    expect(find.byType(LyricsTranslationSettingsPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -312,31 +309,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AI translation draws its line and keeps rare rows last', (
+  testWidgets('translation settings pick the target language and save rows', (
     tester,
   ) async {
-    final container = await _pump(tester, const LyricsAiTranslationPage());
-    expect(find.byType(SettingsInfoCard), findsNothing);
-    expect(find.text(_l10n.lyricsAiTranslationNoticeShort), findsOneWidget);
-    expect(find.text(_l10n.lyricsAiBaseUrl), findsNothing);
+    final container = await _pump(
+      tester,
+      const LyricsTranslationSettingsPage(),
+    );
+    expect(find.text(_l10n.lyricsTranslation), findsOneWidget);
+    expect(find.text(_l10n.lyricsTranslationTargetLanguage), findsOneWidget);
     LyricsTranslationPreview preview() =>
         _preview<LyricsTranslationPreview>(tester);
+    expect(preview().translated, isTrue);
+    container.read(settingsProvider.notifier).setPlayerShowTranslation(false);
+    await tester.pumpAndSettle();
     expect(preview().translated, isFalse);
-    await tester.tap(_switch(_l10n.lyricsAiAutoTranslate));
+    container.read(settingsProvider.notifier).setPlayerShowTranslation(true);
     await tester.pumpAndSettle();
     expect(preview().translated, isTrue);
+    expect(
+      preview().romanized,
+      container.read(settingsProvider).lyricsRomanize,
+    );
+    container.read(settingsProvider.notifier).setLyricsRomanize(false);
+    await tester.pumpAndSettle();
+    expect(preview().romanized, isFalse);
+    container.read(settingsProvider.notifier).setLyricsRomanize(true);
+    await tester.pumpAndSettle();
     expect(preview().romanized, isTrue);
-    expect(preview().synced, isFalse);
 
     // Every row shows without an expander; clearing comes last, with the
     // files.
     final rows = [
-      _l10n.lyricsAiInstruction,
-      _l10n.lyricsAiSectionFiles,
-      _l10n.lyricsAiSaveTo,
-      _l10n.lyricsAiAutoSave,
-      _l10n.lyricsAiTranslateDownloads,
-      _l10n.lyricsAiClearCache,
+      _l10n.lyricsTranslationTargetLanguage,
+      _l10n.lyricsTranslationSectionFiles,
+      _l10n.lyricsTranslationSaveTo,
+      _l10n.lyricsTranslationAutoSave,
+      _l10n.lyricsTranslationClearCache,
     ];
     for (final row in rows) {
       expect(find.text(row).hitTestable(), findsOneWidget, reason: row);
@@ -346,10 +355,11 @@ void main() {
       expect(top(row), greaterThan(top(rows[index - 1])), reason: row);
     }
 
-    // A server address matters only for a custom server.
-    container.read(settingsProvider.notifier).setLyricsAiProvider('custom');
+    await tester.tap(find.text(_l10n.lyricsTranslationTargetLanguage));
     await tester.pumpAndSettle();
-    expect(find.text(_l10n.lyricsAiBaseUrl), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('lyrics-language-de')));
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).lyricsTranslationLanguage, 'de');
     expect(tester.takeException(), isNull);
   });
 
@@ -370,18 +380,18 @@ void main() {
 
     await _pump(
       tester,
-      const LyricsAiTranslationPage(),
+      const LyricsTranslationSettingsPage(),
       mornye: true,
       tablet: true,
     );
-    expect(find.byType(SettingsInfoCard), findsOneWidget);
     expect(find.byType(SettingsPreviewRow), findsNothing);
-    expect(find.text(_l10n.lyricsAiClearCache), findsOneWidget);
+    expect(find.text(_l10n.lyricsTranslation), findsOneWidget);
+    expect(find.text(_l10n.lyricsTranslationClearCache), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Material tablet has the rows of a phone, and the AI drawing '
-      'above its rows', (tester) async {
+  testWidgets('a Material tablet has the rows of a phone, and the translation '
+      'drawing above its rows', (tester) async {
     for (final (part, rows) in [
       (
         SettingsPart.reading,
@@ -398,7 +408,7 @@ void main() {
         [
           _l10n.lyricsRomanize,
           _l10n.lyricsRomanizedMainLine,
-          _l10n.lyricsAiTranslation,
+          _l10n.lyricsTranslation,
         ],
       ),
       (
@@ -416,21 +426,20 @@ void main() {
       }
     }
 
-    await _pump(tester, const LyricsAiTranslationPage(), tablet: true);
-    expect(find.byType(SettingsInfoCard), findsNothing);
+    await _pump(tester, const LyricsTranslationSettingsPage(), tablet: true);
     final translation = find.byType(LyricsTranslationPreview);
     expect(translation, findsOneWidget);
-    final first = find
-        .descendant(
-          of: find
-              .ancestor(of: translation, matching: find.byType(SettingsGroup))
-              .first,
-          matching: find.byType(SettingsSwitchItem),
-        )
-        .first;
+    final first = find.byKey(
+      const ValueKey('lyrics-translation-target-language'),
+    );
     expect(
       tester.getRect(translation).bottom,
       lessThanOrEqualTo(tester.getRect(first).top),
+    );
+    final autoSave = _switch(_l10n.lyricsTranslationAutoSave);
+    expect(
+      tester.getRect(translation).bottom,
+      lessThanOrEqualTo(tester.getRect(autoSave).top),
     );
     expect(tester.takeException(), isNull);
   });
@@ -481,7 +490,7 @@ void main() {
       for (final page in <Widget>[
         for (final part in SettingsPlace.lyrics.parts)
           SettingsPartPage(part, key: UniqueKey()),
-        const LyricsAiTranslationPage(),
+        const LyricsTranslationSettingsPage(),
       ]) {
         await _pump(
           tester,

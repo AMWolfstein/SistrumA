@@ -1,7 +1,6 @@
 /// Offline romanization of lyrics, worked out on the device: Korean,
 /// Cyrillic, Hindi, Punjabi, Chinese and Japanese kana. Lines in other
-/// scripts, and Japanese lines with kanji, are left to the AI translation
-/// when it is set up to romanize.
+/// scripts, and Japanese lines with kanji, are left as they are.
 ///
 /// It is shown, never saved: the player works it out again for each song,
 /// so the song's files and their saved translations stay as they were.
@@ -101,28 +100,9 @@ bool lyricsNeedPinyin(
   Set<LyricsScript> readerScripts = const {},
 }) => _romanizerFor(lyrics, null, readerScripts).needsPinyin;
 
-/// The lines of [lyrics] written outside the Latin alphabet that have no
-/// romanization yet and that offline romanization cannot give one: the
-/// lines to ask the AI translation to romanize. Lines in [readerScripts]
-/// are left out.
-Iterable<LyricLine> linesNeedingAiRomanization(
-  ParsedLyrics lyrics, {
-  Set<LyricsScript> readerScripts = const {},
-}) {
-  final romanizer = _romanizerFor(lyrics, null, readerScripts);
-  return lyricsWithPlainLines(lyrics).lines.where((line) {
-    if (line.romanization?.trim().isNotEmpty == true) return false;
-    final text = translatableLyricText(line.text);
-    return lyricNeedsRomanization(text) &&
-        !romanizer.readsAsWritten(text) &&
-        !romanizer.canRomanize(text, assumePinyin: true);
-  });
-}
-
 /// [shown], [original] as a translation shows it, without the
-/// romanization the translation gave lines in [readerScripts]: the AI
-/// romanizes every line it is sent. Romanization [original] has of its own
-/// stays.
+/// romanization the translation gave lines in [readerScripts]. The
+/// original's own romanization stays.
 ParsedLyrics lyricsWithoutReaderRomanization(
   ParsedLyrics original,
   ParsedLyrics shown,

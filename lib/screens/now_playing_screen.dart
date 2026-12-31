@@ -14,7 +14,6 @@ import 'package:mornye/controllers/player_metadata_controller.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/settings.dart' show playerCoverFadeStart;
 import 'package:mornye/providers/library_collections_provider.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
@@ -246,7 +245,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       _currentPage == 1 || ref.read(settingsProvider).playerShowLyricSnippet;
   late final _trackMetadata =
       widget.metadataControllerFactory?.call() ?? PlayerMetadataController();
-  late final LyricsTranslationController _lyricsTranslation;
   late int _currentPage = widget.initialPage;
   bool _landscape = false;
   // A window too short for the full cover: the small cover on every page.
@@ -319,7 +317,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   @override
   void initState() {
     super.initState();
-    _lyricsTranslation = ref.read(lyricsTranslationProvider.notifier);
     if (widget.embedded) desktopInspectorPanel.addListener(_onInspectorChanged);
     _mediaItemSub = ref.listenManual<AsyncValue<MediaItem?>>(
       currentMediaItemProvider,
@@ -515,7 +512,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     _nextColoursSub?.close();
     _nextColoursTimer?.cancel();
     _lyricLineSub?.close();
-    _lyricsTranslation.cancel(owner: this);
     _trackMetadata.dispose();
     _artworkDim.dispose();
     _titleTop.dispose();
@@ -2002,7 +1998,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   Widget _lyricsOptionsButton(ColorScheme colorScheme) => LyricsOptionsButton(
     metadata: _trackMetadata,
     colorScheme: colorScheme,
-    translationOwner: this,
     onOpenChanged: _onLyricsOptionsOpenChanged,
   );
 

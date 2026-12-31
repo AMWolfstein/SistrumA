@@ -13,7 +13,6 @@ import 'package:mornye/controllers/clickable_metadata.dart'
 import 'package:mornye/controllers/player_metadata_controller.dart';
 import 'package:mornye/controllers/player_track_navigation.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart'
     show lowEndDeviceProvider;
@@ -203,7 +202,6 @@ class _DesktopNowPlayingState extends ConsumerState<DesktopNowPlaying> {
       widget.metadataControllerFactory?.call() ?? PlayerMetadataController();
   final _seekPreview = PlaybackSeekPreview();
   ProviderSubscription<AsyncValue<MediaItem?>>? _mediaItemSub;
-  late final LyricsTranslationController _lyricsTranslation;
 
   /// The panel on the trailing side, kept while it animates closed.
   DesktopInspectorPanel? _lastPanel;
@@ -278,7 +276,6 @@ class _DesktopNowPlayingState extends ConsumerState<DesktopNowPlaying> {
     super.initState();
     _bindRestingPanel();
     _metadata.addListener(_lyricsChanged);
-    _lyricsTranslation = ref.read(lyricsTranslationProvider.notifier);
     _mediaItemSub = ref.listenManual<AsyncValue<MediaItem?>>(
       currentMediaItemProvider,
       (previous, next) {
@@ -304,7 +301,6 @@ class _DesktopNowPlayingState extends ConsumerState<DesktopNowPlaying> {
   @override
   void dispose() {
     _mediaItemSub?.close();
-    _lyricsTranslation.cancel(owner: this);
     _metadata.removeListener(_lyricsChanged);
     _songMayHaveLyrics.dispose();
     _sleepPillUp.dispose();
@@ -970,7 +966,6 @@ class _DesktopNowPlayingState extends ConsumerState<DesktopNowPlaying> {
                       options: LyricsOptionsButton(
                         metadata: _metadata,
                         colorScheme: colorScheme,
-                        translationOwner: this,
                       ),
                     ),
                   ),

@@ -2,9 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/lyrics_translation_alignment.dart';
 import 'package:mornye/utils/lyric_supplement_tags.dart';
@@ -22,59 +19,6 @@ ParsedLyrics _lyrics(List<String> texts, {int offsetMs = 0}) => ParsedLyrics(
   ],
   plainText: texts.join('\n'),
 );
-
-const _config = LyricsAiConfig(
-  provider: LyricsAiProvider.openAi,
-  model: 'gpt-4.1-mini',
-  apiKey: 'key',
-);
-
-/// Answers each batch by echoing its texts in upper case, unless [reply]
-/// returns a raw model reply for the batch.
-LyricsAiClient _client(
-  List<List<int>> batches, {
-  String? Function(List<Map<String, dynamic>> items, int call)? reply,
-  String finish = 'stop',
-  int status = 200,
-}) {
-  var calls = 0;
-  return LyricsAiClient(
-    _config,
-    client: MockClient((request) async {
-      if (status != 200) return http.Response('', status);
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      final user = (body['messages'] as List).last as Map;
-      final items = (jsonDecode(user['content'] as String) as List)
-          .cast<Map<String, dynamic>>();
-      batches.add([for (final item in items) item['id'] as int]);
-      final content =
-          reply?.call(items, calls++) ??
-          jsonEncode({
-            'lines': [
-              for (final item in items)
-                {
-                  'id': item['id'],
-                  'text': (item['text'] as String).toUpperCase(),
-                },
-            ],
-          });
-      return http.Response.bytes(
-        utf8.encode(
-          jsonEncode({
-            'choices': [
-              {
-                'message': {'content': content},
-                'finish_reason': finish,
-              },
-            ],
-          }),
-        ),
-        200,
-      );
-    }),
-    delay: (_) async {},
-  );
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -109,62 +53,14 @@ void main() {
       expect(other.hash, isNot(a.hash));
     });
 
-    test('cache keys separate language, provider, model and server', () {
-      String key({String language = 'ja', LyricsAiConfig config = _config}) =>
-          lyricsTranslationCacheKey(
-            sourceHash: 'hash',
-            language: language,
-            config: config,
-          );
+    test('cache keys separate source and language', () {
+      String key({String source = 'hash', String language = 'ja'}) =>
+          lyricsTranslationCacheKey(sourceHash: source, language: language);
       final base = key();
       expect(key(), base);
       expect(key(language: 'ko'), isNot(base));
-      expect(
-        key(
-          config: const LyricsAiConfig(
-            provider: LyricsAiProvider.openAi,
-            model: 'gpt-6-luna',
-          ),
-        ),
-        isNot(base),
-      );
-      expect(
-        key(
-          config: const LyricsAiConfig(
-            provider: LyricsAiProvider.openRouter,
-            model: 'gpt-4.1-mini',
-          ),
-        ),
-        isNot(base),
-      );
-      const local = LyricsAiConfig(
-        provider: LyricsAiProvider.custom,
-        model: 'llama',
-        baseUrl: 'http://a/v1',
-      );
-      expect(
-        key(config: local),
-        isNot(
-          key(
-            config: const LyricsAiConfig(
-              provider: LyricsAiProvider.custom,
-              model: 'llama',
-              baseUrl: 'http://b/v1',
-            ),
-          ),
-        ),
-      );
-      // The key itself is not part of the cache identity.
-      expect(
-        key(
-          config: const LyricsAiConfig(
-            provider: LyricsAiProvider.openAi,
-            model: 'gpt-4.1-mini',
-            apiKey: 'another',
-          ),
-        ),
-        base,
-      );
+      expect(key(source: 'other'), isNot(base));
+      expect(key(source: 'hash', language: 'ja'), base);
     });
   });
 
@@ -186,28 +82,38 @@ void main() {
       expect(lyrics.lines.first.translation, isNull);
     });
 
-    test('an AI translation replaces a provider one only where it exists', () {
-      final lyrics = ParsedLyrics(
-        synced: true,
-        wordSynced: false,
-        lines: const [
-          LyricLine(time: Duration.zero, text: 'A', translation: 'provider a'),
-          LyricLine(
-            time: Duration(seconds: 1),
-            text: 'B',
-            translation: 'provider b',
-          ),
-        ],
-        plainText: 'A\nB',
-      );
-      final source = LyricsTranslationSource.of(lyrics);
-      final merged = applyLyricsTranslation(lyrics, source, ['ai a', null]);
-      expect(merged.lines.map((line) => line.translation), [
-        'ai a',
-        'provider b',
-      ]);
-      expect(applyLyricsTranslation(lyrics, source, [null, null]), lyrics);
-    });
+    test(
+      'a saved translation replaces a provider one only where it exists',
+      () {
+        final lyrics = ParsedLyrics(
+          synced: true,
+          wordSynced: false,
+          lines: const [
+            LyricLine(
+              time: Duration.zero,
+              text: 'A',
+              translation: 'provider a',
+            ),
+            LyricLine(
+              time: Duration(seconds: 1),
+              text: 'B',
+              translation: 'provider b',
+            ),
+          ],
+          plainText: 'A\nB',
+        );
+        final source = LyricsTranslationSource.of(lyrics);
+        final merged = applyLyricsTranslation(lyrics, source, [
+          'saved a',
+          null,
+        ]);
+        expect(merged.lines.map((line) => line.translation), [
+          'saved a',
+          'provider b',
+        ]);
+        expect(applyLyricsTranslation(lyrics, source, [null, null]), lyrics);
+      },
+    );
 
     test('a line returned as it was shows no translation', () {
       final lyrics = _lyrics(['Hello there', 'Hola amigo']);
@@ -220,15 +126,11 @@ void main() {
         null,
         'Hello friend',
       ]);
-      expect(
-        lyricsTranslationUnchanged(source, ['Hello there', 'Hola amigo']),
-        isTrue,
-      );
-      expect(
-        lyricsTranslationUnchanged(source, ['Hello there', 'Hello friend']),
-        isFalse,
-      );
-      expect(lyricsTranslationUnchanged(source, [null, null]), isFalse);
+      final unchanged = applyLyricsTranslation(lyrics, source, [
+        'Hello there',
+        'Hola amigo',
+      ]);
+      expect(unchanged.lines.map((line) => line.translation), [null, null]);
     });
 
     test('romanizes only lines outside the Latin alphabet without one', () {
@@ -247,7 +149,6 @@ void main() {
         ],
         plainText: '',
       );
-      expect(lyricsNeedRomanization(lyrics), isTrue);
       final source = LyricsTranslationSource.of(lyrics);
       final merged = applyLyricsTranslation(
         lyrics,
@@ -267,8 +168,6 @@ void main() {
         'I love you',
         null,
       ]);
-      expect(lyricsNeedRomanization(merged), isFalse);
-      expect(lyricsNeedRomanization(_lyrics(['Hello', 'Hola'])), isFalse);
     });
   });
 
@@ -337,7 +236,7 @@ void main() {
       );
     });
 
-    test('writes AI pronunciation with its word timing', () {
+    test('writes translated pronunciation with its word timing', () {
       const raw = '[00:01.00]こんにちは\n[00:02.00]Hello';
       final lyrics = LyricsParser.parse(raw);
       final source = LyricsTranslationSource.of(lyrics);
@@ -410,7 +309,7 @@ void main() {
       expect(reworded, isNot(contains('x-romanized-words')));
     });
 
-    test('keeps AI translation word timing through a save', () {
+    test('keeps translation word timing through a save', () {
       const raw =
           '[offset:-500]\n'
           '[00:01.00]<00:01.00>Hola <00:01.50>mundo<00:02.00>\n'
@@ -622,217 +521,199 @@ void main() {
     });
   });
 
-  group('batching', () {
-    test('respects the line and character limits in order', () {
-      final items = [
-        for (var i = 0; i < 7; i++) LyricsAiItem(i, 'x' * (i == 3 ? 40 : 5)),
-      ];
-      final batches = batchLyricsItems(items, maxItems: 3, maxChars: 49);
-      expect(
-        batches.map((batch) => [for (final item in batch) item.id]).toList(),
-        [
-          [0, 1, 2],
-          [3, 4],
-          [5, 6],
-        ],
-      );
-      expect(batchLyricsItems(const []), isEmpty);
+  group('source cache', () {
+    test('cached source reuses the same instance', () {
+      final lyrics = _lyrics(['One', 'Two']);
+      final first = LyricsTranslationSource.cached(lyrics);
+      expect(LyricsTranslationSource.cached(lyrics), same(first));
+      expect(LyricsTranslationSource.of(lyrics).hash, first.hash);
     });
   });
 
-  group('translator', () {
-    final texts = [for (var i = 0; i < 5; i++) 'line $i'];
+  group('display and manual results', () {
+    final timed = ParsedLyrics(
+      synced: true,
+      wordSynced: true,
+      plainText: '君を',
+      lines: const [
+        LyricLine(
+          time: Duration(seconds: 10),
+          end: Duration(seconds: 14),
+          text: '君を',
+          words: [
+            LyricWord(
+              time: Duration(seconds: 10),
+              end: Duration(seconds: 12),
+              text: '君',
+            ),
+            LyricWord(
+              time: Duration(seconds: 12),
+              end: Duration(seconds: 14),
+              text: 'を',
+            ),
+          ],
+        ),
+      ],
+    );
 
-    test('translates in sequential batches with progress', () async {
-      final batches = <List<int>>[];
-      final progress = <int>[];
-      final result =
-          await LyricsTranslator(
-            _client(batches),
-            maxItems: 2,
-            maxConcurrentRequests: 1,
-          ).translate(
-            texts,
-            systemPrompt: 's',
-            onProgress: (done, _) => progress.add(done),
-          );
-      expect(batches, [
-        [0, 1],
-        [2, 3],
-        [4],
+    test('source records word units for timed lines', () {
+      final source = LyricsTranslationSource.of(timed);
+      expect(source.words, [
+        ['君', 'を'],
       ]);
-      expect(result.translations, [for (final t in texts) t.toUpperCase()]);
-      expect(result.missing, 0);
-      expect(progress, [0, 2, 4, 5]);
+    });
+
+    test('apply times translation and pronunciation chunks on the line', () {
+      final source = LyricsTranslationSource.of(timed);
+      final shown = applyLyricsTranslation(
+        timed,
+        source,
+        ['You'],
+        romanizations: ['kimi o'],
+        alignments: [
+          const [LyricsTranslationChunk('You', 0)],
+        ],
+        romanizationAlignments: [
+          const [
+            LyricsTranslationChunk('kimi ', 0),
+            LyricsTranslationChunk('o', 1),
+          ],
+        ],
+      );
+      final line = shown.lines.single;
+      expect(line.translation, 'You');
+      expect(line.romanization, 'kimi o');
+      expect(line.translationWords.single.time, const Duration(seconds: 10));
+      expect(line.romanizationWords.last.time, const Duration(seconds: 12));
+    });
+
+    test('result reports romanized lines and word timing', () {
+      const result = LyricsTranslationResult(
+        ['One', null, 'Three'],
+        romanizations: ['Eins', null, null],
+      );
+      expect(result.romanized, isTrue);
+      expect(const LyricsTranslationResult(['One']).romanized, isFalse);
+      expect(
+        const LyricsTranslationResult(
+          ['One'],
+          alignments: [
+            [LyricsTranslationChunk('One', 0)],
+          ],
+        ).wordSynced,
+        isTrue,
+      );
     });
 
     test(
-      'unrepaired missing ids stay untranslated after one targeted retry',
-      () async {
-        final batches = <List<int>>[];
-        final result = await LyricsTranslator(
-          _client(
-            batches,
-            reply: (items, _) => jsonEncode({
-              'lines': [
-                {'id': items.first['id'], 'text': 'only'},
-              ],
-            }),
-          ),
-        ).translate(texts, systemPrompt: 's');
-        expect(result.translations.first, 'only');
-        expect(result.missing, 3);
-        expect(batches, [
-          [0, 1, 2, 3, 4],
-          [1, 2, 3, 4],
-        ]);
+      'manual edit keeps previous romanization alignment for an unchanged line',
+      () {
+        final lyrics = _lyrics(['Hola']);
+        final source = LyricsTranslationSource.of(lyrics);
+        final previous = const LyricsTranslationResult(
+          ['Hello'],
+          romanizations: ['hola'],
+          romanizationAlignments: [
+            [LyricsTranslationChunk('hola', 0)],
+          ],
+        );
+        final edited = ParsedLyrics(
+          synced: true,
+          wordSynced: false,
+          lines: [lyrics.lines.single.withTranslation('Hello')],
+          plainText: lyrics.plainText,
+        );
+        final result = manualLyricsTranslationResult(
+          source: source,
+          edited: edited,
+          previous: previous,
+        );
+        expect(result.translations, ['Hello']);
+        expect(result.romanizations, ['hola']);
+        expect(result.romanizationAlignments.single, hasLength(1));
       },
     );
 
-    test('keeps the romanizations the model returns', () async {
-      final result = await LyricsTranslator(
-        _client(
-          [],
-          reply: (items, _) => jsonEncode({
-            'lines': [
-              for (final item in items)
-                {
-                  'id': item['id'],
-                  'text': 'T${item['id']}',
-                  if (item['id'] == 1) 'romanization': ' r1 ',
-                },
-            ],
-          }),
-        ),
-      ).translate(texts, systemPrompt: 's');
-      expect(result.romanizations, [null, 'r1', null, null, null]);
-      expect(result.romanized, isTrue);
-      final plain = await LyricsTranslator(
-        _client([]),
-      ).translate(texts, systemPrompt: 's');
-      expect(plain.romanizations, isEmpty);
-      expect(plain.romanized, isFalse);
+    test('manual edit drops alignment when its translation changes', () {
+      final lyrics = _lyrics(['Hola']);
+      final source = LyricsTranslationSource.of(lyrics);
+      final previous = const LyricsTranslationResult(
+        ['Hello'],
+        alignments: [
+          [LyricsTranslationChunk('Hello', 0)],
+        ],
+      );
+      final edited = ParsedLyrics(
+        synced: true,
+        wordSynced: false,
+        lines: [lyrics.lines.single.withTranslation('Hi')],
+        plainText: lyrics.plainText,
+      );
+      final result = manualLyricsTranslationResult(
+        source: source,
+        edited: edited,
+        previous: previous,
+      );
+      expect(result.translations, ['Hi']);
+      expect(result.alignments, isEmpty);
     });
 
-    test('a malformed batch is retried once, then split', () async {
-      final batches = <List<int>>[];
-      final result = await LyricsTranslator(
-        _client(
-          batches,
-          // The full batch always fails; halves succeed.
-          reply: (items, _) => items.length == texts.length ? 'not json' : null,
-        ),
-      ).translate(texts, systemPrompt: 's');
-      expect(batches, [
-        [0, 1, 2, 3, 4],
-        [0, 1, 2, 3, 4],
-        [0, 1],
-        [2, 3, 4],
-      ]);
-      expect(result.missing, 0);
+    test(
+      'manual result keeps romanization when the translation is cleared',
+      () {
+        final lyrics = _lyrics(['Hola']);
+        final source = LyricsTranslationSource.of(lyrics);
+        final previous = const LyricsTranslationResult(
+          ['Hello'],
+          romanizations: ['hola'],
+        );
+        final edited = ParsedLyrics(
+          synced: true,
+          wordSynced: false,
+          lines: [
+            lyrics.lines.single.withTranslation(null, romanization: 'hola'),
+          ],
+          plainText: lyrics.plainText,
+        );
+        final result = manualLyricsTranslationResult(
+          source: source,
+          edited: edited,
+          previous: previous,
+        );
+        expect(result.translations, [null]);
+        expect(result.romanizations, ['hola']);
+      },
+    );
+
+    test('clearing a translation removes its old word timing from the file', () {
+      const raw =
+          '[00:01.00]Hola\n'
+          '[x-translated-words:1000:<00:01.00>Hello<00:01.50>\n]\n'
+          '[x-translated:1000:Hello]';
+      final lyrics = LyricsParser.parse(
+        '[00:01.00]Hola\n[x-translation:1000:${base64.encode(utf8.encode('Hello'))}]',
+      );
+      final edited = ParsedLyrics(
+        synced: true,
+        wordSynced: false,
+        lines: [lyrics.lines.single.withTranslation(null)],
+        plainText: lyrics.plainText,
+      );
+      final updated = lyricsWithTranslations(
+        '[00:01.00]Hola\n[x-translation:1000:${base64.encode(utf8.encode('Hello'))}]',
+        edited,
+        clearMissingTranslations: true,
+      )!;
+      expect(updated, isNot(contains('Hello')));
+      expect(updated, isNot(contains('x-translated')));
+      expect(raw, isNotEmpty);
     });
 
-    test('a truncated batch is split without a retry', () async {
-      final batches = <List<int>>[];
-      var call = 0;
-      final client = LyricsAiClient(
-        _config,
-        client: MockClient((request) async {
-          final body = jsonDecode(request.body) as Map<String, dynamic>;
-          final user = (body['messages'] as List).last as Map;
-          final items = (jsonDecode(user['content'] as String) as List)
-              .cast<Map<String, dynamic>>();
-          batches.add([for (final item in items) item['id'] as int]);
-          final truncated = call++ == 0;
-          return http.Response(
-            jsonEncode({
-              'choices': [
-                {
-                  'message': {
-                    'content': jsonEncode({
-                      'lines': [
-                        for (final item in items)
-                          {'id': item['id'], 'text': 'ok'},
-                      ],
-                    }),
-                  },
-                  'finish_reason': truncated ? 'length' : 'stop',
-                },
-              ],
-            }),
-            200,
-          );
-        }),
-      );
-      final result = await LyricsTranslator(
-        client,
-      ).translate(texts.take(4).toList(), systemPrompt: 's');
-      expect(batches, [
-        [0, 1, 2, 3],
-        [0, 1],
-        [2, 3],
-      ]);
-      expect(result.missing, 0);
-    });
-
-    test('fatal errors stop the whole song', () async {
-      await expectLater(
-        LyricsTranslator(
-          _client([], status: 401),
-        ).translate(texts, systemPrompt: 's'),
-        throwsA(
-          isA<LyricsAiException>().having(
-            (e) => e.kind,
-            'kind',
-            LyricsAiErrorKind.invalidKey,
-          ),
-        ),
-      );
-    });
-
-    test('nothing usable at all is an error', () async {
-      await expectLater(
-        LyricsTranslator(
-          _client([], reply: (_, _) => 'nope'),
-        ).translate(texts.take(1).toList(), systemPrompt: 's'),
-        throwsA(
-          isA<LyricsAiException>().having(
-            (e) => e.kind,
-            'kind',
-            LyricsAiErrorKind.badResponse,
-          ),
-        ),
-      );
-      await expectLater(
-        LyricsTranslator(_client([])).translate(const [], systemPrompt: 's'),
-        throwsA(
-          isA<LyricsAiException>().having(
-            (e) => e.kind,
-            'kind',
-            LyricsAiErrorKind.noLyrics,
-          ),
-        ),
-      );
-    });
-
-    test('cancelling stops before the next queued batch', () async {
-      final batches = <List<int>>[];
-      final cancel = LyricsTranslationCancelToken();
-      await expectLater(
-        LyricsTranslator(_client(batches), maxItems: 2).translate(
-          texts,
-          systemPrompt: 's',
-          cancel: cancel,
-          onProgress: (done, _) {
-            if (done > 0) cancel.cancel();
-          },
-        ),
-        throwsA(isA<LyricsTranslationCancelled>()),
-      );
-      expect(batches, [
-        [0, 1],
-        [2, 3],
-      ]);
+    test('alignment units stay stable and reject invalid chunk payloads', () {
+      final units = lyricsTranslationUnits('君を 歌う');
+      expect(units, ['君', 'を', '歌', 'う']);
+      expect(readLyricsTranslationChunks([0, 'wrong'], 'Hello'), isNull);
+      expect(readLyricsTranslationChunks(null, 'Hello'), isEmpty);
     });
   });
 
@@ -913,6 +794,29 @@ void main() {
         25,
       );
     });
+
+    test(
+      'each cache version holds only entries the current code wrote',
+      () async {
+        await File('${directory.path}/lyrics_translations.json').writeAsString(
+          jsonEncode({
+            'version': 1,
+            'entries': {
+              'old-key': {
+                't': ['Old translation'],
+                'at': 1,
+              },
+            },
+          }),
+        );
+        final cache = LyricsTranslationCache(directory: () async => directory);
+        expect(await cache.count(), 0);
+        expect(await cache.read('old-key'), isNull);
+        await cache.write('new-key', const LyricsTranslationResult(['New']));
+        expect(await cache.count(), 1);
+        expect((await cache.read('new-key'))!.translations, ['New']);
+      },
+    );
 
     test('an unreadable file starts empty', () async {
       await File(

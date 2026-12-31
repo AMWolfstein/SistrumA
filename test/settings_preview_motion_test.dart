@@ -71,11 +71,7 @@ void main() {
                   ),
                 ])
                   SettingsPreviewRow(height: 128, child: drawing),
-                LyricsTranslationPreview(
-                  translated: true,
-                  romanized: false,
-                  synced: false,
-                ),
+                LyricsTranslationPreview(translated: true, romanized: false),
                 StorageShareBar(shares: [share, 0.3]),
                 const StorageShareLine(share: 0.2, index: 0),
               ],

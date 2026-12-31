@@ -247,9 +247,6 @@ void main() {
               '[00:00.00]On the platform\n[00:12.50]The train arrives',
             ),
           ),
-          translatedTranscriptProvider.overrideWith(
-            (ref, request) async => null,
-          ),
           speechModelInstalledProvider.overrideWith((ref) async => false),
           if (controller != null)
             musicPlayerControllerProvider.overrideWithValue(controller),

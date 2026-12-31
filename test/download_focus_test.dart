@@ -125,7 +125,7 @@ void main() {
       expect(lyrics, contains(l10n.lyricsPlayerPreview));
       expect(lyrics, contains(l10n.lyricsRomanize));
       expect(lyrics, contains(l10n.optionsEmbedLyrics));
-      expect(lyrics, contains(l10n.lyricsAiTranslation));
+      expect(lyrics, contains(l10n.lyricsTranslation));
 
       expect(titles(catalog.appearance), contains(l10n.homeContinueListening));
       expect(titles(catalog.appearance), contains(l10n.homeRecommendedForYou));
@@ -187,7 +187,7 @@ void main() {
       final l10n = AppLocalizations.of(
         tester.element(find.byType(LyricsSettingsPage)),
       );
-      expect(find.text(l10n.lyricsAiTranslation), findsOneWidget);
+      expect(find.text(l10n.lyricsTranslation), findsOneWidget);
       expect(find.text(l10n.lyricsRomanize), findsOneWidget);
 
       await _pump(tester, _reading);
@@ -267,7 +267,7 @@ void main() {
             false,
             false,
           ]);
-          expect(find.text(l10n.lyricsAiSectionTranslation), findsOneWidget);
+          expect(find.text(l10n.lyricsTranslation), findsWidgets);
           await tester.tap(find.text(l10n.lyricsRomanization));
           await tester.pumpAndSettle();
           expect(

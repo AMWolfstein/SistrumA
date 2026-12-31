@@ -61,7 +61,7 @@ void main() {
   });
 
   test(
-    'AI translations and romanizations arrive in both directions without echoes',
+    'Translations and romanizations arrive in both directions without echoes',
     () async {
       desktop.publish(update());
       await flush();

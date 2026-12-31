@@ -238,16 +238,30 @@ void main() {
     );
   });
 
-  test('AI translation defaults to Fast and remembers either mode', () {
-    expect(const AppSettings().lyricsAiWordSync, isFalse);
-    expect(AppSettings.fromJson({}).lyricsAiWordSync, isFalse);
-    for (final wordSync in [false, true]) {
-      final settings = const AppSettings().copyWith(lyricsAiWordSync: wordSync);
-      final restored = AppSettings.fromJson(settings.toJson());
-      expect(restored.lyricsAiWordSync, wordSync);
-      expect(restored.copyWith(locale: 'id').lyricsAiWordSync, wordSync);
-    }
-  });
+  test(
+    'translation saving defaults to the song file and remembers either target',
+    () {
+      expect(
+        const AppSettings().lyricsTranslationSaveTo,
+        lyricsTranslationSaveToSongFile,
+      );
+      expect(
+        AppSettings.fromJson({}).lyricsTranslationSaveTo,
+        lyricsTranslationSaveToSongFile,
+      );
+      for (final target in [
+        lyricsTranslationSaveToSongFile,
+        lyricsTranslationSaveToMlrc,
+      ]) {
+        final settings = const AppSettings().copyWith(
+          lyricsTranslationSaveTo: target,
+        );
+        final restored = AppSettings.fromJson(settings.toJson());
+        expect(restored.lyricsTranslationSaveTo, target);
+        expect(restored.copyWith(locale: 'id').lyricsTranslationSaveTo, target);
+      }
+    },
+  );
 
   test('Library sort restores every choice and tolerates old settings', () {
     expect(AppSettings.fromJson({}).historySortMode, 'latest');

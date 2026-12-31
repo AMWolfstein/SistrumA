@@ -25,7 +25,6 @@ import 'package:mornye/widgets/lyrics_options_button.dart';
 import 'package:mornye/widgets/lyrics_size_setting.dart';
 import 'package:mornye/widgets/settings_group.dart';
 
-import 'lyrics_translation_provider_test.dart' show MemoryLyricsAiKeyStore;
 import 'support/fixed_settings.dart';
 import 'support/tooltip_finder.dart';
 
@@ -170,7 +169,6 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           settingsProvider.overrideWith(FixedSettingsNotifier.new),
-          lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
           lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
         ],
       );
@@ -273,7 +271,6 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         settingsProvider.overrideWith(FixedSettingsNotifier.new),
-        lyricsAiKeyStoreProvider.overrideWithValue(MemoryLyricsAiKeyStore()),
         lyricsTranslationCacheProvider.overrideWithValue(_MemoryCache()),
       ],
     );

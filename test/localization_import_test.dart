@@ -58,7 +58,7 @@ void main() {
       for (final label in [
         ru.lyricsPickerLineCount(count),
         ru.linkDownloadQueuedOnDesktop(count, 'DEVICE'),
-        ru.lyricsAiClearCacheSubtitle(count),
+        ru.lyricsTranslationClearCacheSubtitle(count),
         ru.listeningRewindPlays(count),
         ru.listeningRewindNewArtistsBody(count),
         uk.playlistsCount(count),

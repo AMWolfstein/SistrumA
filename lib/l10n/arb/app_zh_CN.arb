@@ -3670,8 +3670,6 @@
   "whatsNewPlayerDesc": "Smoother playback, and lyrics in any language.",
   "whatsNewPlayerGaplessTitle": "Gapless playback",
   "whatsNewPlayerGaplessBody": "Albums flow from one song into the next without a pause.",
-  "whatsNewPlayerTranslateTitle": "Translate lyrics",
-  "whatsNewPlayerTranslateBody": "Translate or romanize lyrics with an AI provider you set up.",
   "whatsNewPlayerTimingTitle": "Lyrics timing",
   "whatsNewPlayerTimingBody": "Move synced lyrics earlier or later when they drift from the song.",
   "whatsNewPlayerAutoTitle": "Android Auto",
@@ -7055,7 +7053,6 @@
   "transcriptOptions": "文字稿选项",
   "transcriptDownloading": "正在下载 Whisper Base，{percent}%",
   "transcriptTranscribing": "正在转写，{percent}%",
-  "transcriptTranslating": "正在翻译，{percent}%",
   "transcriptGenerate": "在本机转写",
   "transcriptGenerateInfo": "使用 Whisper 在本地转写当前剧集或书籍章节。这可能需要一些时间并消耗电量。结果将替换所选文字稿，但不会更改你的文件。",
   "transcriptDownload": "下载 Whisper Base（60 MB）",
@@ -7066,7 +7063,6 @@
   "transcriptSpeechError": "无法转写此音频。对于流媒体剧集，请先尝试下载它。",
   "transcriptAppearance": "文字大小和时序",
   "transcriptTiming": "字幕时序",
-  "transcriptTranslateInfo": "将文字稿文本发送给 {provider} 进行翻译。提供商可能会收费。",
   "transcriptReset": "使用原始字幕",
   "transcriptResetInfo": "移除此项目的导入或生成副本，并重新查找本地或发布者字幕。",
   "nowPlayingTabLyrics": "歌词",
@@ -7100,171 +7096,16 @@
   "@nowPlayingNoLyricsOnline": {
     "description": "Empty state after an online lyrics search for the playing track found nothing"
   },
-  "nowPlayingTranslateLyrics": "Translate Lyrics",
-  "@nowPlayingTranslateLyrics": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider"
+  "lyricsTranslation": "翻译",
+  "@lyricsTranslation": {
+    "description": "translation settings section for the target language and behavior"
   },
-  "nowPlayingCancelTranslation": "取消翻译",
-  "@nowPlayingCancelTranslation": {
-    "description": "Player lyrics menu action that stops an AI lyrics translation in progress"
+  "lyricsTranslationTargetLanguage": "翻译为",
+  "@lyricsTranslationTargetLanguage": {
+    "description": "translation setting for the target language"
   },
-  "nowPlayingTranslatingLyrics": "正在翻译歌词，{percent}%",
-  "@nowPlayingTranslatingLyrics": {
-    "description": "Tooltip and screen reader label of the lyrics menu button while an AI translation runs",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateSheetTitle": "翻译为",
-  "@lyricsTranslateSheetTitle": {
-    "description": "Title of the sheet that picks the language to translate the current lyrics into"
-  },
-  "lyricsTranslateSheetSubtitle": "歌词将发送给 {provider}。",
-  "@lyricsTranslateSheetSubtitle": {
-    "description": "Notice under the translate sheet title naming the AI provider that receives the lyrics",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsTranslatePartial": "{count, plural, =1{1 行} other{{count} 行}}未能翻译",
-  "@lyricsTranslatePartial": {
-    "description": "Snackbar after an AI translation that left some lines untranslated",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "lyricsTranslateAlreadyIn": "这些歌词已经是 {language}",
-  "@lyricsTranslateAlreadyIn": {
-    "description": "Snackbar after an AI translation returned every line unchanged; language is the target language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiTranslation": "AI 翻译",
-  "@lyricsAiTranslation": {
-    "description": "Lyrics settings row and page title for translating lyrics with the user's own AI provider"
-  },
-  "lyricsAiTranslationOff": "未设置",
-  "@lyricsAiTranslationOff": {
-    "description": "Subtitle of the AI Translation settings row before a provider is configured"
-  },
-  "lyricsAiTranslationNotice": "你翻译的歌词将使用你自己的 API 密钥发送给你选择的提供商。适用提供商的条款和定价。翻译保存在此设备上，绝不会更改你的歌词文件。",
-  "@lyricsAiTranslationNotice": {
-    "description": "Privacy notice at the top of the AI translation settings page"
-  },
-  "lyricsAiSectionProvider": "提供商",
-  "@lyricsAiSectionProvider": {
-    "description": "AI translation settings section for the provider, key and model"
-  },
-  "lyricsAiSectionTranslation": "翻译",
-  "@lyricsAiSectionTranslation": {
-    "description": "AI translation settings section for the target language and behavior"
-  },
-  "lyricsAiProvider": "提供商",
-  "@lyricsAiProvider": {
-    "description": "AI translation setting that picks the AI service"
-  },
-  "lyricsAiProviderCustom": "自定义服务器",
-  "@lyricsAiProviderCustom": {
-    "description": "AI provider choice for a self-hosted or other OpenAI-compatible server"
-  },
-  "lyricsAiProviderCustomSubtitle": "任何兼容 OpenAI 的服务器，如 Ollama 或 LM Studio",
-  "@lyricsAiProviderCustomSubtitle": {
-    "description": "Subtitle of the custom AI provider choice"
-  },
-  "lyricsAiBaseUrl": "服务器 URL",
-  "@lyricsAiBaseUrl": {
-    "description": "AI translation setting for the address of a custom OpenAI-compatible server"
-  },
-  "lyricsAiBaseUrlInvalid": "请输入以 http:// 或 https:// 开头的 URL",
-  "@lyricsAiBaseUrlInvalid": {
-    "description": "Validation error for the custom AI server URL"
-  },
-  "lyricsAiNotSet": "未设置",
-  "@lyricsAiNotSet": {
-    "description": "Subtitle of an AI translation setting that has no value yet"
-  },
-  "lyricsAiApiKey": "API 密钥",
-  "@lyricsAiApiKey": {
-    "description": "AI translation setting for the user's API key"
-  },
-  "lyricsAiApiKeyOptional": "本地服务器可选",
-  "@lyricsAiApiKeyOptional": {
-    "description": "Subtitle of the API key setting for a custom server without a key"
-  },
-  "lyricsAiApiKeySaved": "已保存，末尾为 {suffix}",
-  "@lyricsAiApiKeySaved": {
-    "description": "Subtitle of the API key setting showing only its last characters",
-    "placeholders": {
-      "suffix": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiApiKeyDescription": "保存在此设备的安全存储中，仅发送给 {provider}。",
-  "@lyricsAiApiKeyDescription": {
-    "description": "Explanation in the API key sheet",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModel": "模型",
-  "@lyricsAiModel": {
-    "description": "AI translation setting for the model id"
-  },
-  "lyricsAiModelDefault": "默认（{model}）",
-  "@lyricsAiModelDefault": {
-    "description": "Subtitle of the model setting when the provider's default model is used",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiModelHint": "模型 ID",
-  "@lyricsAiModelHint": {
-    "description": "Hint of the model id text field"
-  },
-  "lyricsAiModelUseDefault": "使用默认",
-  "@lyricsAiModelUseDefault": {
-    "description": "Action in the model sheet that returns to the provider's default model"
-  },
-  "lyricsAiModelLoad": "加载模型",
-  "@lyricsAiModelLoad": {
-    "description": "Button in the model sheet that lists the models the provider offers"
-  },
-  "lyricsAiModelsEmpty": "提供商未列出任何模型",
-  "@lyricsAiModelsEmpty": {
-    "description": "Shown in the model sheet when the provider's model list is empty"
-  },
-  "lyricsAiTestConnection": "测试连接",
-  "@lyricsAiTestConnection": {
-    "description": "AI translation settings action that translates one line to check the key and model"
-  },
-  "lyricsAiTestConnectionSubtitle": "翻译一行以检查密钥和模型",
-  "@lyricsAiTestConnectionSubtitle": {
-    "description": "Subtitle of the test connection action"
-  },
-  "lyricsAiTestSuccess": "连接正常",
-  "@lyricsAiTestSuccess": {
-    "description": "Snackbar after a successful AI translation connection test"
-  },
-  "lyricsAiTargetLanguage": "翻译为",
-  "@lyricsAiTargetLanguage": {
-    "description": "AI translation setting for the target language"
-  },
-  "lyricsAiTargetLanguageApp": "应用语言（{language}）",
-  "@lyricsAiTargetLanguageApp": {
+  "lyricsTranslationTargetLanguageApp": "应用语言（{language}）",
+  "@lyricsTranslationTargetLanguageApp": {
     "description": "Target language choice that follows the app language",
     "placeholders": {
       "language": {
@@ -7272,40 +7113,12 @@
       }
     }
   },
-  "lyricsAiInstruction": "额外指令",
-  "@lyricsAiInstruction": {
-    "description": "AI translation setting for optional guidance added to the translation request"
+  "lyricsTranslationClearCache": "清除已保存的翻译",
+  "@lyricsTranslationClearCache": {
+    "description": "translation settings action that deletes saved translations"
   },
-  "lyricsAiInstructionNone": "无",
-  "@lyricsAiInstructionNone": {
-    "description": "Subtitle of the extra instruction setting when it is empty"
-  },
-  "lyricsAiInstructionHint": "例如：尽可能保留押韵",
-  "@lyricsAiInstructionHint": {
-    "description": "Hint of the extra instruction text field"
-  },
-  "lyricsAiAutoTranslate": "自动翻译",
-  "@lyricsAiAutoTranslate": {
-    "description": "AI translation switch that translates lyrics as they open"
-  },
-  "lyricsAiAutoTranslateSubtitle": "打开无翻译的同步歌词时进行翻译，会使用提供商的配额",
-  "@lyricsAiAutoTranslateSubtitle": {
-    "description": "Subtitle of the automatic AI translation switch"
-  },
-  "lyricsAiRomanize": "添加罗马字读音",
-  "@lyricsAiRomanize": {
-    "description": "AI translation switch that also asks for romanized lyrics"
-  },
-  "lyricsAiRomanizeSubtitle": "还会为本设备无法处理的歌词行添加罗马字读音，例如日语汉字、泰语或阿拉伯语",
-  "@lyricsAiRomanizeSubtitle": {
-    "description": "Subtitle of the AI romanization switch"
-  },
-  "lyricsAiClearCache": "清除已保存的翻译",
-  "@lyricsAiClearCache": {
-    "description": "AI translation settings action that deletes saved translations"
-  },
-  "lyricsAiClearCacheSubtitle": "{count, plural, =0{没有已保存的翻译} =1{1 首歌曲} other{{count} 首歌曲}}",
-  "@lyricsAiClearCacheSubtitle": {
+  "lyricsTranslationClearCacheSubtitle": "{count, plural, =0{没有已保存的翻译} =1{1 首歌曲} other{{count} 首歌曲}}",
+  "@lyricsTranslationClearCacheSubtitle": {
     "description": "Subtitle of the clear saved translations action",
     "placeholders": {
       "count": {
@@ -7313,65 +7126,17 @@
       }
     }
   },
-  "lyricsAiClearCacheConfirm": "清除已保存的翻译？",
-  "@lyricsAiClearCacheConfirm": {
-    "description": "Title of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheConfirm": "清除已保存的翻译？",
+  "@lyricsTranslationClearCacheConfirm": {
+    "description": "Title of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheMessage": "歌曲需要重新翻译，这会使用提供商的配额。",
-  "@lyricsAiClearCacheMessage": {
-    "description": "Message of the confirmation before deleting saved AI translations"
+  "lyricsTranslationClearCacheMessage": "这会清除缓存的翻译。保存在歌曲文件或 .mlrc 文件中的翻译仍会保留。",
+  "@lyricsTranslationClearCacheMessage": {
+    "description": "Message of the confirmation before deleting saved translations"
   },
-  "lyricsAiClearCacheDone": "已清除已保存的翻译",
-  "@lyricsAiClearCacheDone": {
-    "description": "Snackbar after deleting saved AI translations"
-  },
-  "lyricsAiErrorNotConfigured": "请先在歌词设置中设置 AI 翻译",
-  "@lyricsAiErrorNotConfigured": {
-    "description": "AI translation error when no provider, key or model is set"
-  },
-  "lyricsAiErrorInvalidKey": "提供商未接受该 API 密钥",
-  "@lyricsAiErrorInvalidKey": {
-    "description": "AI translation error for a rejected API key"
-  },
-  "lyricsAiErrorRateLimited": "提供商正在限制请求。请稍后重试",
-  "@lyricsAiErrorRateLimited": {
-    "description": "AI translation error when the provider rate limits the requests"
-  },
-  "lyricsAiErrorQuota": "你的提供商账户余额或配额已用完",
-  "@lyricsAiErrorQuota": {
-    "description": "AI translation error for an exhausted quota or billing problem"
-  },
-  "lyricsAiErrorNetwork": "无法连接到提供商。请检查网络连接",
-  "@lyricsAiErrorNetwork": {
-    "description": "AI translation error when the provider cannot be reached"
-  },
-  "lyricsAiErrorTimeout": "提供商响应超时",
-  "@lyricsAiErrorTimeout": {
-    "description": "AI translation error when a request times out"
-  },
-  "lyricsAiErrorModelNotFound": "提供商不提供此模型",
-  "@lyricsAiErrorModelNotFound": {
-    "description": "AI translation error for an unknown model id"
-  },
-  "lyricsAiErrorRefused": "模型拒绝翻译这些歌词",
-  "@lyricsAiErrorRefused": {
-    "description": "AI translation error when the model refuses the request"
-  },
-  "lyricsAiErrorTruncated": "模型的回答被截断。请尝试其他模型",
-  "@lyricsAiErrorTruncated": {
-    "description": "AI translation error when the reply hit the output limit"
-  },
-  "lyricsAiErrorBadResponse": "无法读取模型的回答。请尝试其他模型",
-  "@lyricsAiErrorBadResponse": {
-    "description": "AI translation error when the reply is not the expected JSON"
-  },
-  "lyricsAiErrorService": "提供商出现问题。请稍后重试",
-  "@lyricsAiErrorService": {
-    "description": "AI translation error for other provider failures"
-  },
-  "lyricsAiErrorNoLyrics": "这些歌词没有可翻译的内容",
-  "@lyricsAiErrorNoLyrics": {
-    "description": "AI translation error when the lyrics have no translatable lines"
+  "lyricsTranslationClearCacheDone": "已清除已保存的翻译",
+  "@lyricsTranslationClearCacheDone": {
+    "description": "Snackbar after deleting saved translations"
   },
   "nowPlayingLibraryEmpty": "你的乐库为空",
   "@nowPlayingLibraryEmpty": {
@@ -8032,7 +7797,6 @@
   "settingsFactWallpaper": "壁纸配色",
   "settingsFactGapless": "无缝衔接",
   "settingsFactPause": "歌曲间有停顿",
-  "settingsFactTranslated": "翻译为{language}",
   "settingsFactRomanized": "附带罗马音",
   "settingsFactAsSung": "按原文显示",
   "settingsFactNoSongs": "还没有歌曲",
@@ -11759,10 +11523,6 @@
   "@downloadFallbackNeedsAutoFallback": {
     "description": "Fallback Extensions row subtitle line: the chosen extensions are used only while the Auto Fallback switch is on"
   },
-  "lyricsAiTestNeedsKey": "请先添加 API 密钥。",
-  "@lyricsAiTestNeedsKey": {
-    "description": "AI translation settings: why Test Connection is greyed out while the provider has no API key"
-  },
   "lyricsSettingNeedsSwitch": "仅在{setting}开启时使用。",
   "@lyricsSettingNeedsSwitch": {
     "description": "Lyrics settings: second line under a greyed-out switch that depends on another switch on the same page, named by its title",
@@ -11772,28 +11532,6 @@
         "example": "Lyrics on lock screen"
       }
     }
-  },
-  "lyricsAiRomanizeNeedsRomanize": "仅在歌词设置中的{setting}开启时使用。",
-  "@lyricsAiRomanizeNeedsRomanize": {
-    "description": "AI translation settings: second line under the greyed-out Add Romanization switch, naming the Romanize lyrics switch on the Lyrics settings page",
-    "placeholders": {
-      "setting": {
-        "type": "String",
-        "example": "Romanize lyrics"
-      }
-    }
-  },
-  "lyricsAiModelNeeded": "请先输入模型 ID。",
-  "@lyricsAiModelNeeded": {
-    "description": "AI translation Model sheet: shown when Save is pressed with an empty field for a provider that has no default model"
-  },
-  "lyricsAiTestNeedsUrl": "请先设置服务器 URL。",
-  "@lyricsAiTestNeedsUrl": {
-    "description": "AI translation settings: why Test Connection is greyed out while a custom provider has no valid server URL"
-  },
-  "lyricsAiTestNeedsModel": "请先选择模型。",
-  "@lyricsAiTestNeedsModel": {
-    "description": "AI translation settings: why Test Connection is greyed out while no model is set"
   },
   "backupRestorePartlyFailed": "恢复中途停止。部分数据已被替换；请再次尝试恢复备份。",
   "@backupRestorePartlyFailed": {
@@ -12050,7 +11788,7 @@
   "@lyricsLockScreenPreference": {
     "description": "Choice of which version of each lyric line to show on the lock screen"
   },
-  "lyricsLockScreenPreferenceDescription": "罗马化取自歌曲或在本设备上生成，翻译取自歌曲或 AI 翻译。没有对应版本的行显示原文。",
+  "lyricsLockScreenPreferenceDescription": "罗马化取自歌曲或在本设备上生成。翻译来自歌曲文件、已保存的翻译或已连接的设备（如有）。没有对应版本的行显示原文。",
   "@lyricsLockScreenPreferenceDescription": {
     "description": "Explains the source and per-line fallback for the lock screen lyrics choice"
   },
@@ -12106,7 +11844,7 @@
   "@lyricsRomanize": {
     "description": "Lyrics setting that shows lyrics written in other alphabets in Latin letters, worked out offline on the device"
   },
-  "lyricsRomanizeSubtitle": "显示韩文、西里尔文、印地文、旁遮普文、中文和日文假名歌词的读音，在本设备上离线生成。AI 翻译可处理其余语言的罗马化。",
+  "lyricsRomanizeSubtitle": "显示韩文、西里尔文、印地文、旁遮普文、中文和日文假名歌词的读音，在本设备上离线生成。",
   "@lyricsRomanizeSubtitle": {
     "description": "Subtitle of the Romanize lyrics switch. Japanese kanji are not covered offline, hence 'kana'"
   },
@@ -14094,23 +13832,6 @@
   "@nowPlayingSleepTimerEndOfSongSet": {
     "description": "Confirmation after choosing the end-of-song sleep timer"
   },
-  "nowPlayingTranslateLyricsTo": "翻译为 {language}",
-  "@nowPlayingTranslateLyricsTo": {
-    "description": "Player lyrics menu action that translates the current lyrics with the user's AI provider into the language chosen in settings; language is that language's own name",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "nowPlayingTranslateOtherLanguage": "其他语言…",
-  "@nowPlayingTranslateOtherLanguage": {
-    "description": "Player lyrics menu action that opens a sheet to translate the current lyrics into a language other than the one in settings"
-  },
-  "nowPlayingTranslateInto": "翻译为…",
-  "@nowPlayingTranslateInto": {
-    "description": "Player lyrics menu action that opens a sheet to pick a translation language, shown instead of 'Other Language…' when the lyrics are already in, or already translated into, the language from settings"
-  },
   "nowPlayingSaveTranslation": "将翻译保存到文件",
   "@nowPlayingSaveTranslation": {
     "description": "Player lyrics menu action that writes the shown lyrics translation into the song's audio file, next to its original lyrics, so it stays with the file"
@@ -14148,45 +13869,37 @@
   "@lyricsTranslationEditSaved": {
     "description": "Snackbar after a hand-edited lyrics translation was saved with the song"
   },
-  "lyricsAiSectionFiles": "文件",
-  "@lyricsAiSectionFiles": {
-    "description": "AI Translation settings section about saving translations with the songs"
+  "lyricsTranslationSectionFiles": "文件",
+  "@lyricsTranslationSectionFiles": {
+    "description": "Translation settings section about saving translations with the songs"
   },
-  "lyricsAiSaveTo": "保存到",
-  "@lyricsAiSaveTo": {
-    "description": "AI Translation setting that picks where a saved lyrics translation is written"
+  "lyricsTranslationSaveTo": "保存到",
+  "@lyricsTranslationSaveTo": {
+    "description": "Translation setting that picks where a saved lyrics translation is written"
   },
-  "lyricsAiSaveToSongFile": "歌曲文件",
-  "@lyricsAiSaveToSongFile": {
+  "lyricsTranslationSaveToSongFile": "歌曲文件",
+  "@lyricsTranslationSaveToSongFile": {
     "description": "Choice that saves lyrics translations inside the song's own audio file"
   },
-  "lyricsAiSaveToSongFileDescription": "保存在歌曲歌词中。TTML 歌词或无时间轴的歌词会保存到 .mlrc 文件，因为其他应用会显示添加的行。",
-  "@lyricsAiSaveToSongFileDescription": {
+  "lyricsTranslationSaveToSongFileDescription": "保存在歌曲歌词中。TTML 歌词或无时间轴的歌词会保存到 .mlrc 文件，因为其他应用会显示添加的行。",
+  "@lyricsTranslationSaveToSongFileDescription": {
     "description": "Description of the Song File choice. Keep '.mlrc' as is: it is a file extension"
   },
-  "lyricsAiSaveToMlrc": ".mlrc 文件",
-  "@lyricsAiSaveToMlrc": {
+  "lyricsTranslationSaveToMlrc": ".mlrc 文件",
+  "@lyricsTranslationSaveToMlrc": {
     "description": "Choice that saves lyrics translations in a separate .mlrc file next to the song. Keep '.mlrc' as is: it is a file extension"
   },
-  "lyricsAiSaveToMlrcDescription": "与歌曲同目录的单独文件，包含歌词、翻译和读音。歌曲文件保持不变。",
-  "@lyricsAiSaveToMlrcDescription": {
+  "lyricsTranslationSaveToMlrcDescription": "与歌曲同目录的单独文件，包含歌词、翻译和读音。歌曲文件保持不变。",
+  "@lyricsTranslationSaveToMlrcDescription": {
     "description": "Description of the .mlrc File choice"
   },
-  "lyricsAiAutoSave": "自动保存",
-  "@lyricsAiAutoSave": {
-    "description": "AI Translation switch that saves every lyrics translation to the song once it is shown"
+  "lyricsTranslationAutoSave": "自动保存",
+  "@lyricsTranslationAutoSave": {
+    "description": "Translation switch that saves every lyrics translation to the song once it is shown"
   },
-  "lyricsAiAutoSaveSubtitle": "每次显示翻译时都会保存，使其随歌曲保留",
-  "@lyricsAiAutoSaveSubtitle": {
+  "lyricsTranslationAutoSaveSubtitle": "每次显示翻译时都会保存，使其随歌曲保留",
+  "@lyricsTranslationAutoSaveSubtitle": {
     "description": "Subtitle of the automatic save switch for lyrics translations"
-  },
-  "lyricsAiTranslateDownloads": "翻译下载内容",
-  "@lyricsAiTranslateDownloads": {
-    "description": "AI Translation switch that translates the lyrics of every downloaded song and saves them with it"
-  },
-  "lyricsAiTranslateDownloadsSubtitle": "翻译每首已下载歌曲的歌词并随歌曲保存，以便离线显示。每次下载都会使用你的 API 密钥",
-  "@lyricsAiTranslateDownloadsSubtitle": {
-    "description": "Subtitle of the switch that translates the lyrics of downloaded songs"
   },
   "artistSavedCopyNotice": "你处于离线状态。这是你上次看到的艺人页面。",
   "@artistSavedCopyNotice": {
@@ -14228,35 +13941,6 @@
   "@albumSortCustom": {
     "description": "Album song order chosen by dragging songs"
   },
-  "lyricsAiSecondLanguage": "第二语言",
-  "@lyricsAiSecondLanguage": {
-    "description": "AI translation setting: the language for songs already in the target language"
-  },
-  "lyricsAiSecondLanguageSubtitle": "用于已是你的第一语言的歌曲",
-  "@lyricsAiSecondLanguageSubtitle": {
-    "description": "Explains the second translation language"
-  },
-  "lyricsAiSecondLanguageOff": "无",
-  "@lyricsAiSecondLanguageOff": {
-    "description": "Second translation language choice that leaves such songs untranslated"
-  },
-  "lyricsTranslateSongDefault": "默认（{language}）",
-  "@lyricsTranslateSongDefault": {
-    "description": "Language sheet row that clears this song's own language and follows the settings",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "lyricsAiMode": "翻译模式",
-  "@lyricsAiMode": {
-    "description": "Select fast line translation or slower word-synced translation"
-  },
-  "lyricsAiModeFast": "快速",
-  "lyricsAiModeFastDescription": "逐行翻译，不带逐词时间。耗时和输出更少。",
-  "lyricsAiModeSynced": "同步",
-  "lyricsAiModeSyncedDescription": "将翻译和罗马字读音与演唱的词语和短语对齐。耗时更长，需要逐词时间歌词。",
   "nowPlayingNothingQueuedAfter": "这首歌之后队列中没有内容",
   "@nowPlayingNothingQueuedAfter": {
     "description": "Up Next note when the playing song is the last one in the queue"

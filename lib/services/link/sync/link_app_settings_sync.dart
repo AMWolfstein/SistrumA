@@ -45,11 +45,6 @@ class LinkAppSettingsAccess implements LinkSoundSettingsAccess {
           notifier.setLocale(value);
         case LinkAppSettingKeys.lyricsTranslationLanguage when value is String:
           notifier.setLyricsTranslationLanguage(value);
-        case LinkAppSettingKeys.lyricsTranslationSecondLanguage
-            when value is String:
-          notifier.setLyricsTranslationSecondLanguage(value);
-        case LinkAppSettingKeys.lyricsAutoTranslate when value is bool:
-          notifier.setLyricsAutoTranslate(value);
         case LinkAppSettingKeys.lyricsRomanize when value is bool:
           notifier.setLyricsRomanize(value);
         case LinkAppSettingKeys.lyricsRomanizedMainLine when value is bool:

@@ -16,7 +16,6 @@ import 'package:mornye/providers/library_collections_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/transcript_provider.dart';
-import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
@@ -105,11 +104,9 @@ void main() {
               playQueueProvider.overrideWith((ref) => Stream.value([episode])),
               systemVolumeProvider.overrideWith((ref) => Stream.value(0.5)),
               transcriptProvider.overrideWith(
-                (ref, item) async => LyricsParser.parse('[00:01.00]The train'),
-              ),
-              translatedTranscriptProvider.overrideWith(
-                (ref, request) async =>
-                    const LyricsTranslationResult(['Kereta']),
+                (ref, item) async => LyricsParser.parse(
+                  '[00:01.00]The train\n[x-translated:1000:Kereta]',
+                ),
               ),
               speechModelInstalledProvider.overrideWith((ref) async => false),
             ],

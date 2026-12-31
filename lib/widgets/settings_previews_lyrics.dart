@@ -24,14 +24,13 @@ TextStyle _supplementStyle(BuildContext context, {required bool translation}) =>
 
 /// [text] with its first [sung] share lit, as a line being sung: words, or
 /// characters in a script written without spaces. Each part's color is
-/// [plain] mixed toward lit or pending by [timed].
+/// [plain] when given, else lit or pending by [sung].
 TextSpan _sungSpan(
   String text, {
   required double sung,
   required Color lit,
   required Color pending,
   Color? plain,
-  double timed = 1,
 }) {
   final parts = text.contains(' ')
       ? text.split(RegExp(r'(?<= )'))
@@ -42,13 +41,7 @@ TextSpan _sungSpan(
       for (final (index, part) in parts.indexed)
         TextSpan(
           text: part,
-          style: TextStyle(
-            color: Color.lerp(
-              plain ?? (index < count ? lit : pending),
-              index < count ? lit : pending,
-              timed,
-            ),
-          ),
+          style: TextStyle(color: plain ?? (index < count ? lit : pending)),
         ),
     ],
   );
@@ -95,19 +88,16 @@ Widget _grow(
 
 /// A Japanese line being sung with its translation under it once
 /// [translated], as a placeholder until then; [romanized] adds how it is
-/// sung between them, and [synced] lights the added lines word by word with
-/// the singing.
+/// sung between them.
 class LyricsTranslationPreview extends StatelessWidget with SettingsDrawing {
   const LyricsTranslationPreview({
     super.key,
     required this.translated,
     required this.romanized,
-    required this.synced,
   });
 
   final bool translated;
   final bool romanized;
-  final bool synced;
 
   @override
   Widget build(BuildContext context) {
@@ -117,15 +107,10 @@ class LyricsTranslationPreview extends StatelessWidget with SettingsDrawing {
     final pending = colors.onSurfaceVariant.withValues(alpha: 0.6);
     final plain = colors.onSurface.withValues(alpha: 0.8);
     return SettingsPreviewMotion<_TranslationValues>(
-      value: (
-        translated: translated ? 1 : 0,
-        romanized: romanized ? 1 : 0,
-        synced: synced ? 1 : 0,
-      ),
+      value: (translated: translated ? 1 : 0, romanized: romanized ? 1 : 0),
       lerp: (a, b, t) => (
         translated: _lerp(a.translated, b.translated, t),
         romanized: _lerp(a.romanized, b.romanized, t),
-        synced: _lerp(a.synced, b.synced, t),
       ),
       builder: (context, value) {
         const gap = 6.0;
@@ -133,14 +118,7 @@ class LyricsTranslationPreview extends StatelessWidget with SettingsDrawing {
         final romanization = _supplementStyle(context, translation: false);
         final translation = _supplementStyle(context, translation: true);
         Text supplement(String text, {required TextStyle style}) => Text.rich(
-          _sungSpan(
-            text,
-            sung: 0.5,
-            lit: lit,
-            pending: pending,
-            plain: plain,
-            timed: value.synced,
-          ),
+          _sungSpan(text, sung: 0.5, lit: lit, pending: pending, plain: plain),
           style: style,
           strutStyle: _strut(style),
           maxLines: 1,
@@ -222,8 +200,4 @@ class LyricsTranslationPreview extends StatelessWidget with SettingsDrawing {
   }
 }
 
-typedef _TranslationValues = ({
-  double translated,
-  double romanized,
-  double synced,
-});
+typedef _TranslationValues = ({double translated, double romanized});

@@ -1097,41 +1097,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
     _syncLyricsSettingsToBackend();
   }
 
-  /// Switching provider resets the model to the new provider's default.
-  void setLyricsAiProvider(String provider) {
-    if (provider == state.lyricsAiProvider) return;
-    _commit(state.copyWith(lyricsAiProvider: provider, lyricsAiModel: ''));
-  }
-
-  void setLyricsAiBaseUrl(String url) =>
-      _commit(state.copyWith(lyricsAiBaseUrl: url.trim()));
-
-  void setLyricsAiModel(String model) =>
-      _commit(state.copyWith(lyricsAiModel: model.trim()));
-
   void setLyricsTranslationLanguage(String code) =>
       _commit(state.copyWith(lyricsTranslationLanguage: code.trim()));
-
-  void setLyricsTranslationSecondLanguage(String code) =>
-      _commit(state.copyWith(lyricsTranslationSecondLanguage: code.trim()));
-
-  void setLyricsAiInstruction(String instruction) =>
-      _commit(state.copyWith(lyricsAiInstruction: instruction.trim()));
-
-  void setLyricsAutoTranslate(bool enabled) =>
-      _commit(state.copyWith(lyricsAutoTranslate: enabled));
-
-  void setLyricsAiRomanize(bool enabled) =>
-      _commit(state.copyWith(lyricsAiRomanize: enabled));
 
   void setLyricsRomanize(bool enabled) =>
       _commit(state.copyWith(lyricsRomanize: enabled));
 
   void setLyricsRomanizedMainLine(bool enabled) =>
       _commit(state.copyWith(lyricsRomanizedMainLine: enabled));
-
-  void setLyricsAiWordSync(bool enabled) =>
-      _commit(state.copyWith(lyricsAiWordSync: enabled));
 
   void setLyricsTranslationSaveTo(String target) => _commit(
     state.copyWith(
@@ -1141,9 +1114,6 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   void setLyricsTranslationAutoSave(bool enabled) =>
       _commit(state.copyWith(lyricsTranslationAutoSave: enabled));
-
-  void setLyricsTranslateDownloads(bool enabled) =>
-      _commit(state.copyWith(lyricsTranslateDownloads: enabled));
 
   /// Ends setup. [skipTutorial] is for someone who restored a backup: they
   /// know the app already.

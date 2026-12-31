@@ -4,9 +4,9 @@ import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/lock_screen_lyrics.dart';
 
-/// Gives the lock screen, the notification and the widget the AI
-/// translations the player shows, while they show one of those versions.
-/// Looking them up never starts a translation.
+/// Gives the lock screen, the notification and the widget the saved or
+/// linked translations the player shows, while they show one of those
+/// versions. Looking them up never starts one.
 final lockScreenLyricsTranslationsProvider = Provider<void>((ref) {
   final wanted = ref.watch(
     settingsProvider.select(
@@ -18,21 +18,13 @@ final lockScreenLyricsTranslationsProvider = Provider<void>((ref) {
   );
   if (!wanted) return;
   ref.listen(lyricsTranslationProvider, (previous, next) {
-    // A running translation reports each line; only its result matters.
-    if (next.job != null && identical(previous?.results, next.results)) return;
+    if (identical(previous?.results, next.results)) return;
     refreshLockScreenLyrics();
   });
   // Each of these picks another translation.
   ref.listen(
     settingsProvider.select(
-      (settings) => (
-        settings.lyricsTranslationLanguage,
-        settings.lyricsTranslationSecondLanguage,
-        settings.locale,
-        settings.lyricsAiProvider,
-        settings.lyricsAiModel,
-        settings.lyricsAiBaseUrl,
-      ),
+      (settings) => (settings.lyricsTranslationLanguage, settings.locale),
     ),
     (_, _) => refreshLockScreenLyrics(),
   );

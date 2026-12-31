@@ -2,9 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/services/lyrics_translation_alignment.dart';
 import 'package:mornye/services/lyrics_translation_sharing.dart';
@@ -90,7 +87,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'AI pronunciation uses original timing and preserves provider readings',
+    'translated pronunciation uses original timing and preserves provider readings',
     () {
       for (final providerReading in [false, true]) {
         final lyrics = _japanese(offset: 10, providerReading: providerReading);
@@ -141,20 +138,19 @@ void main() {
   test(
     'malformed pronunciation alignment keeps the reading without invented timing',
     () {
-      final reply = parseLyricsTranslationReply(
-        '{"lines":[{"id":0,"text":"Para ti",'
-        '"romanization":"kimi o","romanizationAlignment":[{"text":"wrong","source":0}]}]}',
-        {0},
-      )[0]!;
-      expect(reply.romanization, 'kimi o');
-      expect(reply.romanizationAlignment, isEmpty);
+      final alignment =
+          readLyricsTranslationChunks([
+            {'text': 'wrong', 'source': 0},
+          ], 'kimi o') ??
+          const [];
+      expect(alignment, isEmpty);
       final lyrics = _japanese();
       final displayed = applyLyricsTranslation(
         lyrics,
         LyricsTranslationSource.of(lyrics),
         ['Para ti'],
-        romanizations: [reply.romanization],
-        romanizationAlignments: [reply.romanizationAlignment],
+        romanizations: ['kimi o'],
+        romanizationAlignments: [alignment],
       );
       expect(displayed.lines.single.romanization, 'kimi o');
       expect(displayed.lines.single.romanizationWords, isEmpty);
@@ -162,62 +158,13 @@ void main() {
   );
 
   test(
-    'AI pronunciation alignment survives cache and Link with peer-local timestamps',
+    'pronunciation alignment survives cache and Link with peer-local timestamps',
     () async {
-      final client = MockClient((request) async {
-        final body = jsonDecode(request.body) as Map;
-        final messages = body['messages'] as List;
-        expect(
-          (messages.first as Map)['content'],
-          contains('romanizationAlignment'),
-        );
-        return http.Response(
-          jsonEncode({
-            'choices': [
-              {
-                'message': {
-                  'content': jsonEncode({
-                    'lines': [
-                      {
-                        'id': 0,
-                        'text': 'Para ti',
-                        'romanization': 'kimi o',
-                        'romanizationAlignment': [
-                          for (final chunk in _readingChunks) chunk.toJson(),
-                        ],
-                      },
-                    ],
-                  }),
-                },
-              },
-            ],
-          }),
-          200,
-        );
-      });
-      addTearDown(client.close);
-      final result =
-          await LyricsTranslator(
-            LyricsAiClient(
-              const LyricsAiConfig(
-                provider: LyricsAiProvider.custom,
-                model: 'fixture',
-                baseUrl: 'http://localhost/v1',
-              ),
-              client: client,
-            ),
-          ).translate(
-            ['君を'],
-            sourceWords: [
-              ['君', 'を'],
-            ],
-            systemPrompt: lyricsTranslationSystemPrompt(
-              languageName: 'Spanish',
-              languageCode: 'es',
-              wordSync: true,
-              romanize: true,
-            ),
-          );
+      const result = LyricsTranslationResult(
+        ['Para ti'],
+        romanizations: ['kimi o'],
+        romanizationAlignments: [_readingChunks],
+      );
       expect(result.romanizationWordSynced, isTrue);
       final directory = await Directory.systemTemp.createTemp(
         'romaji-alignment-',
@@ -436,60 +383,12 @@ void main() {
   });
 
   test(
-    'AI alignment passes through a request, cache and Link without timestamps',
+    'translation alignment survives cache and Link without timestamps',
     () async {
-      final client = MockClient((request) async {
-        final body = jsonDecode(request.body) as Map;
-        final messages = body['messages'] as List;
-        final input =
-            jsonDecode((messages.last as Map)['content'] as String) as List;
-        expect((input.single as Map)['words'], ['Hello', 'world']);
-        expect((messages.first as Map)['content'], contains('zero-based'));
-        return http.Response(
-          jsonEncode({
-            'choices': [
-              {
-                'message': {
-                  'content': jsonEncode({
-                    'lines': [
-                      {
-                        'id': 0,
-                        'text': 'Hola mundo',
-                        'alignment': [
-                          for (final chunk in _chunks) chunk.toJson(),
-                        ],
-                      },
-                    ],
-                  }),
-                },
-              },
-            ],
-          }),
-          200,
-        );
-      });
-      addTearDown(client.close);
-      final result =
-          await LyricsTranslator(
-            LyricsAiClient(
-              const LyricsAiConfig(
-                provider: LyricsAiProvider.custom,
-                model: 'fixture',
-                baseUrl: 'http://localhost/v1',
-              ),
-              client: client,
-            ),
-          ).translate(
-            ['Hello world'],
-            sourceWords: [
-              ['Hello', 'world'],
-            ],
-            systemPrompt: lyricsTranslationSystemPrompt(
-              languageName: 'Spanish',
-              languageCode: 'es',
-              wordSync: true,
-            ),
-          );
+      const result = LyricsTranslationResult(
+        ['Hola mundo'],
+        alignments: [_chunks],
+      );
       expect(result.wordSynced, isTrue);
       final directory = await Directory.systemTemp.createTemp(
         'translation-alignment-',
@@ -549,12 +448,12 @@ void main() {
         }),
         isNull,
       );
-      final parsed = parseLyricsTranslationReply(
-        '{"lines":[{"id":0,"text":"Hola mundo","alignment":[{"text":"wrong","source":0}]}]}',
-        {0},
+      expect(
+        readLyricsTranslationChunks([
+          {'text': 'wrong', 'source': 0},
+        ], 'Hola mundo'),
+        isNull,
       );
-      expect(parsed[0]!.text, 'Hola mundo');
-      expect(parsed[0]!.alignment, isEmpty);
     },
   );
 }

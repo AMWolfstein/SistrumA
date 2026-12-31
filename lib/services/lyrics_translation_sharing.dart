@@ -11,7 +11,7 @@ final _languageTag = RegExp(r'^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$');
 bool isLyricsTranslationHash(Object? value) =>
     value is String && _sourceHash.hasMatch(value);
 
-/// A completed translation, independent of the AI account and local paths.
+/// A completed translation, independent of its service and local paths.
 /// Source text hashes let another device keep its own lyric timestamps.
 class SharedLyricsTranslation {
   const SharedLyricsTranslation({
@@ -206,7 +206,7 @@ class LyricsTranslationSharing {
     return true;
   }
 
-  /// An explicit local language or AI configuration choice takes priority.
+  /// An explicit local language choice takes priority.
   void clearReceived() => _received.clear();
 
   void clear() {

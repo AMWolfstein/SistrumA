@@ -171,8 +171,6 @@ class PictureFacts {
     this.lockScreenLyrics = false,
     this.romanize = false,
     this.romanizedFirst = false,
-    this.translate = false,
-    this.translateTo = 'en',
     this.lyricsSources = const [],
     this.servers = 0,
     this.devices = 0,
@@ -294,10 +292,6 @@ class PictureFacts {
   final bool lockScreenLyrics;
   final bool romanize;
   final bool romanizedFirst;
-  final bool translate;
-
-  /// The language code lyrics are translated to.
-  final String translateTo;
   final List<PictureSource> lyricsSources;
 
   // Library.
@@ -394,8 +388,6 @@ class PictureFacts {
         lockScreenLyrics: lockScreenLyrics,
         romanize: romanize,
         romanizedFirst: romanizedFirst,
-        translate: translate,
-        translateTo: translateTo,
         lyricsSources: lyricsSources,
         servers: servers,
         devices: devices,
@@ -471,8 +463,6 @@ class PictureFacts {
     lockScreenLyrics,
     romanize,
     romanizedFirst,
-    translate,
-    translateTo,
     servers,
     devices,
     deviceConnected,

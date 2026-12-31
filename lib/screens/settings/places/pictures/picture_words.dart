@@ -141,38 +141,11 @@ class PictureWords {
     'I will be home when the summer bends',
   ];
 
-  /// A line in another script, how it sounds and what it means, by language.
+  /// A line in another script and how it sounds.
   static const foreignLyrics = [
-    (
-      line: '夕凪に 紙の舟',
-      sound: 'yūnagi ni kami no fune',
-      meaning: {
-        'en': 'A paper boat on the calm evening',
-        'es': 'Un barco de papel en la tarde',
-        'de': 'Ein Papierboot im stillen Abend',
-        'fr': 'Un bateau de papier dans le soir',
-      },
-    ),
-    (
-      line: '名前だけ 乗せていく',
-      sound: 'namae dake nosete iku',
-      meaning: {
-        'en': 'It carries only my name',
-        'es': 'Solo lleva mi nombre',
-        'de': 'Es trägt nur meinen Namen',
-        'fr': 'Il ne porte que mon nom',
-      },
-    ),
-    (
-      line: '川の果てに 灯りを',
-      sound: 'kawa no hate ni akari o',
-      meaning: {
-        'en': 'A light where the river ends',
-        'es': 'Una luz donde acaba el río',
-        'de': 'Ein Licht, wo der Fluss endet',
-        'fr': 'Une lumière au bout du fleuve',
-      },
-    ),
+    (line: '夕凪に 紙の舟', sound: 'yūnagi ni kami no fune'),
+    (line: '名前だけ 乗せていく', sound: 'namae dake nosete iku'),
+    (line: '川の果てに 灯りを', sound: 'kawa no hate ni akari o'),
   ];
 
   List<Object> get _values => [

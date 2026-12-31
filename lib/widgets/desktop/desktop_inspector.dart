@@ -9,7 +9,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/controllers/player_metadata_controller.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/runtime_profile_provider.dart';
 import 'package:mornye/services/shell_navigation_service.dart';
@@ -786,12 +785,10 @@ class _InspectorLyricsState extends ConsumerState<_InspectorLyrics> {
   final _metadata = _InspectorMetadata.hold();
   final _seekPreview = PlaybackSeekPreview();
   ProviderSubscription<AsyncValue<MediaItem?>>? _mediaItemSub;
-  late final LyricsTranslationController _lyricsTranslation;
 
   @override
   void initState() {
     super.initState();
-    _lyricsTranslation = ref.read(lyricsTranslationProvider.notifier);
     _mediaItemSub = ref.listenManual<AsyncValue<MediaItem?>>(
       currentMediaItemProvider,
       (previous, next) {
@@ -810,7 +807,6 @@ class _InspectorLyricsState extends ConsumerState<_InspectorLyrics> {
   @override
   void dispose() {
     _mediaItemSub?.close();
-    _lyricsTranslation.cancel(owner: this);
     _InspectorMetadata.release();
     _seekPreview.dispose();
     super.dispose();
@@ -832,7 +828,6 @@ class _InspectorLyricsState extends ConsumerState<_InspectorLyrics> {
           options: LyricsOptionsButton(
             metadata: _metadata,
             colorScheme: widget.colorScheme,
-            translationOwner: this,
           ),
         );
 }

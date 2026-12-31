@@ -5,7 +5,6 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/transcript_provider.dart';
-import 'package:mornye/services/lyrics_translation.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
@@ -62,7 +61,7 @@ class PlayerTranscript extends ConsumerWidget {
   }
 }
 
-class _Reader extends ConsumerStatefulWidget {
+class _Reader extends ConsumerWidget {
   const _Reader({
     super.key,
     required this.item,
@@ -79,34 +78,9 @@ class _Reader extends ConsumerStatefulWidget {
   final Widget? options;
 
   @override
-  ConsumerState<_Reader> createState() => _ReaderState();
-}
-
-class _ReaderState extends ConsumerState<_Reader> {
-  // The timed view keeps its place only while it gets the same lyrics.
-  ParsedLyrics? _original;
-  LyricsTranslationResult? _translation;
-  ParsedLyrics? _display;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = ref.watch(transcriptProvider(widget.item));
-    final data = state.value;
-    final translation = data == null
-        ? null
-        : watchTranscriptTranslation(ref, data);
-    if (_original != data || _translation != translation) {
-      _original = data;
-      _translation = translation;
-      _display = data == null || translation == null
-          ? data
-          : applyLyricsTranslation(
-              data,
-              LyricsTranslationSource.cached(data),
-              translation.translations,
-            );
-    }
-    final display = _display;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(transcriptProvider(item));
+    final display = state.value;
     final showTranslation = ref.watch(
       settingsProvider.select((settings) => settings.playerShowTranslation),
     );
@@ -116,26 +90,26 @@ class _ReaderState extends ConsumerState<_Reader> {
         child: const Center(child: AppLoadingIndicator()),
       );
     }
-    final options = widget.options;
+    final options = this.options;
     final content = display == null
         ? _TranscriptEmpty(
-            media: widget.media,
-            colorScheme: widget.colorScheme,
+            media: media,
+            colorScheme: colorScheme,
             failed: state.hasError,
           )
         : display.synced
         ? SyncedLyricsView(
             lyrics: display,
-            seekPreview: widget.seekPreview,
-            colorScheme: widget.colorScheme,
+            seekPreview: seekPreview,
+            colorScheme: colorScheme,
             isActive: true,
-            songKey: transcriptOffsetKey(widget.item),
+            songKey: transcriptOffsetKey(item),
             showPronunciation: false,
             showTranslation: showTranslation,
           )
         : _PlainTranscript(
             lines: display.lines,
-            colorScheme: widget.colorScheme,
+            colorScheme: colorScheme,
             showTranslation: showTranslation,
             roomForOptions: options != null,
           );
@@ -257,11 +231,6 @@ class _TranscriptEmpty extends ConsumerWidget {
   void _run(BuildContext context, WidgetRef ref, TranscriptAction action) =>
       runTranscriptAction(context, ref, action, media: media);
 
-  String _cancelLabel(AppLocalizations l10n, TranscriptProgress job) =>
-      job.task == TranscriptTask.translate
-      ? l10n.nowPlayingCancelTranslation
-      : l10n.dialogCancel;
-
   Widget _bar(BuildContext context, TranscriptProgress job) {
     final value = job.percent == 0 ? null : job.percent / 100;
     if (!context.isMornye) {
@@ -323,7 +292,7 @@ class _TranscriptEmpty extends ConsumerWidget {
               key: const ValueKey('transcript-cancel'),
               text: true,
               onPressed: () => _run(context, ref, TranscriptAction.cancel),
-              child: Text(_cancelLabel(l10n, job)),
+              child: Text(l10n.dialogCancel),
             ),
           ] else ...[
             const SizedBox(height: 16),
@@ -411,7 +380,7 @@ class _TranscriptEmpty extends ConsumerWidget {
                           tonal: true,
                           onPressed: () =>
                               _run(context, ref, TranscriptAction.cancel),
-                          child: Text(_cancelLabel(l10n, job)),
+                          child: Text(l10n.dialogCancel),
                         ),
                       ]
                     : [

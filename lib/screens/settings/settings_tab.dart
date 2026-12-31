@@ -7,8 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/lock_player_look.dart' show hasLockPlayer;
-import 'package:mornye/providers/lyrics_translation_provider.dart'
-    show lyricsAiKeyProvider;
 import 'package:mornye/providers/profile_overview_provider.dart'
     show ProfileTraitFact, profileTraitsProvider;
 import 'package:mornye/providers/settings_provider.dart';
@@ -213,10 +211,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
       if (!materialRefreshedLayout(context)) {
         unawaited(ref.read(cacheOverviewProvider.notifier).ensure());
       }
-      // The lyrics pages name the provider once its key is known.
-      ref.read(
-        lyricsAiKeyProvider(ref.read(settingsProvider).lyricsAiProvider),
-      );
     });
     if (_supportsListDetail && !materialRefreshedLayout(context)) {
       ShellNavigationService.registerSettingsDetailNavigator(

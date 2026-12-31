@@ -86,6 +86,34 @@ void main() {
     },
   );
 
+  test('offline romanization settings round-trip through a backup', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith(
+          () => _Settings.withLoader(() async => prefs),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(settingsProvider.notifier);
+    const original = AppSettings(
+      lyricsRomanize: false,
+      lyricsRomanizedMainLine: true,
+    );
+    await notifier.restoreFromBackup(original.toJson());
+    expect(container.read(settingsProvider).lyricsRomanize, isFalse);
+    expect(container.read(settingsProvider).lyricsRomanizedMainLine, isTrue);
+    final persisted =
+        jsonDecode(prefs.getString('app_settings')!) as Map<String, dynamic>;
+    expect(persisted['lyricsRomanize'], isFalse);
+    expect(persisted.containsKey('lyricsAiRomanize'), isFalse);
+    final restored = loadBootstrapSettings(prefs);
+    expect(restored.lyricsRomanize, isFalse);
+    expect(restored.lyricsRomanizedMainLine, isTrue);
+  });
+
   test('the saved startup tab is available before the first frame', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

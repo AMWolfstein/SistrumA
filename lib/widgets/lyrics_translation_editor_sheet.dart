@@ -22,11 +22,11 @@ import 'package:mornye/widgets/sheet_pages.dart';
 final _log = AppLogger('LyricsTranslationEditor');
 
 /// Opens the translation editor for [metadata]'s track: one field per
-/// lyric line, filled with the translation the player shows, if any. No AI
-/// provider is needed: a song with no translation at all can get one
-/// written by hand here. Saving writes the edited translation with the
-/// song, the same way Save Translation does, and updates the AI cache so
-/// the old AI text does not come back over it.
+/// lyric line, filled with the translation the player shows, if any. A song
+/// with no translation at all can get one written by hand here. Saving
+/// writes the edited translation with the song, the same way Save
+/// Translation does, and updates the translation cache so the old text does
+/// not come back over it.
 Future<void> openLyricsTranslationEditor(
   BuildContext context,
   PlayerMetadataController metadata,
@@ -34,8 +34,6 @@ Future<void> openLyricsTranslationEditor(
   if (!metadata.canSaveTranslations) return;
   final container = ProviderScope.containerOf(context, listen: false);
   final translations = container.read(lyricsTranslationProvider.notifier);
-  // A translation in flight would overwrite the edit as soon as it lands.
-  translations.cancel();
   final original = metadata.lyrics;
   final source = LyricsTranslationSource.cached(original);
   if (source.isEmpty) return;
@@ -51,7 +49,7 @@ Future<void> openLyricsTranslationEditor(
   }
   if (!context.mounted) return;
   final shown = translations.display(original);
-  final target = translations.targetFor(original);
+  final target = lyricsTranslationTargetFor(container.read(settingsProvider));
   Widget editor(BuildContext _) => LyricsTranslationEditorSheet(
     metadata: metadata,
     original: original,
@@ -97,7 +95,7 @@ class LyricsTranslationEditorSheet extends ConsumerStatefulWidget {
 
   final PlayerMetadataController metadata;
 
-  /// The lyrics as stored, without any AI overlay.
+  /// The lyrics as stored, without any translation overlay.
   final ParsedLyrics original;
 
   /// The lyrics as the player shows them: the translation to edit.

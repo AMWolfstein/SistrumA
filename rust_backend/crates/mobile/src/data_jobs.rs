@@ -97,9 +97,6 @@ fn execute(
             crate::native_id3::execute(request, Some(bytes), check)
         }
         "parse_lyrics" => crate::native_lyrics::execute(request, Some(bytes), check),
-        "parse_lyrics_translation_reply" => {
-            crate::native_lyrics_translation::execute(request, Some(bytes), check)
-        }
         "palette" => {
             let colors = mornye_core::native_palette::quantize_rgba(bytes, check)?;
             Ok(json!({"colors": colors}))

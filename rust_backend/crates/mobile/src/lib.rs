@@ -32,7 +32,6 @@ mod native_id3;
 mod native_library;
 mod native_listing;
 mod native_lyrics;
-mod native_lyrics_translation;
 mod native_music_haptics;
 mod native_playlist_write;
 mod native_playlists;

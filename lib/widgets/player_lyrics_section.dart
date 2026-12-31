@@ -65,17 +65,13 @@ class PlayerLyricsSection extends ConsumerWidget {
             (settings.playerShowPronunciation, settings.playerShowTranslation),
       ),
     );
-    // The AI translation is keyed by these; a change picks another one.
+    // The saved or linked translation is keyed by these; a change picks
+    // another one.
     ref.watch(
       settingsProvider.select(
         (settings) => (
-          settings.lyricsAiProvider,
-          settings.lyricsAiModel,
-          settings.lyricsAiBaseUrl,
           settings.lyricsTranslationLanguage,
           settings.locale,
-          settings.lyricsAutoTranslate,
-          settings.lyricsAiWordSync,
           settings.lyricsRomanize,
           settings.lyricsRomanizedMainLine,
         ),

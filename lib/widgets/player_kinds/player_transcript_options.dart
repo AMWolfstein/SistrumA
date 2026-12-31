@@ -6,16 +6,10 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/controllers/clickable_metadata.dart' show pushPage;
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/providers/lyrics_translation_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/transcript_provider.dart';
-import 'package:mornye/screens/settings/lyrics_ai_translation_page.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
-import 'package:mornye/services/lyrics_translation.dart';
-import 'package:mornye/services/lyrics_translation_languages.dart';
 import 'package:mornye/services/spoken_transcript.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/lyrics_parser.dart';
@@ -32,7 +26,6 @@ import 'package:mornye/widgets/mornye_context_menu.dart';
 import 'package:mornye/widgets/player_kinds/player_chapters_sheet.dart';
 import 'package:mornye/widgets/player_kinds/player_kind_state.dart';
 import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/widgets/sheet_pages.dart';
 import 'package:mornye/widgets/song_menu/song_menu_sheet.dart';
 
 /// What the transcript of [media] is stored and found under.
@@ -47,7 +40,6 @@ String transcriptOffsetKey(TranscriptItem item) => 'spoken:${item.id}';
 
 enum TranscriptAction {
   showTranslation,
-  translate,
   chapters,
   import,
   transcribe,
@@ -58,34 +50,12 @@ enum TranscriptAction {
   cancel,
 }
 
-/// The translation of [data] into the language chosen for it, once saved.
-LyricsTranslationResult? watchTranscriptTranslation(
-  WidgetRef ref,
-  ParsedLyrics data,
-) {
-  final settings = ref.watch(settingsProvider);
-  final remembered = ref
-      .watch(
-        transcriptLanguageProvider(LyricsTranslationSource.cached(data).hash),
-      )
-      .value;
-  final target = remembered ?? lyricsTranslationTargetFor(settings);
-  return ref
-      .watch(
-        translatedTranscriptProvider(
-          transcriptTranslation(data, target, lyricsAiConfigFor(settings)),
-        ),
-      )
-      .value;
-}
-
 typedef _MenuEntry = (TranscriptAction, String, IconData, bool);
 
 /// The line a running job shows, with its progress.
 String transcriptJobLabel(AppLocalizations l10n, TranscriptProgress job) =>
     switch (job.task) {
       TranscriptTask.download => l10n.transcriptDownloading(job.percent),
-      TranscriptTask.translate => l10n.transcriptTranslating(job.percent),
       _ => l10n.transcriptTranscribing(job.percent),
     };
 
@@ -120,8 +90,6 @@ Future<void> runTranscriptAction(
         notifier.setPlayerShowTranslation(
           !ref.read(settingsProvider).playerShowTranslation,
         );
-      case TranscriptAction.translate:
-        if (data != null) await _translate(context, ref, media, data);
       case TranscriptAction.chapters:
         await showPlayerChaptersSheet(context);
       case TranscriptAction.import:
@@ -177,13 +145,6 @@ Future<void> runTranscriptAction(
       case TranscriptAction.cancel:
         jobs.cancel();
     }
-  } on LyricsAiException catch (error) {
-    if (context.mounted) {
-      showAppSnackBar(
-        context,
-        content: Text(lyricsAiErrorMessage(l10n, error.kind)),
-      );
-    }
   } on Object {
     if (context.mounted) {
       showAppSnackBar(
@@ -218,82 +179,6 @@ Future<ParsedLyrics?> _pickTranscript() async {
   final data = await decodeTranscript(utf8.decode(bytes.takeBytes()), type!);
   if (data.isEmpty || !data.synced) throw const FormatException();
   return data;
-}
-
-Future<void> _translate(
-  BuildContext context,
-  WidgetRef ref,
-  MediaItem media,
-  ParsedLyrics data,
-) async {
-  final l10n = context.l10n;
-  final settings = ref.read(settingsProvider);
-  final remembered = ref
-      .read(
-        transcriptLanguageProvider(LyricsTranslationSource.cached(data).hash),
-      )
-      .value;
-  final title = l10n.lyricsTranslateSheetTitle;
-  final selected = (remembered ?? lyricsTranslationTargetFor(settings)).code;
-  final jobs = ref.read(transcriptJobsProvider.notifier);
-  Future<void> shown(Future<void> work) async {
-    await work;
-    if (!context.mounted) return;
-    if (!ref.read(settingsProvider).playerShowTranslation) {
-      ref.read(settingsProvider.notifier).setPlayerShowTranslation(true);
-    }
-  }
-
-  // What is left to do once the sheet has closed.
-  final then = await SheetFlow.run<Future<void> Function()?>(context, (
-    flow,
-  ) async {
-    final languages = flow.step<String>(
-      (_) => LyricsLanguagePage(title: title, selected: selected),
-    );
-    while (true) {
-      final choice = await languages.ask();
-      if (choice == null || !context.mounted) return null;
-      final target = lyricsTranslationLanguageFor(choice);
-      if (target == null) return null;
-      final request = transcriptTranslation(
-        data,
-        target,
-        lyricsAiConfigFor(settings),
-      );
-      final cached = await ref
-          .read(lyricsTranslationCacheProvider)
-          .read(request.key);
-      if (!context.mounted) return null;
-      if (cached != null && cached.missing == 0) {
-        return () => shown(jobs.rememberLanguage(request));
-      }
-      final key = await ref.read(
-        lyricsAiKeyProvider(settings.lyricsAiProvider).future,
-      );
-      if (!context.mounted) return null;
-      if (!lyricsAiReady(settings, key)) {
-        return () =>
-            pushPage<void>(context, (_) => const LyricsAiTranslationPage());
-      }
-      final config = lyricsAiConfigFor(settings, apiKey: key);
-      final provider = config.provider == LyricsAiProvider.custom
-          ? Uri.parse(config.openAiBase).host
-          : lyricsAiProviderName(l10n, config.provider);
-      final confirmed = await flow
-          .question(
-            title: target.nativeName,
-            message: l10n.transcriptTranslateInfo(provider),
-            confirmLabel: l10n.lyricsAiTranslation,
-          )
-          .ask();
-      if (confirmed == true) {
-        return () => shown(jobs.translate(request, media.title, config));
-      }
-      if (confirmed == false) return null;
-    }
-  });
-  if (then != null && context.mounted) await then();
 }
 
 /// Text size and the item's own timing, laid out as the lyrics timing sheet.
@@ -374,12 +259,11 @@ class _TranscriptOptionsButtonState
     if (data == null && !chapters) return const SizedBox.shrink();
     // Read now, so the menu knows it the first time it opens.
     ref.watch(speechModelInstalledProvider);
-    final translation = data == null
-        ? null
-        : watchTranscriptTranslation(ref, data);
-    final translated = translation?.translations.any(
-      (line) => line?.trim().isNotEmpty == true,
-    );
+    final translated =
+        data?.lines.any(
+          (line) => line.translation?.trim().isNotEmpty == true,
+        ) ==
+        true;
     final l10n = context.l10n;
     // Tinted as the lyrics options button, easing while the menu is open.
     return PlayerOptionsTint(
@@ -437,26 +321,17 @@ class _TranscriptOptionsButtonState
         if (job != null)
           (
             TranscriptAction.cancel,
-            job.task == TranscriptTask.translate
-                ? l10n.nowPlayingCancelTranslation
-                : l10n.dialogCancel,
+            l10n.dialogCancel,
             Icons.close_rounded,
             false,
           ),
-        if (translated && job?.task != TranscriptTask.translate)
+        if (translated)
           (
             TranscriptAction.showTranslation,
             shown
                 ? l10n.nowPlayingHideTranslation
                 : l10n.nowPlayingShowTranslation,
             Icons.translate_rounded,
-            false,
-          ),
-        if (data != null && !busy)
-          (
-            TranscriptAction.translate,
-            l10n.nowPlayingTranslateInto,
-            Icons.auto_awesome_outlined,
             false,
           ),
         if (chapters)
@@ -615,9 +490,7 @@ class _TranscriptOptionsButtonState
 
 /// The actions that go on in the menu's own sheet.
 MenuKind? _kindOf(TranscriptAction action) => switch (action) {
-  TranscriptAction.translate ||
-  TranscriptAction.chapters ||
-  TranscriptAction.display => MenuKind.hostedTool,
+  TranscriptAction.chapters || TranscriptAction.display => MenuKind.hostedTool,
   TranscriptAction.download ||
   TranscriptAction.transcribe ||
   TranscriptAction.reset ||

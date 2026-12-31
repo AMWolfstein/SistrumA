@@ -38,7 +38,7 @@ struct Line {
     romanization: Option<String>,
     romanization_words: Vec<Word>,
     translation: Option<String>,
-    // Saved AI translation timing is rare; leave it out of the bridge
+    // Saved translation timing is rare; leave it out of the bridge
     // payload when a line has none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     translation_words: Vec<Word>,

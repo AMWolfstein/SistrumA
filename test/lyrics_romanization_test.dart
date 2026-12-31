@@ -346,22 +346,24 @@ void main() {
       );
     });
 
-    test('leaves to the AI only what it cannot romanize', () {
+    test('leaves lines it cannot romanize unchanged', () {
       expect(
-        linesNeedingAiRomanization(_lyrics([_line(1, '사랑해'), _line(2, '我爱你')])),
-        isEmpty,
+        lyricsWithOfflineRomanization(
+          _lyrics([_line(1, '사랑해'), _line(2, '我爱你')]),
+        ).lines.map((line) => line.romanization),
+        ['saranghae', null],
       );
       expect(
-        linesNeedingAiRomanization(
+        lyricsWithOfflineRomanization(
           _lyrics([_line(1, 'きみのなまえ'), _line(2, '君の名前')]),
-        ).map((line) => line.text),
-        ['君の名前'],
+        ).lines.map((line) => line.romanization),
+        ['kiminonamae', null],
       );
       expect(
-        linesNeedingAiRomanization(
+        lyricsWithOfflineRomanization(
           _lyrics([_line(1, 'สวัสดี')]),
-        ).map((line) => line.text),
-        ['สวัสดี'],
+        ).lines.map((line) => line.romanization),
+        [null],
       );
       expect(lyricsNeedPinyin(_lyrics([_line(1, '我爱你')])), isTrue);
       expect(lyricsNeedPinyin(_lyrics([_line(1, '君の名前は')])), isFalse);
@@ -488,7 +490,7 @@ void main() {
       );
     });
 
-    test('sends none of its lines to the AI', () {
+    test('keeps the reader script as written', () {
       final lyrics = _lyrics([
         _line(1, 'きみのなまえ'),
         _line(2, '君の名前'),
@@ -496,13 +498,6 @@ void main() {
         _line(4, '사랑해'),
       ]);
       final japanese = scriptsReadIn('ja');
-      expect(
-        linesNeedingAiRomanization(
-          lyrics,
-          readerScripts: japanese,
-        ).map((line) => line.text),
-        ['สวัสดี'],
-      );
       expect(
         lyricsWithOfflineRomanization(
           lyrics,
@@ -512,7 +507,7 @@ void main() {
       );
     });
 
-    test('drops what an AI translation romanized in its script', () {
+    test('drops a translation\'s romanization in the reader script', () {
       final original = _lyrics([
         _line(1, '君の名前'),
         _line(2, 'สวัสดี'),
@@ -549,17 +544,14 @@ void main() {
   });
 
   group('settings', () {
-    test('offline romanization starts as the AI switch was', () {
+    test('offline romanization starts on and remembers being turned off', () {
       expect(AppSettings.fromJson(const {}).lyricsRomanize, isTrue);
       expect(
-        AppSettings.fromJson(const {'lyricsAiRomanize': false}).lyricsRomanize,
+        AppSettings.fromJson(const {'lyricsRomanize': false}).lyricsRomanize,
         isFalse,
       );
       expect(
-        AppSettings.fromJson(const {
-          'lyricsAiRomanize': false,
-          'lyricsRomanize': true,
-        }).lyricsRomanize,
+        AppSettings.fromJson(const {'lyricsRomanize': true}).lyricsRomanize,
         isTrue,
       );
       expect(AppSettings.fromJson(const {}).lyricsRomanizedMainLine, isFalse);

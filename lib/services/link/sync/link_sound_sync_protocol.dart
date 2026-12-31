@@ -114,9 +114,6 @@ final _shapePattern = RegExp(r'^[A-Za-z0-9]{1,24}$');
 abstract final class LinkAppSettingKeys {
   static const locale = 'locale';
   static const lyricsTranslationLanguage = 'lyricsTranslationLanguage';
-  static const lyricsTranslationSecondLanguage =
-      'lyricsTranslationSecondLanguage';
-  static const lyricsAutoTranslate = 'lyricsAutoTranslate';
   static const lyricsRomanize = 'lyricsRomanize';
   static const lyricsRomanizedMainLine = 'lyricsRomanizedMainLine';
   static const lyricsPreferBestTiming = 'lyricsPreferBestTiming';
@@ -130,13 +127,8 @@ abstract final class LinkAppSettingKeys {
   static const autoplayPersonalization = 'autoplayPersonalization';
   static const autoplayRandomness = 'autoplayRandomness';
 
-  static const _text = {
-    locale,
-    lyricsTranslationLanguage,
-    lyricsTranslationSecondLanguage,
-  };
+  static const _text = {locale, lyricsTranslationLanguage};
   static const _switches = {
-    lyricsAutoTranslate,
     lyricsRomanize,
     lyricsRomanizedMainLine,
     lyricsPreferBestTiming,
@@ -161,9 +153,6 @@ Map<String, Object> linkAppSettingValues(AppSettings settings) => {
   LinkAppSettingKeys.locale: settings.locale,
   LinkAppSettingKeys.lyricsTranslationLanguage:
       settings.lyricsTranslationLanguage,
-  LinkAppSettingKeys.lyricsTranslationSecondLanguage:
-      settings.lyricsTranslationSecondLanguage,
-  LinkAppSettingKeys.lyricsAutoTranslate: settings.lyricsAutoTranslate,
   LinkAppSettingKeys.lyricsRomanize: settings.lyricsRomanize,
   LinkAppSettingKeys.lyricsRomanizedMainLine: settings.lyricsRomanizedMainLine,
   LinkAppSettingKeys.lyricsPreferBestTiming: settings.lyricsPreferBestTiming,
@@ -187,8 +176,7 @@ final _localePattern = RegExp(r'^(system|[a-z]{2,3}(_[A-Za-z]{2,4})?)$');
 Object? linkAppSettingValue(String key, Object? value) => switch (key) {
   LinkAppSettingKeys.locale when value is String =>
     _localePattern.hasMatch(value) ? value : null,
-  LinkAppSettingKeys.lyricsTranslationLanguage ||
-  LinkAppSettingKeys.lyricsTranslationSecondLanguage when value is String =>
+  LinkAppSettingKeys.lyricsTranslationLanguage when value is String =>
     value.trim().length <= 16 ? value.trim() : null,
   LinkAppSettingKeys.skipBackSeconds when value is num =>
     skipIntervalChoices.contains(value) ? value.toInt() : null,

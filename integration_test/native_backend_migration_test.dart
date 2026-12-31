@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mornye/services/lyrics_ai_client.dart';
 import 'package:mornye/services/native_file_hash.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,32 +11,17 @@ import 'package:path_provider/path_provider.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('translation reply reaches the real native worker', (
+  testWidgets('saved translation reaches the native lyrics parser', (
     tester,
   ) async {
-    const reply =
-        '<think>reasoning</think>```json\n'
-        '{"lines":[{"id":1,"text":"Hello world",'
-        '"alignment":[[0,"Hello "],[1,"world"]],'
-        '"romanization":"Konnichiwa"},'
-        '{"id":2,"text":"Second","alignment":[[512,"Second"]]}]}\n```';
-    // Prove this installed binary has the new operation before testing the
-    // application adapter, which supports hosts without a native plugin.
+    const raw = '[00:01.00]Hola\n[x-translated:1000:Hello]';
     final native = await PlatformBridge.runNativeDataJob({
-      'operation': 'parse_lyrics_translation_reply',
-      'ids': [1, 2],
-    }, bytes: utf8.encode(reply));
-    expect(native['lines'], hasLength(2));
-    final parsed = await parseLyricsTranslationReplyInBackground(reply, {1, 2});
-    expect(parsed[1]!.text, 'Hello world');
-    expect(parsed[1]!.romanization, 'Konnichiwa');
-    expect(parsed[1]!.alignment.map((chunk) => chunk.source), [0, 1]);
-    expect(parsed[2]!.text, 'Second');
-    expect(parsed[2]!.alignment, isEmpty);
-    await expectLater(
-      parseLyricsTranslationReplyInBackground('invalid response', {1}),
-      throwsA(isA<LyricsAiException>()),
-    );
+      'operation': 'parse_lyrics',
+    }, bytes: utf8.encode(raw));
+    final line = (native['lines'] as List).single as Map;
+    expect(line['text'], 'Hola');
+    expect(line['translation'], 'Hello');
+    expect(native['synced'], isTrue);
   });
 
   testWidgets('file hashing reaches the native worker', (tester) async {

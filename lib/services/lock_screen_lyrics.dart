@@ -926,7 +926,7 @@ bool _inNotification = false;
 bool _inWidget = false;
 Set<LyricsScript> _readerScripts = const {};
 
-/// The AI translations already made, while the app is open to look them up.
+/// The saved or linked translations already made, while the app is open to look them up.
 Future<ParsedLyrics> Function(ParsedLyrics lyrics)? _madeTranslations;
 
 /// Whether a player widget is on a home screen; unknown counts as one.
@@ -936,7 +936,7 @@ bool _widgetPresent = true;
 final lyricVersionChanges = ValueNotifier<int>(0);
 
 /// [lyrics] with the versions the player shows beside the ones saved in the
-/// song: AI translations already made, and romanization worked out on this
+/// song: saved or linked translations already made, and romanization worked out on this
 /// device. A car can start music with the app closed, and has the latter.
 Future<ParsedLyrics> fillLyricVersions(
   ParsedLyrics lyrics,
@@ -1010,7 +1010,7 @@ void configureLockScreenLyrics({
   if (readersChanged) refreshLockScreenLyrics();
 }
 
-/// Sets where AI translations already made are looked up, or null once
+/// Sets where saved or linked translations already made are looked up, or null once
 /// nothing can.
 void setLockScreenLyricsTranslations(
   Future<ParsedLyrics> Function(ParsedLyrics lyrics)? made,
