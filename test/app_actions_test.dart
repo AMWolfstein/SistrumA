@@ -84,7 +84,9 @@ void main() {
     expect(await ask('run', 'shuffle'), isTrue);
     expect(await ask('run', 'loved'), isFalse);
     expect(await ask('run', 'delete'), isFalse);
+    expect(await ask('run', 'recognize'), isFalse);
     expect(await ask('run'), isFalse);
+    expect(AppAction.parse('recognize'), isNull);
     expect(ran, [AppAction.shuffle, AppAction.loved]);
 
     expect(
@@ -189,11 +191,6 @@ void main() {
     await service.setTitles(AppLocalizationsEn());
     await service.setTitles(AppLocalizationsEn());
     expect(sent.single.method, 'titles');
-    expect((sent.single.arguments as Map).keys, [
-      'shuffle',
-      'loved',
-      'recognize',
-      'search',
-    ]);
+    expect((sent.single.arguments as Map).keys, ['shuffle', 'loved', 'search']);
   });
 }

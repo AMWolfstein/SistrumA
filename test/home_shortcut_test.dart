@@ -24,12 +24,20 @@ void main() {
     });
 
     test('fills unknown names and repeats with unused defaults', () {
-      expect(HomeShortcut.resolve(['equalizer', 'removedTool', 'equalizer']), [
-        HomeShortcut.equalizer,
-        HomeShortcut.shuffle,
-        HomeShortcut.listeningStats,
-        HomeShortcut.networkStorage,
-      ]);
+      expect(
+        HomeShortcut.resolve([
+          'equalizer',
+          'recognize',
+          'removedTool',
+          'equalizer',
+        ]),
+        [
+          HomeShortcut.equalizer,
+          HomeShortcut.shuffle,
+          HomeShortcut.listeningStats,
+          HomeShortcut.networkStorage,
+        ],
+      );
     });
 
     test('keeps the first four of a longer list', () {

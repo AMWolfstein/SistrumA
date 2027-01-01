@@ -1,8 +1,7 @@
 part of 'home_tab.dart';
 
-/// Loose ends of the collection: songs to fetch, albums with gaps,
-/// recognized songs not kept and downloads that failed. Each row shows only
-/// while it has something.
+/// Loose ends of the collection: songs to fetch, albums with gaps and
+/// downloads that failed. Each row shows only while it has something.
 class _HomeUnfinishedSection extends ConsumerWidget {
   const _HomeUnfinishedSection({required this.inset, required this.last});
 
@@ -53,11 +52,6 @@ class _HomeUnfinishedSection extends ConsumerWidget {
                         tooltip: l10n.albumGapsDownload,
                       ),
                       onTap: () => open(const _HomeIncompleteAlbumsPage()),
-                    ),
-                    HomeUnfinishedRow.recognized => _HomeNoteRow(
-                      icon: Icons.mic,
-                      title: l10n.homeUnfinishedRecognized(count),
-                      onTap: () => _openRecognition(context),
                     ),
                     HomeUnfinishedRow.failedDownloads => _HomeNoteRow(
                       icon: Icons.error_outline,
@@ -114,11 +108,6 @@ class _HomeUnfinishedSection extends ConsumerWidget {
                     ),
                     onTap: () => open(const _HomeIncompleteAlbumsPage()),
                   ),
-                  HomeUnfinishedRow.recognized => _HomeDesktopRow(
-                    icon: Icons.mic,
-                    title: l10n.homeUnfinishedRecognized(count),
-                    onTap: () => _openRecognition(context),
-                  ),
                   HomeUnfinishedRow.failedDownloads => _HomeDesktopRow(
                     icon: Icons.error_outline,
                     title: l10n.homeUnfinishedFailed(count),
@@ -171,13 +160,6 @@ class _HomeUnfinishedSection extends ConsumerWidget {
               ),
               onTap: () => open(const _HomeIncompleteAlbumsPage()),
             ),
-            HomeUnfinishedRow.recognized => SettingsItem(
-              icon: Icons.mic,
-              showIconInMornye: true,
-              title: l10n.homeUnfinishedRecognized(count),
-              showDivider: index < rows.length - 1,
-              onTap: () => _openRecognition(context),
-            ),
             HomeUnfinishedRow.failedDownloads => SettingsItem(
               icon: Icons.error_outline,
               showIconInMornye: true,
@@ -216,14 +198,6 @@ class _HomeUnfinishedSection extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  /// The history lists the songs; a result's Search returns its query.
-  Future<void> _openRecognition(BuildContext context) async {
-    final query = await openMusicRecognition(context, listenOnOpen: false);
-    if (query != null && query.trim().isNotEmpty) {
-      ShellNavigationService.requestSearch(query: query);
-    }
   }
 }
 

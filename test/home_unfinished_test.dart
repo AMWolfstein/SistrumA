@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/download_item.dart';
 import 'package:mornye/models/home_layout.dart';
-import 'package:mornye/models/recognized_song.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/models/unified_library_item.dart';
@@ -23,19 +21,15 @@ import 'package:mornye/providers/library_collections_provider.dart';
 import 'package:mornye/providers/library_mixes_provider.dart';
 import 'package:mornye/providers/local_library_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
-import 'package:mornye/providers/music_recognition_provider.dart';
 import 'package:mornye/providers/recent_access_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/providers/weekly_releases_provider.dart';
 import 'package:mornye/providers/wishlist_owned_provider.dart';
 import 'package:mornye/screens/home_tab.dart';
 import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/screens/music_recognition_screen.dart';
 import 'package:mornye/screens/queue_tab.dart';
 import 'package:mornye/services/album_completeness.dart';
 import 'package:mornye/services/album_gap_fill.dart';
-import 'package:mornye/services/music_recognition.dart';
-import 'package:mornye/services/music_recognition_library.dart';
 import 'package:mornye/services/weekly_releases.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -78,13 +72,6 @@ DownloadItem _failed(int index) => DownloadItem(
   error: 'failed',
 );
 
-RecognizedSong _recognized(String title, {String? isrc}) => RecognizedSong(
-  title: title,
-  artist: 'Artist',
-  isrc: isrc,
-  recognizedAt: DateTime.utc(2026),
-);
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -100,14 +87,13 @@ void main() {
         const HomeUnfinished(
           wishlist: 1,
           incompleteAlbums: 2,
-          recognized: 3,
           failedDownloads: 4,
         ).rows,
         HomeUnfinishedRow.values,
       );
       expect(
-        const HomeUnfinished(recognized: 1),
-        const HomeUnfinished(recognized: 1),
+        const HomeUnfinished(failedDownloads: 1),
+        const HomeUnfinished(failedDownloads: 1),
       );
     });
 
@@ -118,15 +104,38 @@ void main() {
       expect(request.localLibraryEnabled, isTrue);
     });
 
-    test('count recognized songs the Library has no entry for', () async {
-      final library = _Lookup(isrcs: {'ISRC1'}, songs: {'Kept|Artist'});
-      final missing = await countRecognizedNotInLibrary([
-        _recognized('By code', isrc: 'isrc1'),
-        // Matched once the featured artist is dropped, as the screen does.
-        _recognized('Kept (feat. Guest)'),
-        _recognized('Not kept'),
-      ], library);
-      expect(missing, 1);
+    test('keep counts per row and compare every count', () {
+      const counts = HomeUnfinished(
+        wishlist: 1,
+        incompleteAlbums: 2,
+        failedDownloads: 3,
+      );
+      expect(counts.countOf(HomeUnfinishedRow.wishlist), 1);
+      expect(counts.countOf(HomeUnfinishedRow.incompleteAlbums), 2);
+      expect(counts.countOf(HomeUnfinishedRow.failedDownloads), 3);
+      expect(
+        counts.hashCode,
+        const HomeUnfinished(
+          wishlist: 1,
+          incompleteAlbums: 2,
+          failedDownloads: 3,
+        ).hashCode,
+      );
+      expect(
+        counts,
+        isNot(
+          const HomeUnfinished(
+            wishlist: 0,
+            incompleteAlbums: 2,
+            failedDownloads: 3,
+          ),
+        ),
+      );
+      expect(HomeUnfinishedRow.values.map((row) => row.name), [
+        'wishlist',
+        'incompleteAlbums',
+        'failedDownloads',
+      ]);
     });
 
     test('combine every source', () async {
@@ -142,15 +151,6 @@ void main() {
             (ref, notifier) => true,
           ),
           homeIncompleteAlbumCountProvider.overrideWith((ref) async => 3),
-          recognitionHistoryProvider.overrideWith(
-            () => _RecognitionHistory([
-              _recognized('Kept'),
-              _recognized('Not kept'),
-            ]),
-          ),
-          homeRecognitionLookupProvider.overrideWithValue(
-            _Lookup(songs: {'Kept|Artist'}),
-          ),
           librarySongLookupProvider.overrideWithValue(
             (songs) async => [
               for (final song in songs)
@@ -165,50 +165,29 @@ void main() {
       expect(container.read(homeUnfinishedProvider).wishlist, 0);
       await container.read(wishlistOwnedKeysProvider.future);
       await container.read(homeIncompleteAlbumCountProvider.future);
-      await container.read(homeRecognizedMissingProvider.future);
       expect(
         container.read(homeUnfinishedProvider),
         const HomeUnfinished(
           // One of the two is in the Library.
           wishlist: 1,
           incompleteAlbums: 3,
-          recognized: 1,
           failedDownloads: 1,
         ),
       );
     });
 
-    for (final (name, history, settled) in [
-      ('without recognized songs', const <RecognizedSong>[], true),
-      ('before startup settles', [_recognized('Not kept')], false),
-    ]) {
-      test('skip lookups $name', () async {
-        final lookup = _Lookup();
-        final container = ProviderContainer(
-          overrides: [
-            settingsProvider.overrideWith(FixedSettingsNotifier.new),
-            downloadHistoryProvider.overrideWith(_History.new),
-            libraryMixesStartupProvider.overrideWithBuild(
-              (ref, notifier) => settled,
-            ),
-            recognitionHistoryProvider.overrideWith(
-              () => _RecognitionHistory(history),
-            ),
-            homeRecognitionLookupProvider.overrideWithValue(lookup),
-          ],
-        );
-        addTearDown(container.dispose);
-        expect(await container.read(homeRecognizedMissingProvider.future), 0);
-        expect(lookup.lookups, 0);
-        if (!settled) {
-          // Returns before the Library count is asked for.
-          expect(
-            await container.read(homeIncompleteAlbumCountProvider.future),
-            0,
-          );
-        }
-      });
-    }
+    test('skip incomplete album lookups before startup settles', () async {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(FixedSettingsNotifier.new),
+          libraryMixesStartupProvider.overrideWithBuild(
+            (ref, notifier) => false,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(await container.read(homeIncompleteAlbumCountProvider.future), 0);
+    });
   });
 
   for (final mornye in [false, true]) {
@@ -266,7 +245,6 @@ void main() {
         wishlist: [_wish(0)],
         failed: [_failed(0), _failed(1)],
         incompleteAlbums: 1,
-        recognized: 2,
         albums: [
           const LibraryBrowseEntry(
             source: 'downloaded',
@@ -308,11 +286,6 @@ void main() {
       expect(find.text('Incomplete albums'), findsWidgets);
       expect(find.text('Gapped Album'), findsOneWidget);
       expect(find.text('Artist · 7 of 12 songs'), findsOneWidget);
-      await back();
-
-      await tester.tap(find.text('2 recognized songs are not in your Library'));
-      await _settle(tester);
-      expect(find.byType(MusicRecognitionScreen), findsOneWidget);
       await back();
 
       await tester.tap(find.text('2 downloads failed'));
@@ -545,7 +518,6 @@ class _Harness {
     List<CollectionTrackEntry> wishlist = const [],
     List<DownloadItem> failed = const [],
     this.incompleteAlbums = 0,
-    this.recognized = 0,
     this.albums = const [],
     this.turnedOn = true,
     this.albumsFail = false,
@@ -560,7 +532,6 @@ class _Harness {
   final _Collections collections;
   final _Queue queue;
   final int incompleteAlbums;
-  final int recognized;
   final List<LibraryBrowseEntry> albums;
 
   /// Whether the Library's album list fails to load.
@@ -616,7 +587,6 @@ class _Harness {
       homeIncompleteAlbumCountProvider.overrideWith(
         (ref) async => incompleteAlbums,
       ),
-      homeRecognizedMissingProvider.overrideWith((ref) async => recognized),
       albumGapFinderProvider.overrideWithValue(
         gapFinder ?? ({required onProgress, required cancelled}) async => null,
       ),
@@ -625,11 +595,6 @@ class _Harness {
             ? throw StateError('Library unavailable')
             : LibraryBrowsePage(albums),
       ),
-      recognitionHistoryProvider.overrideWith(
-        () => _RecognitionHistory(const []),
-      ),
-      recognitionMicrophoneProvider.overrideWithValue(_Microphone()),
-      musicRecognizerProvider.overrideWithValue(_Recognizer()),
       playbackPlayingProvider.overrideWith((ref) => false),
     ],
     child: MaterialApp(
@@ -639,37 +604,6 @@ class _Harness {
       home: const HomeTab(mode: HomeTabMode.browse),
     ),
   );
-}
-
-class _Lookup implements RecognitionLibrary {
-  _Lookup({this.isrcs = const {}, this.songs = const {}});
-
-  final Set<String> isrcs;
-
-  /// "title|artist" pairs.
-  final Set<String> songs;
-  int lookups = 0;
-
-  static const _match = RecognitionLibraryMatch(
-    path: '/music/song.flac',
-    title: '',
-    artist: '',
-  );
-
-  @override
-  Future<RecognitionLibraryMatch?> byIsrc(String isrc) async {
-    lookups++;
-    return isrcs.contains(isrc) ? _match : null;
-  }
-
-  @override
-  Future<RecognitionLibraryMatch?> byTitleArtist(
-    String title,
-    String artist,
-  ) async {
-    lookups++;
-    return songs.contains('$title|$artist') ? _match : null;
-  }
 }
 
 class _Collections extends LibraryCollectionsNotifier {
@@ -702,49 +636,6 @@ class _Queue extends DownloadQueueNotifier {
     retries.add(networkOnly);
     state = state.copyWith(items: const []);
   }
-}
-
-class _RecognitionHistory extends RecognitionHistoryNotifier {
-  _RecognitionHistory(this.initial);
-
-  final List<RecognizedSong> initial;
-
-  @override
-  List<RecognizedSong> build() => initial;
-}
-
-class _Microphone implements RecognitionMicrophone {
-  @override
-  Future<bool> hasAccess() async => true;
-
-  @override
-  Future<MicrophoneAccess> requestAccess() async => MicrophoneAccess.granted;
-
-  @override
-  Future<Stream<Uint8List>> start() async => const Stream.empty();
-
-  @override
-  Future<void> stop() async {}
-
-  @override
-  bool get canOpenSettings => false;
-
-  @override
-  Future<void> openSettings() async {}
-
-  @override
-  Future<void> dispose() async {}
-}
-
-class _Recognizer implements MusicRecognizer {
-  @override
-  Future<RecognitionResponse> recognize(
-    Uint8List pcm, {
-    required String requestId,
-  }) async => const RecognitionCancelled();
-
-  @override
-  Future<void> cancel(String requestId) async {}
 }
 
 class _Extensions extends ExtensionNotifier {

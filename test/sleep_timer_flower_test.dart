@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/recognition/recognition_stage.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -135,7 +134,7 @@ void main() {
     expect(left(const Duration(seconds: -4)), Duration.zero);
   });
 
-  test('petals and the song page keep their contrast on a gray cover', () {
+  test('petals keep their contrast on a gray cover', () {
     double contrast(Color a, Color b) {
       final light = [a.computeLuminance(), b.computeLuminance()]..sort();
       return (light[1] + .05) / (light[0] + .05);
@@ -167,11 +166,6 @@ void main() {
           greaterThan(1.8),
           reason: name,
         );
-        if (brightness == Brightness.light) continue;
-        final song = SongColors(scheme);
-        expect(contrast(song.ink, song.page), greaterThan(4.5), reason: name);
-        expect(contrast(song.quiet, song.page), greaterThan(4.5), reason: name);
-        expect(contrast(song.ink, song.tonal), greaterThan(4.5), reason: name);
       }
     }
   });

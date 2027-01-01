@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mornye/screens/recognition/recognition_route.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/page_transitions.dart';
@@ -11,11 +10,6 @@ const _origin = Rect.fromLTWH(35, 52, 40, 40);
 
 void main() {
   for (final (name, make) in [
-    (
-      'Identify Song',
-      (WidgetBuilder builder) =>
-          RecognitionRoute<String>(origin: _origin, builder: builder),
-    ),
     (
       'full lyrics',
       (WidgetBuilder builder) =>

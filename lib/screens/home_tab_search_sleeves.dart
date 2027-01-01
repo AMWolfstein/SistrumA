@@ -722,12 +722,7 @@ class _SleevesPageState extends ConsumerState<_SleevesPage>
           GlyphSwap(
             value: home._urlController.text.isEmpty,
             child: home._urlController.text.isEmpty
-                ? AppIconButton(
-                    key: home._microphoneKey,
-                    icon: const AppIcon.adaptive(Icons.mic),
-                    onPressed: home._openMusicRecognition,
-                    tooltip: context.l10n.recognizeSearchTooltip,
-                  )
+                ? const SizedBox.shrink()
                 : AppIconButton(
                     icon: const Icon(Icons.clear),
                     onPressed: _startOver,

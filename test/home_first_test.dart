@@ -143,7 +143,6 @@ class _Home {
           homeOnRepeatProvider.overrideWith((ref) async => const []),
           homeLibraryAlbumsProvider.overrideWith((ref) async => const []),
           homeIncompleteAlbumCountProvider.overrideWith((ref) async => 0),
-          homeRecognizedMissingProvider.overrideWith((ref) async => 0),
           homeQuickSongsProvider.overrideWith((ref) async {
             final count = ref.watch(_stored);
             return [for (var i = 0; i < math.min(count, 9); i++) _song(i)];

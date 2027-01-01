@@ -123,7 +123,6 @@ fn execute(
                 "features": described.map(|value| value.to_vector()),
             }))
         }
-        "recognize_song" => crate::native_recognition::execute(request, bytes, check),
         "spectral_cutoff" => {
             let width = request
                 .get("width")
@@ -222,6 +221,20 @@ mod tests {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
         assert!(hash_file(file.path().to_str().unwrap(), &|| Err("cancelled".into())).is_err());
+    }
+
+    #[test]
+    fn removed_recognition_operation_is_rejected_as_unknown() {
+        let result = execute(
+            &json!({"operation": "recognize_song"}),
+            &[],
+            &|| Ok(()),
+            None,
+        );
+        assert_eq!(
+            result,
+            Err("Unknown native data operation: recognize_song".into())
+        );
     }
 
     #[test]

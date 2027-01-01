@@ -13,7 +13,10 @@ void main() {
   testWidgets('a search asked for at launch waits for the shell', (
     tester,
   ) async {
-    ShellNavigationService.requestSearch(identify: true, atLaunch: true);
+    ShellNavigationService.requestSearch(
+      query: '  Song Artist ',
+      atLaunch: true,
+    );
     expect(ShellNavigationService.hasPendingSearchQuery, isFalse);
     final owner = Object();
     ShellNavigationService.registerTabSelectionHandler(
@@ -27,8 +30,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(ShellNavigationService.hasPendingSearchQuery, isTrue);
-    expect(ShellNavigationService.takePendingIdentify(), isTrue);
-    expect(ShellNavigationService.takePendingIdentify(), isFalse);
+    expect(ShellNavigationService.takePendingSearchQuery(), 'Song Artist');
     expect(ShellNavigationService.takePendingSearchQuery(), isNull);
   });
 

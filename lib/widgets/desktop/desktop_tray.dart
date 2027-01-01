@@ -13,7 +13,6 @@ import 'package:mornye/providers/download_queue_provider.dart';
 import 'package:mornye/providers/library_collections_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
-import 'package:mornye/services/app_actions.dart';
 import 'package:mornye/services/media_kind.dart';
 import 'package:mornye/services/outside/notice_pictures.dart';
 import 'package:mornye/utils/string_utils.dart';
@@ -114,7 +113,6 @@ Map<String, Object> desktopTrayMenu(
       if (!state.remote) 'stop': l10n.actionStop,
     },
     'downloads': l10n.libraryDownloads,
-    'recognize': l10n.appActionRecognize,
     'quit': l10n.updateQuitApp,
   };
 }
@@ -328,11 +326,6 @@ class _DesktopTrayState extends ConsumerState<DesktopTray> {
     if (action == 'downloads') {
       if (desktopMiniPlayerOpen.value) await setDesktopMiniPlayer(open: false);
       if (mounted) showDesktopDownloads();
-      return;
-    }
-    if (action == 'recognize') {
-      if (desktopMiniPlayerOpen.value) await setDesktopMiniPlayer(open: false);
-      await AppActionService.instance.run(AppAction.recognize);
       return;
     }
     final player = ref.read(musicPlayerControllerProvider);

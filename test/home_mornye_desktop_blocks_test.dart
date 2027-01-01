@@ -190,7 +190,6 @@ Widget _home({
     wishlistOwnedKeysProvider.overrideWith((ref) async => const {}),
     downloadQueueProvider.overrideWith(() => queue ?? _Queue(const [])),
     homeIncompleteAlbumCountProvider.overrideWith((ref) async => 0),
-    homeRecognizedMissingProvider.overrideWith((ref) async => 0),
     homeLinkDeviceProvider.overrideWithValue(
       linkDevice
           ? (name: 'Example phone', count: 1, phone: true, hosting: true)

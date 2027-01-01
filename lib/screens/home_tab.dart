@@ -157,7 +157,6 @@ import 'package:mornye/screens/settings/link_desktop_settings_page.dart';
 import 'package:mornye/screens/settings/link_settings_page.dart';
 import 'package:mornye/screens/settings/places/settings_place.dart';
 import 'package:mornye/screens/settings/places/settings_place_route.dart';
-import 'package:mornye/screens/recognition/recognition_route.dart';
 import 'package:mornye/screens/network_storage_screen.dart';
 import 'package:mornye/screens/now_playing_screen.dart';
 import 'package:mornye/screens/queue_tab.dart';
@@ -367,8 +366,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
   final _urlController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
 
-  /// The search field's microphone, which Identify Song grows out of.
-  final _microphoneKey = GlobalKey();
   final _homeScrollController = ScrollController();
   final _first = HomeFirstController(hadMusic: _homeHadMusic());
   bool _firstHolds = false;
@@ -709,10 +706,6 @@ class _HomeTabState extends ConsumerState<HomeTab>
       }
       final query = ShellNavigationService.takePendingSearchQuery();
       if (_homeScrollController.hasClients) _homeScrollController.jumpTo(0);
-      if (ShellNavigationService.takePendingIdentify()) {
-        unawaited(_openMusicRecognition());
-        return;
-      }
       if (query == null) {
         _searchFocusNode.requestFocus();
         return;

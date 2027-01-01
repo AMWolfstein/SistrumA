@@ -235,7 +235,6 @@ class DeskFirstHome {
             ];
           }),
           homeIncompleteAlbumCountProvider.overrideWith((ref) async => 0),
-          homeRecognizedMissingProvider.overrideWith((ref) async => 0),
           homeQuickSongsProvider.overrideWith((ref) async {
             final count = ref.watch(_storedSongs);
             return [for (var i = 0; i < math.min(count, 16); i++) song(i)];

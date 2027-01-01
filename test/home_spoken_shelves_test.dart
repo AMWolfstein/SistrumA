@@ -195,7 +195,6 @@ Widget _home({
       (ref) async => const <LibraryBrowseEntry>[],
     ),
     homeIncompleteAlbumCountProvider.overrideWith((ref) async => 0),
-    homeRecognizedMissingProvider.overrideWith((ref) async => 0),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
     currentMediaItemProvider.overrideWithBuild(
       (ref, notifier) => Stream<MediaItem?>.value(null),

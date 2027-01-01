@@ -120,10 +120,6 @@ Widget _home({
       reads?.add('unfinished');
       return 0;
     }),
-    homeRecognizedMissingProvider.overrideWith((ref) async {
-      reads?.add('unfinished');
-      return 0;
-    }),
     homeQuickSongsProvider.overrideWith((ref) async => const []),
     podcastInProgressProvider.overrideWith((ref) async => const []),
     podcastLatestProvider.overrideWith((ref) async => const []),

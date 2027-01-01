@@ -423,7 +423,6 @@ Future<_Home> _open(
         homeIncompleteAlbumCountProvider.overrideWith(
           (ref) async => all ? 2 : 0,
         ),
-        homeRecognizedMissingProvider.overrideWith((ref) async => 0),
         homeArrivalsProvider.overrideWithValue((
           count: content.arrivals,
           sinceYesterday: true,

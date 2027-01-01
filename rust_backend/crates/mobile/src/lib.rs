@@ -35,7 +35,6 @@ mod native_lyrics;
 mod native_music_haptics;
 mod native_playlist_write;
 mod native_playlists;
-mod native_recognition;
 mod network_tags;
 mod progress;
 mod repository;

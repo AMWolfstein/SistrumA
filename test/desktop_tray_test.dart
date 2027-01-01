@@ -174,10 +174,7 @@ void main() {
     expect(menu(_state(downloading: true))['hide'], isTrue);
     final idle = menu(_state());
     expect(idle['hide'], isFalse);
-    expect(
-      idle.keys,
-      unorderedEquals(['show', 'hide', 'downloads', 'recognize', 'quit']),
-    );
+    expect(idle.keys, unorderedEquals(['show', 'hide', 'downloads', 'quit']));
   });
 
   test('the card tells of the song and has a place for each command', () {
@@ -451,6 +448,7 @@ void main() {
       'next',
       'stop',
       'downloads',
+      'recognize',
       'unknown',
     ]) {
       await messenger.handlePlatformMessage(

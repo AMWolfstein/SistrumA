@@ -11,7 +11,6 @@ import 'package:mornye/utils/logger.dart';
 enum AppAction {
   shuffle,
   loved,
-  recognize,
   search;
 
   static AppAction? parse(Object? id) {
@@ -24,7 +23,6 @@ enum AppAction {
   String title(AppLocalizations l10n) => switch (this) {
     shuffle => l10n.nowPlayingShuffleLibrary,
     loved => l10n.appActionLoved,
-    recognize => l10n.appActionRecognize,
     search => l10n.mornyeSearch,
   };
 }

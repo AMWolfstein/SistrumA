@@ -430,16 +430,12 @@ void main() {
   );
 }
 
-void _openSearch({String? query, bool identify = false}) {
+void _openSearch({String? query}) {
   // Now Playing or another page over the shell would cover Search.
   AppNavigationService.rootNavigatorKey.currentState?.popUntil(
     (route) => route.isFirst,
   );
-  ShellNavigationService.requestSearch(
-    query: query,
-    identify: identify,
-    atLaunch: true,
-  );
+  ShellNavigationService.requestSearch(query: query, atLaunch: true);
 }
 
 /// Plays the song, or shows the album, artist or playlist, a result of the
@@ -461,8 +457,8 @@ Future<bool> _openSearchResult(String id) async {
 
 Future<bool> _runAppAction(AppAction action) async {
   switch (action) {
-    case AppAction.search || AppAction.recognize:
-      _openSearch(identify: action == AppAction.recognize);
+    case AppAction.search:
+      _openSearch();
       return true;
     case AppAction.shuffle || AppAction.loved:
       await restorePersistedPlaybackSession();

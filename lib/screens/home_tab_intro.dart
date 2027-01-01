@@ -650,10 +650,7 @@ class _HomeSectionsState extends ConsumerState<_HomeSections> {
           : const <RadioStation>[];
       final readsUnfinished = reads(HomeSection.unfinished);
       if (readsUnfinished) {
-        loads.addAll([
-          homeIncompleteAlbumCountProvider,
-          homeRecognizedMissingProvider,
-        ]);
+        loads.add(homeIncompleteAlbumCountProvider);
       }
       bool holdsSpoken() =>
           showRadio &&

@@ -1343,56 +1343,32 @@ extension _HomeTabSearchResultsUI on _HomeTabState {
               ],
             ),
           ),
-          KeyedSubtree(
-            key: _microphoneKey,
-            child: GlyphSwap(
-              value: hasText,
-              child: !hasText
-                  ? AppIconButton(
-                      icon: const AppIcon.adaptive(Icons.mic),
-                      onPressed: _openMusicRecognition,
-                      tooltip: context.l10n.recognizeSearchTooltip,
-                    )
-                  : compact
-                  ? IconButton(
-                      icon: const Icon(CupertinoIcons.clear_circled_solid),
-                      iconSize: 17,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 30,
-                        height: 30,
-                      ),
-                      onPressed: _clearAndRefresh,
-                      tooltip: context.l10n.dialogClear,
-                    )
-                  : AppIconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: _clearAndRefresh,
-                      tooltip: context.l10n.dialogClear,
+          GlyphSwap(
+            value: hasText,
+            child: !hasText
+                ? const SizedBox.shrink()
+                : compact
+                ? IconButton(
+                    icon: const Icon(CupertinoIcons.clear_circled_solid),
+                    iconSize: 17,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
                     ),
-            ),
+                    onPressed: _clearAndRefresh,
+                    tooltip: context.l10n.dialogClear,
+                  )
+                : AppIconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: _clearAndRefresh,
+                    tooltip: context.l10n.dialogClear,
+                  ),
           ),
         ],
       ),
       onSubmitted: (_) => _onSearchSubmitted(),
     );
-  }
-
-  /// Identifies a song nearby; searches for it when it is not in Mornye.
-  Future<void> _openMusicRecognition() async {
-    _searchFocusNode.unfocus();
-    final query = await openMusicRecognition(
-      context,
-      from: _microphoneKey.currentContext,
-    );
-    if (!mounted || query == null || query.trim().isEmpty) return;
-    _urlController.text = query;
-    // The song is not in the library, so the search goes online.
-    if (_searchesLibrary) {
-      _setSearchScope(library: false);
-    } else {
-      _onSearchSubmitted();
-    }
   }
 
   void _onSearchSubmitted() {
