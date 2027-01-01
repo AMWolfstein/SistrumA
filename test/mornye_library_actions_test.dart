@@ -17,8 +17,6 @@ import 'package:mornye/services/batch_track_actions.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_action_button.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_switch.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
 import 'package:mornye/widgets/mornye_context_menu.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/widgets/re_enrich_field_dialog.dart';
@@ -86,7 +84,7 @@ void main() {
     var selectedAll = false;
     var closed = false;
     var deleted = false;
-    var converted = false;
+    var gained = false;
     await tester.pumpWidget(
       _app(
         Builder(
@@ -100,9 +98,9 @@ void main() {
               bottomPadding: 0,
               children: [
                 SelectionActionButton(
-                  icon: Icons.swap_horiz,
-                  label: 'Convert 1 track',
-                  onPressed: () => converted = true,
+                  icon: Icons.graphic_eq,
+                  label: 'Rescan ReplayGain',
+                  onPressed: () => gained = true,
                   colorScheme: Theme.of(context).colorScheme,
                 ),
                 const SizedBox(height: 8),
@@ -119,49 +117,49 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _tapVisible(tester, find.text('Select All'));
-    await _tapVisible(tester, find.text('Convert 1 track'));
+    await _tapVisible(tester, find.text('Rescan ReplayGain'));
     await _tapVisible(tester, find.byIcon(CupertinoIcons.trash));
     await _tapVisible(tester, find.byIcon(CupertinoIcons.xmark));
-    expect((selectedAll, converted, deleted, closed), (true, true, true, true));
+    expect((selectedAll, gained, deleted, closed), (true, true, true, true));
     expect(tester.takeException(), isNull);
   });
 
   for (final brightness in Brightness.values) {
-    testWidgets('Mornye conversion preserves selected options ($brightness)', (
+    testWidgets('Mornye selection actions keep retained tools ($brightness)', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      (String, String, bool)? result;
+      var gained = false;
       await tester.pumpWidget(
         _app(
-          BatchConvertSheet(
-            formats: const [
-              'ALAC',
-              'FLAC',
-              'WAV',
-              'AIFF',
-              'AAC',
-              'MP3',
-              'Opus',
-            ],
-            title: 'Batch Convert',
-            confirmLabel: 'Convert tracks',
-            sourceBitDepth: 24,
-            sourceSampleRate: 48000,
-            onConvert: (format, bitrate, quality, processing, keepOriginal) {
-              result = (format, bitrate, keepOriginal);
-            },
+          Builder(
+            builder: (context) => Align(
+              alignment: Alignment.bottomCenter,
+              child: SelectionBottomBar(
+                selectedCount: 1,
+                allSelected: false,
+                onClose: () {},
+                onToggleSelectAll: () {},
+                bottomPadding: 0,
+                children: [
+                  SelectionActionButton(
+                    icon: Icons.graphic_eq,
+                    label: 'Rescan ReplayGain',
+                    onPressed: () => gained = true,
+                    colorScheme: Theme.of(context).colorScheme,
+                  ),
+                ],
+              ),
+            ),
           ),
           brightness: brightness,
         ),
       );
       await tester.pumpAndSettle();
-      await _tapVisible(tester, find.text('Opus'));
-      await _tapVisible(tester, find.text('160k'));
-      await _tapVisible(tester, find.byType(AppSwitch));
-      await _tapVisible(tester, find.text('Convert tracks'));
-      expect(result, ('Opus', '160k', true));
+      expect(find.text('Convert Format'), findsNothing);
+      await _tapVisible(tester, find.text('Rescan ReplayGain'));
+      expect(gained, isTrue);
       expect(tester.takeException(), isNull);
     });
   }

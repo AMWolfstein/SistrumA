@@ -62,11 +62,11 @@ void main() {
           (
             deviceId: 'phone-b',
             job: const LinkLibraryJob(
-              id: 'convert',
-              action: LinkLibraryAction.convert,
+              id: 'gain',
+              action: LinkLibraryAction.replayGain,
               status: LinkLibraryJobStatus.running,
               total: 2,
-              currentTitle: 'Converting song',
+              currentTitle: 'Analyzing song',
             ),
           ),
           (
@@ -119,17 +119,13 @@ void main() {
         final rows = tester
             .widgetList<LinkLibraryJobRow>(find.byType(LinkLibraryJobRow))
             .toList();
-        expect(rows.map((row) => row.job.id), [
-          'delete',
-          'convert',
-          'metadata',
-        ]);
+        expect(rows.map((row) => row.job.id), ['delete', 'gain', 'metadata']);
         expect(rows.map((row) => row.deviceName), ['Pixel', 'iPhone', 'Pixel']);
         expect(find.text('Renamed song'), findsOneWidget);
         expect(find.textContaining('Missing song:'), findsOneWidget);
         expect(find.textContaining('From iPhone'), findsOneWidget);
         await tester.tap(findByTooltip('Stop after the current song'));
-        expect(host.cancelled, ['phone-b:convert']);
+        expect(host.cancelled, ['phone-b:gain']);
         expect(tester.takeException(), isNull);
       },
     );
@@ -144,11 +140,11 @@ void main() {
       (
         deviceId: 'phone-b',
         job: const LinkLibraryJob(
-          id: 'convert',
-          action: LinkLibraryAction.convert,
+          id: 'gain',
+          action: LinkLibraryAction.replayGain,
           status: LinkLibraryJobStatus.running,
           total: 2,
-          currentTitle: 'Converting song',
+          currentTitle: 'Analyzing song',
         ),
       ),
     ]);
@@ -186,7 +182,7 @@ void main() {
     expect(spinner, findsNothing);
     await tester.tap(findByTooltip('Stop after the current song'));
     await tester.pump();
-    expect(host.cancelled, ['phone-b:convert']);
+    expect(host.cancelled, ['phone-b:gain']);
     expect(spinner, findsOneWidget);
   });
 
@@ -224,11 +220,11 @@ void main() {
         (
           deviceId: 'phone-b',
           job: const LinkLibraryJob(
-            id: 'convert',
-            action: LinkLibraryAction.convert,
+            id: 'gain',
+            action: LinkLibraryAction.replayGain,
             status: LinkLibraryJobStatus.running,
             total: 2,
-            currentTitle: 'Converting song',
+            currentTitle: 'Analyzing song',
           ),
         ),
       ]);
@@ -243,7 +239,7 @@ void main() {
       );
       expect(find.textContaining('From iPhone'), findsOneWidget);
       await tester.tap(findByTooltip('Stop after the current song'));
-      expect(host.cancelled, ['phone-b:convert']);
+      expect(host.cancelled, ['phone-b:gain']);
     });
 
     testWidgets('no file changes is a gray line', (tester) async {

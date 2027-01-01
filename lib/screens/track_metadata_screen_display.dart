@@ -133,4 +133,67 @@ extension _TrackMetadataDisplay on _TrackMetadataScreenState {
       fileName: item.safFileName,
     );
   }
+
+  Map<String, String> _buildFallbackMetadata() {
+    String formatIndexTag(int number, int? total) {
+      if (total != null && total > 0) {
+        return '$number/$total';
+      }
+      return number.toString();
+    }
+
+    return {
+      'TITLE': trackName,
+      'ARTIST': artistName,
+      'ALBUM': albumName,
+      if (albumArtist != null && albumArtist!.isNotEmpty)
+        'ALBUMARTIST': albumArtist!,
+      if (trackNumber != null)
+        'TRACKNUMBER': formatIndexTag(trackNumber!, totalTracks),
+      if (discNumber != null)
+        'DISCNUMBER': formatIndexTag(discNumber!, totalDiscs),
+      if (releaseDate != null && releaseDate!.isNotEmpty) 'DATE': releaseDate!,
+      if (isrc != null && isrc!.isNotEmpty) 'ISRC': isrc!,
+      if (genre != null && genre!.isNotEmpty) 'GENRE': genre!,
+      if (label != null && label!.isNotEmpty) 'LABEL': label!,
+      if (copyright != null && copyright!.isNotEmpty) 'COPYRIGHT': copyright!,
+      if (composer != null && composer!.isNotEmpty) 'COMPOSER': composer!,
+      if (isExplicit) 'ITUNESADVISORY': '1',
+    };
+  }
+
+  String? _extractLossyBitrateLabel(String? quality) {
+    if (quality == null || quality.isEmpty) return null;
+    final match = RegExp(
+      r'(\d+)\s*k(?:bps)?',
+      caseSensitive: false,
+    ).firstMatch(quality);
+    if (match == null) return null;
+    return '${match.group(1)}kbps';
+  }
+
+  String _extractFileNameFromPathOrUri(String pathOrUri) {
+    if (pathOrUri.isEmpty) return '';
+    try {
+      if (pathOrUri.startsWith('content://')) {
+        final uri = Uri.parse(pathOrUri);
+        if (uri.pathSegments.isNotEmpty) {
+          var last = uri.pathSegments.last;
+          if (last.contains('/')) {
+            last = last.split('/').last;
+          }
+          if (last.contains(':')) {
+            last = last.split(':').last;
+          }
+          if (last.isNotEmpty) return last;
+        }
+      }
+    } catch (_) {}
+
+    final normalized = pathOrUri.replaceAll('\\', '/');
+    if (normalized.contains('/')) {
+      return normalized.split('/').last;
+    }
+    return normalized;
+  }
 }

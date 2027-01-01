@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:mornye/controllers/batch_track_actions.dart';
 import 'package:mornye/controllers/local_track_batch_actions.dart';
 import 'package:mornye/models/unified_library_item.dart';
 import 'package:mornye/providers/deleted_library_files.dart';
@@ -22,11 +21,9 @@ import 'package:mornye/services/link/link_library_jobs.dart';
 import 'package:mornye/services/metadata_persistence_service.dart';
 import 'package:mornye/services/platform_bridge.dart';
 import 'package:mornye/services/replaygain_service.dart';
-import 'package:mornye/services/source_deletion_events.dart';
 import 'package:mornye/services/song_lyrics_check.dart';
 import 'package:mornye/services/source_metadata_events.dart';
 import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
 import 'package:mornye/utils/file_access.dart';
 import 'package:mornye/utils/int_utils.dart';
 import 'package:mornye/utils/lyrics_metadata_helper.dart';
@@ -143,86 +140,6 @@ class LinkLibraryExecutor {
                 replayGainMetadataScanVersion: 1,
               );
         }
-      case LinkLibraryAction.convert:
-        final format = options['format'];
-        final bitrate = options['bitrate'];
-        if (format is! String ||
-            !audioConversionTargetFormats.contains(format) ||
-            bitrate is! String ||
-            !RegExp(r'^(\d{2,4}k|auto)$').hasMatch(bitrate)) {
-          return {'error': 'invalid_conversion'};
-        }
-        final sourceFormat = convertibleAudioSourceFormat(
-          storedFormat: local.format,
-          filePath: path,
-        );
-        if (sourceFormat == null ||
-            !canConvertAudioFormat(
-              sourceFormat: sourceFormat,
-              targetFormat: format,
-            )) {
-          return {'error': 'unsupported_format'};
-        }
-        final result = await convertLibraryTrack(
-          filePath: path,
-          metadata: {
-            'TITLE': item.trackName,
-            'ARTIST': item.artistName,
-            'ALBUM': item.albumName,
-            if (local.explicit) 'ITUNESADVISORY': '1',
-          },
-          trackName: item.trackName,
-          artistName: item.artistName,
-          spotifyId: item.historyItem?.spotifyId ?? '',
-          durationMs: (local.duration ?? 0) * 1000,
-          sourceBitDepth: local.bitDepth,
-          sourceSampleRate: local.sampleRate,
-          historyItem: item.historyItem,
-          localItem: item.localItem,
-          targetFormat: format,
-          bitrate: bitrate,
-          losslessQuality: LosslessConversionQuality(
-            maxBitDepth: _optionInt(
-              options,
-              'maxBitDepth',
-              losslessConversionBitDepthOptions,
-            ),
-            maxSampleRate: _optionInt(
-              options,
-              'maxSampleRate',
-              losslessConversionSampleRateOptions,
-            ),
-          ),
-          losslessProcessing: LosslessConversionProcessing(
-            dither: options['dither'] as String? ?? 'none',
-            resampler: options['resampler'] as String? ?? 'swr',
-            // Absent from a phone that predates the choice: the resampler's
-            // default level.
-            resamplerQuality: options['resamplerQuality'] as String?,
-            highPass: options['ditherHighPass'] == true,
-          ),
-          keepOriginal: options['keepOriginal'] != false,
-          shouldEmbedLyrics:
-              settings.embedLyrics && settings.lyricsMode != 'external',
-          readArtistTagMode: () => settings.artistTagMode,
-          losslessLabels: const LosslessConversionLabels(
-            original: 'Original',
-            originalQuality: 'Original quality',
-            lossless: 'Lossless',
-          ),
-          coverTempPrefix: 'link_cover_',
-          treatEmptySafTempPathAsFailure: true,
-          onCleanupFailed: (path, error) =>
-              _log.w('Temporary file cleanup failed: $error'),
-        );
-        if (!result.succeeded) {
-          _log.w('Desktop conversion failed: ${result.failureDetail}');
-          return {'error': 'conversion_failed'};
-        }
-        final removed =
-            options['keepOriginal'] == false && !await File(path).exists();
-        if (removed) await SourceDeletionEvents.instance.publish(path);
-        return {'removed': removed};
       case LinkLibraryAction.reEnrichPreview:
         final mode = ReEnrichBatchMode.values.asNameMap()[options['mode']];
         if (mode == null) return {'error': 'invalid_fields'};
@@ -346,15 +263,6 @@ class LinkLibraryExecutor {
       await SourceMetadataEvents.instance.publish(path);
     }
     return {};
-  }
-
-  int? _optionInt(Map<String, dynamic> options, String key, List<int> allowed) {
-    final value = options[key];
-    if (value == null) return null;
-    if (value is! int || !allowed.contains(value)) {
-      invalidLinkLibraryRequest('Invalid conversion quality');
-    }
-    return value;
   }
 
   BatchReEnrichRunner _runner(UnifiedLibraryItem item) => BatchReEnrichRunner(

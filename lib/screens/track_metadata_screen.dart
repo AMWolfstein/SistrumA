@@ -69,7 +69,6 @@ import 'package:mornye/services/source_deletion_events.dart';
 import 'package:mornye/services/source_metadata_events.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/utils/adaptive_layout.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/utils/artist_utils.dart';
 import 'package:mornye/utils/desktop_folders.dart';
@@ -99,7 +98,6 @@ import 'package:mornye/widgets/album_detail_header.dart'
         HeaderFilledButton,
         mornyeCenteredTitleOffset;
 import 'package:mornye/widgets/desktop/context_menu.dart';
-import 'package:mornye/utils/conversion_size.dart';
 import 'package:mornye/widgets/desktop/desktop_info_section.dart';
 import 'package:mornye/widgets/desktop/desktop_link_transfer_actions.dart';
 import 'package:mornye/widgets/desktop/desktop_page_controls.dart'
@@ -124,7 +122,6 @@ import 'package:mornye/widgets/mornye_context_menu.dart';
 import 'package:mornye/widgets/mornye_metadata_row.dart';
 import 'package:mornye/widgets/audio_analysis_widget.dart';
 import 'package:mornye/widgets/audio_quality_badges.dart' show ExplicitBadge;
-import 'package:mornye/widgets/batch_convert_sheet.dart';
 import 'package:mornye/widgets/animation_utils.dart';
 import 'package:mornye/widgets/cached_cover_image.dart';
 import 'package:mornye/widgets/cover_viewer.dart';
@@ -134,8 +131,6 @@ import 'package:mornye/widgets/scroll_edge_fade.dart';
 import 'package:mornye/widgets/settings_group.dart';
 import 'package:mornye/widgets/track_card.dart' show connectedRunTitleInset;
 import 'package:mornye/constants/music_services.dart';
-import 'package:mornye/controllers/batch_track_actions.dart'
-    show convertLibraryTrack;
 import 'package:mornye/controllers/clickable_metadata.dart';
 import 'package:mornye/controllers/local_track_batch_actions.dart'
     show BatchReEnrichRunner;
@@ -175,7 +170,7 @@ part 'track_metadata_page.dart';
 
 part 'track_metadata_cards.dart';
 part 'track_metadata_lyrics.dart';
-part 'track_metadata_convert.dart';
+part 'track_metadata_cue_split.dart';
 part 'track_metadata_actions.dart';
 
 final _log = AppLogger('TrackMetadata');
@@ -353,7 +348,7 @@ class _TrackMetadataScreenState extends ConsumerState<TrackMetadataScreen>
   bool _isEmbedding = false;
   bool _isInstrumental = false;
   bool _embeddedLyricsChecked = false;
-  bool _isConverting = false;
+  bool _isSplittingCue = false;
   bool _hasMetadataChanges = false;
 
   /// The song has a state saved before its last re-enrich.

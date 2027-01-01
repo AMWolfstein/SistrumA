@@ -59,15 +59,12 @@ void main() {
   Future<DeviceTransferResult> send(
     List<PlayableMedia> songs, {
     DevicePreset preset = DevicePreset.other,
-    DeviceFormat format = DeviceFormat.original,
     bool Function()? cancelled,
     void Function(int, String)? progress,
   }) =>
       DeviceTransfer(
         folder: folder,
         preset: preset,
-        format: format,
-        artistTagMode: 'joined',
         playlist: (title: 'Mix', id: 'playlist:1'),
       ).run(
         songs,
@@ -276,122 +273,198 @@ void main() {
   });
 
   test(
-    'FFmpeg copies tags and artwork to the player in all three formats',
+    'a denied SAF read fails the song without publishing a playlist',
     () async {
-      debugDesktopPlatformOverride = true;
-      RustFfiBackend.debugShared = RustFfiBackend(
-        loadConfig: () async => DesktopBackendConfig(
-          appSupportDir: root.path,
-          documentsDir: root.path,
-          tempDir: root.path,
-        ),
-      );
-      addTearDown(() => RustFfiBackend.debugShared = null);
-      final music = await Directory(p.join(root.path, 'music')).create();
-      await PlatformBridge.initExtensionSystem(
-        p.join(root.path, 'extensions'),
-        p.join(root.path, 'data'),
-        masterKey: base64Encode(List.filled(32, 0)),
-        lyricsProviders: const [],
-        lyricsFetchOptions: const {},
-        allowedDirectories: [music.path],
-      );
-      final audio = File(p.join(music.path, 'track.wav'));
-      final cover = File(p.join(music.path, 'folder.jpg'));
-      for (final args in [
-        [
-          '-f',
-          'lavfi',
-          '-i',
-          'sine=frequency=440:duration=1',
-          '-metadata',
-          'title=Day',
-          audio.path,
-        ],
-        [
-          '-f',
-          'lavfi',
-          '-i',
-          'color=blue:size=96x96',
-          '-frames:v',
-          '1',
-          cover.path,
-        ],
-      ]) {
-        final command = await Process.run('ffmpeg', args);
-        expect(command.exitCode, 0, reason: command.stderr.toString());
-      }
-      final original = await audio.readAsBytes();
-      for (final format in [
-        DeviceFormat.mp3,
-        DeviceFormat.aac,
-        DeviceFormat.flac,
-      ]) {
-        final result = await send(
-          [song(audio.path)],
-          format: format,
-          preset: DevicePreset.rockbox,
-        );
-        expect(result.copied, 1, reason: format.name);
-        expect(result.artworkFailed, 0);
-        expect(await onPlayer('Band/Album/cover.jpg').length(), greaterThan(0));
-        final ext = format == DeviceFormat.aac ? 'm4a' : format.name;
-        final file = onPlayer('Band/Album/01 - Day.$ext');
-        final probe = await Process.run('ffprobe', [
-          '-v',
-          'error',
-          '-show_streams',
-          '-show_format',
-          '-of',
-          'json',
-          file.path,
-        ]);
-        expect(probe.exitCode, 0, reason: probe.stderr.toString());
-        final info = jsonDecode(probe.stdout as String) as Map<String, dynamic>;
-        final streams = (info['streams'] as List).cast<Map<String, dynamic>>();
-        expect(streams.first['codec_name'], format.name);
-        expect(
-          streams.any((stream) => stream['codec_type'] == 'video'),
-          isTrue,
-        );
-        final tags =
-            (info['format'] as Map<String, dynamic>)['tags']
-                as Map<String, dynamic>;
-        expect(tags['title'] ?? tags['TITLE'], 'Day');
-        expect(await audio.readAsBytes(), original);
-        final repeated = await send(
-          [song(audio.path)],
-          format: format,
-          preset: DevicePreset.rockbox,
-        );
-        expect(repeated.skipped, 1, reason: format.name);
-      }
-      await cover.delete();
-      await onPlayer('Band/Album/cover.jpg').delete();
-      final embedded = await onPlayer(
-        'Band/Album/01 - Day.flac',
-      ).copy(p.join(music.path, 'embedded.flac'));
+      const tree = 'content://provider/tree/card%3AMusic';
+      folder = const DeviceFolder(tree, 'SD Card/Music');
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(backend, (call) async {
+        calls.add(call.method);
+        if (call.method == 'safCopyToTemp') {
+          throw PlatformException(
+            code: 'permission_denied',
+            message: 'SAF grant revoked',
+          );
+        }
+        if (call.method == 'safTransferFile') return 'copied';
+        return null;
+      });
       final result = await send([
-        song(embedded.path),
-      ], preset: DevicePreset.fiio);
-      expect(result.skipped, 1);
-      expect(await onPlayer('Band/Album/cover.jpg').length(), greaterThan(0));
-
-      final existing = onPlayer('Band/Album/cover.jpg');
-      await existing.writeAsString('custom artwork');
-      final conflict = await send([
-        song(embedded.path),
-      ], preset: DevicePreset.rockbox);
-      expect(conflict.skipped, 1);
-      expect(conflict.artworkFailed, 1);
-      expect(await existing.readAsString(), 'custom artwork');
-      final walkman = await send([
-        song(embedded.path),
-      ], preset: DevicePreset.walkman);
-      expect(walkman.artworkFailed, 0);
-      expect(await onPlayer('Band/Album/Album.jpg').length(), greaterThan(0));
-      expect(await existing.readAsString(), 'custom artwork');
+        song('content://provider/document/123'),
+      ]).timeout(const Duration(seconds: 10));
+      expect((result.copied, result.skipped, result.failed), (0, 0, 1));
+      expect(result.playlist, isNull);
+      expect(result.playlistFailed, isTrue);
+      expect(calls, ['safCopyToTemp']);
     },
-    skip: Platform.environment['MORNYE_DESKTOP_LIB'] == null,
+    timeout: const Timeout(Duration(seconds: 15)),
   );
+
+  test(
+    'a denied SAF publish fails the song, releases the copy and publishes no playlist',
+    () async {
+      const tree = 'content://provider/tree/card%3AMusic';
+      folder = const DeviceFolder(tree, 'SD Card/Music');
+      final tempCopy = await File(
+        p.join(root.path, 'content-copy.flac'),
+      ).writeAsString('audio bytes');
+      final writes = <String>[];
+      messenger.setMockMethodCallHandler(backend, (call) async {
+        final args = Map<Object?, Object?>.from(call.arguments as Map);
+        if (call.method == 'safCopyToTemp') return tempCopy.path;
+        if (call.method == 'safTransferFile') {
+          writes.add("${args['relative_dir']}/${args['file_name']}");
+          throw PlatformException(
+            code: 'permission_denied',
+            message: 'SAF write grant revoked',
+          );
+        }
+        return null;
+      });
+      final result = await send([
+        song('content://provider/document/123'),
+      ]).timeout(const Duration(seconds: 10));
+      expect((result.copied, result.skipped, result.failed), (0, 0, 1));
+      expect(result.playlist, isNull);
+      expect(result.playlistFailed, isTrue);
+      expect(writes, ['Band/Album/01 - Day.flac']);
+      expect(await tempCopy.exists(), isFalse);
+    },
+    timeout: const Timeout(Duration(seconds: 15)),
+  );
+
+  test('copies the original audio and artwork to the player', () async {
+    debugDesktopPlatformOverride = true;
+    RustFfiBackend.debugShared = RustFfiBackend(
+      loadConfig: () async => DesktopBackendConfig(
+        appSupportDir: root.path,
+        documentsDir: root.path,
+        tempDir: root.path,
+      ),
+    );
+    addTearDown(() => RustFfiBackend.debugShared = null);
+    final music = await Directory(p.join(root.path, 'music')).create();
+    await PlatformBridge.initExtensionSystem(
+      p.join(root.path, 'extensions'),
+      p.join(root.path, 'data'),
+      masterKey: base64Encode(List.filled(32, 0)),
+      lyricsProviders: const [],
+      lyricsFetchOptions: const {},
+      allowedDirectories: [music.path],
+    );
+    final audio = File(p.join(music.path, 'track.wav'));
+    final cover = File(p.join(music.path, 'folder.jpg'));
+    for (final args in [
+      [
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=440:duration=1',
+        '-metadata',
+        'title=Day',
+        audio.path,
+      ],
+      [
+        '-f',
+        'lavfi',
+        '-i',
+        'color=blue:size=96x96',
+        '-frames:v',
+        '1',
+        cover.path,
+      ],
+    ]) {
+      final command = await Process.run('ffmpeg', args);
+      expect(command.exitCode, 0, reason: command.stderr.toString());
+    }
+    final original = await audio.readAsBytes();
+    final result = await send([song(audio.path)], preset: DevicePreset.rockbox);
+    expect(result.copied, 1);
+    expect(result.artworkFailed, 0);
+    expect(await onPlayer('Band/Album/cover.jpg').length(), greaterThan(0));
+    final copied = onPlayer('Band/Album/01 - Day.wav');
+    expect(await copied.readAsBytes(), original);
+    expect(await onPlayer('Band/Album/01 - Day.mp3').exists(), isFalse);
+    expect(await onPlayer('Band/Album/01 - Day.m4a').exists(), isFalse);
+    expect(await onPlayer('Band/Album/01 - Day.flac').exists(), isFalse);
+    final repeated = await send([
+      song(audio.path),
+    ], preset: DevicePreset.rockbox);
+    expect(repeated.skipped, 1);
+
+    final embeddedDir = await Directory(p.join(root.path, 'embedded')).create();
+    final embedded = File(p.join(embeddedDir.path, 'embedded.flac'));
+    final embeddedCommand = await Process.run('ffmpeg', [
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-i',
+      cover.path,
+      '-map',
+      '0:a',
+      '-map',
+      '1:v',
+      '-c:a',
+      'flac',
+      '-c:v',
+      'copy',
+      '-disposition:v:0',
+      'attached_pic',
+      '-metadata',
+      'title=Day',
+      embedded.path,
+    ]);
+    expect(
+      embeddedCommand.exitCode,
+      0,
+      reason: embeddedCommand.stderr.toString(),
+    );
+    final embeddedOriginal = await embedded.readAsBytes();
+    expect(
+      (await embeddedDir.list().toList()).map(
+        (entry) => p.basename(entry.path),
+      ),
+      ['embedded.flac'],
+    );
+
+    await cover.delete();
+    await onPlayer('Band/Album/cover.jpg').delete();
+    final firstEmbedded = await send([
+      song(embedded.path),
+    ], preset: DevicePreset.fiio);
+    expect(firstEmbedded.copied, 1);
+    expect(firstEmbedded.artworkFailed, 0);
+    expect(await embedded.readAsBytes(), embeddedOriginal);
+    expect(
+      await onPlayer('Band/Album/01 - Day.flac').readAsBytes(),
+      embeddedOriginal,
+    );
+    expect(await onPlayer('Band/Album/cover.jpg').length(), greaterThan(0));
+    final duplicateEmbedded = await send([
+      song(embedded.path),
+    ], preset: DevicePreset.fiio);
+    expect(duplicateEmbedded.skipped, 1);
+    expect(duplicateEmbedded.copied, 0);
+    expect(duplicateEmbedded.artworkFailed, 0);
+    expect(await embedded.readAsBytes(), embeddedOriginal);
+
+    final existing = onPlayer('Band/Album/cover.jpg');
+    await existing.writeAsString('custom artwork');
+    final conflict = await send([
+      song(embedded.path),
+    ], preset: DevicePreset.rockbox);
+    expect(conflict.skipped, 1);
+    expect(conflict.artworkFailed, 1);
+    expect(await existing.readAsString(), 'custom artwork');
+    final walkman = await send([
+      song(embedded.path),
+    ], preset: DevicePreset.walkman);
+    expect(walkman.skipped, 1);
+    expect(walkman.artworkFailed, 0);
+    expect(await onPlayer('Band/Album/Album.jpg').length(), greaterThan(0));
+    expect(await existing.readAsString(), 'custom artwork');
+    expect(await embedded.readAsBytes(), embeddedOriginal);
+  }, skip: Platform.environment['MORNYE_DESKTOP_LIB'] == null);
 }

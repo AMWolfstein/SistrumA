@@ -113,12 +113,6 @@ mixin LibraryTrackSelectionMixin<T extends ConsumerStatefulWidget>
         onOpenDetails: onOpenDetails,
         onDone: exitSelectionMode,
         onReEnrich: (task) => _reEnrich(items, task),
-        onConvert: () => showBatchConvertSheet(
-          context,
-          ref,
-          items,
-          onExitSelectionMode: _finish,
-        ),
         onDelete: () => deleteTracks(items),
       ),
     );
@@ -153,15 +147,6 @@ mixin LibraryTrackSelectionMixin<T extends ConsumerStatefulWidget>
         onComplete: exitSelectionMode,
       ),
       onReEnrich: (task) => _reEnrich(items, task),
-      onConvert: () => showBatchConvertSheet(
-        context,
-        ref,
-        items,
-        onExitSelectionMode: _finish,
-        onSheetOpen: _hide,
-        onSheetClosed: (_) =>
-            _restore(delay: const Duration(milliseconds: 260)),
-      ),
       onReplayGain: ({required remove}) => runBatchReplayGain(
         context,
         items,
@@ -188,7 +173,6 @@ class LibraryTrackSelectionBar extends StatelessWidget {
     required this.onToggleSelectAll,
     required this.bottomPadding,
     required this.onReEnrich,
-    required this.onConvert,
     required this.onReplayGain,
     required this.onDelete,
     this.flacEligibleCount = 0,
@@ -206,7 +190,6 @@ class LibraryTrackSelectionBar extends StatelessWidget {
 
   /// Re-enrich, Edit details and Find lyrics.
   final void Function(ReEnrichTask task) onReEnrich;
-  final VoidCallback onConvert;
   final void Function({required bool remove}) onReplayGain;
   final VoidCallback onDelete;
 
@@ -300,16 +283,6 @@ class LibraryTrackSelectionBar extends StatelessWidget {
       tagTool(ReEnrichTask.editDetails),
       tagTool(ReEnrichTask.findLyrics),
       tagTool(ReEnrichTask.reEnrich),
-      SelectionActionButton(
-        id: SelectionActionId.convert,
-        icon: Icons.swap_horiz,
-        label: phone
-            ? context.l10n.trackConvertFormat
-            : context.l10n.selectionConvertCount(selectedCount),
-        onPressed: hasSelection ? onConvert : null,
-        colorScheme: colorScheme,
-        group: SelectionActionGroup.file,
-      ),
       replayGain(remove: false),
       // Keep the two removals together on desktop so neither wraps alone.
       if (inlineDelete && !phone)

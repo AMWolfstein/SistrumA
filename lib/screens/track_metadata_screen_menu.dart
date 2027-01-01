@@ -37,15 +37,13 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
       group: switch (action) {
         LinkLibraryAction.delete => _MenuGroup.remove,
         LinkLibraryAction.saveCover ||
-        LinkLibraryAction.saveLyrics ||
-        LinkLibraryAction.convert => _MenuGroup.files,
+        LinkLibraryAction.saveLyrics => _MenuGroup.files,
         _ => _MenuGroup.tags,
       },
       kind: switch (action) {
         LinkLibraryAction.delete => MenuKind.asks,
         LinkLibraryAction.saveCover => MenuKind.saveCover,
         LinkLibraryAction.saveLyrics => MenuKind.saveLyrics,
-        LinkLibraryAction.convert => MenuKind.convert,
         LinkLibraryAction.editMetadata => MenuKind.editDetails,
         LinkLibraryAction.reEnrich => MenuKind.findDetails,
         LinkLibraryAction.removeReplayGain => MenuKind.hostedTool,
@@ -268,16 +266,6 @@ extension _TrackMetadataMenu on _TrackMetadataScreenState {
             sourceTrackId: _spotifyId,
           ),
         ),
-      if (canEditFile && _isConvertibleFormat)
-        _MetadataOption(
-          icon: Icons.swap_horiz,
-          label: l10n.trackConvertFormat,
-          group: _MenuGroup.files,
-          kind: MenuKind.convert,
-          onTap: () => _showConvertSheet(screenContext),
-        )
-      else if (remoteFile)
-        remote(LinkLibraryAction.convert),
       if (canEditFile && !_isCueFile)
         _MetadataOption(
           icon: Icons.graphic_eq,

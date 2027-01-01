@@ -838,12 +838,6 @@ class HistoryDatabase {
     String? newDownloadTreeUri,
     String? newSafFileName,
     String? newSafRelativeDir,
-    String? newQuality,
-    int? newBitDepth,
-    int? newSampleRate,
-    int? newBitrate,
-    String? newFormat,
-    bool clearAudioSpecs = false,
     String? expectedFilePath,
     String? expectedDownloadedAt,
   }) async {
@@ -853,34 +847,9 @@ class HistoryDatabase {
     if (newDownloadTreeUri != null) {
       values['download_tree_uri'] = newDownloadTreeUri;
     }
-    if (newSafFileName != null) {
-      values['saf_file_name'] = newSafFileName;
-    }
+    if (newSafFileName != null) values['saf_file_name'] = newSafFileName;
     if (newSafRelativeDir != null) {
       values['saf_relative_dir'] = newSafRelativeDir;
-    }
-    if (newQuality != null) {
-      values['quality'] = newQuality;
-    }
-    if (newFormat != null) {
-      values['format'] = newFormat;
-    }
-    if (newBitrate != null) {
-      values['bitrate'] = newBitrate;
-    }
-    if (clearAudioSpecs) {
-      values['bit_depth'] = null;
-      values['sample_rate'] = null;
-      if (newBitrate == null) {
-        values['bitrate'] = null;
-      }
-    } else {
-      if (newBitDepth != null) {
-        values['bit_depth'] = newBitDepth;
-      }
-      if (newSampleRate != null) {
-        values['sample_rate'] = newSampleRate;
-      }
     }
     return _writeTransaction(db, (txn) async {
       final changed = await txn.update(

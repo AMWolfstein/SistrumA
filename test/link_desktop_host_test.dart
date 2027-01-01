@@ -262,10 +262,9 @@ void main() {
       final own = backend.replies.singleWhere(
         (reply) => reply.requestId == 'phone-work',
       );
-      expect(
-        (own.result as Map)['actions'],
-        containsAll(['delete', 'convert', 'reEnrich', 'replayGain']),
-      );
+      final actions = (own.result as Map)['actions'] as List;
+      expect(actions, containsAll(['delete', 'reEnrich', 'replayGain']));
+      expect(actions, isNot(contains('convert')));
       expect(
         backend.replies
             .singleWhere((reply) => reply.requestId == 'app-work')

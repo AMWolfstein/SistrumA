@@ -14,7 +14,7 @@ import 'package:mornye/services/backend/rust_ffi_backend.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/services/re_enrich_undo.dart';
 import 'package:mornye/services/re_enrich_undo_store.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
+import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/batch_progress_dialog.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
 
@@ -335,26 +335,32 @@ void main() {
     expect(openSurfaces(), 0);
   });
 
-  testWidgets('the question of a conversion leads back to its options', (
-    tester,
-  ) async {
+  testWidgets('a hosted tool page returns to the menu', (tester) async {
     final events = <String>[];
     await openMenuFlow(
       tester,
       choose: 'Tool',
       rows: (context, ref) => [
         ContextMenuAction(
-          icon: Icons.swap_horiz,
+          icon: Icons.tune,
           label: 'Tool',
-          kind: MenuKind.convert,
-          onSelected: () => showBatchConvertSheet(
-            context,
-            ref,
-            _items,
-            onExitSelectionMode: () => events.add('exit'),
-            onSheetOpen: () => events.add('open'),
-            onSheetClosed: (started) async => events.add('closed $started'),
-          ),
+          kind: MenuKind.hostedTool,
+          onSelected: () {
+            events.add('open');
+            unawaited(
+              showAppModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (sheet) => const AppBottomSheet(
+                  title: 'Tool page',
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Tool contents'),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         ContextMenuAction(
           icon: Icons.info_outline,
@@ -363,28 +369,12 @@ void main() {
         ),
       ],
     );
-    final convert = find.text('Convert 2 songs').hitTestable();
-    await tester.tap(find.text('MP3').hitTestable());
-    await tester.pumpAndSettle();
-    await tester.tap(convert);
-    await turnPage(tester);
-    expect(find.textContaining('to MP3').hitTestable(), findsOneWidget);
-    // On a card, which the system's Back lowers as Cancel does.
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Tool page').hitTestable(), findsOneWidget);
+    expect(find.text('Tool contents').hitTestable(), findsOneWidget);
     await tester.binding.handlePopRoute();
     await turnPage(tester);
-    expect(find.byType(BatchConvertSheet), findsOneWidget);
-    // The choice is still made: it asks the same again.
-    await tester.tap(convert);
-    await turnPage(tester);
-    expect(find.textContaining('to MP3').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Cancel').hitTestable());
-    await turnPage(tester);
-    await tester.tap(backButton());
-    await turnPage(tester);
     expect(find.text('Other').hitTestable(), findsOneWidget);
-    expect(events, ['open', 'closed false']);
+    expect(events, ['open']);
     expect(tester.takeException(), isNull);
   });
 

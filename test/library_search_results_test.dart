@@ -1090,13 +1090,13 @@ void main() {
         expect(find.text('1 selected'), findsOneWidget);
         if (mornye) {
           expect(find.text('Re-enrich (1)'), findsOneWidget);
-          expect(find.text('Convert 1 song'), findsOneWidget);
+          expect(find.text('Convert 1 song'), findsNothing);
           expect(find.text('Delete 1 song'), findsOneWidget);
         } else {
           // The refreshed bar lists the file actions under More.
           await tester.tap(findByTooltip('More'));
           await tester.pumpAndSettle();
-          for (final label in ['Re-enrich', 'Convert Format', 'Delete']) {
+          for (final label in ['Re-enrich', 'Delete']) {
             expect(find.text(label), findsOneWidget);
           }
           await tester.binding.handlePopRoute();

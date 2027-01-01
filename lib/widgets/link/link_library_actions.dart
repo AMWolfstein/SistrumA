@@ -20,8 +20,6 @@ import 'package:mornye/services/link/link_protocol.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_icons.dart';
 import 'package:mornye/theme/mornye_theme.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
-import 'package:mornye/utils/conversion_size.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -29,7 +27,6 @@ import 'package:mornye/widgets/app_icon_button.dart';
 import 'package:mornye/widgets/app_loading_indicator.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
 import 'package:mornye/widgets/batch_progress_dialog.dart';
 import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
 import 'package:mornye/widgets/download_state_switcher.dart';
@@ -51,7 +48,6 @@ String linkLibraryActionLabel(BuildContext context, LinkLibraryAction action) =>
       LinkLibraryAction.editMetadata => context.l10n.trackEditMetadata,
       LinkLibraryAction.reEnrichPreview => context.l10n.trackReEnrichSearching,
       LinkLibraryAction.reEnrich => context.l10n.trackReEnrich,
-      LinkLibraryAction.convert => context.l10n.trackConvertFormat,
       LinkLibraryAction.replayGain => context.l10n.trackReplayGain,
       LinkLibraryAction.removeReplayGain => context.l10n.trackRemoveReplayGain,
       LinkLibraryAction.saveCover => context.l10n.trackSaveCoverArt,
@@ -64,7 +60,6 @@ IconData linkLibraryActionIcon(LinkLibraryAction action) => switch (action) {
   LinkLibraryAction.editMetadata => Icons.edit_outlined,
   LinkLibraryAction.reEnrichPreview ||
   LinkLibraryAction.reEnrich => Icons.travel_explore,
-  LinkLibraryAction.convert => Icons.swap_horiz,
   LinkLibraryAction.replayGain => Icons.graphic_eq,
   LinkLibraryAction.removeReplayGain => Icons.remove_circle_outline,
   LinkLibraryAction.saveCover => Icons.image_outlined,
@@ -211,7 +206,7 @@ Future<void> runLinkLibraryAction(
     notify(
       [
         if (finished.failed > 0 || task == ReEnrichTask.reEnrich)
-          _finishedMessage(context, finished, name, options)
+          _finishedMessage(context, finished, name)
         else
           l10n.linkFileJobFinished(reEnrichTaskTitle(l10n, task), name),
         if (skippedLyrics > 0) l10n.findLyricsSkipped(skippedLyrics),
@@ -225,87 +220,6 @@ Future<void> runLinkLibraryAction(
             )
           : null,
     );
-  }
-
-  Future<void> convert(SheetFlow flow) async {
-    final formats = audioConversionTargetFormats
-        .where(
-          (target) => items.any((item) {
-            final source = convertibleAudioSourceFormat(
-              storedFormat: item.localItem?.format ?? item.historyItem?.format,
-              filePath: item.filePath,
-            );
-            return source != null &&
-                canConvertAudioFormat(
-                  sourceFormat: source,
-                  targetFormat: target,
-                );
-          }),
-        )
-        .toList();
-    if (formats.isEmpty) {
-      flow.close();
-      notify(l10n.selectionConvertNoConvertible);
-      return;
-    }
-    final step = batchConvertStep(
-      flow,
-      context,
-      formats: formats,
-      title: title,
-      confirmLabel: l10n.selectionConvertCount(items.length),
-      sources: ConversionSource.allOf(items),
-      sourceBitDepth: conversionSourceMaximum(
-        items.map(
-          (item) => item.localItem?.bitDepth ?? item.historyItem?.bitDepth,
-        ),
-      ),
-      sourceSampleRate: conversionSourceMaximum(
-        items.map(
-          (item) => item.localItem?.sampleRate ?? item.historyItem?.sampleRate,
-        ),
-      ),
-    );
-    while (true) {
-      final choice = await step.ask();
-      if (choice == null || !context.mounted) return;
-      final question = flow.question(
-        title: title,
-        message: choice.keepOriginal
-            ? l10n.selectionBatchConvertConfirmKeepOriginal(
-                items.length,
-                choice.format,
-              )
-            : isLosslessConversionTarget(choice.format)
-            ? l10n.selectionBatchConvertConfirmMessageLossless(
-                items.length,
-                choice.format,
-              )
-            : l10n.selectionBatchConvertConfirmMessage(
-                items.length,
-                choice.format,
-                choice.bitrate,
-              ),
-        confirmLabel: l10n.trackConvertFormat,
-      );
-      if (await question.ask() ?? false) {
-        return run(
-          flow,
-          options: {
-            'format': choice.format,
-            'bitrate': choice.bitrate,
-            'keepOriginal': choice.keepOriginal,
-            'maxBitDepth': choice.quality.maxBitDepth,
-            'maxSampleRate': choice.quality.maxSampleRate,
-            'dither': choice.processing.dither,
-            'resampler': choice.processing.resampler,
-            'resamplerQuality': choice.processing.resamplerQuality,
-            'ditherHighPass': choice.processing.highPass,
-          },
-        );
-      }
-      if (!flow.hasPages) return;
-    }
   }
 
   /// Shows what the computer found and writes what is approved. False leads
@@ -505,7 +419,6 @@ Future<void> runLinkLibraryAction(
     await SheetFlow.run<void>(
       context,
       switch (action) {
-        LinkLibraryAction.convert => convert,
         LinkLibraryAction.reEnrich => reEnrich,
         LinkLibraryAction.editMetadata => edit,
         _ => confirm,
@@ -679,7 +592,6 @@ String _progressTitle(
         ? context.l10n.trackReEnrichPreparing
         : context.l10n.trackReEnrichSearching,
   LinkLibraryAction.reEnrich => context.l10n.trackReEnrichProgress,
-  LinkLibraryAction.convert => context.l10n.trackConvertConverting,
   LinkLibraryAction.replayGain => context.l10n.replayGainBatchAnalyzing,
   LinkLibraryAction.removeReplayGain => context.l10n.replayGainRemoving,
   LinkLibraryAction.editMetadata => context.l10n.linkFileReading,
@@ -692,19 +604,13 @@ IconData _progressIcon(LinkLibraryAction action, {required bool manual}) =>
       LinkLibraryAction.reEnrichPreview =>
         manual ? Icons.edit_note : Icons.manage_search,
       LinkLibraryAction.reEnrich => Icons.auto_fix_high,
-      LinkLibraryAction.convert => Icons.transform,
       LinkLibraryAction.readMetadata => Icons.info_outline,
       _ => linkLibraryActionIcon(action),
     };
 
 /// What the snackbar says once [job] ends, in the words of the same action
 /// on this phone's files.
-String _finishedMessage(
-  BuildContext context,
-  LinkLibraryJob job,
-  String name,
-  Map<String, dynamic> options,
-) {
+String _finishedMessage(BuildContext context, LinkLibraryJob job, String name) {
   final l10n = context.l10n;
   if (job.total == 1 && job.failed == 1) {
     return _resultError(context, job.results.single['error']);
@@ -720,11 +626,6 @@ String _finishedMessage(
       job.failed > 0
           ? l10n.trackReEnrichSuccessWithFailures(ok, total, job.failed)
           : l10n.trackReEnrichSuccess,
-    LinkLibraryAction.convert => l10n.selectionBatchConvertSuccess(
-      ok,
-      total,
-      options['format'] as String? ?? '',
-    ),
     LinkLibraryAction.replayGain => l10n.replayGainBatchSuccess(ok, total),
     LinkLibraryAction.removeReplayGain => l10n.replayGainRemoveBatchSuccess(
       ok,
@@ -742,7 +643,6 @@ String _finishedMessage(
   };
   final counted =
       job.action == LinkLibraryAction.reEnrich ||
-      job.action == LinkLibraryAction.convert ||
       job.action == LinkLibraryAction.replayGain ||
       job.action == LinkLibraryAction.removeReplayGain;
   return job.failed > 0 && !counted
@@ -757,8 +657,6 @@ String _resultError(BuildContext context, Object? code) => switch (code) {
   'delete_failed' => context.l10n.snackbarDeleteTracksFailed(1),
   'cover_missing' => context.l10n.trackCoverNoEmbeddedArt,
   'lyrics_missing' => context.l10n.trackLyricsNotAvailable,
-  'conversion_failed' ||
-  'unsupported_format' => context.l10n.trackConvertFailed,
   'replaygain_failed' => context.l10n.trackReplayGainFailed,
   _ => context.l10n.linkFileOperationFailed,
 };

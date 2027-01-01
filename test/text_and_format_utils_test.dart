@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/utils/artist_utils.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/utils/mime_utils.dart';
 import 'package:mornye/utils/path_match_keys.dart';
@@ -199,42 +198,30 @@ void main() {
       expect(isoBmffAudioExtensionForCodec('ac-4'), '.mp4');
     });
 
-    test(
-      'detects Dolby formats from stored scan format before file extension',
-      () {
-        expect(
-          convertibleAudioSourceFormat(
-            storedFormat: 'eac3',
-            filePath: 'content://media/song.m4a',
-          ),
-          'EAC3',
-        );
-        expect(convertibleAudioSourceFormat(fileName: 'Song.ac-3'), 'AC3');
-        expect(convertibleAudioSourceFormat(storedFormat: 'ac4'), 'AC4');
-      },
-    );
+    test('detects Dolby formats from metadata before the container', () {
+      expect(
+        detectedAudioFormatFromMetadata({
+          'audio_codec': 'eac3',
+          'format': 'm4a',
+        }),
+        'eac3',
+      );
+      expect(
+        detectedAudioFormatFromMetadata({
+          'audio_codec': 'ac-3',
+          'format': 'm4a',
+        }),
+        'ac3',
+      );
+      expect(detectedAudioFormatFromMetadata({'format': 'ac4'}), 'ac4');
+    });
 
-    test('allows Dolby sources only for lossy batch conversion targets', () {
-      expect(
-        canConvertAudioFormat(sourceFormat: 'EAC3', targetFormat: 'MP3'),
-        isTrue,
-      );
-      expect(
-        canConvertAudioFormat(sourceFormat: 'EAC3', targetFormat: 'Opus'),
-        isTrue,
-      );
-      expect(
-        canConvertAudioFormat(sourceFormat: 'EAC3', targetFormat: 'AAC'),
-        isTrue,
-      );
-      expect(
-        canConvertAudioFormat(sourceFormat: 'EAC3', targetFormat: 'FLAC'),
-        isFalse,
-      );
-      expect(
-        canConvertAudioFormat(sourceFormat: 'EAC3', targetFormat: 'ALAC'),
-        isFalse,
-      );
+    test('treats Dolby codecs as lossy audio formats', () {
+      for (final codec in ['eac3', 'ec-3', 'ac3', 'ac-3', 'ac4', 'ac-4']) {
+        expect(isLossyAudioFormat(codec), isTrue, reason: codec);
+      }
+      expect(isLossyAudioFormat('flac'), isFalse);
+      expect(isLossyAudioFormat('alac'), isFalse);
     });
   });
 

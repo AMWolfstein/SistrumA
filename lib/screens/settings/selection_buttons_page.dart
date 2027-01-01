@@ -47,7 +47,6 @@ IconData selectionActionIcon(SelectionActionId id) => switch (id) {
   SelectionActionId.editDetails => Icons.edit_outlined,
   SelectionActionId.findLyrics => Icons.lyrics_outlined,
   SelectionActionId.reEnrich => Icons.auto_fix_high_outlined,
-  SelectionActionId.convert => Icons.swap_horiz,
   SelectionActionId.replayGain => Icons.graphic_eq,
   SelectionActionId.removeReplayGain ||
   SelectionActionId.removeFromList => Icons.remove_circle_outline,
@@ -73,7 +72,6 @@ String selectionActionName(AppLocalizations l10n, SelectionActionId id) =>
       SelectionActionId.editDetails => l10n.selectionEditDetails,
       SelectionActionId.findLyrics => l10n.selectionFindLyrics,
       SelectionActionId.reEnrich => l10n.trackReEnrich,
-      SelectionActionId.convert => l10n.trackConvertFormat,
       SelectionActionId.replayGain => l10n.trackReplayGain,
       SelectionActionId.removeReplayGain => l10n.trackRemoveReplayGain,
       SelectionActionId.removeFromList => l10n.selectionButtonRemoveFromList,

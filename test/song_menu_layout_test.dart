@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
-import 'package:mornye/utils/conversion_size.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
 import 'package:mornye/widgets/song_menu/menu_kind.dart';
 
@@ -52,7 +51,7 @@ void main() {
       _action('Album', MenuKind.album),
       _action('Artist', MenuKind.artist),
       _action('Edit', MenuKind.editDetails),
-      _action('Convert', MenuKind.convert),
+      _action('Find lyrics', MenuKind.findLyrics),
       _action('Share', MenuKind.share),
       _action('Send', MenuKind.send),
       _action('Details'),
@@ -66,7 +65,7 @@ void main() {
     expect(layout.play?.label, 'Play');
     expect(_labels(layout.buttons), ['Play next', 'Queue', 'Love', 'Playlist']);
     expect(_labels(layout.tiles), ['Album', 'Artist']);
-    expect(_labels(layout.pages[MenuSpot.tools]!), ['Edit', 'Convert']);
+    expect(_labels(layout.pages[MenuSpot.tools]!), ['Edit', 'Find lyrics']);
     // Share found no room among the buttons.
     expect(_labels(layout.pages[MenuSpot.send]!), ['Share', 'Send']);
     // A page for one action would only be a detour.
@@ -141,39 +140,55 @@ void main() {
       ],
       [
         _action('Edit', MenuKind.editDetails),
-        _action('Convert', MenuKind.convert),
+        _action('Find lyrics', MenuKind.findLyrics),
       ],
     ], flat: true);
     expect(layout.pages, isEmpty);
-    expect(_labels(layout.tiles), ['Edit', 'Convert']);
+    expect(_labels(layout.tiles), ['Edit', 'Find lyrics']);
   });
 
-  group('the size after converting', () {
-    const flac = ConversionSource(
-      format: 'FLAC',
-      bytes: 60000000,
-      seconds: 240,
-      bitDepth: 24,
-      sampleRate: 96000,
+  test('roomy tools go on their page and keep the menu compact', () {
+    final layout = MenuLayout.of([
+      [
+        _action('Edit', MenuKind.editDetails),
+        _action('Find details', MenuKind.findDetails),
+        _action('Tool', MenuKind.hostedTool),
+      ],
+    ], pictured: true);
+    expect(_labels(layout.pages[MenuSpot.tools]!), [
+      'Edit',
+      'Find details',
+      'Tool',
+    ]);
+    expect(_lines(layout), [
+      ['> tools'],
+    ]);
+  });
+
+  test('rows that ask in place stay on the menu', () {
+    final layout = MenuLayout.of([
+      [_action('Delete', MenuKind.asks, true), _action('Tags', MenuKind.asks)],
+    ]);
+    expect(_lines(layout), [
+      ['Tags'],
+      ['Delete'],
+    ]);
+    expect(layout.pages, isEmpty);
+  });
+
+  test('copy actions share a page only when there are two or more', () {
+    expect(
+      MenuLayout.of([
+        [_action('Copy title', MenuKind.copy)],
+      ]).pages.containsKey(MenuSpot.copy),
+      isFalse,
     );
-
-    test('follows the bitrate of a lossy format', () {
-      expect(flac.bytesAs('MP3', kbps: 320), 9600000);
-      expect(flac.bytesAs('Opus', kbps: 128), 3840000);
-    });
-
-    test('follows the depth and rate kept in a lossless one', () {
-      expect(flac.bytesAs('ALAC'), flac.bytes);
-      expect(
-        flac.bytesAs('FLAC', maxBitDepth: 16, maxSampleRate: 48000),
-        flac.bytes ~/ 3,
-      );
-      // Nothing is made larger than it was recorded.
-      expect(flac.bytesAs('FLAC', maxSampleRate: 192000), flac.bytes);
-    });
-
-    test('is the plain samples for WAV', () {
-      expect(flac.bytesAs('WAV'), 240 * 96000 * 2 * 3);
-    });
+    final layout = MenuLayout.of([
+      [
+        _action('Copy title', MenuKind.copy),
+        _action('Copy path', MenuKind.copy),
+      ],
+    ]);
+    expect(_labels(layout.pages[MenuSpot.copy]!), ['Copy title', 'Copy path']);
   });
 }

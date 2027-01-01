@@ -12,11 +12,14 @@ import 'package:mornye/screens/track_metadata_edit_sheet.dart';
 import 'package:mornye/screens/track_metadata_screen.dart';
 import 'package:mornye/services/downloaded_embedded_cover_resolver.dart';
 import 'package:mornye/services/library_database.dart';
+import 'package:mornye/services/library_row_mapper.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
 import 'package:mornye/widgets/sheet_pages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_common_ffi.dart'
+    show databaseFactoryFfi, sqfliteFfiInit;
 
 import 'support/song_menu.dart';
 
@@ -36,9 +39,11 @@ void main() {
   late Completer<void> search;
   late Completer<void> writing;
   final calls = <String>[];
+  var denySaf = false;
 
   setUp(() async {
     calls.clear();
+    denySaf = false;
     search = Completer();
     writing = Completer();
     SharedPreferences.setMockInitialValues({});
@@ -65,6 +70,14 @@ void main() {
           return jsonEncode({'lyrics': ''});
         case 'getSafFileModTimes':
           return '{}';
+        case 'safCopyToTemp':
+          if (denySaf) {
+            throw PlatformException(
+              code: 'permission_denied',
+              message: 'SAF source grant revoked',
+            );
+          }
+          return null;
         case 'parseCueSheet':
           return jsonEncode({
             'album': 'Old Album',
@@ -292,29 +305,73 @@ void main() {
     expect(inMenu(tester, 'Edit Metadata'), isTrue);
   });
 
-  testWidgets('a conversion is set, asked about and set again in the menu', (
+  testWidgets('Convert Format is absent from the metadata menu', (
     tester,
   ) async {
-    await openRow(tester, 'Convert Format');
-    expect(sheets, findsOneWidget);
-    final convert = find.text('FLAC → Opus @ 128k').hitTestable();
-    expect(find.byType(BatchConvertSheet), findsOneWidget);
-    await tester.tap(find.text('Opus').hitTestable());
-    await settle(tester);
-    await tester.tap(convert);
-    await settle(tester);
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('Confirm Conversion').hitTestable(), findsOneWidget);
-    // Cancel leads back to the options as they were set.
-    await tester.tap(find.text('Cancel'));
-    await settle(tester);
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(sheets, findsOneWidget);
-    expect(convert, findsOneWidget);
+    await openRow(tester, 'Edit Metadata');
+    expect(find.byType(EditMetadataSheet), findsOneWidget);
     await tester.tap(back());
     await settle(tester);
-    expect(inMenu(tester, 'Convert Format'), isTrue);
+    expect(inMenu(tester, 'Edit Metadata'), isTrue);
+    expect(inMenu(tester, 'Convert Format'), isFalse);
   });
+
+  testWidgets('a denied SAF CUE source reports failure and publishes nothing', (
+    tester,
+  ) async {
+    sqfliteFfiInit();
+    final previousFactory = databaseFactoryOrNull;
+    databaseFactory = databaseFactoryFfi;
+    addTearDown(() async {
+      await LibraryDatabase.instance.close();
+      databaseFactory = previousFactory;
+    });
+    final db = (await tester.runAsync(() async {
+      final db = await LibraryDatabase.instance.database;
+      await db.insert('library_sources', {
+        'id': 'music',
+        'path': '/music',
+        'display_name': 'music',
+        'available': 1,
+        'enabled': 1,
+      });
+      await db.insert(
+        'library',
+        LibraryRowMapper.encode(
+          LocalLibraryItem(
+            id: 'song',
+            sourceId: 'music',
+            trackName: 'Song A',
+            artistName: 'Artist',
+            albumName: 'Old Album',
+            filePath: path,
+            scannedAt: DateTime(2026),
+            format: 'cue+flac',
+          ).toJson(),
+        ),
+      );
+      return db;
+    }))!;
+    final before = (await tester.runAsync(() => db.query('library')))!;
+    denySaf = true;
+    await openRow(tester, 'Split CUE Sheet', format: 'cue+flac');
+    expect(sheets, findsOneWidget);
+    await tester.tap(find.text('Split into Tracks'));
+    await settle(tester);
+    await tester.tap(find.text('Split into Tracks').hitTestable());
+    await settle(tester);
+    expect(find.text('CUE split failed'), findsOneWidget);
+    expect(calls, contains('safCopyToTemp'));
+    expect(calls, isNot(contains('safCreateFromPath')));
+    expect(calls, isNot(contains('editFileMetadata')));
+    final after = (await tester.runAsync(() => db.query('library')))!;
+    expect(after, before);
+    expect(
+      await tester.runAsync(() => db.query('library_cue_split_outputs')),
+      isEmpty,
+    );
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('a CUE sheet is read, shown and split from the menu', (
     tester,

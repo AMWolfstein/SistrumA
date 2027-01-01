@@ -153,7 +153,8 @@ void main() {
       await _open(tester, desktop: desktop);
       expect(deviceTransferSupported, isTrue);
       expect(find.text('Rockbox'), findsOneWidget);
-      expect(find.text('Original files'), findsOneWidget);
+      expect(find.text('Audio format'), findsNothing);
+      expect(find.text('Original files'), findsNothing);
       AppActionButton start() =>
           tester.widget(find.widgetWithText(AppActionButton, 'Transfer'));
       expect(start().onPressed, isNull);
@@ -172,23 +173,77 @@ void main() {
       await choose('Player');
       await choose('Sony Walkman NW-A306');
       expect(find.text('Save M3U playlist'), findsOneWidget);
-      expect(find.text('Original files'), findsOneWidget);
+      expect(find.text('Audio format'), findsNothing);
+      expect(find.text('Original files'), findsNothing);
       await choose('Player');
       await choose('FiiO X5 II');
       expect(find.text('Save M3U8 playlist'), findsOneWidget);
-      expect(find.text('Original files'), findsOneWidget);
+      expect(find.text('Audio format'), findsNothing);
+      expect(find.text('Original files'), findsNothing);
       await choose('Player');
       await choose('Other player');
       expect(find.text('Rockbox'), findsNothing);
-      await choose('Audio format');
-      await choose('MP3 · 320 kbps');
-      expect(find.text('MP3 · 320 kbps'), findsOneWidget);
       expect(find.textContaining('Updates the playlist'), findsOneWidget);
       await choose('Save M3U8 playlist');
       expect(find.textContaining('Updates the playlist'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'a denied SAF publish reports failure, keeps the playlist and releases the copy',
+    (tester) async {
+      final root = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('transfer-denied-'),
+      ))!;
+      addTearDown(() async {
+        await tester.runAsync(() => root.delete(recursive: true));
+      });
+      final tempCopy = File('${root.path}/song.flac');
+      await tester.runAsync(() => tempCopy.writeAsString('song bytes'));
+      const channel = MethodChannel('com.zarz.mornye/backend');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final writes = <String>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'safCopyToTemp') return tempCopy.path;
+        if (call.method == 'safTransferFile') {
+          final args = call.arguments as Map<Object?, Object?>;
+          writes.add("${args['relative_dir']}/${args['file_name']}");
+          throw PlatformException(
+            code: 'permission_denied',
+            message: 'SAF write grant revoked',
+          );
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await _open(tester);
+      await tester.tap(find.text('Choose a folder on the player or SD card'));
+      await tester.pumpAndSettle();
+      final start = find.text('Transfer');
+      await tester.ensureVisible(start);
+      await tester.pumpAndSettle();
+      await tester.tap(start);
+      for (
+        var attempt = 0;
+        attempt < 100 && find.textContaining('Copied 0').evaluate().isEmpty;
+        attempt++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+      }
+      expect(
+        find.textContaining('Copied 0, already there 0, failed 1'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Playlist not updated.'), findsOneWidget);
+      expect(writes, ['Band/Album/Day.flac']);
+      expect(await tester.runAsync(() => tempCopy.exists()), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('a partial collection cannot overwrite a complete playlist', (
     tester,

@@ -25,7 +25,6 @@ enum SelectionActionId {
   editDetails,
   findLyrics,
   reEnrich,
-  convert,
   replayGain,
   removeReplayGain,
 

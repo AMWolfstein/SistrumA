@@ -44,16 +44,15 @@ void main() {
     });
   }
 
-  test('conversion retires an original only when its removal is confirmed', () {
+  test('conversion is no longer a link library action', () {
     expect(
-      linkLibraryChangedSources(client, job(LinkLibraryAction.convert)),
-      isEmpty,
+      LinkLibraryAction.values.map((action) => action.name),
+      isNot(contains('convert')),
     );
-    final change = linkLibraryChangedSources(
-      client,
-      job(LinkLibraryAction.convert, removed: true),
-    ).single;
-    expect(change.removed, isTrue);
+    expect(
+      () => LinkLibraryAction.values.byName('convert'),
+      throwsArgumentError,
+    );
   });
 
   test('previews, sidecars and unfinished jobs do not invalidate playback', () {

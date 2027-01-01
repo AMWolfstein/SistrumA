@@ -20,7 +20,7 @@ const _icons = <_Id, IconData>{
   _Id.linkSave: Icons.phone_android,
   _Id.flacUpgrade: Icons.download_for_offline_outlined,
   _Id.reEnrich: Icons.auto_fix_high_outlined,
-  _Id.convert: Icons.swap_horiz,
+  _Id.findLyrics: Icons.lyrics_outlined,
   _Id.replayGain: Icons.graphic_eq,
   _Id.removeReplayGain: Icons.remove_circle_outline,
   _Id.removeFromList: Icons.remove_circle_outline,
@@ -62,7 +62,7 @@ List<SelectionActionButton> _librarySongs({
   if (extras) _action(_Id.linkSave),
   if (extras) _file(_Id.flacUpgrade),
   _file(_Id.reEnrich),
-  _file(_Id.convert),
+  _file(_Id.findLyrics),
   _gain(_Id.replayGain),
   _gain(_Id.removeReplayGain),
   _action(_Id.delete),
@@ -188,10 +188,10 @@ void main() {
     test('fills the bar with its first actions that apply', () {
       final split = splitSelectionActions(
         _librarySongs(),
-        order: [_Id.play.name, _Id.convert.name, _Id.reEnrich.name],
+        order: [_Id.play.name, _Id.findLyrics.name, _Id.reEnrich.name],
       );
       // Play is not offered, so the next one in the shipped order follows.
-      expect(_names(split.inBar), ['convert', 'reEnrich', 'playNext']);
+      expect(_names(split.inBar), ['findLyrics', 'reEnrich', 'playNext']);
       expect(_groups(split), [
         ['addToQueue', 'addToPlaylist'],
         ['replayGain', 'removeReplayGain'],
@@ -202,9 +202,9 @@ void main() {
     test('keeps a Delete where it placed it', () {
       final split = splitSelectionActions(
         _librarySongs(),
-        order: [_Id.delete.name, _Id.convert.name, _Id.playNext.name],
+        order: [_Id.delete.name, _Id.findLyrics.name, _Id.playNext.name],
       );
-      expect(_names(split.inBar), ['delete', 'convert', 'playNext']);
+      expect(_names(split.inBar), ['delete', 'findLyrics', 'playNext']);
       expect(split.inBar.first.destructive, isTrue);
       expect(
         split.more.expand((group) => group).map((action) => action.label),
@@ -219,14 +219,14 @@ void main() {
           _Id.playNext.name,
           _Id.addToQueue.name,
           _Id.addToPlaylist.name,
-          _Id.convert.name,
+          _Id.findLyrics.name,
           _Id.linkSave.name,
           _Id.removeReplayGain.name,
         ],
       );
       expect(_groups(split), [
         ['linkSave', 'saveOffline', 'upload', 'linkSend'],
-        ['convert', 'flacUpgrade', 'reEnrich'],
+        ['findLyrics', 'flacUpgrade', 'reEnrich'],
         ['removeReplayGain', 'replayGain'],
         ['delete'],
       ]);
@@ -237,7 +237,7 @@ void main() {
         _librarySongs(queue: false),
         order: [for (final id in _Id.values) id.name],
       );
-      expect(_names(split.inBar), ['addToPlaylist', 'reEnrich', 'convert']);
+      expect(_names(split.inBar), ['addToPlaylist', 'findLyrics', 'reEnrich']);
       expect(
         _names(
           splitSelectionActions(
@@ -278,7 +278,7 @@ void main() {
     test('shows fewer than three actions as they are', () {
       final split = splitSelectionActions(
         [_action(_Id.download)],
-        order: [_Id.convert.name, _Id.playNext.name, _Id.reEnrich.name],
+        order: [_Id.findLyrics.name, _Id.playNext.name, _Id.reEnrich.name],
       );
       expect(_names(split.inBar), ['download']);
       expect(split.more, isEmpty);
@@ -297,16 +297,16 @@ void main() {
     });
 
     test('are skipped, and actions it does not name follow it', () {
-      expect(selectionActionOrder(['retired', 'convert', 'convert']), [
-        _Id.convert,
+      expect(selectionActionOrder(['retired', 'findLyrics', 'findLyrics']), [
+        _Id.findLyrics,
         for (final id in _Id.values)
-          if (id != _Id.convert) id,
+          if (id != _Id.findLyrics) id,
       ]);
       final split = splitSelectionActions(
         _librarySongs(),
-        order: const ['retired', 'convert'],
+        order: const ['retired', 'findLyrics'],
       );
-      expect(_names(split.inBar), ['convert', 'playNext', 'addToQueue']);
+      expect(_names(split.inBar), ['findLyrics', 'playNext', 'addToQueue']);
     });
 
     test('an action without a name follows every named one', () {
@@ -318,18 +318,18 @@ void main() {
       );
       final split = splitSelectionActions(
         [unnamed, ..._librarySongs()],
-        order: [_Id.convert.name],
+        order: [_Id.findLyrics.name],
       );
-      expect(_names(split.inBar), ['convert', 'playNext', 'addToQueue']);
+      expect(_names(split.inBar), ['findLyrics', 'playNext', 'addToQueue']);
       expect(split.more.first.last.label, 'unnamed');
     });
   });
 
   test('the saved order goes through backup and restore', () {
-    const settings = AppSettings(selectionBarOrder: ['convert', 'playNext']);
+    const settings = AppSettings(selectionBarOrder: ['findLyrics', 'playNext']);
     expect(const AppSettings().selectionBarOrder, isEmpty);
     expect(AppSettings.fromJson(settings.toJson()).selectionBarOrder, [
-      'convert',
+      'findLyrics',
       'playNext',
     ]);
     expect(

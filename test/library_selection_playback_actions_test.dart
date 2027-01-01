@@ -146,7 +146,6 @@ void main() {
                     onToggleSelectAll: () {},
                     bottomPadding: 0,
                     onReEnrich: (_) {},
-                    onConvert: () {},
                     onReplayGain: ({required remove}) {},
                     onDelete: () {},
                     playbackActions: LibrarySelectionPlaybackActions(

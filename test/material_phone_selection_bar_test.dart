@@ -10,6 +10,7 @@ import 'package:mornye/models/unified_library_item.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/selection_buttons_page.dart';
+import 'package:mornye/services/batch_metadata_re_enrich.dart';
 import 'package:mornye/services/library_database.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -150,17 +151,19 @@ class _ShowsState extends State<_Shows> {
 
 LibraryTrackSelectionBar _libraryBar({
   int count = 3,
-  VoidCallback? onConvert,
   VoidCallback? onDelete,
   VoidCallback? onReEnrich,
+  void Function(ReEnrichTask)? onReEnrichTask,
 }) => LibraryTrackSelectionBar(
   selectedCount: count,
   allSelected: false,
   onClose: () {},
   onToggleSelectAll: () {},
   bottomPadding: 0,
-  onReEnrich: (_) => onReEnrich?.call(),
-  onConvert: onConvert ?? () {},
+  onReEnrich: (task) {
+    onReEnrichTask?.call(task);
+    onReEnrich?.call();
+  },
   onReplayGain: ({required remove}) {},
   onDelete: onDelete ?? () {},
   playbackActions: LibrarySelectionPlaybackActions(
@@ -186,8 +189,8 @@ void main() {
   testWidgets('the phone bar keeps the queue actions and groups the rest '
       'in More, Delete last', (tester) async {
     _phone(tester);
-    var converted = 0;
-    await tester.pumpWidget(_app(_libraryBar(onConvert: () => converted++)));
+    var reEnriched = 0;
+    await tester.pumpWidget(_app(_libraryBar(onReEnrich: () => reEnriched++)));
     await tester.pumpAndSettle();
 
     expect(_inBar('3 selected'), findsOneWidget);
@@ -208,7 +211,7 @@ void main() {
         fill.secondaryContainer,
       );
     }
-    for (final label in ['Re-enrich', 'Convert Format', 'Delete']) {
+    for (final label in ['Re-enrich', 'Rescan ReplayGain', 'Delete']) {
       expect(find.text(label), findsNothing);
     }
     // No hint line and no caption: the bar is two rows.
@@ -224,7 +227,6 @@ void main() {
     expect(_inBar('Play next').hitTestable(), findsNothing);
     final order = [
       'Re-enrich',
-      'Convert Format',
       'Rescan ReplayGain',
       'Remove ReplayGain',
       'Delete',
@@ -234,21 +236,20 @@ void main() {
     ];
     expect(tops, orderedEquals([...tops]..sort()));
     // Groups part by a gap wider than the rows of one group.
-    expect(tops[2] - tops[1], greaterThan(tops[1] - tops[0]));
-    expect(tops[4] - tops[3], greaterThan(tops[3] - tops[2]));
+    expect(tops[1] - tops[0], greaterThan(tops[2] - tops[1]));
+    expect(tops[3] - tops[2], greaterThan(tops[2] - tops[1]));
     final delete = tester.widget<Text>(find.text('Delete'));
     expect(
       delete.style?.color,
       Theme.of(tester.element(find.text('Delete'))).colorScheme.error,
     );
 
-    await tester.tap(find.text('Convert Format'));
+    await tester.tap(find.text('Re-enrich'));
     await tester.pumpAndSettle();
-    expect(converted, 1);
-    // It opened nothing of its own, so the menu leaves by itself.
+    expect(reEnriched, 1);
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
-    expect(find.text('Convert Format'), findsNothing);
+    expect(find.text('Re-enrich'), findsNothing);
     expect(_inBar('3 selected'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -262,7 +263,7 @@ void main() {
           selectionBarOrder: [
             SelectionActionId.play.name,
             SelectionActionId.delete.name,
-            SelectionActionId.convert.name,
+            SelectionActionId.editDetails.name,
             SelectionActionId.reEnrich.name,
           ],
         ),
@@ -270,7 +271,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     // Play is not offered here, so Delete leads, in its own colour.
-    final labels = ['Delete', 'Convert Format', 'Re-enrich', 'More'];
+    final labels = ['Delete', 'Edit details', 'Re-enrich', 'More'];
     final lefts = [
       for (final label in labels) tester.getCenter(findByTooltip(label)).dx,
     ];
@@ -485,7 +486,7 @@ void main() {
       for (final label in labels) {
         expect(tester.getCenter(_inBar(label)).dy, closeTo(line, 1));
       }
-      for (final label in ['Re-enrich', 'Convert Format', 'Delete']) {
+      for (final label in ['Re-enrich', 'Rescan ReplayGain', 'Delete']) {
         expect(find.text(label), findsNothing);
       }
       // Over the pane's foot, in its middle and as wide as what it holds.
@@ -535,15 +536,16 @@ void main() {
     testWidgets('a click on More opens a menu above it with the rest, then '
         'the way to choose the buttons', (tester) async {
       computer(tester);
-      var converted = 0;
-      await tester.pumpWidget(_app(_libraryBar(onConvert: () => converted++)));
+      var reEnriched = 0;
+      await tester.pumpWidget(
+        _app(_libraryBar(onReEnrich: () => reEnriched++)),
+      );
       await tester.pumpAndSettle();
       await tester.tap(_inBar('More'), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
 
       final order = [
         'Re-enrich',
-        'Convert Format',
         'Rescan ReplayGain',
         'Remove ReplayGain',
         'Customize buttons',
@@ -557,14 +559,11 @@ void main() {
         tester.getBottomLeft(find.text('Delete')).dy,
         lessThan(tester.getTopLeft(_inBar('More')).dy),
       );
-      await tester.tap(
-        find.text('Convert Format'),
-        kind: PointerDeviceKind.mouse,
-      );
+      await tester.tap(find.text('Re-enrich'), kind: PointerDeviceKind.mouse);
       // This one opens no page, so the menu stops waiting for it.
       await tester.pump(const Duration(milliseconds: 1200));
       await tester.pumpAndSettle();
-      expect(converted, 1);
+      expect(reEnriched, 1);
       expect(find.text('Rescan ReplayGain'), findsNothing);
 
       await tester.tap(_inBar('More'), kind: PointerDeviceKind.mouse);
@@ -589,15 +588,11 @@ void main() {
       tester,
     ) async {
       computer(tester);
-      var reEnriched = 0;
-      var converted = 0;
+      final tasks = <ReEnrichTask>[];
       await tester.pumpWidget(
         _app(
-          _libraryBar(
-            onReEnrich: () => reEnriched++,
-            onConvert: () => converted++,
-          ),
-          // Re-enrich in the line, Convert first in More.
+          _libraryBar(onReEnrichTask: tasks.add),
+          // Re-enrich in the line, Edit details first in More.
           settings: AppSettings(
             selectionBarOrder: [
               for (final id in [
@@ -605,7 +600,7 @@ void main() {
                 SelectionActionId.playNext,
                 SelectionActionId.addToQueue,
                 SelectionActionId.addToPlaylist,
-                SelectionActionId.convert,
+                SelectionActionId.editDetails,
               ])
                 id.name,
             ],
@@ -625,18 +620,18 @@ void main() {
       await tabTo('Re-enrich');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(reEnriched, 1);
+      expect(tasks, [ReEnrichTask.reEnrich]);
 
       await tabTo('More');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(find.text('Convert Format'), findsOneWidget);
-      // The menu takes focus on its first row, Transfer to device.
+      expect(find.text('Edit details'), findsOneWidget);
+      // The menu takes focus on its first row.
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump(const Duration(milliseconds: 1200));
       await tester.pumpAndSettle();
-      expect(converted, 1);
+      expect(tasks, [ReEnrichTask.reEnrich, ReEnrichTask.editDetails]);
       expect(tester.takeException(), isNull);
     });
 
@@ -650,7 +645,7 @@ void main() {
           settings: AppSettings(
             selectionBarOrder: [
               SelectionActionId.delete.name,
-              SelectionActionId.convert.name,
+              SelectionActionId.editDetails.name,
               SelectionActionId.reEnrich.name,
             ],
           ),
@@ -659,7 +654,7 @@ void main() {
       await tester.pumpAndSettle();
       final labels = [
         'Delete',
-        'Convert Format',
+        'Edit details',
         'Re-enrich',
         'Play next',
         'More',
@@ -863,7 +858,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit Metadata'), findsOneWidget);
     expect(find.text('Delete 3 songs'), findsOneWidget);
-    expect(find.text('Convert 3 songs'), findsOneWidget);
+    expect(find.textContaining('Convert'), findsNothing);
+    expect(find.text('ReplayGain (3)'), findsOneWidget);
     expect(findByTooltip('More'), findsNothing);
     expect(tester.takeException(), isNull);
   });

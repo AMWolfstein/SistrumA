@@ -326,4 +326,65 @@ extension _TrackMetadataFileActions on _TrackMetadataScreenState {
     final locale = Localizations.localeOf(context).toLanguageTag();
     return DateFormat.yMMMd(locale).add_Hm().format(date);
   }
+
+  Future<void> _removeReplayGain() async {
+    if (!_fileExists) return;
+    final sourcePath = cleanFilePath;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: context.l10n.trackRemoveReplayGain,
+      message: context.l10n.replayGainRemoveConfirmMessage(1),
+      confirmLabel: context.l10n.trackRemoveReplayGain,
+    );
+    if (!confirmed || !mounted || sourcePath != cleanFilePath) return;
+    await _updateReplayGain(remove: true);
+  }
+
+  Future<void> _updateReplayGain({bool remove = false}) async {
+    if (!_fileExists) return;
+    final sourcePath = cleanFilePath;
+    final generation = _metadataLoadGeneration;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          remove
+              ? context.l10n.replayGainRemoving
+              : context.l10n.trackReplayGainScanning,
+        ),
+        duration: const Duration(seconds: 30),
+      ),
+    );
+    bool ok = false;
+    try {
+      ok = remove
+          ? await ReplayGainService.removeFromFile(sourcePath)
+          : await ReplayGainService.applyToFile(sourcePath);
+    } catch (e) {
+      _log.w('ReplayGain update failed: $e');
+    }
+    if (!mounted) return;
+    if (ok &&
+        generation == _metadataLoadGeneration &&
+        sourcePath == cleanFilePath) {
+      _hasLoadedResolvedAudioMetadata = false;
+      await _refreshResolvedAudioMetadataFromFile();
+    }
+    if (!mounted) return;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          remove
+              ? (ok
+                    ? context.l10n.trackRemoveReplayGainSuccess
+                    : context.l10n.trackRemoveReplayGainFailed)
+              : (ok
+                    ? context.l10n.trackReplayGainSuccess
+                    : context.l10n.trackReplayGainFailed),
+        ),
+      ),
+    );
+  }
 }

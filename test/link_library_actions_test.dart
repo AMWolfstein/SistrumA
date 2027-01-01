@@ -28,10 +28,7 @@ import 'package:mornye/widgets/animation_utils.dart' show ShimmerLoading;
 import 'package:mornye/widgets/app_loading_indicator.dart';
 import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/link/link_library_actions.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
-import 'package:mornye/widgets/batch_progress_dialog.dart';
 import 'package:mornye/widgets/settings_group.dart';
-import 'package:mornye/utils/audio_conversion_utils.dart';
 
 import 'support/link_fakes.dart';
 import 'support/fixed_settings.dart';
@@ -80,23 +77,18 @@ void main() {
     ),
   );
 
-  for (final (mornye, anotherPlays) in const [
-    (false, false),
-    (false, true),
-    (true, false),
-    (true, true),
-  ]) {
+  for (final mornye in [false, true]) {
     testWidgets(
-      'remote conversion sends chosen settings to the owner only after confirmation ($mornye, another plays: $anotherPlays)',
+      'remote ReplayGain asks first and runs on the file owner ($mornye)',
       (tester) async {
         final client = FakeLinkClient(
           onGet: (_, _) => {
-            'actions': ['convert'],
+            'actions': ['replayGain'],
             'jobs': <Object?>[],
           },
           onPost: (_, body) => LinkLibraryJob(
             id: body['id'] as String,
-            action: LinkLibraryAction.convert,
+            action: LinkLibraryAction.replayGain,
             status: LinkLibraryJobStatus.completed,
             total: 1,
             finished: 1,
@@ -114,13 +106,10 @@ void main() {
         );
         final container = ProviderContainer(
           overrides: [
-            if (anotherPlays)
-              linkClientControllerProvider.overrideWith(
-                () => _Computers(client, other),
-              ),
-            linkPhoneClientProvider.overrideWithValue(
-              anotherPlays ? other : client,
+            linkClientControllerProvider.overrideWith(
+              () => _Computers(client, other),
             ),
+            linkPhoneClientProvider.overrideWithValue(other),
             linkLibraryReconcileProvider.overrideWithValue((_, _) async {}),
           ],
         );
@@ -130,7 +119,6 @@ void main() {
           await other.close();
         });
         expect(hasLinkLibrarySongs(container, [item]), isTrue);
-        var accepted = 0;
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
@@ -144,71 +132,42 @@ void main() {
                 body: Builder(
                   builder: (context) => TextButton(
                     onPressed: () => unawaited(
-                      runLinkLibraryAction(
-                        context,
-                        container,
-                        [item],
-                        LinkLibraryAction.convert,
-                        onAccepted: () {
-                          accepted++;
-                        },
-                      ),
+                      runLinkLibraryAction(context, container, [
+                        item,
+                      ], LinkLibraryAction.replayGain),
                     ),
-                    child: const Text('Remote convert'),
+                    child: const Text('Remote gain'),
                   ),
                 ),
               ),
             ),
           ),
         );
-        await tester.tap(find.text('Remote convert'));
-        await tester.pumpAndSettle();
-        tester
-            .widget<BatchConvertSheet>(find.byType(BatchConvertSheet))
-            .onConvert(
-              'FLAC',
-              '320k',
-              const LosslessConversionQuality(
-                maxBitDepth: 16,
-                maxSampleRate: 44100,
-              ),
-              const LosslessConversionProcessing(
-                dither: 'triangular',
-                resampler: 'soxr',
-                resamplerQuality: 'very_high',
-              ),
-              true,
-            );
+        await tester.tap(find.text('Remote gain'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Convert Format on Studio PC').hitTestable(),
+          find.text('Rescan ReplayGain on Studio PC').hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          find
+              .textContaining('Changes apply to music files on Studio PC')
+              .hitTestable(),
           findsOneWidget,
         );
         expect(client.posts, isEmpty);
-        expect(accepted, 0);
-        await tester.tap(find.text('Convert Format'));
-        await tester.pumpAndSettle();
-        expect(client.posts.single.body['options'], {
-          'format': 'FLAC',
-          'bitrate': '320k',
-          'keepOriginal': true,
-          'maxBitDepth': 16,
-          'maxSampleRate': 44100,
-          'dither': 'triangular',
-          'resampler': 'soxr',
-          'resamplerQuality': 'very_high',
-          'ditherHighPass': false,
-        });
-        expect(accepted, 1);
         expect(other.posts, isEmpty);
-        expect(
-          container.read(linkPhoneClientProvider),
-          same(anotherPlays ? other : client),
-        );
-        // Ends like a conversion on this phone: progress, then the result.
-        expect(find.byType(BatchProgressDialog), findsNothing);
-        expect(find.text('Converted 1 of 1 song to FLAC'), findsOneWidget);
+        await tester.tap(find.text('Rescan ReplayGain').hitTestable());
+        await tester.pumpAndSettle();
+        expect(client.posts, hasLength(1));
+        expect(client.posts.single.op, LinkOps.libraryJobs);
+        expect(client.posts.single.body['action'], 'replayGain');
+        expect(client.posts.single.body['songIds'], ['l:desktop_song']);
+        expect(other.posts, isEmpty);
+        expect(container.read(linkPhoneClientProvider), same(other));
+        expect(find.text('ReplayGain added to 1 of 1 songs'), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
+        expect(tester.takeException(), isNull);
       },
     );
   }
@@ -244,7 +203,6 @@ void main() {
       for (final label in [
         'Edit Metadata',
         'Re-enrich',
-        'Convert Format',
         'Rescan ReplayGain',
         'Remove ReplayGain',
         'Save Cover Art',
@@ -566,63 +524,20 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('songs no format can take say so instead of a failure', (
-    tester,
-  ) async {
-    final client = FakeLinkClient();
-    final container = ProviderContainer(
-      overrides: [linkPhoneClientProvider.overrideWithValue(client)],
-    );
-    addTearDown(() async {
-      container.dispose();
-      await client.close();
-    });
-    final odd = UnifiedLibraryItem.fromLocalLibrary(
-      LocalLibraryItem(
-        id: 'phone_odd',
-        trackName: 'Odd',
-        artistName: 'Artist',
-        albumName: 'Album',
-        filePath: linkDesktopSongSource(
-          linkTestServer,
-          'l:odd_song',
-          format: 'xyz',
-        ),
-        format: 'xyz',
-        scannedAt: DateTime(2026),
-      ),
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => unawaited(
-                  runLinkLibraryAction(context, container, [
-                    odd,
-                  ], LinkLibraryAction.convert),
-                ),
-                child: const Text('Remote convert'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Remote convert'));
-    await tester.pump();
-
+  test('remote conversion is absent from the action set', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
-    expect(find.text(l10n.selectionConvertNoConvertible), findsOneWidget);
-    expect(find.text(l10n.trackConvertFailed), findsNothing);
-    expect(find.byType(BatchConvertSheet), findsNothing);
-    expect(client.posts, isEmpty);
-    await tester.pumpWidget(const SizedBox.shrink());
+    expect(LinkLibraryAction.values.map((action) => action.name), [
+      'readMetadata',
+      'delete',
+      'reEnrichPreview',
+      'reEnrich',
+      'replayGain',
+      'removeReplayGain',
+      'editMetadata',
+      'saveCover',
+      'saveLyrics',
+    ]);
+    expect(l10n.linkFileJobs, isNotEmpty);
   });
 
   testWidgets('mixed-device batch never sends an operation', (tester) async {
@@ -684,7 +599,7 @@ void main() {
       onGet: (_, _) => hold
           ? Completer<Object?>().future
           : {
-              'actions': ['convert'],
+              'actions': ['replayGain'],
               'jobs': [for (final job in jobs) job.toJson()],
             },
       // A stop the computer takes after the current song.
@@ -800,7 +715,7 @@ void main() {
         finished: 3,
         succeeded: 2,
         results: [
-          {'songId': 'c', 'title': 'Broken', 'error': 'conversion_failed'},
+          {'songId': 'c', 'title': 'Broken', 'error': 'replaygain_failed'},
         ],
       ).toJson(),
     });
@@ -810,7 +725,7 @@ void main() {
     expect(stopButton, findsOneWidget);
     expect(find.text('Finished'), findsOneWidget);
     expect(find.byType(AppProgressIndicator), findsOneWidget);
-    expect(find.text('Broken: Conversion failed'), findsOneWidget);
+    expect(find.text('Broken: Failed to add ReplayGain tags'), findsOneWidget);
     await frames(tester, 40);
     expect(stopButton, findsNothing);
     expect(find.byType(AppProgressIndicator), findsNothing);
@@ -840,15 +755,15 @@ void main() {
         succeeded: 1,
       ),
       LinkLibraryJob(
-        id: 'convert',
-        action: LinkLibraryAction.convert,
+        id: 'removeGain',
+        action: LinkLibraryAction.removeReplayGain,
         status: LinkLibraryJobStatus.completed,
         total: 2,
         finished: 2,
         succeeded: 1,
         results: [
           {'songId': 'a', 'title': 'Good'},
-          {'songId': 'b', 'title': 'Broken', 'error': 'conversion_failed'},
+          {'songId': 'b', 'title': 'Broken', 'error': 'replaygain_failed'},
         ],
       ),
       LinkLibraryJob(
@@ -861,9 +776,9 @@ void main() {
       ),
     ]);
     expect(find.byType(SettingsGroup), findsOneWidget);
-    expect(find.text('Convert Format'), findsOneWidget);
+    expect(find.text('Remove ReplayGain'), findsOneWidget);
     expect(find.text('2 of 2 songs · 1 failed'), findsOneWidget);
-    expect(find.text('Broken: Conversion failed'), findsOneWidget);
+    expect(find.text('Broken: Failed to add ReplayGain tags'), findsOneWidget);
     expect(find.text('Next Song · 1 of 3 songs'), findsOneWidget);
     expect(findByTooltip('Stop after the current song'), findsOneWidget);
     // Reading tags is a step of an edit, not a change of its own.

@@ -3,27 +3,18 @@ import 'package:mornye/utils/audio_conversion_utils.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 
 void main() {
-  group('same-format lossless conversion', () {
-    test('allows FLAC re-encoding for quality processing', () {
-      expect(
-        canConvertAudioFormat(sourceFormat: 'FLAC', targetFormat: 'FLAC'),
-        isTrue,
-      );
-      expect(
-        canConvertAudioFormat(sourceFormat: 'flac', targetFormat: ' flac '),
-        isTrue,
-      );
+  group('lossless target formats', () {
+    test('accepts lossless targets for quality processing', () {
+      for (final target in ['FLAC', 'flac', 'ALAC', 'WAV', 'AIFF', 'aif']) {
+        expect(isLosslessConversionTarget(target), isTrue, reason: target);
+      }
+      expect(isLosslessConversionTarget(' flac '), isTrue);
     });
 
-    test('keeps same-format lossy conversion disabled', () {
-      expect(
-        canConvertAudioFormat(sourceFormat: 'MP3', targetFormat: 'MP3'),
-        isFalse,
-      );
-      expect(
-        canConvertAudioFormat(sourceFormat: 'Opus', targetFormat: 'Opus'),
-        isFalse,
-      );
+    test('keeps lossy formats outside lossless targets', () {
+      for (final target in ['MP3', 'Opus', 'AAC', 'M4A']) {
+        expect(isLosslessConversionTarget(target), isFalse, reason: target);
+      }
     });
   });
 
@@ -212,7 +203,7 @@ void main() {
     });
   });
 
-  group('kept conversion output identity', () {
+  group('auto-convert output identity', () {
     test('keeps the original base name and only changes the extension', () {
       expect(
         convertedOutputFileName(
@@ -230,25 +221,34 @@ void main() {
       );
     });
 
-    test('derives stable but path-specific converted item IDs', () {
-      final first = convertedLibraryItemId('source', '/music/Track.flac');
-      final repeated = convertedLibraryItemId('source', '/music/Track.flac');
-      final other = convertedLibraryItemId('source', '/music/Track.m4a');
-
-      expect(first, repeated);
-      expect(first, isNot(other));
+    test('maps the extension and MIME type for output formats', () {
+      expect(convertTargetExtAndMime('MP3'), (ext: '.mp3', mime: 'audio/mpeg'));
+      expect(convertTargetExtAndMime('alac'), (ext: '.m4a', mime: 'audio/mp4'));
+      expect(convertTargetExtAndMime('FLAC'), (
+        ext: '.flac',
+        mime: 'audio/flac',
+      ));
+      expect(convertTargetExtAndMime('Opus'), (
+        ext: '.opus',
+        mime: 'audio/opus',
+      ));
+      expect(convertTargetExtAndMime('wav'), (ext: '.wav', mime: 'audio/wav'));
+      expect(convertTargetExtAndMime('aiff'), (
+        ext: '.aiff',
+        mime: 'audio/aiff',
+      ));
     });
   });
 
   group('automatic download conversion settings', () {
-    test('batch caps use the highest source and retain unknown options', () {
-      expect(conversionSourceMaximum([44100, 96000]), 96000);
-      expect(conversionSourceMaximum([16, 24]), 24);
-      expect(conversionSourceMaximum([44100, null]), isNull);
-      expect(conversionSourceMaximum([]), isNull);
+    test('normalizes lossless depth and rate caps safely', () {
       expect(normalizeAutoConvertBitDepth(0), 0);
+      expect(normalizeAutoConvertBitDepth(16), 16);
+      expect(normalizeAutoConvertBitDepth(24), 24);
       expect(normalizeAutoConvertBitDepth(32), 16);
       expect(normalizeAutoConvertSampleRate(0), 0);
+      expect(normalizeAutoConvertSampleRate(44100), 44100);
+      expect(normalizeAutoConvertSampleRate(48000), 48000);
       expect(normalizeAutoConvertSampleRate(12345), 48000);
     });
 

@@ -294,9 +294,9 @@ in Library or open an album or
 playlist, choose **Transfer to device**, then pick a writable folder on the
 player. You can pick its existing `Music` folder directly.
 
-Mornye groups songs by artist and album under `Music`. Keep the original
-format or convert the copies to MP3, AAC or FLAC. The **Player** preset
-controls how Mornye saves playlists and any available artwork.
+Mornye groups songs by artist and album under `Music` and copies the
+original audio files without re-encoding. The **Player** preset controls
+how Mornye saves playlists and any available artwork.
 
 | Player | Playlist location | Album artwork |
 | --- | --- | --- |

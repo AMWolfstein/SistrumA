@@ -8,7 +8,6 @@ import 'package:mornye/models/track.dart';
 import 'package:mornye/models/unified_library_item.dart';
 import 'package:mornye/providers/collection_track_files_provider.dart';
 import 'package:mornye/providers/playback_provider.dart';
-import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/services/device_folder.dart';
 import 'package:mornye/services/device_transfer.dart';
 import 'package:mornye/services/platform_bridge.dart';
@@ -154,10 +153,6 @@ Future<void> showDeviceTransfer(
     return;
   }
   final unavailable = missing + media.length - songs.length;
-  final artistTagMode = ProviderScope.containerOf(
-    root,
-    listen: false,
-  ).read(settingsProvider).artistTagMode;
   final message = await SheetFlow.run<String?>(root, (flow) async {
     final request = await flow
         .step<DeviceTransfer>(
@@ -173,7 +168,6 @@ Future<void> showDeviceTransfer(
               child: _TransferOptions(
                 controller: controller,
                 pickFolder: pickFolder,
-                artistTagMode: artistTagMode,
                 playlist: unavailable == 0 ? playlist : null,
               ),
             ),
@@ -247,13 +241,11 @@ class _TransferOptions extends StatefulWidget {
     required this.controller,
     required this.pickFolder,
     required this.playlist,
-    required this.artistTagMode,
   });
 
   final ScrollController controller;
   final Future<DeviceFolder?> Function(String) pickFolder;
   final TransferPlaylist? playlist;
-  final String artistTagMode;
 
   @override
   State<_TransferOptions> createState() => _TransferOptionsState();
@@ -266,7 +258,6 @@ class _TransferOptionsState extends State<_TransferOptions> {
   String? _error;
   DevicePreset _preset = DevicePreset.rockbox;
   bool _savePlaylist = true;
-  DeviceFormat _format = DeviceFormat.original;
 
   Future<void> _choose() async {
     if (_picking) return;
@@ -302,12 +293,6 @@ class _TransferOptionsState extends State<_TransferOptions> {
     final l10n = context.l10n;
     final folder = _folder;
     final colors = Theme.of(context).colorScheme;
-    final formats = {
-      DeviceFormat.original: l10n.deviceTransferOriginal,
-      DeviceFormat.mp3: 'MP3 · 320 kbps',
-      DeviceFormat.aac: 'AAC · 256 kbps',
-      DeviceFormat.flac: 'FLAC',
-    };
     final players = {
       DevicePreset.rockbox: ('Rockbox', l10n.deviceTransferRockbox),
       DevicePreset.walkman: (
@@ -375,26 +360,6 @@ class _TransferOptionsState extends State<_TransferOptions> {
                   onSelected: (value) => setState(() => _preset = value),
                 ),
               ),
-              AppSheetOption(
-                leading: const AppIcon.adaptive(Icons.audio_file_outlined),
-                title: Text(l10n.deviceTransferFormat),
-                subtitle: Text(formats[_format]!),
-                trailing: const RowChevron(size: 24),
-                onTap: () => showAppChoiceSheet<DeviceFormat>(
-                  context: context,
-                  title: l10n.deviceTransferFormat,
-                  selected: _format,
-                  choices: [
-                    for (final option in formats.entries)
-                      AppChoice(
-                        option.key,
-                        Icons.audio_file_outlined,
-                        option.value,
-                      ),
-                  ],
-                  onSelected: (value) => setState(() => _format = value),
-                ),
-              ),
               if (widget.playlist case final list?)
                 AppSheetOption(
                   leading: const AppIcon.adaptive(Icons.queue_music),
@@ -443,8 +408,6 @@ class _TransferOptionsState extends State<_TransferOptions> {
                         DeviceTransfer(
                           folder: folder,
                           preset: _preset,
-                          format: _format,
-                          artistTagMode: widget.artistTagMode,
                           playlist: _savePlaylist ? widget.playlist : null,
                         ),
                       );

@@ -7,7 +7,6 @@ enum LinkLibraryAction {
   delete,
   reEnrichPreview,
   reEnrich,
-  convert,
   replayGain,
   removeReplayGain,
   editMetadata,

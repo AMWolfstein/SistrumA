@@ -52,7 +52,6 @@ List<List<ContextMenuAction>> libraryTrackMenuGroups(
   VoidCallback? onOpenDetails,
   VoidCallback? onDone,
   void Function(ReEnrichTask task)? onReEnrich,
-  VoidCallback? onConvert,
   VoidCallback? onDelete,
   String? playlistName,
 }) {
@@ -283,13 +282,6 @@ List<List<ContextMenuAction>> libraryTrackMenuGroups(
               : '${l10n.trackReEnrich} ($count)',
           kind: MenuKind.findDetails,
           onSelected: () => onReEnrich(ReEnrichTask.reEnrich),
-        ),
-      if (onConvert != null)
-        ContextMenuAction(
-          icon: Icons.swap_horiz,
-          label: l10n.selectionConvertCount(count),
-          kind: MenuKind.convert,
-          onSelected: onConvert,
         ),
     ],
     if (count == 1 && onDone != null)

@@ -330,7 +330,7 @@ class _LocalAlbumScreenState extends ConsumerState<LocalAlbumScreen>
 
   @override
   Widget build(BuildContext context) {
-    // A song edited, converted or deleted, from this page or its song page.
+    // A song edited or deleted, from this page or its song page.
     ref.listen(localLibraryIndexRevisionProvider, (_, _) => _refreshTracks());
     final ranks = ref.watch(albumTrackRanksProvider(_sortKey));
     if (!mapEquals(ranks, _trackRanks)) {

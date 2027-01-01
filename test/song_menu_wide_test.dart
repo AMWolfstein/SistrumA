@@ -11,12 +11,9 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/onboarding/onboarding_shapes.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
-import 'package:mornye/utils/conversion_size.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
-import 'package:mornye/widgets/convert_size_bars.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
 import 'package:mornye/widgets/sheet_pages.dart';
 import 'package:mornye/widgets/soft_cover.dart';
@@ -86,23 +83,24 @@ void main() {
         onSelected: () => ran.add('edit'),
       ),
       ContextMenuAction(
-        icon: Icons.swap_horiz,
-        label: 'Convert',
-        kind: MenuKind.convert,
+        icon: Icons.tune,
+        label: 'Tool',
+        kind: MenuKind.hostedTool,
         onSelected: () => showAppModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
-          builder: (sheet) => BatchConvertSheet(
-            formats: const ['MP3', 'FLAC'],
-            title: 'Convert song',
-            confirmLabel: 'Go',
-            sources: const [
-              ConversionSource(format: 'FLAC', bytes: 60000000, seconds: 240),
-            ],
-            onConvert: (format, _, _, _, _) {
-              ran.add(format);
-              Navigator.pop(sheet);
-            },
+          builder: (sheet) => AppBottomSheet(
+            title: 'Tool page',
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: TextButton(
+                onPressed: () {
+                  ran.add('tool');
+                  Navigator.pop(sheet);
+                },
+                child: const Text('Go'),
+              ),
+            ),
           ),
         ),
       ),
@@ -506,7 +504,7 @@ void main() {
         'another row closes it', (tester) async {
       await open(tester);
       final pointer = await mouse(tester);
-      await pointer.moveTo(tester.getCenter(find.text('Edit and convert')));
+      await pointer.moveTo(tester.getCenter(find.text('Edit and manage')));
       await tester.pump(const Duration(milliseconds: 60));
       expect(find.text('Edit details'), findsNothing);
       await tester.pumpAndSettle();
@@ -519,7 +517,7 @@ void main() {
       expect(
         tester.getCenter(find.text('Edit details')).dy,
         moreOrLessEquals(
-          tester.getCenter(find.text('Edit and convert')).dy,
+          tester.getCenter(find.text('Edit and manage')).dy,
           epsilon: 2,
         ),
       );
@@ -533,26 +531,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Convert turns the page of the same panel', (tester) async {
+    testWidgets('a hosted tool turns the page of the same panel', (
+      tester,
+    ) async {
       await open(tester);
       final pointer = await mouse(tester);
       await tester.tap(find.byKey(const ValueKey('song-menu-tools')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Convert'));
+      await tester.tap(find.text('Tool'));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Convert song'), findsOneWidget);
-      expect(find.byType(ConvertSizeBars), findsOneWidget);
+      expect(find.text('Tool page'), findsOneWidget);
       expect(find.text('Harbor Lights'), findsOneWidget);
 
       // A pointer that passes over the menu does not lose the choices.
       await pointer.moveTo(tester.getCenter(find.text('Song details')));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
-      expect(find.text('Convert song'), findsOneWidget);
+      expect(find.text('Tool page'), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.text('Convert song'), findsNothing);
+      expect(find.text('Tool page'), findsNothing);
       expect(find.text('Edit details'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
@@ -561,11 +560,11 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('song-menu-tools')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Convert'));
+      await tester.tap(find.text('Tool'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Go'));
       await tester.pumpAndSettle();
-      expect(ran, ['MP3']);
+      expect(ran, ['tool']);
       expect(find.text('Harbor Lights'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -647,7 +646,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getSemantics(tools), isSemantics(isExpanded: true));
       await press(LogicalKeyboardKey.enter);
-      expect(find.text('Convert song'), findsOneWidget);
+      expect(find.text('Tool page'), findsOneWidget);
       await press(LogicalKeyboardKey.escape);
       await press(LogicalKeyboardKey.arrowLeft);
       expect(find.text('Edit details'), findsNothing);
@@ -805,10 +804,10 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('song-menu-tools')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Convert'));
+      await tester.tap(find.text('Tool'));
       await tester.pumpAndSettle();
-      expect(find.byType(ConvertSizeBars), findsOneWidget);
-      expect(panelOf(tester, 'Convert song').width, 400);
+      expect(find.text('Tool page'), findsOneWidget);
+      expect(panelOf(tester, 'Tool page').width, 400);
       // The system's back turns one page back.
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

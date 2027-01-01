@@ -1,0 +1,78 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T013/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "eb0a7d8535c16eeada57dfe4f344f8f4a1528716",
+    "changed_file_count": 72,
+    "check_exceptions": [],
+    "committed_at": "2027-01-01T03:49:18.322215+00:00",
+    "created": "2026-12-31T22:03:55.191225+00:00",
+    "delivery": {
+      "base": "eb0a7d8535c16eeada57dfe4f344f8f4a1528716",
+      "hash": "c1d744f83bfd22721fb387404f45971ecf667c27780db89dc21adb39982f6575"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "b49f4347-2176-49c7-a5fb-aaddc9b7987b",
+      "summary": "Convert Format removed. CUE split, original-file device transfer, ReplayGain and shared download FFmpeg helpers preserved. All nine checks passed."
+    },
+    "id": "M001-T013",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R6",
+    "title": "feat(convert)!: remove Convert Format",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "76217c50da811104c065307dc3ea2f9ebdce91c13d4209fe519fdb04db6f8343",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "129c25eec2743a8c0c62cd9f75c3a933564b64813b130783bd6b7dbf7f57e22b",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "a9e0499602c5b885c2ca548849fe7edf832dc33e27c6ba8c87ceba4528f73995",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "07baad880a609e2b7cdff29787406319f3e17fbb84d6776bb266f99f60762ba9",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "79f1f5e513e7a72e0cf7f2519843b50e0f01aebc51bdb2caebca820711556337",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "508ff5aa50cf2f698226cbf48733992ffb4ea811e73c6ac91ba9206ac81d5934",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "bf644f5d3bf18e43e4da980389b6712a78f6f5365aef5bdfd184a574977a9c60"
+  }
+}

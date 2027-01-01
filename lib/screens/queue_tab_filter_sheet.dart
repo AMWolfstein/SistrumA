@@ -342,7 +342,7 @@ extension _QueueTabFilterSheet on _QueueTabState {
   }
 
   /// The filters as a form on a computer: right-aligned 12 pt labels with a
-  /// pop-up each, as the Convert panel, and Reset, Cancel and Apply below.
+  /// pop-up each, and Reset, Cancel and Apply below.
   Widget _desktopFilterForm(
     BuildContext context, {
     required ScrollController scrollController,

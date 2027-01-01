@@ -180,6 +180,66 @@ void main() {
   });
 
   test(
+    'mixed-version jobs keep retained work and ignore a legacy convert job',
+    () async {
+      client.onGet = (_, _) => {
+        'actions': ['convert', 'replayGain'],
+        'jobs': [
+          {
+            'id': 'legacy_convert',
+            'action': 'convert',
+            'status': 'running',
+            'total': 2,
+            'finished': 0,
+            'succeeded': 0,
+          },
+          _job('retained_gain').toJson(),
+        ],
+      };
+      container.listen(linkLibraryJobsProvider, (_, _) {});
+      final controller = container.read(
+        linkLibraryJobsForServerProvider(client.server.serverId).notifier,
+      );
+      await settle();
+      final state = container.read(linkLibraryJobsProvider);
+      expect(state.loaded, isTrue);
+      expect(state.supported, isTrue);
+      expect(state.jobs.map((job) => job.id), ['retained_gain']);
+      expect(state.jobs.single.action, LinkLibraryAction.replayGain);
+      expect(reconciled, ['retained_gain']);
+
+      client.push({
+        'type': 'library.job',
+        'job': {
+          'id': 'legacy_push',
+          'action': 'convert',
+          'status': 'completed',
+          'total': 1,
+          'finished': 1,
+          'succeeded': 1,
+        },
+      });
+      await settle();
+      expect(
+        container.read(linkLibraryJobsProvider).jobs.map((job) => job.id),
+        ['retained_gain'],
+      );
+
+      client.onGet = (_, _) => {
+        'actions': ['replayGain'],
+        'jobs': [_job('retained_gain').toJson(), _job('finished_2').toJson()],
+      };
+      await controller.refresh();
+      await settle();
+      expect(
+        container.read(linkLibraryJobsProvider).jobs.map((job) => job.id),
+        ['retained_gain', 'finished_2'],
+      );
+      expect(reconciled, ['retained_gain', 'finished_2']);
+    },
+  );
+
+  test(
     'older desktop stays usable and disconnected requests fail before POST',
     () async {
       client.onGet = (_, _) => const LinkException('not_found');

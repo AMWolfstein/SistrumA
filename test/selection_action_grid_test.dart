@@ -79,7 +79,7 @@ void main() {
         tester,
       ) async {
         var queued = false;
-        var converted = false;
+        var replayed = false;
         for (final (selectedCount, eligibleCount, canQueue) in [
           (0, 0, true),
           (1, 0, true),
@@ -87,7 +87,7 @@ void main() {
           (1, 1, true),
           (0, 0, true),
         ]) {
-          converted = false;
+          replayed = false;
           await tester.pumpWidget(
             _app(
               mornye,
@@ -98,8 +98,7 @@ void main() {
                 onToggleSelectAll: () {},
                 bottomPadding: 0,
                 onReEnrich: (_) {},
-                onConvert: () => converted = true,
-                onReplayGain: ({required remove}) {},
+                onReplayGain: ({required remove}) => replayed = true,
                 onDelete: () {},
                 flacEligibleCount: eligibleCount,
                 onQueueFlac: canQueue ? () => queued = true : null,
@@ -116,16 +115,16 @@ void main() {
           expect(queue, hasQueue ? findsOneWidget : findsNothing);
           expect(
             find.byType(SelectionActionButton),
-            findsNWidgets(hasQueue ? 7 : 6),
+            findsNWidgets(hasQueue ? 6 : 5),
           );
           await tester.tap(
             find.byWidgetPredicate(
               (widget) =>
                   widget is SelectionActionButton &&
-                  widget.icon == Icons.swap_horiz,
+                  widget.icon == Icons.graphic_eq,
             ),
           );
-          expect(converted, selectedCount > 0);
+          expect(replayed, selectedCount > 0);
           if (hasQueue) {
             await tester.tap(queue);
             expect(queued, isTrue);
@@ -156,7 +155,6 @@ void main() {
                 onToggleSelectAll: () {},
                 bottomPadding: 0,
                 onReEnrich: (_) {},
-                onConvert: () {},
                 onReplayGain: ({required remove}) {},
                 onDelete: () => deleted = true,
               ),
@@ -208,7 +206,6 @@ void main() {
               onToggleSelectAll: () => toggled = true,
               bottomPadding: 0,
               onReEnrich: (_) {},
-              onConvert: () {},
               onReplayGain: ({required remove}) {},
               onDelete: () {},
             ),
@@ -223,7 +220,7 @@ void main() {
         return;
       }
       // Every action is a 28 pt capsule; delete keeps a gray one, in red.
-      expect(capsules, findsNWidgets(7));
+      expect(capsules, findsNWidgets(6));
       for (final capsule in capsules.evaluate()) {
         expect(capsule.size!.height, DesktopPushButton.height);
       }

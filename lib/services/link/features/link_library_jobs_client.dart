@@ -66,8 +66,10 @@ class LinkLibraryJobsClient extends Notifier<LinkLibraryJobsState> {
       if (!identical(client, _client) || message['type'] != 'library.job') {
         return;
       }
+      final raw = linkLibraryMap(message['job']);
+      if (!_supportedJob(raw)) return;
       try {
-        _accept(LinkLibraryJob.fromJson(linkLibraryMap(message['job'])));
+        _accept(LinkLibraryJob.fromJson(raw));
       } on Object {
         // Ignore malformed messages from an older desktop.
       }
@@ -111,10 +113,13 @@ class LinkLibraryJobsClient extends Notifier<LinkLibraryJobsState> {
     final revision = _revision;
     try {
       final response = linkLibraryMap(await client.get(LinkOps.libraryJobs));
-      final jobs = [
-        for (final raw in response['jobs'] as List? ?? const [])
-          LinkLibraryJob.fromJson(linkLibraryMap(raw)),
-      ];
+      final rawJobs = response['jobs'] as List? ?? const [];
+      final jobs = <LinkLibraryJob>[];
+      for (final raw in rawJobs) {
+        final map = linkLibraryMap(raw);
+        if (!_supportedJob(map)) continue;
+        jobs.add(LinkLibraryJob.fromJson(map));
+      }
       if (!ref.mounted || client != _client || revision != _revision) return;
       state = LinkLibraryJobsState(
         loaded: true,
@@ -176,6 +181,12 @@ class LinkLibraryJobsClient extends Notifier<LinkLibraryJobsState> {
     final client = _client;
     if (client != null) _onCompleted(client, job);
     _schedulePoll();
+  }
+
+  static bool _supportedJob(Map<String, dynamic> job) {
+    final action = job['action'];
+    return action is String &&
+        LinkLibraryAction.values.any((candidate) => candidate.name == action);
   }
 
   void _onCompleted(LinkClientApi client, LinkLibraryJob job) {

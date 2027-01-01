@@ -76,7 +76,6 @@ MenuKind? _kindOf(SelectionActionId? id) => switch (id) {
   SelectionActionId.editDetails => MenuKind.editDetails,
   SelectionActionId.findLyrics => MenuKind.findLyrics,
   SelectionActionId.reEnrich => MenuKind.findDetails,
-  SelectionActionId.convert => MenuKind.convert,
   SelectionActionId.flacUpgrade ||
   SelectionActionId.downloadAgain ||
   SelectionActionId.replayGain ||

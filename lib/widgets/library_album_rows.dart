@@ -538,12 +538,6 @@ mixin LibraryAlbumRows<W extends ConsumerStatefulWidget, T extends Object>
                 onOpenDetails: () => openAlbumRow(tracks, index),
                 onDone: exitSelectionMode,
                 onReEnrich: (task) => reEnrichAlbumSelection(tracks, task),
-                onConvert: () => showBatchConvertSheet(
-                  this.context,
-                  ref,
-                  items,
-                  onExitSelectionMode: exitSelectionMode,
-                ),
                 onDelete: () => deleteAlbumSelection(tracks),
               ),
             );
@@ -647,12 +641,6 @@ mixin LibraryAlbumRows<W extends ConsumerStatefulWidget, T extends Object>
         onDone: () {},
         onReEnrich: (task) =>
             actOnSong(() => reEnrichAlbumSelection(tracks, task)),
-        onConvert: () => showBatchConvertSheet(
-          context,
-          ref,
-          items,
-          onExitSelectionMode: () {},
-        ),
         onDelete: () => actOnSong(() => deleteAlbumSelection(tracks)),
       ),
     );
@@ -702,12 +690,6 @@ mixin LibraryAlbumRows<W extends ConsumerStatefulWidget, T extends Object>
       flacEligibleCount: flacEligibleCount,
       onQueueFlac: onQueueFlac,
       onReEnrich: (task) => reEnrichAlbumSelection(tracks, task),
-      onConvert: () => showBatchConvertSheet(
-        context,
-        ref,
-        items,
-        onExitSelectionMode: exitSelectionMode,
-      ),
       onReplayGain: ({required remove}) => runBatchReplayGain(
         context,
         items,

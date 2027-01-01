@@ -536,7 +536,7 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
   }
 
   /// The Library selection bar of the album pages: playback, FLAC upgrade,
-  /// re-enrich, convert, ReplayGain and delete.
+  /// re-enrich, ReplayGain and delete.
   CollectionSelectionBarBuilder _selectionBarBuilder(
     BuildContext context,
     List<String> ids,
@@ -572,7 +572,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
         onComplete: exitSelectionMode,
       ),
       onReEnrich: _reEnrichSelected,
-      onConvert: () => _convertSelected(context),
       onReplayGain: ({required remove}) => runBatchReplayGain(
         context,
         items,
@@ -596,13 +595,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
     },
     onSelectionRestore: () => setState(() => isSelectionMode = true),
     onComplete: exitSelectionMode,
-  );
-
-  Future<void> _convertSelected(BuildContext context) => showBatchConvertSheet(
-    context,
-    ref,
-    _selectedItems,
-    onExitSelectionMode: exitSelectionMode,
   );
 
   /// Deletes the selected songs' files, and drops those gone from the mix.
@@ -1313,7 +1305,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
                 onPlay: () => _play(_shownIndex(section, id)),
                 onDone: exitSelectionMode,
                 onReEnrich: _reEnrichSelected,
-                onConvert: () => _convertSelected(this.context),
                 onDelete: _deleteSelected,
               ),
             ),
@@ -1451,7 +1442,6 @@ class _LibraryMixScreenState extends ConsumerState<LibraryMixScreen>
                 onPlay: () => _play(ids.indexOf(id)),
                 onDone: exitSelectionMode,
                 onReEnrich: _reEnrichSelected,
-                onConvert: () => _convertSelected(this.context),
                 onDelete: _deleteSelected,
               ),
             ),

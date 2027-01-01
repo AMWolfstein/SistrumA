@@ -55,7 +55,6 @@ enum MenuKind {
   value(MenuSpot.tile),
   hostedValue(MenuSpot.tile, hosted: true),
 
-  convert(MenuSpot.tools, hosted: true, tiled: true),
   editDetails(MenuSpot.tools, hosted: true, tiled: true, roomy: true),
   findDetails(MenuSpot.tools, hosted: true, tiled: true, roomy: true),
   findLyrics(MenuSpot.tools, hosted: true, tiled: true),

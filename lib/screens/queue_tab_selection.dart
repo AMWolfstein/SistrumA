@@ -232,12 +232,11 @@ extension _QueueTabSelectionActions on _QueueTabState {
         onOpenDetails: onOpenDetails,
         onDone: _exitSelectionMode,
         onReEnrich: (task) => _reEnrichSelectedFromQueue(libraryItems, task),
-        onConvert: () => _showBatchConvertSheet(this.context, libraryItems),
         onDelete: () => _deleteSelected(libraryItems),
       ),
     );
     if (!forMenu || !mounted) return;
-    // A bulk action (re-enrich, convert, delete) kept the selection and
+    // A bulk action (re-enrich, delete) kept the selection and
     // shows the toolbar again.
     _setState(() => _contextMenuSelection = false);
     if (!chosen) _exitSelectionMode();

@@ -134,7 +134,7 @@ void main() {
       final gate = Completer<String>();
       if (!afterSave) pendingMetadata = gate;
       final reads = metadataReads;
-      await tester.tap(find.text('Edit and convert'));
+      await tester.tap(find.text('Edit and manage'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Edit Metadata'));
       await tester.tap(find.text('Edit Metadata'));
@@ -257,7 +257,7 @@ void main() {
               ? greaterThanOrEqualTo(button.bottom - 1)
               : greaterThanOrEqualTo(0),
         );
-        await tester.tap(find.text('Edit and convert'));
+        await tester.tap(find.text('Edit and manage'));
         await tester.pumpAndSettle();
         expect(find.text('Re-download'), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -320,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(findAppIcon(Icons.more_vert));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit and convert'));
+    await tester.tap(find.text('Edit and manage'));
     await tester.pumpAndSettle();
     expect(find.text('Edit Metadata'), findsOneWidget);
     expect(find.text('Re-download'), findsNothing);

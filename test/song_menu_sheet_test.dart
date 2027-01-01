@@ -8,11 +8,8 @@ import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/material_motion.dart';
 import 'package:mornye/theme/player_artwork_theme.dart';
-import 'package:mornye/utils/conversion_size.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
-import 'package:mornye/widgets/batch_convert_sheet.dart';
-import 'package:mornye/widgets/convert_size_bars.dart';
 import 'package:mornye/widgets/desktop/context_menu.dart';
 import 'package:mornye/widgets/mini_player_handoff.dart';
 import 'package:mornye/widgets/song_menu/lifted_cover.dart';
@@ -126,27 +123,24 @@ void main() {
                         onSelected: () => ran.add('edit'),
                       ),
                       ContextMenuAction(
-                        icon: Icons.swap_horiz,
-                        label: 'Convert',
-                        kind: MenuKind.convert,
+                        icon: Icons.tune,
+                        label: 'Tool',
+                        kind: MenuKind.hostedTool,
                         onSelected: () => showAppModalBottomSheet<void>(
                           context: context,
                           isScrollControlled: true,
-                          builder: (sheet) => BatchConvertSheet(
-                            formats: const ['MP3', 'FLAC'],
-                            title: 'Convert song',
-                            confirmLabel: 'Go',
-                            sources: const [
-                              ConversionSource(
-                                format: 'FLAC',
-                                bytes: 60000000,
-                                seconds: 240,
+                          builder: (sheet) => AppBottomSheet(
+                            title: 'Tool page',
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: TextButton(
+                                onPressed: () {
+                                  ran.add('tool');
+                                  Navigator.pop(sheet);
+                                },
+                                child: const Text('Go'),
                               ),
-                            ],
-                            onConvert: (format, _, _, _, _) {
-                              ran.add(format);
-                              Navigator.pop(sheet);
-                            },
+                            ),
                           ),
                         ),
                       ),
@@ -283,7 +277,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('song-menu-tools')));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
-      tester.element(find.text('Convert')),
+      tester.element(find.text('Tool')),
       listen: false,
     );
     final before = reads;
@@ -572,21 +566,17 @@ void main() {
     expect(tester.getRect(cover).width, closeTo(84, .1));
   });
 
-  testWidgets('Convert is a page of the same sheet, with a way back', (
+  testWidgets('a hosted tool is a page of the same sheet, with a way back', (
     tester,
   ) async {
     await open(tester);
     await tester.tap(find.byKey(const ValueKey('song-menu-tools')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Convert'));
+    await tester.tap(find.text('Tool'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Convert song'), findsOneWidget);
-    expect(find.byType(ConvertSizeBars), findsOneWidget);
-    expect(find.text('About 9.2 MB'), findsOneWidget);
-    await tester.tap(find.text('128k'));
-    await tester.pumpAndSettle();
-    expect(find.text('About 3.7 MB'), findsOneWidget);
+    expect(find.text('Tool page'), findsOneWidget);
+    expect(find.text('Go'), findsOneWidget);
 
     // Back twice: the tools, then the menu, all in the one sheet.
     await tester.binding.handlePopRoute();
@@ -599,11 +589,11 @@ void main() {
     // Asked again it opens again, and its answer closes the whole sheet.
     await tester.tap(find.byKey(const ValueKey('song-menu-tools')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Convert'));
+    await tester.tap(find.text('Tool'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Go'));
     await tester.pumpAndSettle();
-    expect(ran, ['MP3']);
+    expect(ran, ['tool']);
     expect(find.byType(BottomSheet), findsNothing);
     expect(tester.takeException(), isNull);
   });

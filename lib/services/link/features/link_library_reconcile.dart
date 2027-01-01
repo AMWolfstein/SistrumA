@@ -27,11 +27,7 @@ Iterable<({String source, bool removed})> linkLibraryChangedSources(
   }
   for (final result in job.results) {
     if (result['error'] != null || result['songId'] is! String) continue;
-    final removed =
-        job.action == LinkLibraryAction.delete ||
-        (job.action == LinkLibraryAction.convert && result['removed'] == true);
-    // Keeping the original adds a separate song; its old queue entry stays.
-    if (job.action == LinkLibraryAction.convert && !removed) continue;
+    final removed = job.action == LinkLibraryAction.delete;
     yield (
       source: linkDesktopSongSource(client.server, result['songId'] as String),
       removed: removed,

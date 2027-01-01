@@ -70,7 +70,7 @@ final _library = [
     _Id.addToPlaylist,
     _Id.saveOffline,
     _Id.reEnrich,
-    _Id.convert,
+    _Id.findLyrics,
     _Id.replayGain,
     _Id.delete,
   ])
@@ -217,12 +217,12 @@ void main() {
   testWidgets('a row dragged into the bar sends its last one to More, and '
       'the drawing follows during the drag', (tester) async {
     final container = await _open(tester);
-    final from = tester.getCenter(_handleOf(_Id.convert)).dy;
+    final from = tester.getCenter(_handleOf(_Id.findLyrics)).dy;
     final to = tester.getCenter(_handleOf(_Id.playNext)).dy;
-    final gesture = await _drag(tester, _Id.convert, to - from - 12);
-    // Not saved yet, but drawn: Convert takes Play next's place.
+    final gesture = await _drag(tester, _Id.findLyrics, to - from - 12);
+    // Not saved yet, but drawn: Find lyrics takes Play next's place.
     expect(container.read(settingsProvider).selectionBarOrder, isEmpty);
-    expect(_barOf(tester), [_Id.play, _Id.convert, _Id.playNext]);
+    expect(_barOf(tester), [_Id.play, _Id.findLyrics, _Id.playNext]);
     await gesture.up();
     await tester.pumpAndSettle();
 
@@ -231,11 +231,11 @@ void main() {
     );
     expect(order.take(4), [
       _Id.play,
-      _Id.convert,
+      _Id.findLyrics,
       _Id.playNext,
       _Id.addToQueue,
     ]);
-    expect(_barOf(tester), [_Id.play, _Id.convert, _Id.playNext]);
+    expect(_barOf(tester), [_Id.play, _Id.findLyrics, _Id.playNext]);
     // Add to queue now leads More, under the heading.
     expect(
       tester.getTopLeft(_row(_Id.addToQueue)).dy,
@@ -248,9 +248,9 @@ void main() {
     tester,
   ) async {
     await _open(tester);
-    final from = tester.getCenter(_handleOf(_Id.convert)).dy;
+    final from = tester.getCenter(_handleOf(_Id.findLyrics)).dy;
     final to = tester.getCenter(_handleOf(_Id.playNext)).dy;
-    final gesture = await _drag(tester, _Id.convert, to - from - 12);
+    final gesture = await _drag(tester, _Id.findLyrics, to - from - 12);
     final held = tester.getTopLeft(_row(_Id.addToQueue)).dy;
     await gesture.up();
     // Frame by frame through the drop and the settle: no jump.
@@ -293,14 +293,14 @@ void main() {
   ) async {
     await _open(
       tester,
-      order: [_Id.delete.name, _Id.convert.name, _Id.playNext.name],
+      order: [_Id.delete.name, _Id.findLyrics.name, _Id.playNext.name],
     );
     expect(_rows(tester).take(3), [
       _name(_Id.delete),
-      _name(_Id.convert),
+      _name(_Id.findLyrics),
       _name(_Id.playNext),
     ]);
-    expect(_barOf(tester), [_Id.delete, _Id.convert, _Id.playNext]);
+    expect(_barOf(tester), [_Id.delete, _Id.findLyrics, _Id.playNext]);
     final drawing = find.byType(SelectionBarDrawing);
     final label = tester.widget<Text>(
       find.descendant(of: drawing, matching: find.text(_name(_Id.delete))),
@@ -326,7 +326,7 @@ void main() {
       ),
     );
     // Out past the next row's middle and back.
-    final gesture = await _drag(tester, _Id.convert, 40);
+    final gesture = await _drag(tester, _Id.findLyrics, 40);
     // One tick as the row comes off the list, as other reorder lists do.
     expect(played, ['HapticFeedbackType.selectionClick']);
     for (var step = 0; step < 5; step++) {
@@ -344,7 +344,7 @@ void main() {
   ) async {
     final container = await _open(
       tester,
-      order: [_Id.convert.name, _Id.reEnrich.name, _Id.delete.name],
+      order: [_Id.findLyrics.name, _Id.reEnrich.name, _Id.delete.name],
     );
     final reset = find.byKey(const ValueKey('selection-buttons-reset'));
     // A red action is red in its icon as in its label.
@@ -378,11 +378,11 @@ void main() {
     for (final id in [_Id.play, _Id.download, _Id.linkSend]) {
       expect(_notHere(id), findsOneWidget, reason: id.name);
     }
-    for (final id in [_Id.playNext, _Id.convert, _Id.delete]) {
+    for (final id in [_Id.playNext, _Id.findLyrics, _Id.delete]) {
       expect(_notHere(id), findsNothing, reason: id.name);
     }
 
-    // Download into the bar draws nothing new here; Convert does.
+    // Download into the bar draws nothing new here; Find lyrics does.
     final from = tester.getCenter(_handleOf(_Id.download)).dy;
     final to = tester.getCenter(_handleOf(_Id.play)).dy;
     var gesture = await _drag(tester, _Id.download, to - from - 12);
@@ -399,13 +399,13 @@ void main() {
     expect(_rows(tester).first, _name(_Id.download));
     expect(_notHere(_Id.download), findsOneWidget);
 
-    final convert = tester.getCenter(_handleOf(_Id.convert)).dy;
+    final findLyrics = tester.getCenter(_handleOf(_Id.findLyrics)).dy;
     final top = tester.getCenter(_handleOf(_Id.download)).dy;
-    gesture = await _drag(tester, _Id.convert, top - convert - 12);
-    expect(_barOf(tester), [_Id.convert, _Id.playNext, _Id.addToQueue]);
+    gesture = await _drag(tester, _Id.findLyrics, top - findLyrics - 12);
+    expect(_barOf(tester), [_Id.findLyrics, _Id.playNext, _Id.addToQueue]);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(_barOf(tester), [_Id.convert, _Id.playNext, _Id.addToQueue]);
+    expect(_barOf(tester), [_Id.findLyrics, _Id.playNext, _Id.addToQueue]);
     expect(tester.takeException(), isNull);
   });
 
@@ -436,16 +436,16 @@ void main() {
       expect(find.text(_name(id)), findsWidgets);
     }
     expect(_barOf(tester), [_Id.play, _Id.playNext, _Id.addToQueue]);
-    final from = tester.getCenter(_handleOf(_Id.convert)).dy;
+    final from = tester.getCenter(_handleOf(_Id.findLyrics)).dy;
     final to = tester.getCenter(_handleOf(_Id.play)).dy;
-    final gesture = await _drag(tester, _Id.convert, to - from - 12);
+    final gesture = await _drag(tester, _Id.findLyrics, to - from - 12);
     await gesture.up();
     await tester.pumpAndSettle();
     final order = selectionActionOrder(
       container.read(settingsProvider).selectionBarOrder,
     );
     expect(order.take(5), [
-      _Id.convert,
+      _Id.findLyrics,
       _Id.play,
       _Id.playNext,
       _Id.addToQueue,
@@ -457,10 +457,10 @@ void main() {
     tester,
   ) async {
     await _open(tester, reduceMotion: true);
-    final from = tester.getCenter(_handleOf(_Id.convert)).dy;
+    final from = tester.getCenter(_handleOf(_Id.findLyrics)).dy;
     final to = tester.getCenter(_handleOf(_Id.play)).dy;
-    final gesture = await _drag(tester, _Id.convert, to - from - 12);
-    expect(_barOf(tester).first, _Id.convert);
+    final gesture = await _drag(tester, _Id.findLyrics, to - from - 12);
+    expect(_barOf(tester).first, _Id.findLyrics);
     // No switcher keeps the old button on the way out.
     expect(
       find.descendant(
@@ -517,17 +517,17 @@ void main() {
     testWidgets('a row dragged into the line with the mouse sends its fourth '
         'to More', (tester) async {
       final container = await _open(tester, desktop: true);
-      final from = tester.getCenter(_handleOf(_Id.convert)).dy;
+      final from = tester.getCenter(_handleOf(_Id.findLyrics)).dy;
       final to = tester.getCenter(_handleOf(_Id.playNext)).dy;
       final gesture = await _drag(
         tester,
-        _Id.convert,
+        _Id.findLyrics,
         to - from - 12,
         kind: PointerDeviceKind.mouse,
       );
       expect(lineOf(tester), [
         _Id.play,
-        _Id.convert,
+        _Id.findLyrics,
         _Id.playNext,
         _Id.addToQueue,
       ]);
@@ -539,7 +539,7 @@ void main() {
         ).take(5),
         [
           _Id.play,
-          _Id.convert,
+          _Id.findLyrics,
           _Id.playNext,
           _Id.addToQueue,
           _Id.addToPlaylist,

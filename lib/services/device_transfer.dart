@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:mornye/models/track.dart';
 import 'package:mornye/services/device_folder.dart';
-import 'package:mornye/services/ffmpeg_conversion.dart';
 import 'package:mornye/services/ffmpeg_metadata.dart';
 import 'package:mornye/services/folder_path_template.dart';
 import 'package:mornye/services/m3u_playlist_service.dart';
@@ -14,12 +13,9 @@ import 'package:mornye/services/playable_media.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/utils/file_access.dart';
 import 'package:mornye/utils/logger.dart';
-import 'package:mornye/utils/lyrics_metadata_helper.dart';
 import 'package:path/path.dart' as p;
 
 final _log = AppLogger('DeviceTransfer');
-
-enum DeviceFormat { original, mp3, aac, flac }
 
 enum DevicePreset {
   rockbox,
@@ -57,15 +53,11 @@ class DeviceTransfer {
   const DeviceTransfer({
     required this.folder,
     required this.preset,
-    required this.format,
-    required this.artistTagMode,
     this.playlist,
   });
 
   final DeviceFolder folder;
   final DevicePreset preset;
-  final DeviceFormat format;
-  final String artistTagMode;
   final TransferPlaylist? playlist;
 
   String get _musicDir => folder.isMusicFolder ? '' : 'Music/';
@@ -224,23 +216,17 @@ class DeviceTransfer {
         ext = song.format?.toLowerCase() ?? '';
         if (ext == 'alac') ext = 'm4a';
       }
-      final convert =
-          format != DeviceFormat.original &&
-          !(format == DeviceFormat.flac && ext == 'flac');
-      final cover = coverName != null || convert
+      final cover = coverName != null
           ? await _cover(song, source.file, work)
           : null;
-      if (!convert && !RegExp(r'^[a-z0-9]{1,8}$').hasMatch(ext)) {
+      if (!RegExp(r'^[a-z0-9]{1,8}$').hasMatch(ext)) {
         throw const FormatException('Unknown audio extension');
       }
-      final audio = convert
-          ? await _convert(song, source.file, cover, work)
-          : source.file;
       if (cancelled()) return null;
       final saved = await _publish(
-        audio,
+        source.file,
         '$_musicDir$album/${_title(song)}',
-        convert ? fileExtension(audio.path) : ext,
+        ext,
       );
       if (saved.status == DeviceWrite.same) {
         result.skipped++;
@@ -272,47 +258,6 @@ class DeviceTransfer {
     } finally {
       await source.release();
     }
-  }
-
-  Future<File> _convert(
-    PlayableMedia song,
-    File input,
-    String? cover,
-    Directory work,
-  ) async {
-    final metadata = {
-      'TITLE': song.title,
-      'ARTIST': song.artist,
-      'ALBUM': song.album,
-      'ALBUMARTIST': ?song.albumArtist,
-      'TRACKNUMBER': ?song.trackNumber?.toString(),
-      'DISCNUMBER': ?song.discNumber?.toString(),
-      'GENRE': ?song.genre,
-      if (song.explicit) 'ITUNESADVISORY': '1',
-    };
-    try {
-      final tags = await PlatformBridge.readFileMetadata(input.path);
-      mergePlatformMetadataForTagEmbed(target: metadata, source: tags);
-    } on Object catch (error) {
-      _log.w('Using Library tags: $error');
-    }
-    // FFmpegConversion reserves its output next to its input. Keep both
-    // inside the private work folder even when the Library is read-only.
-    final copy = await input.copy(
-      p.join(work.path, 'source${p.extension(input.path)}'),
-    );
-    final converted = await FFmpegConversion.convertAudioFormat(
-      inputPath: copy.path,
-      targetFormat: format.name,
-      bitrate: format == DeviceFormat.mp3 ? '320k' : '256k',
-      metadata: metadata,
-      coverPath: cover,
-      artistTagMode: artistTagMode,
-      deleteOriginal: false,
-      sourceBitDepth: song.bitDepth,
-    );
-    if (converted == null) throw const FileSystemException('Conversion failed');
-    return File(converted);
   }
 
   Future<String?> _cover(PlayableMedia song, File file, Directory work) async {
