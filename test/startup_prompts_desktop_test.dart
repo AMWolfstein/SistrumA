@@ -1,14 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoButton;
-import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/services/update_checker.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
 import 'package:mornye/widgets/desktop/desktop_alert_panel.dart';
 import 'package:mornye/widgets/desktop/desktop_push_button.dart';
 import 'package:mornye/widgets/mornye_chrome.dart';
@@ -20,16 +17,6 @@ const _update = UpdateInfo(
   version: '9.0.0',
   changelog: '## Added\n- Faster library scans\n',
   downloadUrl: 'https://example.com/release',
-);
-
-const _notice = RemoteAnnouncement(
-  id: 'notice',
-  enabled: true,
-  title: 'Service notice',
-  message: 'Some sources are paused tonight.',
-  ctaEnabled: true,
-  ctaLabel: 'Read more',
-  ctaUrl: 'https://example.com/notice',
 );
 
 Future<void> _open(
@@ -139,65 +126,6 @@ void main() {
     expect(find.text("Don't remind"), findsNothing);
     expect(_push('View Release'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-  testWidgets('a Mornye computer closes a notice with a push button', (
-    tester,
-  ) async {
-    var dismissals = 0;
-    await _open(
-      tester,
-      mornye: true,
-      show: (context) => showAppAnnouncementDialog(
-        context,
-        announcements: const [_notice],
-        onDismiss: (_) => dismissals++,
-      ),
-    );
-    expect(find.byType(DesktopAlertPanel), findsOneWidget);
-    expect(find.byType(IconButton), findsNothing);
-    expect(tester.widget<DesktopPushButton>(_push('Read more')).accent, true);
-    await tester.tap(_push('Close'));
-    await tester.pumpAndSettle();
-    expect(dismissals, 1);
-    expect(find.byType(AppAnnouncementDialog), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-  for (final (style, mornye, desktop) in [
-    ('Mornye computer', true, true),
-    ('Material computer', false, true),
-    ('Mornye phone', true, false),
-    ('Material phone', false, false),
-  ]) {
-    testWidgets('a link that cannot open says so in the notice ($style)', (
-      tester,
-    ) async {
-      debugDesktopPlatformOverride = desktop;
-      const launcher = MethodChannel('plugins.flutter.io/url_launcher');
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(launcher, (_) async => false);
-      addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
-      await _open(
-        tester,
-        mornye: mornye,
-        size: desktop ? const Size(1200, 800) : const Size(400, 800),
-        show: (context) => showAppAnnouncementDialog(
-          context,
-          announcements: const [_notice],
-          onDismiss: (_) {},
-        ),
-      );
-      await tester.tap(find.text('Read more'));
-      await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byType(AppAnnouncementDialog),
-          matching: find.text('Unable to open link. Please try again.'),
-        ),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-  }
 
   for (final mornye in [false, true]) {
     testWidgets('other layouts keep their dialogs (Mornye: $mornye)', (

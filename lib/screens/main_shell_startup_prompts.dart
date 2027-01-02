@@ -176,53 +176,6 @@ extension _MainShellStartupPrompts on _MainShellState {
     return true;
   }
 
-  Future<void> _checkAppAnnouncement() async {
-    if (_hasCheckedAppAnnouncement) return;
-    _hasCheckedAppAnnouncement = true;
-
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final remoteConfigService = AppRemoteConfigService();
-    final announcements = await remoteConfigService.fetchAnnouncements(
-      locale: locale,
-    );
-    if (announcements.isEmpty || !mounted) return;
-
-    showAppAnnouncementDialog(
-      context,
-      announcements: announcements,
-      onDismiss: (message) =>
-          remoteConfigService.markAnnouncementDismissed(message.id),
-      pages: _announcementPages(),
-    );
-  }
-
-  /// The pages a message of the server can open. Its texts use these names,
-  /// so a name stays once a version with it is out.
-  Map<String, VoidCallback> _announcementPages() {
-    VoidCallback open(Future<void> Function(BuildContext context) push) => () {
-      final navigator = _navigatorForTab(_currentIndex);
-      if (navigator != null) unawaited(push(navigator.context));
-    };
-    VoidCallback screen(Widget page) =>
-        open((context) => pushPage<void>(context, (_) => page));
-    VoidCallback settings(SettingsPart part) => open(
-      (context) => openSettingsPart(
-        context,
-        part,
-        page: (_) => MornyeSettingsTheme(child: settingsPartPage(part)),
-      ),
-    );
-    return {
-      'donate': screen(const DonatePage()),
-      'statistics': screen(const ListeningStatisticsScreen()),
-      'extensions': settings(SettingsPart.extensions),
-      'appearance': settings(SettingsPart.theme),
-      'downloads': settings(SettingsPart.quality),
-      'folders': settings(SettingsPart.folders),
-      'backup': settings(SettingsPart.backup),
-    };
-  }
-
   static const _safMigrationPromptStore = SafMigrationPromptStore();
 
   Future<void> _checkSafMigration() async {

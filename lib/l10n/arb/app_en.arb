@@ -1851,53 +1851,9 @@
   "@aboutLinks": {
     "description": "Section for external links"
   },
-  "aboutMobileSource": "Mobile source code",
-  "@aboutMobileSource": {
-    "description": "Link to mobile GitHub repo"
-  },
   "aboutLyricsWebsite": "Lyrics website",
   "@aboutLyricsWebsite": {
     "description": "Link to the Zarz-LRC website for searching and saving word-timed lyrics"
-  },
-  "aboutServiceStatus": "Service status",
-  "@aboutServiceStatus": {
-    "description": "Link to the status page of the Mornye online services"
-  },
-  "aboutReportIssue": "Report an issue",
-  "@aboutReportIssue": {
-    "description": "Link to report bugs"
-  },
-  "aboutReportIssueSubtitle": "Report any problems you encounter",
-  "@aboutReportIssueSubtitle": {
-    "description": "Subtitle for report issue"
-  },
-  "aboutFeatureRequest": "Feature request",
-  "@aboutFeatureRequest": {
-    "description": "Link to suggest features"
-  },
-  "aboutFeatureRequestSubtitle": "Suggest new features for the app",
-  "@aboutFeatureRequestSubtitle": {
-    "description": "Subtitle for feature request"
-  },
-  "aboutTelegramChannel": "Telegram Channel",
-  "@aboutTelegramChannel": {
-    "description": "Link to Telegram channel"
-  },
-  "aboutTelegramChannelSubtitle": "Announcements and updates",
-  "@aboutTelegramChannelSubtitle": {
-    "description": "Subtitle for Telegram channel"
-  },
-  "aboutTelegramChat": "Telegram Community",
-  "@aboutTelegramChat": {
-    "description": "Link to Telegram chat group"
-  },
-  "aboutTelegramChatSubtitle": "Chat with other users",
-  "@aboutTelegramChatSubtitle": {
-    "description": "Subtitle for Telegram chat"
-  },
-  "aboutSocial": "Social",
-  "@aboutSocial": {
-    "description": "Section for social links"
   },
   "aboutApp": "App",
   "@aboutApp": {
@@ -4141,48 +4097,6 @@
   "searchPasteEmpty": "Nothing to paste. Copy a link or a song name first.",
   "@searchPasteEmpty": {
     "description": "Snackbar when the Search field's Paste button finds no text on the clipboard"
-  },
-  "donateTitle": "Donate",
-  "@donateTitle": {
-    "description": "Title of the page with the ways to support the app"
-  },
-  "donateLinksUnavailable": "Donation links are not available right now.",
-  "@donateLinksUnavailable": {
-    "description": "Donate page, shown in place of the donation methods"
-  },
-  "donateRecentSupporters": "Recent supporters",
-  "@donateRecentSupporters": {
-    "description": "Donate page, heading over the names of people who donated lately"
-  },
-  "donateNoSupporters": "No recent supporters to show.",
-  "@donateNoSupporters": {
-    "description": "Donate page, shown when there are no names to list"
-  },
-  "donateThanks": "Thank you for your generosity!",
-  "@donateThanks": {
-    "description": "Donate page, thanks beside the supporters' names"
-  },
-  "donateGoodToKnow": "Good to know",
-  "@donateGoodToKnow": {
-    "description": "Donate page, heading over notes about what donations are for"
-  },
-  "donateGoalReached": "Goal reached",
-  "@donateGoalReached": {
-    "description": "Donate page, shown when the monthly goal is met"
-  },
-  "donateSourceManual": "Other donations",
-  "@donateSourceManual": {
-    "description": "Donate page, donations counted by hand, listed beside the platforms' names"
-  },
-  "donateAddressCopied": "{name} address copied",
-  "@donateAddressCopied": {
-    "description": "Snackbar after tapping a donation method that is a wallet address",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "description": "Name of the donation method"
-      }
-    }
   },
   "a11yOpenTitleDetails": "Open {title}, {details}",
   "@a11yOpenTitleDetails": {
@@ -6926,14 +6840,6 @@
   "safMigrationSuccess": "Download folder updated to SAF mode",
   "@safMigrationSuccess": {
     "description": "Snackbar after successfully migrating to SAF"
-  },
-  "settingsDonate": "Support Development",
-  "@settingsDonate": {
-    "description": "Settings menu item - donate page"
-  },
-  "settingsDonateSubtitle": "Buy the developer a coffee",
-  "@settingsDonateSubtitle": {
-    "description": "Subtitle for donate menu item"
   },
   "settingsBackup": "Backup & Restore",
   "@settingsBackup": {
@@ -11041,7 +10947,7 @@
   },
   "announcementUnableToOpenLink": "Unable to open link. Please try again.",
   "@announcementUnableToOpenLink": {
-    "description": "Snackbar shown when an announcement CTA link cannot be opened"
+    "description": "Snackbar shown when a link cannot be opened"
   },
   "snackbarPlayingNext": "Playing next",
   "@snackbarPlayingNext": {
@@ -14660,7 +14566,6 @@
   "desktopWindowModeUnavailable": "The window mode could not be changed. Try again after the current window transition finishes.",
   "desktopMenuControls": "Controls",
   "desktopMenuWindow": "Window",
-  "desktopMenuHelp": "Help",
   "desktopMenuPlayPause": "Play/Pause",
   "desktopMenuMiniPlayer": "Mini Player",
   "@desktopMenuMiniPlayer": {
@@ -14673,10 +14578,6 @@
   "desktopMenuRefresh": "Refresh",
   "@desktopMenuRefresh": {
     "description": "View menu item and Keyboard Shortcuts row that reloads the page on screen (Home, Repo, statistics)"
-  },
-  "desktopMenuProjectPage": "Project page",
-  "@desktopMenuProjectPage": {
-    "description": "Help menu item that opens the app's source repository"
   },
   "desktopDownloadsShowAll": "Show all",
   "@desktopDownloadsShowAll": {
@@ -19458,10 +19359,6 @@
   "folderAgainDone": "That was all",
   "@folderAgainDone": {
     "description": "Title once that folder has been chosen"
-  },
-  "announcementGotIt": "Got it",
-  "@announcementGotIt": {
-    "description": "Button that closes a piece of news from the developer"
   },
   "verificationTitle": "Finish in your browser",
   "@verificationTitle": {

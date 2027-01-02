@@ -858,53 +858,9 @@
   "@aboutLinks": {
     "description": "Section for external links"
   },
-  "aboutMobileSource": "كود مصدر برنامج الهاتف",
-  "@aboutMobileSource": {
-    "description": "Link to mobile GitHub repo"
-  },
   "aboutLyricsWebsite": "Lyrics website",
   "@aboutLyricsWebsite": {
     "description": "Link to the Zarz-LRC website for searching and saving word-timed lyrics"
-  },
-  "aboutServiceStatus": "Service status",
-  "@aboutServiceStatus": {
-    "description": "Link to the status page of the Mornye online services"
-  },
-  "aboutReportIssue": "الإبلاغ عن خطأ",
-  "@aboutReportIssue": {
-    "description": "Link to report bugs"
-  },
-  "aboutReportIssueSubtitle": "الإبلاغ عن أي مشكلة تواجهك",
-  "@aboutReportIssueSubtitle": {
-    "description": "Subtitle for report issue"
-  },
-  "aboutFeatureRequest": "اقتراح ميزة",
-  "@aboutFeatureRequest": {
-    "description": "Link to suggest features"
-  },
-  "aboutFeatureRequestSubtitle": "اقتراح ميزات جديدة للتطبيق",
-  "@aboutFeatureRequestSubtitle": {
-    "description": "Subtitle for feature request"
-  },
-  "aboutTelegramChannel": "قناة تيليجرام",
-  "@aboutTelegramChannel": {
-    "description": "Link to Telegram channel"
-  },
-  "aboutTelegramChannelSubtitle": "الإعلانات والتحديثات",
-  "@aboutTelegramChannelSubtitle": {
-    "description": "Subtitle for Telegram channel"
-  },
-  "aboutTelegramChat": "مجتمع تليجرام",
-  "@aboutTelegramChat": {
-    "description": "Link to Telegram chat group"
-  },
-  "aboutTelegramChatSubtitle": "الدردشة مع المستخدمين الآخرين",
-  "@aboutTelegramChatSubtitle": {
-    "description": "Subtitle for Telegram chat"
-  },
-  "aboutSocial": "التواصل الإجتماعي",
-  "@aboutSocial": {
-    "description": "Section for social links"
   },
   "aboutApp": "التطبيق",
   "@aboutApp": {
@@ -4389,14 +4345,6 @@
   "safMigrationSuccess": "Download folder updated to SAF mode",
   "@safMigrationSuccess": {
     "description": "Snackbar after successfully migrating to SAF"
-  },
-  "settingsDonate": "Support Development",
-  "@settingsDonate": {
-    "description": "Settings menu item - donate page"
-  },
-  "settingsDonateSubtitle": "Buy the developer a coffee",
-  "@settingsDonateSubtitle": {
-    "description": "Subtitle for donate menu item"
   },
   "settingsBackup": "Backup & Restore",
   "@settingsBackup": {
@@ -8268,7 +8216,6 @@
   "desktopWindowModeUnavailable": "The window mode could not be changed. Try again after the current window transition finishes.",
   "desktopMenuControls": "Controls",
   "desktopMenuWindow": "Window",
-  "desktopMenuHelp": "Help",
   "desktopMenuPlayPause": "Play/Pause",
   "desktopMenuMiniPlayer": "Mini Player",
   "@desktopMenuMiniPlayer": {
@@ -8281,10 +8228,6 @@
   "desktopMenuRefresh": "Refresh",
   "@desktopMenuRefresh": {
     "description": "View menu item and Keyboard Shortcuts row that reloads the page on screen (Home, Repo, statistics)"
-  },
-  "desktopMenuProjectPage": "Project page",
-  "@desktopMenuProjectPage": {
-    "description": "Help menu item that opens the app's source repository"
   },
   "desktopDownloadsShowAll": "Show all",
   "@desktopDownloadsShowAll": {

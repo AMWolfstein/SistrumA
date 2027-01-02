@@ -6,7 +6,6 @@ import 'package:mornye/services/headphones/autoeq_directory.dart';
 import 'package:mornye/constants/app_info.dart';
 import 'package:mornye/controllers/clickable_metadata.dart' show pushPage;
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/screens/settings/donate_page.dart';
 import 'package:mornye/screens/settings/log_screen.dart';
 import 'package:mornye/theme/app_tokens.dart';
 import 'package:mornye/theme/mornye_icons.dart';
@@ -25,8 +24,8 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    // The picture over the part is the mark and the version, and the two
-    // pages that have no place of their own start here.
+    // The picture over the part is the mark and the version; the Logs page
+    // has no place of its own and starts here.
     final part = SettingsPartScope.maybeOf(context) != null;
 
     return PopScope(
@@ -39,13 +38,6 @@ class AboutPage extends StatelessWidget {
               child: SettingsGroup(
                 connected: true,
                 children: [
-                  SettingsItem(
-                    icon: Icons.favorite_border,
-                    title: context.l10n.settingsDonate,
-                    subtitle: context.l10n.settingsDonateSubtitle,
-                    onTap: () =>
-                        pushPage<void>(context, (_) => const DonatePage()),
-                  ),
                   SettingsItem(
                     icon: Icons.article_outlined,
                     title: context.l10n.logTitle,
@@ -174,65 +166,10 @@ class AboutPage extends StatelessWidget {
             connected: true,
             children: [
               _AboutSettingsItem(
-                icon: Icons.phone_android,
-                title: context.l10n.aboutMobileSource,
-                subtitle: 'github.com/${AppInfo.githubRepo}',
-                onTap: () => _launchUrl(context, AppInfo.githubUrl),
-                showDivider: true,
-              ),
-              _AboutSettingsItem(
                 icon: Icons.lyrics_outlined,
                 title: context.l10n.aboutLyricsWebsite,
                 subtitle: 'lyrics.zarz.moe',
                 onTap: () => _launchUrl(context, 'https://lyrics.zarz.moe'),
-                showDivider: true,
-              ),
-              _AboutSettingsItem(
-                icon: Icons.monitor_heart_outlined,
-                title: context.l10n.aboutServiceStatus,
-                subtitle: 'status.zarz.moe',
-                onTap: () => _launchUrl(context, 'https://status.zarz.moe'),
-                showDivider: true,
-              ),
-              _AboutSettingsItem(
-                icon: Icons.bug_report_outlined,
-                title: context.l10n.aboutReportIssue,
-                subtitle: context.l10n.aboutReportIssueSubtitle,
-                onTap: () =>
-                    _launchUrl(context, '${AppInfo.githubUrl}/issues/new'),
-                showDivider: true,
-              ),
-              _AboutSettingsItem(
-                icon: Icons.lightbulb_outline,
-                title: context.l10n.aboutFeatureRequest,
-                subtitle: context.l10n.aboutFeatureRequestSubtitle,
-                onTap: () => _launchUrl(
-                  context,
-                  '${AppInfo.githubUrl}/issues/new'
-                  '?template=feature_request.yml',
-                ),
-                showDivider: false,
-              ),
-            ],
-          ),
-
-          ...settingsSectionSlivers(
-            title: context.l10n.aboutSocial,
-            connected: true,
-            children: [
-              _AboutSettingsItem(
-                icon: Icons.telegram,
-                title: context.l10n.aboutTelegramChannel,
-                subtitle: context.l10n.aboutTelegramChannelSubtitle,
-                onTap: () => _launchUrl(context, 'https://t.me/mornyeupdates'),
-                showDivider: true,
-              ),
-              _AboutSettingsItem(
-                icon: Icons.forum_outlined,
-                title: context.l10n.aboutTelegramChat,
-                subtitle: context.l10n.aboutTelegramChatSubtitle,
-                onTap: () =>
-                    _launchUrl(context, 'https://t.me/mornyecommunity'),
                 showDivider: false,
               ),
             ],

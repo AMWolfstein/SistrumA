@@ -30,7 +30,6 @@ import 'package:mornye/widgets/desktop/desktop_window.dart';
 import 'package:mornye/widgets/desktop/desktop_window_controls.dart';
 import 'package:mornye/widgets/sleep_timer/desk/sleep_timer_host.dart'
     show desktopSleepCard;
-import 'package:url_launcher/url_launcher.dart';
 
 /// Keyboard shortcuts for desktop builds, plus the macOS menu bar that
 /// mirrors them. Wraps the app content above the root navigator, so the
@@ -701,20 +700,6 @@ class _DesktopMenuBarState extends ConsumerState<_DesktopMenuBar> {
                 PlatformProvidedMenuItemType.arrangeWindowsInFront,
               ]),
             ],
-          ),
-        ],
-      ),
-      PlatformMenu(
-        label: l10n.desktopMenuHelp,
-        menus: [
-          PlatformMenuItem(
-            label: l10n.desktopMenuProjectPage,
-            onSelected: () => unawaited(
-              launchUrl(
-                Uri.parse(AppInfo.githubUrl),
-                mode: LaunchMode.externalApplication,
-              ),
-            ),
           ),
         ],
       ),

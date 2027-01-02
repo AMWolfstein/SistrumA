@@ -7,14 +7,12 @@ import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/models/settings.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/download_settings_page.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/services/update_checker.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/theme/material_symbols.dart';
 import 'package:mornye/theme/mornye_icons.dart';
 import 'package:mornye/utils/audio_format_utils.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
 import 'package:mornye/widgets/app_bottom_sheet.dart';
 import 'package:mornye/widgets/app_choice_chip.dart';
 import 'package:mornye/widgets/app_icon.dart';
@@ -23,7 +21,6 @@ import 'package:mornye/widgets/update_dialog.dart';
 import 'package:mornye/widgets/update_sheet.dart';
 
 import 'support/reduced_motion.dart';
-import 'support/tooltip_finder.dart';
 
 Widget _app(ThemeData theme, Widget home) => ProviderScope(
   child: MaterialApp(
@@ -655,49 +652,5 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-
-    testWidgets('announcement keeps explicit dismissal (Mornye: $mornye)', (
-      tester,
-    ) async {
-      if (!mornye) reduceMotion(tester);
-      var dismissals = 0;
-      await tester.pumpWidget(
-        _app(
-          mornye ? MornyeTheme.build(Brightness.dark) : ThemeData(),
-          Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                child: const Text('Open notice'),
-                onPressed: () => showAppAnnouncementDialog(
-                  context,
-                  announcements: const [
-                    RemoteAnnouncement(
-                      id: 'notice',
-                      enabled: true,
-                      title: 'Service notice',
-                      message: 'An announcement without an external action.',
-                      dismissible: false,
-                    ),
-                  ],
-                  onDismiss: (_) => dismissals++,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('Open notice'));
-      await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(5, 5));
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('Service notice'), findsOneWidget);
-      expect(dismissals, 0);
-      await tester.tap(mornye ? findByTooltip('Close') : find.text('Got it'));
-      await tester.pumpAndSettle();
-      expect(find.text('Service notice'), findsNothing);
-      expect(dismissals, 1);
-      expect(tester.takeException(), isNull);
-    });
   }
 }

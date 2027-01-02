@@ -225,34 +225,31 @@ void main() {
       ),
     );
 
-    test(
-      'desktop reads the desktop repository, Android the main one',
-      () async {
-        final requested = <Uri>[];
-        UpdateChecker recording(UpdateHost host) => UpdateChecker(
-          installedVersion: '5.2.1',
-          host: host,
-          client: MockClient((request) async {
-            requested.add(request.url);
-            return http.Response('[]', 200);
-          }),
-        );
-        await recording(_appImageHost).checkForUpdate();
-        await recording(UpdateHost.android).checkForUpdate();
-        expect(requested.map((url) => url.path), [
-          '/repos/mornyeapp/Mornye-Desktop/releases',
-          '/repos/mornyeapp/Mornye/releases',
-        ]);
-      },
-    );
+    test('desktop and Android both read only AMWolfstein/Sistrum', () async {
+      final requested = <Uri>[];
+      UpdateChecker recording(UpdateHost host) => UpdateChecker(
+        installedVersion: '5.2.1',
+        host: host,
+        client: MockClient((request) async {
+          requested.add(request.url);
+          return http.Response('[]', 200);
+        }),
+      );
+      await recording(_appImageHost).checkForUpdate();
+      await recording(UpdateHost.android).checkForUpdate();
+      expect(requested.map((url) => url.toString()), [
+        'https://api.github.com/repos/AMWolfstein/Sistrum/releases?per_page=30',
+        'https://api.github.com/repos/AMWolfstein/Sistrum/releases?per_page=30',
+      ]);
+    });
 
     test(
-      'a main repository list saved before the split is not reused',
+      'a cached release list from another repository is not reused',
       () async {
-        // Saved by an earlier desktop build, which read the main repository.
         SharedPreferences.setMockInitialValues({
           'update_checker_releases_json': jsonEncode([release()]),
-          'update_checker_releases_etag': '"main"',
+          'update_checker_releases_etag': '"foreign"',
+          'update_checker_releases_repo': 'mornyeapp/Mornye-Desktop',
         });
         final headers = <Map<String, String>>[];
         final offline = UpdateChecker(
@@ -266,7 +263,7 @@ void main() {
         expect(await offline.checkForUpdate(), isNull);
         expect(headers.single.containsKey('If-None-Match'), isFalse);
 
-        // A list fetched from the desktop repository is reused offline.
+        // A list fetched from AMWolfstein/Sistrum is reused offline.
         await checker(_appImageHost).checkForUpdate();
         expect(
           (await offline.checkForUpdate())?.assetName,

@@ -978,53 +978,9 @@
   "@aboutLinks": {
     "description": "Section for external links"
   },
-  "aboutMobileSource": "Code source pour mobile",
-  "@aboutMobileSource": {
-    "description": "Link to mobile GitHub repo"
-  },
   "aboutLyricsWebsite": "Site web de paroles de chansons",
   "@aboutLyricsWebsite": {
     "description": "Link to the Zarz-LRC website for searching and saving word-timed lyrics"
-  },
-  "aboutServiceStatus": "État du service",
-  "@aboutServiceStatus": {
-    "description": "Link to the status page of the Mornye online services"
-  },
-  "aboutReportIssue": "Signaler un problème",
-  "@aboutReportIssue": {
-    "description": "Link to report bugs"
-  },
-  "aboutReportIssueSubtitle": "Signalez tout problème que vous rencontrez",
-  "@aboutReportIssueSubtitle": {
-    "description": "Subtitle for report issue"
-  },
-  "aboutFeatureRequest": "Demande de fonctionnalité",
-  "@aboutFeatureRequest": {
-    "description": "Link to suggest features"
-  },
-  "aboutFeatureRequestSubtitle": "Proposez de nouvelles fonctionnalités pour l'application",
-  "@aboutFeatureRequestSubtitle": {
-    "description": "Subtitle for feature request"
-  },
-  "aboutTelegramChannel": "Chaîne Telegram",
-  "@aboutTelegramChannel": {
-    "description": "Link to Telegram channel"
-  },
-  "aboutTelegramChannelSubtitle": "Annonces et mises à jour",
-  "@aboutTelegramChannelSubtitle": {
-    "description": "Subtitle for Telegram channel"
-  },
-  "aboutTelegramChat": "Communauté Telegram",
-  "@aboutTelegramChat": {
-    "description": "Link to Telegram chat group"
-  },
-  "aboutTelegramChatSubtitle": "Discutez avec d'autres utilisateurs",
-  "@aboutTelegramChatSubtitle": {
-    "description": "Subtitle for Telegram chat"
-  },
-  "aboutSocial": "Réseaux sociaux",
-  "@aboutSocial": {
-    "description": "Section for social links"
   },
   "aboutApp": "Application",
   "@aboutApp": {
@@ -4537,14 +4493,6 @@
   "safMigrationSuccess": "Le dossier de téléchargement a été mis à jour en mode SAF",
   "@safMigrationSuccess": {
     "description": "Snackbar after successfully migrating to SAF"
-  },
-  "settingsDonate": "Soutien au développement",
-  "@settingsDonate": {
-    "description": "Settings menu item - donate page"
-  },
-  "settingsDonateSubtitle": "Offrez un café au développeur",
-  "@settingsDonateSubtitle": {
-    "description": "Subtitle for donate menu item"
   },
   "settingsBackup": "Sauvegarde & Restauration",
   "@settingsBackup": {
@@ -8544,7 +8492,6 @@
   "desktopWindowModeUnavailable": "The window mode could not be changed. Try again after the current window transition finishes.",
   "desktopMenuControls": "Controls",
   "desktopMenuWindow": "Window",
-  "desktopMenuHelp": "Aide",
   "desktopMenuPlayPause": "Play/Pause",
   "desktopMenuMiniPlayer": "Mini Player",
   "@desktopMenuMiniPlayer": {
@@ -8557,10 +8504,6 @@
   "desktopMenuRefresh": "Actualiser",
   "@desktopMenuRefresh": {
     "description": "View menu item and Keyboard Shortcuts row that reloads the page on screen (Home, Repo, statistics)"
-  },
-  "desktopMenuProjectPage": "Project page",
-  "@desktopMenuProjectPage": {
-    "description": "Help menu item that opens the app's source repository"
   },
   "desktopDownloadsShowAll": "Show all",
   "@desktopDownloadsShowAll": {
@@ -10294,7 +10237,6 @@
   "folderAgainTitle": "Choisissez votre dossier encore une fois",
   "folderAgainText": "Android veut savoir quel dossier Mornye peut utiliser. Choisissez une fois votre dossier de musique, et les téléchargements continueront de fonctionner.",
   "folderAgainDone": "C’était tout",
-  "announcementGotIt": "Compris",
   "verificationTitle": "Terminez dans votre navigateur",
   "verificationText": "{extension} veut s’assurer que vous n’êtes pas un robot. La page est ouverte dans votre navigateur, et Mornye attend ici.",
   "verificationTextClosed": "{extension} veut s’assurer que vous n’êtes pas un robot. La page ne s’est pas ouverte toute seule : ouvrez-la ici ou copiez son lien.",

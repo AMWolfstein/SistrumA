@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:mornye/controllers/clickable_metadata.dart' show pushPage;
 import 'package:mornye/controllers/open_audio_controller.dart';
 import 'package:mornye/services/audio_file_open_service.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -36,15 +35,9 @@ import 'package:mornye/routes/player_morph.dart' show playerMorphsParts;
 import 'package:mornye/screens/home_tab.dart';
 import 'package:mornye/screens/library_directory_screen.dart';
 import 'package:mornye/screens/library_tracks_folder_screen.dart';
-import 'package:mornye/screens/listening_statistics_screen.dart';
 import 'package:mornye/screens/mornye_library_screen.dart';
 import 'package:mornye/screens/repo_tab.dart';
 import 'package:mornye/screens/queue_tab.dart';
-import 'package:mornye/screens/settings/donate_page.dart';
-import 'package:mornye/screens/settings/places/place_parts.dart'
-    show settingsPartPage;
-import 'package:mornye/screens/settings/places/settings_place.dart';
-import 'package:mornye/screens/settings/places/settings_place_route.dart';
 import 'package:mornye/screens/settings/profile_settings_page.dart';
 import 'package:mornye/screens/settings/settings_tab.dart';
 import 'package:mornye/services/platform_bridge.dart';
@@ -55,10 +48,8 @@ import 'package:mornye/services/listening_statistics.dart';
 import 'package:mornye/services/desktop_icon_progress.dart';
 import 'package:mornye/services/app_actions.dart';
 import 'package:mornye/services/notification_service.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/services/update_checker.dart';
 import 'package:mornye/services/version_memory.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
 import 'package:mornye/widgets/app_snack_bar.dart';
 import 'package:mornye/widgets/download_queue_feedback.dart';
 import 'package:mornye/widgets/folder_sheet.dart';
@@ -183,7 +174,6 @@ class _MainShellState extends ConsumerState<MainShell>
     end: 1,
   ).animate(_tabJumpScaleCurve);
   bool _hasCheckedUpdate = false;
-  bool _hasCheckedAppAnnouncement = false;
   bool _initialSafRepairComplete = false;
   bool _safRepairDialogVisible = false;
   bool _usbVolumeWarningShown = false;
@@ -464,10 +454,7 @@ class _MainShellState extends ConsumerState<MainShell>
       _setupShareListener();
       await _checkSafMigration();
       if (!mounted) return;
-      final updateDialogShown = await _checkForUpdates();
-      if (!updateDialogShown) {
-        await _checkAppAnnouncement();
-      }
+      await _checkForUpdates();
     });
   }
 

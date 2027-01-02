@@ -7,8 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/models/download_item.dart';
@@ -17,7 +15,6 @@ import 'package:mornye/providers/download_queue_provider.dart';
 import 'package:mornye/providers/music_player_provider.dart';
 import 'package:mornye/providers/system_volume_provider.dart';
 import 'package:mornye/screens/settings/settings_tab.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/services/shell_navigation_service.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
@@ -196,16 +193,7 @@ void main() {
           final semantics = tester.ensureSemantics();
           await setWindow(tester, 1400);
           await tester.pumpWidget(
-            app(
-              mornye: true,
-              home: Scaffold(
-                body: SettingsTab(
-                  remoteConfigService: AppRemoteConfigService(
-                    client: MockClient((_) async => http.Response('{}', 200)),
-                  ),
-                ),
-              ),
-            ),
+            app(mornye: true, home: Scaffold(body: const SettingsTab())),
           );
           await tester.pumpAndSettle();
 
@@ -239,7 +227,7 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
-        testWidgets('opens on the first category, with support beside About', (
+        testWidgets('opens on the first category, with About last', (
           tester,
         ) async {
           final semantics = tester.ensureSemantics();
@@ -248,23 +236,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            app(
-              mornye: true,
-              home: Scaffold(
-                body: SettingsTab(
-                  remoteConfigService: AppRemoteConfigService(
-                    client: MockClient(
-                      (_) async => http.Response(
-                        '{"donate":{"monthly_goal":{"enabled":true,'
-                        '"active":true,"progress_ratio":0.09,'
-                        '"progress_percent":9,"display":{"percentage":true}}}}',
-                        200,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            app(mornye: true, home: Scaffold(body: const SettingsTab())),
           );
           await tester.pumpAndSettle();
 
@@ -288,9 +260,13 @@ void main() {
             'settings-category:Appearance',
           ]);
           expect(categories.sublist(categories.length - 2), [
-            'settings-category:Support Development',
+            'settings-category:Logs',
             'settings-category:About',
           ]);
+          expect(
+            categories,
+            isNot(contains('settings-category:Support Development')),
+          );
           expect(
             tester.getSemantics(
               find.descendant(
@@ -300,11 +276,7 @@ void main() {
             ),
             isSemantics(isSelected: true),
           );
-          // The goal and its percentage belong to the Donate page.
-          expect(
-            find.descendant(of: list, matching: find.text('9%')),
-            findsNothing,
-          );
+
           semantics.dispose();
           expect(tester.takeException(), isNull);
         });
@@ -314,16 +286,7 @@ void main() {
         ) async {
           await setWindow(tester, 1400);
           await tester.pumpWidget(
-            app(
-              mornye: true,
-              home: Scaffold(
-                body: SettingsTab(
-                  remoteConfigService: AppRemoteConfigService(
-                    client: MockClient((_) async => http.Response('{}', 200)),
-                  ),
-                ),
-              ),
-            ),
+            app(mornye: true, home: Scaffold(body: const SettingsTab())),
           );
           await tester.pumpAndSettle();
 
@@ -351,16 +314,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            app(
-              mornye: true,
-              home: Scaffold(
-                body: SettingsTab(
-                  remoteConfigService: AppRemoteConfigService(
-                    client: MockClient((_) async => http.Response('{}', 200)),
-                  ),
-                ),
-              ),
-            ),
+            app(mornye: true, home: Scaffold(body: const SettingsTab())),
           );
           await tester.pumpAndSettle();
           final list = find.byKey(const ValueKey('settings-category-list'));
@@ -395,16 +349,7 @@ void main() {
         testWidgets('the single list has a scrollbar', (tester) async {
           await setWindow(tester, 600);
           await tester.pumpWidget(
-            app(
-              mornye: true,
-              home: Scaffold(
-                body: SettingsTab(
-                  remoteConfigService: AppRemoteConfigService(
-                    client: MockClient((_) async => http.Response('{}', 200)),
-                  ),
-                ),
-              ),
-            ),
+            app(mornye: true, home: Scaffold(body: const SettingsTab())),
           );
           await tester.pumpAndSettle();
           expect(find.byType(Scrollbar), findsWidgets);
@@ -413,16 +358,7 @@ void main() {
         testWidgets('keeps the single list in narrow panes', (tester) async {
           await setWindow(tester, 600);
           await tester.pumpWidget(
-            app(
-              mornye: true,
-              home: Scaffold(
-                body: SettingsTab(
-                  remoteConfigService: AppRemoteConfigService(
-                    client: MockClient((_) async => http.Response('{}', 200)),
-                  ),
-                ),
-              ),
-            ),
+            app(mornye: true, home: Scaffold(body: const SettingsTab())),
           );
           await tester.pumpAndSettle();
           expect(

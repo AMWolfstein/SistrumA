@@ -4,17 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/l10n/l10n.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/theme/app_theme.dart';
-import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_alert_dialog.dart';
-import 'package:mornye/widgets/app_announcement_dialog.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/error_card.dart' show StateBadge;
 import 'package:mornye/widgets/expressive_button.dart';
-
-import 'support/reduced_motion.dart';
-import 'support/tooltip_finder.dart';
 
 Widget _app(ThemeData theme, Widget Function(BuildContext) dialog) =>
     ProviderScope(
@@ -189,108 +183,5 @@ void main() {
     final title = tester.getRect(find.text('Folder access lost'));
     expect(badge.left, title.left);
     expect(title.top, greaterThan(badge.bottom));
-  });
-
-  testWidgets('a phone announcement closes from the foot, not a corner X', (
-    tester,
-  ) async {
-    reduceMotion(tester);
-    var dismissed = 0;
-    await tester.pumpWidget(
-      _opener(
-        (context) => showAppAnnouncementDialog(
-          context,
-          announcements: const [
-            RemoteAnnouncement(
-              id: 'n',
-              enabled: true,
-              title: 'Service notice',
-              message: 'An announcement without an external action.',
-              dismissible: false,
-            ),
-          ],
-          onDismiss: (_) => dismissed++,
-        ),
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    // Neither the scrim nor the back gesture closes it.
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('Service notice'), findsOneWidget);
-    expect(findByTooltip('Close'), findsNothing);
-    // With no link, having read it is the one action.
-    expect(find.byType(ExpressiveButton), findsOneWidget);
-    await tester.tap(find.text('Got it'));
-    await tester.pumpAndSettle();
-    expect(dismissed, 1);
-    expect(find.text('Service notice'), findsNothing);
-  });
-
-  for (final priority in ['normal', 'high']) {
-    testWidgets('a $priority announcement puts its link above Close', (
-      tester,
-    ) async {
-      reduceMotion(tester);
-      var dismissed = 0;
-      await tester.pumpWidget(
-        _opener(
-          (context) => showAppAnnouncementDialog(
-            context,
-            announcements: [
-              RemoteAnnouncement(
-                id: 'n',
-                enabled: true,
-                title: 'Service notice',
-                message: 'An announcement with a link.',
-                ctaEnabled: true,
-                ctaLabel: 'Read more',
-                ctaUrl: 'https://example.com/notice',
-                priority: priority,
-              ),
-            ],
-            onDismiss: (_) => dismissed++,
-          ),
-        ),
-      );
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-      expect(find.text('Got it'), findsNothing);
-      expect(
-        tester.getRect(find.text('Read more')).bottom,
-        lessThan(tester.getRect(find.text('Close')).top),
-      );
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-      expect(dismissed, 1);
-      expect(find.text('Service notice'), findsNothing);
-    });
-  }
-
-  testWidgets('a Mornye phone keeps the corner X', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        MornyeTheme.build(Brightness.dark),
-        (_) => AppAnnouncementDialog(
-          announcements: const [
-            RemoteAnnouncement(
-              id: 'n',
-              enabled: true,
-              title: 'Service notice',
-              message: 'An announcement without an external action.',
-            ),
-          ],
-          onDismiss: (_) {},
-        ),
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(findByTooltip('Close'), findsOneWidget);
-    expect(find.text('Close'), findsNothing);
   });
 }

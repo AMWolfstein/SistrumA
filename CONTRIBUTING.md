@@ -8,7 +8,7 @@ the project.
 
 ## Before You Start
 
-- Search the [existing issues](https://github.com/mornyeapp/Mornye/issues)
+- Search the [existing issues](https://github.com/AMWolfstein/Sistrum/issues)
   before opening a new one.
 - Use the issue template that best matches the problem.
 - Keep pull requests focused. Separate unrelated fixes into separate PRs.
@@ -37,9 +37,9 @@ exact Flutter version declared in `.fvmrc` and replace `fvm flutter` with
 1. Fork and clone the repository:
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/Mornye.git
-   cd Mornye
-   git remote add upstream https://github.com/mornyeapp/Mornye.git
+   git clone https://github.com/YOUR_USERNAME/Sistrum.git
+   cd Sistrum
+   git remote add upstream https://github.com/AMWolfstein/Sistrum.git
    ```
 
 2. Install the pinned Flutter SDK and Dart dependencies:

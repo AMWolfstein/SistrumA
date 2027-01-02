@@ -25,7 +25,7 @@ Map<String, Object?> release(String version) => {
   'draft': false,
   'body': '- Release notes',
   'published_at': '2026-09-26T06:32:33Z',
-  'html_url': 'https://github.com/mornyeapp/Mornye/releases/tag/v$version',
+  'html_url': 'https://github.com/AMWolfstein/Sistrum/releases/tag/v$version',
   'assets': [
     {
       'name': 'Mornye-v$version-arm64.apk',
@@ -69,6 +69,7 @@ void main() {
       'update_checker_releases_fetched_at':
           DateTime.now().millisecondsSinceEpoch,
       'update_checker_releases_etag': '"old-release-list"',
+      'update_checker_releases_repo': 'AMWolfstein/Sistrum',
     });
     var requests = 0;
     final checker = UpdateChecker(
@@ -102,6 +103,112 @@ void main() {
     );
     expect(prefs.getKeys(), isEmpty);
   });
+
+  test(
+    'requests only AMWolfstein/Sistrum releases and offers its arm64 APK',
+    () async {
+      final requested = <Uri>[];
+      final checker = UpdateChecker(
+        installedVersion: '5.0.0',
+        isAndroid: true,
+        client: MockClient((request) async {
+          requested.add(request.url);
+          return http.Response(
+            jsonEncode([release('5.0.5')]),
+            200,
+            headers: {'etag': '"sistrum"'},
+          );
+        }),
+      );
+      final update = await checker.checkForUpdate();
+      expect(
+        requested.single.toString(),
+        'https://api.github.com/repos/AMWolfstein/Sistrum/releases?per_page=30',
+      );
+      expect(update?.version, '5.0.5');
+      expect(update?.apkDownloadUrl, endsWith('v5.0.5-arm64.apk'));
+      expect(
+        update?.downloadUrl,
+        'https://github.com/AMWolfstein/Sistrum/releases/tag/v5.0.5',
+      );
+      expect(
+        (await cached())['update_checker_releases_repo'],
+        'AMWolfstein/Sistrum',
+      );
+    },
+  );
+
+  test('an empty release list shows no prompt and no error', () async {
+    final checker = UpdateChecker(
+      installedVersion: '5.0.0',
+      isAndroid: true,
+      client: MockClient((_) async => http.Response('[]', 200)),
+    );
+    expect(await checker.checkForUpdate(), isNull);
+    final messages = LogBuffer().entries
+        .map((entry) => entry.message)
+        .join('\n');
+    expect(messages, contains('No releases found'));
+    expect(messages, isNot(contains('Error checking for updates')));
+  });
+
+  test('an offline check without a cached list returns no update', () async {
+    final checker = UpdateChecker(
+      installedVersion: '5.0.0',
+      isAndroid: true,
+      client: MockClient((_) async => throw http.ClientException('Offline')),
+    );
+    expect(await checker.checkForUpdate(), isNull);
+    final messages = LogBuffer().entries
+        .map((entry) => entry.message)
+        .join('\n');
+    expect(messages, contains('Could not refresh releases'));
+    expect(messages, isNot(contains('No update available')));
+  });
+
+  for (final repo in [null, 'mornyeapp/Mornye', 'mornyeapp/Mornye-Desktop']) {
+    test(
+      'a cached release list from another repository is rejected ($repo)',
+      () async {
+        final cachedValues = <String, Object>{
+          'update_checker_releases_json': jsonEncode([release('5.0.5')]),
+          'update_checker_releases_etag': '"foreign"',
+          'update_checker_releases_repo': ?repo,
+        };
+        SharedPreferences.setMockInitialValues(cachedValues);
+        final headers = <Map<String, String>>[];
+        final offline = UpdateChecker(
+          installedVersion: '5.0.0',
+          isAndroid: true,
+          client: MockClient((request) {
+            headers.add(request.headers);
+            throw http.ClientException('Offline');
+          }),
+        );
+        expect(await offline.checkForUpdate(), isNull);
+        expect(headers.single.containsKey('If-None-Match'), isFalse);
+
+        final online = UpdateChecker(
+          installedVersion: '5.0.0',
+          isAndroid: true,
+          client: MockClient((request) async {
+            expect(request.url.path, '/repos/AMWolfstein/Sistrum/releases');
+            expect(request.headers.containsKey('If-None-Match'), isFalse);
+            return http.Response(
+              jsonEncode([release('5.0.5')]),
+              200,
+              headers: {'etag': '"fresh"'},
+            );
+          }),
+        );
+        expect((await online.checkForUpdate())?.version, '5.0.5');
+        expect(
+          (await cached())['update_checker_releases_repo'],
+          'AMWolfstein/Sistrum',
+        );
+      },
+    );
+  }
 
   test('ignores APK assets without an arm64 name', () async {
     final releaseWithWrongAbis = release('5.2.1')
@@ -185,6 +292,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'update_checker_releases_json': jsonEncode([release('5.0.1')]),
       'update_checker_releases_etag': '"old"',
+      'update_checker_releases_repo': 'AMWolfstein/Sistrum',
     });
     final requestStarted = Completer<void>();
     final response = Completer<http.Response>();
@@ -224,6 +332,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'update_checker_releases_json': jsonEncode([release('5.0.0')]),
         'update_checker_releases_etag': '"old"',
+        'update_checker_releases_repo': 'AMWolfstein/Sistrum',
       });
       final checker = UpdateChecker(
         installedVersion: '5.0.0',
@@ -243,6 +352,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'update_checker_releases_json': cachedBody,
         'update_checker_releases_etag': '"cached"',
+        'update_checker_releases_repo': 'AMWolfstein/Sistrum',
       });
       final checker = UpdateChecker(
         installedVersion: '5.0.0',
@@ -271,6 +381,7 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({
         'update_checker_releases_json': jsonEncode([release('5.0.5')]),
+        'update_checker_releases_repo': 'AMWolfstein/Sistrum',
       });
       final checker = UpdateChecker(
         installedVersion: '5.0.0',

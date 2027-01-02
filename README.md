@@ -18,25 +18,10 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/mornyeapp/Mornye/releases/latest">
+  <a href="https://github.com/AMWolfstein/Sistrum/releases/latest">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-release-dark.svg">
       <img alt="Download the latest release" src="assets/readme/badges/badge-release-light.svg" height="56">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://t.me/mornyeupdates">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-telegram-channel-dark.svg">
-      <img alt="Telegram channel" src="assets/readme/badges/badge-telegram-channel-light.svg" height="56">
-    </picture>
-  </a>
-  <a href="https://t.me/mornyecommunity">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/badges/badge-telegram-community-dark.svg">
-      <img alt="Telegram community" src="assets/readme/badges/badge-telegram-community-light.svg" height="56">
     </picture>
   </a>
 </p>
@@ -192,8 +177,7 @@
       </p>
       <p>
         Add metadata and lyrics sources from community extension
-        repositories, then choose their priority. Building one? See the
-        <a href="https://mornye.com/docs">extension documentation</a>.
+        repositories, then choose their priority.
       </p>
       <p></p>
     </td>
@@ -425,19 +409,14 @@ another country's recommendations without a VPN.
 
 </details>
 
-> [!NOTE]
-> If Mornye is useful to you, consider supporting development:
->
-> [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/zarzet)
-
 ---
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/sections/section-contributors-dark.svg"><img src="assets/readme/sections/section-contributors-light.svg" height="32" align="top" alt=""></picture> Contributors
 
 Thanks to everyone who has contributed to Mornye!
 
-<a href="https://github.com/mornyeapp/Mornye/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=mornyeapp/Mornye" />
+<a href="https://github.com/AMWolfstein/Sistrum/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=AMWolfstein/Sistrum" />
 </a>
 
 We also appreciate everyone who reported bugs, suggested features, and spread the word.
@@ -466,7 +445,7 @@ Interested in contributing? Check out the [Contributing Guide](CONTRIBUTING.md) 
 
 ## APK signature verification
 
-The arm64-v8a APK from [Mornye releases](https://github.com/mornyeapp/Mornye/releases)
+The arm64-v8a APK from [Sistrum releases](https://github.com/AMWolfstein/Sistrum/releases)
 uses the package name and signing certificate SHA-256 fingerprint below.
 To check a build installed through Obtainium or another source, share both
 lines below with [AppVerifier](https://github.com/soupslurpr/AppVerifier).

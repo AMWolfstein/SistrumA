@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +93,30 @@ void main() {
       expect(find.text('Lyrics website'), findsOneWidget);
       expect(find.text('lyrics.zarz.moe'), findsOneWidget);
 
+      // Removed upstream and donation links are gone.
+      for (final absent in [
+        'Support Development',
+        'Buy the developer a coffee',
+        'Donate',
+        'Mobile source code',
+        'Service status',
+        'Report an issue',
+        'Report any problems you encounter',
+        'Feature request',
+        'Suggest new features for the app',
+        'Social',
+        'Telegram Channel',
+        'Telegram Community',
+        'Announcements and updates',
+        'Chat with other users',
+        'status.zarz.moe',
+        'github.com/mornyeapp/Mornye',
+      ]) {
+        expect(find.text(absent), findsNothing, reason: absent);
+      }
+      expect(find.textContaining('t.me/mornye'), findsNothing);
+      expect(find.byIcon(Icons.telegram), findsNothing);
+
       // Third-party attribution and the app license stay.
       for (final (title, description) in [
         ('UniTune', l10n.aboutUnituneDesc),
@@ -119,10 +144,40 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('en'));
     final about = SettingsSearchCatalog(l10n).about;
     expect(about.map((entry) => entry.title), isNot(contains('Translators')));
-    expect(about.map((entry) => entry.title), contains(l10n.aboutContributors));
+    expect(about.map((entry) => entry.title), [
+      l10n.aboutVersion,
+      l10n.aboutContributors,
+    ]);
     expect(
       about.expand((entry) => entry.keywords),
       isNot(contains('translation credits')),
     );
+    expect(
+      about.expand((entry) => entry.keywords),
+      isNot(contains('source code')),
+    );
+  });
+
+  testWidgets('retained lyrics links still open their pages', (tester) async {
+    const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final opened = <String>[];
+    messenger.setMockMethodCallHandler(launcher, (call) async {
+      expect(call.method, 'launch');
+      final arguments = Map<String, dynamic>.from(call.arguments as Map);
+      opened.add(arguments['url'] as String);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+    await _pumpAbout(tester, desktopForm: false);
+    await tester.tap(find.text('Lyrics website'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zarz-LRC'));
+    await tester.pumpAndSettle();
+    expect(opened, [
+      'https://lyrics.zarz.moe',
+      'https://api.zarz.moe/apple-music/docs',
+    ]);
+    expect(tester.takeException(), isNull);
   });
 }

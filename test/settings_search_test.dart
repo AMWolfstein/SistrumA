@@ -1,24 +1,18 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart'
     show SynchronousFuture, debugDefaultTargetPlatformOverride;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/l10n/app_localizations_en.dart';
 import 'package:mornye/providers/settings_provider.dart';
 import 'package:mornye/screens/settings/about_page.dart';
 import 'package:mornye/screens/settings/settings_tab.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/theme/app_theme.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/utils/desktop_platform.dart';
 import 'package:mornye/utils/settings_search_catalog.dart';
-import 'package:mornye/widgets/app_progress_indicator.dart';
 import 'package:mornye/widgets/app_sliver_header.dart';
 import 'package:mornye/widgets/profile_avatar.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -56,7 +50,6 @@ void main() {
 
   Future<void> pumpSettings(
     WidgetTester tester, {
-    AppRemoteConfigService? service,
     _SearchDelegate? delegate,
   }) async {
     await tester.pumpWidget(
@@ -68,32 +61,12 @@ void main() {
             ...AppLocalizations.localizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SettingsTab(
-              remoteConfigService:
-                  service ??
-                  AppRemoteConfigService(
-                    client: MockClient((_) async => http.Response('{}', 200)),
-                  ),
-            ),
-          ),
+          home: const Scaffold(body: SettingsTab()),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
-
-  const goalConfig = {
-    'donate': {
-      'monthly_goal': {
-        'enabled': true,
-        'active': true,
-        'progress_ratio': 0.09,
-        'progress_percent': 9,
-        'display': {'percentage': true},
-      },
-    },
-  };
 
   testWidgets('Settings scrolls to the last group and back', (tester) async {
     tester.view.physicalSize = const Size(393, 620);
@@ -119,43 +92,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(l10n.settingsAppearance).hitTestable(), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('support row sits beside About without goal progress', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({
-      'app_remote_config_cached_json': jsonEncode(goalConfig),
-    });
-    var requests = 0;
-    final service = AppRemoteConfigService(
-      client: MockClient((_) async {
-        requests++;
-        return http.Response(jsonEncode(goalConfig), 200);
-      }),
-    );
-    // Tall enough to build every row.
-    tester.view.physicalSize = const Size(800, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await pumpSettings(tester, service: service);
-    final l10n = lookupAppLocalizations(const Locale('en'));
-    double top(String title) => tester
-        .getTopLeft(
-          find.byWidgetPredicate(
-            (widget) => widget is SettingsItem && widget.title == title,
-          ),
-        )
-        .dy;
-
-    final support = top(l10n.settingsDonate);
-    expect(support, greaterThan(top(l10n.logTitle)));
-    expect(support, lessThan(top(l10n.settingsAbout)));
-    // The goal and its percentage belong to the page the row opens.
-    expect(find.byType(AppProgressIndicator), findsNothing);
-    expect(find.text('9%'), findsNothing);
-    expect(requests, 0);
     expect(tester.takeException(), isNull);
   });
 

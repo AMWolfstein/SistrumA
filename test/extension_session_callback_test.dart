@@ -18,7 +18,7 @@ void main() {
       host: 'session-grant',
       queryParameters: const {'cb_version': 'v2grant', 'state': 'nonce_123'},
     );
-    final challenge = Uri.https('api.zarz.moe', '/v2/challenge', {
+    final challenge = Uri.https('example.test', '/v2/challenge', {
       'cb': callback.toString(),
     });
 

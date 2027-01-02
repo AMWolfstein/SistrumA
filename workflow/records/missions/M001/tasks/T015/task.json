@@ -1,0 +1,78 @@
+{
+  "audit": {
+    "$workflow_record_ref": "workflow/records/missions/M001/tasks/T015/audit.json.gz",
+    "encoding": "gzip-json"
+  },
+  "summary": {
+    "approval": "PASS",
+    "base": "736b9ed314f51291a1a21e17a2b21c1d66a1a489",
+    "changed_file_count": 41,
+    "check_exceptions": [],
+    "committed_at": "2027-01-02T10:19:49.606884+00:00",
+    "created": "2027-01-01T06:28:47.524240+00:00",
+    "delivery": {
+      "base": "736b9ed314f51291a1a21e17a2b21c1d66a1a489",
+      "hash": "60c7ea3602cf67b215db85a55800b2e3ba5817a4d0abeb33f38022893790dcd6"
+    },
+    "final_review": {
+      "result": "PASS",
+      "reviewer": "Anubis",
+      "session": "M001-T015-independent-3e9504e5",
+      "summary": "Remote services and promotional links removed. Sistrum update and cache behavior, retained lyrics links and release tooling verified. All nine required checks passed."
+    },
+    "id": "M001-T015",
+    "phase": "implementation",
+    "review_rounds": 1,
+    "status": "COMMITTED",
+    "ticket": "R8",
+    "title": "feat(app)!: remove Mornye remote services and links, move update checks to Sistrum",
+    "verification": [
+      {
+        "name": "changelog-sha256",
+        "sha256": "5b41cf9fb9ccdaf6f82331b8170bd6b388991d0734e0a903f009629a294c0430",
+        "status": "PASS"
+      },
+      {
+        "name": "whitespace",
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-sdk-pinned",
+        "sha256": "5321f04d8be92af4d3cfef6dcd3b8b013449e408f385a68728c1f714be73677b",
+        "status": "PASS"
+      },
+      {
+        "name": "pub-get",
+        "sha256": "94c077f4f018ecf1d054dc87d48fd9a1456e005eb403a5808a3fddfa70c1fa72",
+        "status": "PASS"
+      },
+      {
+        "name": "gen-l10n",
+        "sha256": "0b9acc1d782971f98ef6a31655cd806d2a3791156ec332e694bf5fa2551528d3",
+        "status": "PASS"
+      },
+      {
+        "name": "dart-format",
+        "sha256": "2e55d6a5d464f0cc09ec0b4ccfe9e7a30f11cec46cea8186017b4e8d9d7f1418",
+        "status": "PASS"
+      },
+      {
+        "name": "flutter-analyze",
+        "sha256": "066e9cf204bc7cc4bbea67f3bbe3419bc4cc118c9b0c21cb00f5812a1bbb569f",
+        "status": "PASS"
+      },
+      {
+        "name": "android-build-and-jvm-tests",
+        "sha256": "6864449d543fbb28431f0b3f8c1244d8995d0c2cedc437afaafe58b514f26af5",
+        "status": "PASS"
+      },
+      {
+        "name": "targeted-flutter-tests",
+        "sha256": "81d923fe5bb4e21c94d45a51e1d401e6ea4b78302066893d14336e54be18e1e5",
+        "status": "PASS"
+      }
+    ],
+    "verification_hash": "64fa104ec0e716d4b95e417674448bf5fc74c7ab8d1b42b627119c64677e2456"
+  }
+}

@@ -4,13 +4,10 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mornye/l10n/app_localizations.dart';
 import 'package:mornye/providers/profile_overview_provider.dart';
 import 'package:mornye/screens/settings/settings_tab.dart';
-import 'package:mornye/services/app_remote_config_service.dart';
 import 'package:mornye/theme/mornye_theme.dart';
 import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/track_card.dart';
@@ -26,13 +23,7 @@ const _transition = Duration(milliseconds: 300);
 Route<void> _settingsRoute() => PageRouteBuilder<void>(
   transitionDuration: _transition,
   reverseTransitionDuration: _transition,
-  pageBuilder: (_, _, _) => Scaffold(
-    body: SettingsTab(
-      remoteConfigService: AppRemoteConfigService(
-        client: MockClient((_) async => http.Response('{}', 200)),
-      ),
-    ),
-  ),
+  pageBuilder: (_, _, _) => Scaffold(body: const SettingsTab()),
   transitionsBuilder: (_, animation, _, child) => SlideTransition(
     position: Tween(
       begin: const Offset(1, 0),
